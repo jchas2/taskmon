@@ -420,8 +420,8 @@ public class SetupScreen : Screen
             languageView.SelectedIndex = languageView.Items.Count - 1;
         }
 
-        languageNote = UiLanguage.IsOverridden(Environment.GetEnvironmentVariable)
-            ? string.Format(CultureInfo.CurrentCulture, Strings.SetupLanguageOverridden, UiLanguage.UiLanguageEnvVar)
+        languageNote = UiLanguage.OverriddenBy(UiLanguage.CommandLineLanguage, Environment.GetEnvironmentVariable) is { } source
+            ? string.Format(CultureInfo.CurrentCulture, Strings.SetupLanguageOverridden, source)
             : Strings.SetupLanguageRestartHint;
     }
 

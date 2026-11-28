@@ -94,10 +94,18 @@ public sealed class UiLanguageTests
     [InlineData("de-DE",         true)]
     [InlineData("en-AU",         true)]
     public void Only_A_Valid_Environment_Variable_Overrides_The_Choice(string? uiLanguage, bool expected) =>
-        Assert.Equal(expected, UiLanguage.IsOverridden(Env(uiLanguage)));
+        Assert.Equal(expected ? UiLanguage.UiLanguageEnvVar : null, UiLanguage.OverriddenBy(null, Env(uiLanguage)));
 
     private static CultureInfo? Resolve(string? uiLanguage, string? configured, string display, string region) =>
         UiLanguage.Resolve(Env(uiLanguage), configured, CultureInfo.GetCultureInfo(display), CultureInfo.GetCultureInfo(region));
+
+    // --lang is checked before it is applied, so any code it records names the option.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("not a culture")]
+    [InlineData("de-DE")]
+    public void The_Command_Line_Language_Overrides_The_Choice_Ahead_Of_The_Environment_Variable(string? uiLanguage) =>
+        Assert.Equal("--lang", UiLanguage.OverriddenBy("it", Env(uiLanguage)));
 
     // ui-language in taskmon.ini wins over the display language and region.
     [Theory]

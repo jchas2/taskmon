@@ -2731,6 +2731,8 @@ Optionen:
   -d --delay &lt;DELAY&gt;      DELAY (in Millisekunden) zwischen Aktualisierungen der Prozessliste
   -t --theme &lt;NAME&gt;       Design NAME aus der Konfigurationsdatei laden
      --theme-help         Listet die für --theme verfügbaren Designnamen auf
+     --lang &lt;CODE&gt;        Bildschirme in dieser Sitzung in der Sprache CODE anzeigen
+     --lang-help          Listet die für --lang verfügbaren Sprachcodes auf
 
      --debug              Beim Start warten, bis sich ein Debugger an den Prozess {0} anhängt
   -v --version            Versionsinformationen ausgeben

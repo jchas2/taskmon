@@ -25,14 +25,15 @@ public class TaskMonAppTests
             .Where(t => t.IsClass && t.Assembly == taskmonLib)
             .Count(t => typeof(IAction).IsAssignableFrom(t));
 
-        Assert.Equal(3, count);
+        Assert.Equal(5, count);
     }
 
     public static TheoryData<string, Type> ActionArgData()
         => new() {
             { "-h", typeof(ShowUsageAction) },
             { "--help", typeof(ShowUsageAction) },
-            { "--theme-help", typeof(ThemeHelpAction) }
+            { "--theme-help", typeof(ThemeHelpAction) },
+            { "--lang-help", typeof(LanguageHelpAction) }
         };
 
     public static TheoryData<string, string, string> InvalidArgData()
@@ -41,7 +42,19 @@ public class TaskMonAppTests
             { "--delay", "!#@$%^#$@", $"{Constants.AppName}: bad delay arg: !#@$%^#$@" },
             { "--delay", "200", $"{Constants.AppName}: bad delay arg: 200" },
             { "--delay", "-1500", $"{Constants.AppName}: bad delay arg: -1500" },
-            { "--theme", "bad_theme_976GJG", $"{Constants.AppName}: bad theme arg: bad_theme_976GJG" }
+            { "--theme", "bad_theme_976GJG", $"{Constants.AppName}: bad theme arg: bad_theme_976GJG" },
+            { "--lang", "not a culture", $"{Constants.AppName}: bad lang arg: not a culture" },
+            { "--lang", "en", $"{Constants.AppName}: bad lang arg: en" },
+            { "--lang", "sv-SE", $"{Constants.AppName}: bad lang arg: sv-SE" }
+        };
+
+    public static TheoryData<string, string> LanguageArgData()
+        => new() {
+            { "de", "de" },
+            { "de-AT", "de" },
+            { "EN-us", "en-US" },
+            { "en-GB", "en-GB" },
+            { "pt-br", "pt-BR" }
         };
 
     [Theory]
@@ -83,6 +96,19 @@ public class TaskMonAppTests
         Assert.Equal(typeof(RunAppAction), actions[0].GetType());
     }
 
+    [Fact]
+    public void Should_Not_Run_The_App_For_Lang_Help_With_A_Language()
+    {
+        RunContext runContext = new RunContextHelper().GetRunContext();
+        TaskMonApp app = new(runContext);
+        bool result = app.ProcessArgs(new[] { "--lang", "de", "--lang-help" }, out List<IAction> actions);
+
+        Assert.True(result);
+        Assert.Collection(actions,
+            action => Assert.IsType<SetLanguageAction>(action),
+            action => Assert.IsType<LanguageHelpAction>(action));
+    }
+
     [Theory]
     [MemberData(nameof(TargetedArgData))]
     public void Should_Setup_Config_For_Targeted_Monitoring(string arg, string layoutName, Statistics sortColumn)
@@ -101,6 +127,36 @@ public class TaskMonAppTests
 
         Assert.Equal(sortColumn, processPane.SortColumn);
         Assert.Equal(Statistics.Cpu, runContext.AppConfig.SortColumn);
+    }
+
+    // The language is set before the help text is printed, so --help comes out in it too.
+    [Fact]
+    public void Should_Set_Language_Before_Other_Actions()
+    {
+        RunContext runContext = new RunContextHelper().GetRunContext();
+        TaskMonApp app = new(runContext);
+        bool result = app.ProcessArgs(new[] { "--help", "--lang", "fr" }, out List<IAction> actions);
+
+        Assert.True(result);
+        Assert.Collection(actions,
+            action => Assert.Equal("fr", Assert.IsType<SetLanguageAction>(action).Code),
+            action => Assert.IsType<ShowUsageAction>(action));
+    }
+
+    // --lang is for this session only, so ui-language is left for Setup to save.
+    [Theory]
+    [MemberData(nameof(LanguageArgData))]
+    public void Should_Set_Language_Then_Run_The_App(string argValue, string expectedCode)
+    {
+        RunContext runContext = new RunContextHelper().GetRunContext();
+        TaskMonApp app = new(runContext);
+        bool result = app.ProcessArgs(new[] { "--lang", argValue }, out List<IAction> actions);
+
+        Assert.True(result);
+        Assert.Collection(actions,
+            action => Assert.Equal(expectedCode, Assert.IsType<SetLanguageAction>(action).Code),
+            action => Assert.IsType<RunAppAction>(action));
+        Assert.Equal(string.Empty, runContext.AppConfig.UiLanguage);
     }
 
     [Fact]

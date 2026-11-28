@@ -2731,6 +2731,8 @@ Opções:
   -d --delay &lt;DELAY&gt;      DELAY (em milissegundos) entre as atualizações da lista de processos
   -t --theme &lt;NAME&gt;       Carrega o tema NAME do arquivo de configuração
      --theme-help         Mostra os nomes de temas disponíveis para a opção --theme
+     --lang &lt;CODE&gt;        Mostra as telas no idioma CODE nesta sessão
+     --lang-help          Mostra os códigos de idioma disponíveis para a opção --lang
 
      --debug              Ao iniciar, aguarda um depurador se anexar ao processo {0}
   -v --version            Mostra as informações da versão

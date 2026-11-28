@@ -127,8 +127,10 @@ Task Monitor supports the following commands on startup. Note these commands can
 | `taskmon --delay <delay>` | Use <delay> in milliseconds between chart and process updates. |
 | `taskmon --theme <theme>` | Load a theme <theme> from the available themes. Eg: `taskmon --theme "Dracula Official"` |
 | `taskmon --theme-help` | Show the list of theme names available for the `--theme` option. |
+| `taskmon --lang <code>` | Show the screens in the language <code> for this session. Eg: `taskmon --lang de`. See [Language](#language). |
+| `taskmon --lang-help` | Show the list of language codes available for the `--lang` option. |
 | `taskmon --debug` | Signal a debug break on startup and wait for a debugger to attach. |
-| `taskmon --version` | Print version information and exit. |
+| `taskmon -v`, `taskmon --version` | Print version information and exit. |
 | `taskmon --help` | Show help and usage information. |
 
 ## Configuration
@@ -236,10 +238,11 @@ Task Monitor's screens are in British English by default, and also in US English
 
 Task Monitor picks the language when it starts, from the first of these that names one:
 
-1. The `TASKMON_UI_LANGUAGE` environment variable, for a one-off change.
-2. The language chosen in Setup, kept as the `ui-language` setting in the `[ux]` section of `taskmon.ini`.
-3. Your region, when both it and your display language are English. Windows often has an English (United States) display language on UK and Australian machines, while the region says where you are and so which spelling you'd expect.
-4. Your display language on Windows, or the `LANG` environment variable on macOS.
+1. The `--lang` option, for a one-off change.
+2. The `TASKMON_UI_LANGUAGE` environment variable, also for a one-off change.
+3. The language chosen in Setup, kept as the `ui-language` setting in the `[ux]` section of `taskmon.ini`.
+4. Your region, when both it and your display language are English. Windows often has an English (United States) display language on UK and Australian machines, while the region says where you are and so which spelling you'd expect.
+5. Your display language on Windows, or the `LANG` environment variable on macOS.
 
 To keep Task Monitor in Italian, press F2 for Setup, choose LANGUAGE, highlight Italiano and press F10. Each language is listed in its own name. Task Monitor shows the new language the next time it starts, as the note under the list says.
 
@@ -250,9 +253,17 @@ Setup saves the choice in `taskmon.ini`, which you can also edit yourself:
 ui-language=it-IT
 ```
 
-`ui-language` is empty by default, which leaves the choice to steps 3 and 4. That is the System default row in Setup, which names the language it gives. A code you set that Setup doesn't list, such as `en-AU`, gets a row of its own, so saving from Setup keeps it.
+`ui-language` is empty by default, which leaves the choice to steps 4 and 5. That is the System default row in Setup, which names the language it gives. A code you set that Setup doesn't list, such as `en-AU`, gets a row of its own, so saving from Setup keeps it.
 
-For a single session, set the environment variable instead. It overrides `ui-language`:
+For a single session, start Task Monitor with `--lang` instead. It overrides both `ui-language` and the environment variable, and isn't saved:
+
+```
+taskmon --lang it
+```
+
+`taskmon --lang-help` lists the codes it takes. A region code such as `de-AT` gets its language's translation, and a code without a translation of its own, such as `sv-SE`, is refused. `--lang` also changes the language of `--help`, as in `taskmon --lang de --help`. While it is in force, the note under Setup's LANGUAGE list says that `--lang` overrides the choice.
+
+The environment variable also overrides `ui-language` for a single session:
 
 ```powershell
 # Windows (PowerShell)
@@ -265,7 +276,7 @@ TASKMON_UI_LANGUAGE=it-IT taskmon
 ```
 
 - Only the text changes. Numbers, dates and times keep following your region settings.
-- A code Task Monitor doesn't recognise, such as `italian`, is ignored, and the next step decides.
+- In `TASKMON_UI_LANGUAGE` or `ui-language`, a code Task Monitor doesn't recognise, such as `italian`, is ignored, and the next step decides. `--lang` refuses it instead.
 - `taskmon.ini`, theme files, layout files and log files stay in English whatever the language.
 - The log file records the choice at startup, for example `ui-language = it-IT` followed by `UI culture = it-IT, region culture = en-AU`.
 

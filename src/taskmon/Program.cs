@@ -51,7 +51,7 @@ class Program
         }
         
         // CI tooling relies on this switch, resolve early.
-        if (args.Any(arg => arg.Equals("--version", StringComparison.CurrentCultureIgnoreCase))) {
+        if (args.Any(arg => arg == "-v" || arg.Equals("--version", StringComparison.CurrentCultureIgnoreCase))) {
             var version = Assembly.GetExecutingAssembly()
                 .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
                 ?.InformationalVersion ?? "Unknown";

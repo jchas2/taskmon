@@ -2731,6 +2731,8 @@ Options :
   -d --delay &lt;DELAY&gt;      DELAY (en millisecondes) entre les mises à jour de la liste des processus
   -t --theme &lt;NAME&gt;       Charge le thème NAME depuis le fichier de configuration
      --theme-help         Liste les noms de thèmes disponibles pour l&apos;option --theme
+     --lang &lt;CODE&gt;        Affiche les écrans dans la langue CODE pour cette session
+     --lang-help          Liste les codes de langue disponibles pour l&apos;option --lang
 
      --debug              Au démarrage, attend qu&apos;un débogueur s&apos;attache au processus {0}
   -v --version            Affiche les informations de version

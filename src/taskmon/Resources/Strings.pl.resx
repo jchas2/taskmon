@@ -2731,6 +2731,8 @@ Opcje:
   -d --delay &lt;DELAY&gt;      DELAY (w milisekundach) między odświeżeniami listy procesów
   -t --theme &lt;NAME&gt;       Wczytuje motyw NAME z pliku konfiguracji
      --theme-help         Wyświetla nazwy motywów dostępnych dla opcji --theme
+     --lang &lt;CODE&gt;        Wyświetla ekrany w języku CODE w tej sesji
+     --lang-help          Wyświetla kody języków dostępnych dla opcji --lang
 
      --debug              Przy starcie czeka, aż debuger dołączy do procesu {0}
   -v --version            Wyświetla informacje o wersji

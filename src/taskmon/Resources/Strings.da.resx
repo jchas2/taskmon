@@ -2731,6 +2731,8 @@ Indstillinger:
   -d --delay &lt;DELAY&gt;      DELAY (i millisekunder) mellem opdateringer af proceslisten
   -t --theme &lt;NAME&gt;       Indlæser temaet NAME fra konfigurationsfilen
      --theme-help         Viser de temanavne, der kan bruges med --theme
+     --lang &lt;CODE&gt;        Viser skærmene på sproget CODE i denne session
+     --lang-help          Viser de sprogkoder, der kan bruges med --lang
 
      --debug              Venter ved start, til en debugger tilknyttes processen {0}
   -v --version            Viser versionsoplysninger

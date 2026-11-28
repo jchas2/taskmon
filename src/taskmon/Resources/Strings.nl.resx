@@ -2731,6 +2731,8 @@ Opties:
   -d --delay &lt;DELAY&gt;      DELAY (in milliseconden) tussen updates van de proceslijst
   -t --theme &lt;NAME&gt;       Laadt thema NAME uit het configuratiebestand
      --theme-help         Toont de themanamen die beschikbaar zijn voor de optie --theme
+     --lang &lt;CODE&gt;        Toont de schermen in taal CODE voor deze sessie
+     --lang-help          Toont de taalcodes die beschikbaar zijn voor de optie --lang
 
      --debug              Wacht bij het starten tot een debugger zich koppelt aan het proces {0}
   -v --version            Toont versie-informatie

@@ -106,6 +106,7 @@ public sealed class TaskMonApp(RunContext runContext)
         string? processArg = ExtractArg(arg => arg == "-p" || arg == "--process");
         string? delayArg   = ExtractArg(arg => arg == "-d" || arg == "--delay");
         string? themeArg   = ExtractArg(arg => arg == "-t" || arg == "--theme");
+        string? langArg    = ExtractArg(arg => arg == "--lang");
 
         if (!string.IsNullOrEmpty(pidArg)) {
             if (int.TryParse(pidArg, out int pid)) {
@@ -150,6 +151,17 @@ public sealed class TaskMonApp(RunContext runContext)
             }
         }
 
+        // Ensures usage text and the app are both in the chosen language.
+        if (!string.IsNullOrEmpty(langArg)) {
+            if (UiLanguage.Find(langArg) is { } choice) {
+                actions.Add(new SetLanguageAction(choice.Code));
+            }
+            else {
+                OutputWriter.Error.WriteLine($"{Configuration.Constants.AppName}: bad lang arg: {langArg}");
+                result = false;
+            }
+        }
+
         bool isGpuOnly = args.Contains("--gpu-only");
         bool isCpuOnly = !isGpuOnly && args.Contains("--cpu-only");
         
@@ -179,10 +191,14 @@ public sealed class TaskMonApp(RunContext runContext)
             actions.Add(new ThemeHelpAction(runContext));
         }
 
-        if (result && !actions.Any()) {
+        if (result && args.Any(arg => arg == "--lang-help")) {
+            actions.Add(new LanguageHelpAction());
+        }
+
+        if (result && actions.All(action => action is SetLanguageAction)) {
             actions.Add(new RunAppAction(runContext));
         }
-        
+
         return result;
     }
     

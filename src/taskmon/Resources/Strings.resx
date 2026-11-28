@@ -319,7 +319,7 @@
   </data>
   <data name="SetupLanguageOverridden" xml:space="preserve">
     <value>{0} overrides this choice</value>
-    <comment>Footer of the language list when the environment variable picks the language. {0} is its name, TASKMON_UI_LANGUAGE, which adds 16 characters. Max 34 characters.</comment>
+    <comment>Footer of the language list when the --lang option or the environment variable picks the language. {0} is the option, --lang, or the variable's name, TASKMON_UI_LANGUAGE, which adds 16 characters. Max 34 characters.</comment>
   </data>
   <data name="SetupConfirmTaskDelete" xml:space="preserve">
     <value>Confirm Task delete</value>
@@ -3625,6 +3625,8 @@ Options:
   -d --delay &lt;DELAY&gt;      DELAY (in milliseconds) between process list view updates
   -t --theme &lt;NAME&gt;       Load theme NAME from the config file
      --theme-help         Displays the list of available theme names for the --theme option
+     --lang &lt;CODE&gt;        Show the screens in language CODE for this session
+     --lang-help          Displays the list of available language codes for the --lang option
 
      --debug              Pause execution on startup until a debugger attaches to the {0} process
   -v --version            Print version information

@@ -27,17 +27,20 @@ internal static class UiLanguage
         new("pt-BR", "Português (Brasil)"),
     ];
 
-    public static void Apply(string? configured = null)
-    {
-        CultureInfo culture = Resolve(
+    public static void Apply(string? configured = null) =>
+        SetUiCulture(Resolve(
             Environment.GetEnvironmentVariable,
             configured,
             SystemUiCulture,
-            CultureInfo.CurrentCulture) ?? SystemUiCulture;
+            CultureInfo.CurrentCulture) ?? SystemUiCulture);
 
-        CultureInfo.DefaultThreadCurrentUICulture = culture;
-        CultureInfo.CurrentUICulture              = culture;
+    internal static void ApplyCommandLine(string code)
+    {
+        CommandLineLanguage = code;
+        SetUiCulture(CultureInfo.GetCultureInfo(code));
     }
+
+    internal static string? CommandLineLanguage { get; private set; }
 
     internal static UiLanguageChoice? Find(string? configured)
     {
@@ -59,8 +62,14 @@ internal static class UiLanguage
     private static bool IsEnglish(CultureInfo culture) =>
         string.Equals(culture.TwoLetterISOLanguageName, English, StringComparison.OrdinalIgnoreCase);
 
-    internal static bool IsOverridden(Func<string, string?> getEnvironmentVariable) =>
-        TryGetCulture(getEnvironmentVariable(UiLanguageEnvVar), out _);
+    internal static string? OverriddenBy(string? commandLine, Func<string, string?> getEnvironmentVariable)
+    {
+        if (!string.IsNullOrEmpty(commandLine)) {
+            return "--lang";
+        }
+
+        return TryGetCulture(getEnvironmentVariable(UiLanguageEnvVar), out _) ? UiLanguageEnvVar : null;
+    }
 
     internal static CultureInfo? Resolve(
         Func<string, string?> getEnvironmentVariable,
@@ -83,6 +92,12 @@ internal static class UiLanguage
         }
 
         return null;
+    }
+
+    private static void SetUiCulture(CultureInfo culture)
+    {
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        CultureInfo.CurrentUICulture              = culture;
     }
 
     internal static UiLanguageChoice SystemChoice() => SystemChoice(SystemUiCulture, CultureInfo.CurrentCulture);
