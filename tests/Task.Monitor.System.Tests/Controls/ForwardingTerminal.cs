@@ -16,6 +16,7 @@ public sealed class ForwardingTerminal(ISystemTerminal inner) : ISystemTerminal
     public void EnableAnsiTerminalCodes() => inner.EnableAnsiTerminalCodes();
 
     public Color ForegroundColor { get => inner.ForegroundColor; set => inner.ForegroundColor = value; }
+    public bool IsRedirected => inner.IsRedirected;
     public bool KeyAvailable => inner.KeyAvailable;
 
     public ConsoleKeyInfo ReadKey() => inner.ReadKey();

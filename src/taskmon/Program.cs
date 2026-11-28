@@ -86,7 +86,16 @@ class Program
 
     private static void RestoreConsole()
     {
-        Console.CursorVisible = true;
-        ConsoleEx.RestoreScreenBuffer();
+        if (Console.IsOutputRedirected) {
+            return;
+        }
+
+        try {
+            Console.CursorVisible = true;
+            ConsoleEx.RestoreScreenBuffer();
+        }
+        catch (IOException ex) {
+            ExceptionHelper.LogException(ex);
+        }
     }
 }

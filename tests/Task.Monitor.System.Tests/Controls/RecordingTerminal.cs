@@ -35,6 +35,8 @@ public sealed class RecordingTerminal : ISystemTerminal
 
     public int ForegroundColorSets { get; private set; }
 
+    public bool IsRedirected => false;
+
     public bool KeyAvailable => false;
 
     public string Output => output.ToString();

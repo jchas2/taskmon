@@ -196,7 +196,13 @@ public sealed class TaskMonApp(RunContext runContext)
         }
 
         if (result && actions.All(action => action is SetLanguageAction)) {
-            actions.Add(new RunAppAction(runContext));
+            if (!runContext.Terminal.IsRedirected) {
+                actions.Add(new RunAppAction(runContext));
+            }
+            else {
+                OutputWriter.Error.WriteLine($"{Configuration.Constants.AppName}: interactive view needs a terminal; run it without redirecting stdin/stdout/stderr");
+                result = false;
+            }
         }
 
         return result;

@@ -57,6 +57,12 @@ public class TaskMonAppTests
             { "pt-br", "pt-BR" }
         };
 
+    public static TheoryData<string[]> RunAppArgData()
+        => new() {
+            Array.Empty<string>(),
+            new[] { "--lang", "de" }
+        };
+
     [Theory]
     [MemberData(nameof(InvalidArgData))]
     public void Should_Fail_Invalid_Arg_Values(string arg, string argValue, string expectedError)
@@ -85,6 +91,21 @@ public class TaskMonAppTests
         Assert.Equal(actionType, actions[0].GetType());
     }
 
+    // Printing a list or the help text needs no terminal, so these still work when piped.
+    [Theory]
+    [MemberData(nameof(ActionArgData))]
+    public void Should_Load_Actions_Without_A_Terminal(string arg, Type actionType)
+    {
+        RunContextHelper helper = new();
+        helper.terminal.Setup(t => t.IsRedirected).Returns(true);
+
+        TaskMonApp app = new(helper.GetRunContext());
+        bool result = app.ProcessArgs(new[] { arg }, out List<IAction> actions);
+
+        Assert.True(result);
+        Assert.Equal(actionType, actions[0].GetType());
+    }
+
     [Fact]
     public void Should_Load_RunApp_Action_For_No_Args()
     {
@@ -107,6 +128,25 @@ public class TaskMonAppTests
         Assert.Collection(actions,
             action => Assert.IsType<SetLanguageAction>(action),
             action => Assert.IsType<LanguageHelpAction>(action));
+    }
+
+    [Theory]
+    [MemberData(nameof(RunAppArgData))]
+    public void Should_Refuse_To_Run_The_App_Without_A_Terminal(string[] args)
+    {
+        OutputWriter.SetErrorWriter(new OutputWriter(stringErrorWriter));
+
+        RunContextHelper helper = new();
+        helper.terminal.Setup(t => t.IsRedirected).Returns(true);
+
+        TaskMonApp app = new(helper.GetRunContext());
+        bool result = app.ProcessArgs(args, out List<IAction> actions);
+
+        Assert.False(result);
+        Assert.DoesNotContain(actions, action => action is RunAppAction);
+        Assert.Equal(
+            $"{Constants.AppName}: the interactive view needs a terminal; run it without redirecting input or output",
+            stringErrorWriter.ToString().Trim());
     }
 
     [Theory]

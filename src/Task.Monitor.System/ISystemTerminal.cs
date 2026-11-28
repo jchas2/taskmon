@@ -13,6 +13,7 @@ public interface ISystemTerminal
     bool CursorVisible { get; set; }
     void EnableAnsiTerminalCodes();
     Color ForegroundColor { get; set; }
+    bool IsRedirected { get; }
     bool KeyAvailable { get; }
 
     ConsoleKeyInfo ReadKey();

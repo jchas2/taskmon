@@ -39,6 +39,7 @@ public sealed class DialogTests
         public bool CursorVisible { get; set; }
         public void EnableAnsiTerminalCodes() { }
         public Color ForegroundColor { get; set; }
+        public bool IsRedirected => false;
         public bool KeyAvailable => false;
         public ConsoleKeyInfo ReadKey() => default;
 

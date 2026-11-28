@@ -66,6 +66,8 @@ public partial class SystemTerminal : ISystemTerminal
 
     public static bool IsLegacyConsoleHost => IsLegacyConsoleHostInternal();
 
+    public bool IsRedirected => Console.IsInputRedirected || Console.IsOutputRedirected;
+
     public bool KeyAvailable => Console.KeyAvailable;
 
     public ConsoleKeyInfo ReadKey() => Console.ReadKey(intercept: true);
