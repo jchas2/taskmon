@@ -45,6 +45,11 @@ public sealed class DiskStackControlTests
         Assert.Equal(runContext.AppConfig.Theme.StatusOk,    row.SubItems[5].ForegroundColor);
         Assert.Equal(runContext.AppConfig.Theme.StatusOk,    row.SubItems[7].ForegroundColor);
 
+        Assert.All([row.SubItems[3], row.SubItems[5], row.SubItems[7]], metre => {
+            Assert.Equal(runContext.AppConfig.Theme.MetreBackground, metre.BackgroundColor);
+            Assert.True(metre.KeepColourOnSelection);
+        });
+
         ctrl.Unload();
     }
 

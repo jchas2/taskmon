@@ -1,5 +1,6 @@
 using System.Drawing;
 using Task.Monitor.Configuration;
+using Task.Monitor.System.Controls.ListView;
 
 namespace Task.Monitor.Extensions;
 
@@ -10,6 +11,13 @@ public static class TextMetreExtensions
     private const char   FilledCell        = '⣿';
     private const double MidLoadThreshold  = 0.5;
     private const double HighLoadThreshold = 0.85;
+
+    public static void StyleAsTextMetre(this ListViewSubItem cell, Color colour, Theme theme)
+    {
+        cell.ForegroundColor       = colour;
+        cell.BackgroundColor       = theme.MetreBackground;
+        cell.KeepColourOnSelection = true;
+    }
 
     public static string ToTextMetre(this double ratio)
     {

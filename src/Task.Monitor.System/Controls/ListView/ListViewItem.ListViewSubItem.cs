@@ -72,6 +72,8 @@ public class ListViewSubItem
         }
     }
 
+    public bool KeepColourOnSelection { get; set; }
+
     public string Text
     {
         get => text;

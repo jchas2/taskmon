@@ -785,6 +785,26 @@ public sealed class ListViewTests
         Assert.Contains(Bg(ConsolePalette.Gray), row);
     }
 
+    // In a transparent theme a cell's transparent background is the list's own, so only the flag
+    // keeps its colour out of the selection band.
+    [Fact]
+    public void Selected_Row_Keeps_A_Sub_Item_Marked_To_Keep_Its_Colour()
+    {
+        ListViewControl listView = BuildColourfulListView(terminal);
+        listView.BackgroundColour = ConsolePalette.Transparent;
+
+        ListViewSubItem cell = listView.Items[0].SubItems[1];
+        cell.BackgroundColor       = ConsolePalette.Transparent;
+        cell.ForegroundColor       = CellForeground;
+        cell.KeepColourOnSelection = true;
+        listView.Draw();
+
+        string row = RowSegment(terminal.Output, screenRow: 0);
+
+        Assert.Contains(Fg(CellForeground), row);
+        Assert.Contains(Bg(ConsolePalette.Gray), row);
+    }
+
     [Fact]
     public void Selected_Row_Keeps_A_Sub_Item_That_Set_Its_Own_Background()
     {

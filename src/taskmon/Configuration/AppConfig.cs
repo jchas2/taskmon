@@ -49,8 +49,9 @@ public sealed class AppConfig
         Statistics.Thrd    | 
         Statistics.Gpu     | 
         Statistics.Mem     |
-        Statistics.Path    | 
-        Statistics.Disk;
+        Statistics.Path    |
+        Statistics.Disk    |
+        Statistics.Power;
 
     public AppConfig(IFileSystem fileSystem)
     {

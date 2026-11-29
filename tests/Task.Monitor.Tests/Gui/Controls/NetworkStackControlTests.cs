@@ -41,6 +41,11 @@ public sealed class NetworkStackControlTests
         Assert.Equal(runContext.AppConfig.Theme.StatusOk, row.SubItems[2].ForegroundColor);
         Assert.Equal(runContext.AppConfig.Theme.StatusOk, row.SubItems[4].ForegroundColor);
 
+        Assert.All([row.SubItems[2], row.SubItems[4]], metre => {
+            Assert.Equal(runContext.AppConfig.Theme.MetreBackground, metre.BackgroundColor);
+            Assert.True(metre.KeepColourOnSelection);
+        });
+
         ctrl.Unload();
     }
 

@@ -153,8 +153,8 @@ public sealed class GpuStackControl : Control
                 background,
                 foreground);
 
-            row.SubItems[GpuMetreColumn].ForegroundColor    = gpuRatio.ToTextMetreColour(theme);
-            row.SubItems[MemoryMetreColumn].ForegroundColor = memoryRatio.ToTextMetreColour(theme);
+            row.SubItems[GpuMetreColumn].StyleAsTextMetre(gpuRatio.ToTextMetreColour(theme), theme);
+            row.SubItems[MemoryMetreColumn].StyleAsTextMetre(memoryRatio.ToTextMetreColour(theme), theme);
 
             gpuView.Items.Add(row);
         }

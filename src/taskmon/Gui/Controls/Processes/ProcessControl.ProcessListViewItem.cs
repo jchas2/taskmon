@@ -198,7 +198,8 @@ public partial class ProcessControl
                 SubItems[(int)Columns.CommandLine].ForegroundColor = AppConfig.Theme.ColumnCommandHighCpu;
             }
 
-            SubItems[(int)Columns.Power].BackgroundColor = AppConfig.Theme.ListViewBackground;
+            SubItems[(int)Columns.Power].BackgroundColor       = AppConfig.Theme.ListViewBackground;
+            SubItems[(int)Columns.Power].KeepColourOnSelection = true;
 
             if (processEntry.PowerBucket == ProcessPowerBucket.VeryLow ||
                 processEntry.PowerBucket == ProcessPowerBucket.Low) {

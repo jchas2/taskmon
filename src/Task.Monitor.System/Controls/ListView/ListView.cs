@@ -367,12 +367,12 @@ public class ListView : Control
 
             string columnStr = FormatColumnCell(subItem.Text, columnWidth, rightAligned);
 
-            bool cellHasCustomBackground = !SameColour(subItem.BackgroundColor, BackgroundColour);
+            bool keepsOwnColours = subItem.KeepColourOnSelection || !SameColour(subItem.BackgroundColor, BackgroundColour);
 
             Color foregroundColour;
             Color backgroundColour;
 
-            if (selected && !cellHasCustomBackground) {
+            if (selected && !keepsOwnColours) {
                 foregroundColour = selectionForeground;
                 backgroundColour = selectionBackground;
             }

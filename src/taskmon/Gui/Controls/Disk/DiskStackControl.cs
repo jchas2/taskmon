@@ -170,9 +170,9 @@ public sealed class DiskStackControl : Control
                 background,
                 foreground);
 
-            row.SubItems[ActiveMetreColumn].ForegroundColor = activeRatio.ToTextMetreColour(theme);
-            row.SubItems[ReadMetreColumn].ForegroundColor   = theme.StatusOk;
-            row.SubItems[WriteMetreColumn].ForegroundColor  = theme.StatusOk;
+            row.SubItems[ActiveMetreColumn].StyleAsTextMetre(activeRatio.ToTextMetreColour(theme), theme);
+            row.SubItems[ReadMetreColumn].StyleAsTextMetre(theme.StatusOk, theme);
+            row.SubItems[WriteMetreColumn].StyleAsTextMetre(theme.StatusOk, theme);
 
             diskView.Items.Add(row);
         }

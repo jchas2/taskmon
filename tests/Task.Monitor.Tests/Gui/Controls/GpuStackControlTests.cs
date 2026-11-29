@@ -1,3 +1,6 @@
+using System.Text.RegularExpressions;
+using Task.Monitor.Cli.Utils;
+using Task.Monitor.Configuration;
 using Task.Monitor.Gui.Controls.Gpu;
 using Task.Monitor.System.Controls;
 using Task.Monitor.System.Controls.ListView;
@@ -14,6 +17,8 @@ public sealed class GpuStackControlTests
 {
     private const long NvidiaLuid = 111;
     private const long IntelLuid  = 222;
+
+    private static readonly Regex MoveToEscape = new(@"\x1b\[\d+;\d+H", RegexOptions.Compiled);
 
     private readonly RunContextHelper runContextHelper;
     private readonly RunContext       runContext;
@@ -47,6 +52,11 @@ public sealed class GpuStackControlTests
 
         Assert.Equal(runContext.AppConfig.Theme.StatusError,   row.SubItems[4].ForegroundColor);
         Assert.Equal(runContext.AppConfig.Theme.StatusWarning, row.SubItems[6].ForegroundColor);
+
+        Assert.All([row.SubItems[4], row.SubItems[6]], metre => {
+            Assert.Equal(runContext.AppConfig.Theme.MetreBackground, metre.BackgroundColor);
+            Assert.True(metre.KeepColourOnSelection);
+        });
 
         ctrl.Unload();
     }
@@ -261,6 +271,39 @@ public sealed class GpuStackControlTests
             .Cast<ListViewItem>()
             .Select(row => row.SubItems.Cast<ListViewSubItem>().Select(cell => cell.Text).ToArray())
             .ToArray();
+
+    // In a transparent theme a metre's background is the list's own, so the selection used to
+    // replace its load colour with the highlight colours.
+    [Fact]
+    public void Selected_Row_Keeps_The_Metre_Load_Colours_In_A_Transparent_Theme()
+    {
+        runContext.AppConfig.Theme = runContext.AppConfig.Themes.Single(theme => theme.Name == Task.Monitor.Configuration.Constants.Sections.ThemeTaskmonDefault);
+        Theme theme = runContext.AppConfig.Theme;
+
+        Assert.True(theme.ListViewBackground.IsTransparent());
+
+        GpuStackControl ctrl = CreateControl();
+        ctrl.Focused = true;
+
+        ctrl.Sample(new SystemSnapshot {
+            Gpu = new GpuInfo {
+                Specs   = new GpuSpecs   { Devices = [Device(0, NvidiaLuid, "NVIDIA GeForce RTX 4070 SUPER")] },
+                Metrics = new GpuMetrics { Devices = [Metrics(0, NvidiaLuid, gpu: 0.9, memory: 0.6)] }
+            }
+        });
+
+        string output = CapturedOutput();
+        int    name   = output.LastIndexOf("NVIDIA GeForce RTX 4070 SUPER", StringComparison.Ordinal);
+        int    start  = MoveToEscape.Matches(output[..name]).Last().Index;
+        Match  next   = MoveToEscape.Match(output, name);
+        string row    = output[start..(next.Success ? next.Index : output.Length)];
+
+        Assert.Contains(ConsolePalette.BackgroundSgr(theme.BackgroundHighlight), row);
+        Assert.Contains(ConsolePalette.ForegroundSgr(theme.StatusError), row);
+        Assert.Contains(ConsolePalette.ForegroundSgr(theme.StatusWarning), row);
+
+        ctrl.Unload();
+    }
 
     // On Windows a GPU whose memory statistics can't be read has no metrics, so its row has no
     // metres and no percentages.

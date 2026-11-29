@@ -156,8 +156,8 @@ public sealed class NetworkStackControl : Control
                 background,
                 foreground);
 
-            row.SubItems[SendMetreColumn].ForegroundColor    = theme.StatusOk;
-            row.SubItems[ReceiveMetreColumn].ForegroundColor = theme.StatusOk;
+            row.SubItems[SendMetreColumn].StyleAsTextMetre(theme.StatusOk, theme);
+            row.SubItems[ReceiveMetreColumn].StyleAsTextMetre(theme.StatusOk, theme);
 
             networkView.Items.Add(row);
         }
