@@ -31,6 +31,10 @@ public partial class SystemTerminal
 
     private void EnableAnsiTerminalCodesInternal()
     {
+        if (Console.IsOutputRedirected) {
+            return;
+        }
+
         // Not all terminals on Windows platforms (conhost.exe as an example) support VT/ANSI escape codes.
         // We attempt to enable here to support older terminals.
         nint consoleHandle = ProcessEnv.GetStdHandle(ProcessEnv.STD_OUTPUT_HANDLE);

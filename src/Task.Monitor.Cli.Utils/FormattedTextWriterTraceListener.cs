@@ -82,12 +82,20 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
                     File.Delete(segments[i]);
                 }
                 catch (Exception ex) {
-                    Debug.Fail($"Failed PruneOldLogs: {ex}");
+                    ExceptionHelper.LogException(ex, $"Failed to delete {segments[i]}");
+
+                    if (ex is not IOException) {
+                        Debug.Fail($"Failed PruneOldLogs: {ex}");
+                    }
                 }
             }
         }
         catch (Exception ex) {
-            Debug.Fail($"Failed PruneOldLogs: {ex}");
+            ExceptionHelper.LogException(ex);
+            
+            if (ex is not IOException) {
+                Debug.Fail($"Failed PruneOldLogs: {ex}");
+            }
         }
     }
 

@@ -392,6 +392,26 @@ public sealed class MainScreen2Tests : IDisposable
     }
 
     [Fact]
+    public void F4_Onto_A_Layout_With_Nothing_To_Focus_Returns_Focus_To_The_Menu()
+    {
+        LayoutTree<SummaryPane> cpu = new(new SummaryPane(PaneControlType.Cpu));
+        (_, SummaryControlLayout nothingToFocus) = UseAdjacentLayouts(cpu, NothingToFocus());
+
+        (MainScreen2 mainScreen, _) = ShowMainScreen();
+        SummaryControl2 summaryControl = mainScreen.GetControl<SummaryControl2>();
+        bool            handled        = false;
+
+        mainScreen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled);
+        Assert.True(summaryControl.PaneControls[0].Focused);
+
+        mainScreen.KeyPressed(Key(ConsoleKey.F4), ref handled);
+
+        Assert.Same(nothingToFocus, runContext.AppConfig.DefaultLayout);
+        Assert.True(mainScreen.MenuView.Focused);
+        Assert.False(summaryControl.Focused);
+    }
+
+    [Fact]
     public void F4_On_Another_View_Opens_Summary()
     {
         (MainScreen2 mainScreen, _) = ShowMainScreen();
@@ -464,26 +484,6 @@ public sealed class MainScreen2Tests : IDisposable
     }
 
     [Fact]
-    public void F4_Onto_A_Layout_With_Nothing_To_Focus_Returns_Focus_To_The_Menu()
-    {
-        LayoutTree<SummaryPane> cpu = new(new SummaryPane(PaneControlType.Cpu));
-        (_, SummaryControlLayout nothingToFocus) = UseAdjacentLayouts(cpu, NothingToFocus());
-
-        (MainScreen2 mainScreen, _) = ShowMainScreen();
-        SummaryControl2 summaryControl = mainScreen.GetControl<SummaryControl2>();
-        bool            handled        = false;
-
-        mainScreen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled);
-        Assert.True(summaryControl.PaneControls[0].Focused);
-
-        mainScreen.KeyPressed(Key(ConsoleKey.F4), ref handled);
-
-        Assert.Same(nothingToFocus, runContext.AppConfig.DefaultLayout);
-        Assert.True(mainScreen.MenuView.Focused);
-        Assert.False(summaryControl.Focused);
-    }
-
-    [Fact]
     public void Health_Is_Listed_Directly_Under_Summary()
     {
         (MainScreen2 mainScreen, _) = ShowMainScreen();
@@ -517,41 +517,6 @@ public sealed class MainScreen2Tests : IDisposable
     private static ConsoleKeyInfo Key(ConsoleKey key) => new('\0', key, false, false, false);
 
     private List<SummaryControlLayout> LayoutsInSetupOrder() => runContext.AppConfig.Layouts.OrderBy(l => l.Name).ToList();
-
-    // Two layouts next to each other in Setup order, the first in use.
-    private (SummaryControlLayout First, SummaryControlLayout Second) UseAdjacentLayouts(
-        LayoutTree<SummaryPane> first,
-        LayoutTree<SummaryPane> second)
-    {
-        SummaryControlLayout firstLayout  = SummaryControlLayout.FromTree("Zz Focus Test 1", first);
-        SummaryControlLayout secondLayout = SummaryControlLayout.FromTree("Zz Focus Test 2", second);
-
-        TestLayouts.Register(runContext.AppConfig, secondLayout);
-        TestLayouts.Use(runContext.AppConfig, firstLayout);
-
-        List<SummaryControlLayout> layouts = LayoutsInSetupOrder();
-        Assert.Same(secondLayout, layouts[layouts.IndexOf(firstLayout) + 1]);
-
-        return (firstLayout, secondLayout);
-    }
-
-    // CPU and memory side by side (panes 1 and 2), then a lone GPU chart (pane 0).
-    private (SummaryControlLayout TwoPanes, SummaryControlLayout OnePane) UseLayoutsWithDifferentPanes()
-    {
-        LayoutTree<SummaryPane> twoPanes = new(new SummaryPane(PaneControlType.Cpu));
-        twoPanes.Split(twoPanes.RootId, Orientation.Row, new SummaryPane(PaneControlType.Memory));
-
-        return UseAdjacentLayouts(twoPanes, new LayoutTree<SummaryPane>(new SummaryPane(PaneControlType.Gpu)));
-    }
-
-    // An empty pane beside a Health pane showing only its resources: neither takes focus.
-    private static LayoutTree<SummaryPane> NothingToFocus()
-    {
-        LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-        tree.Split(tree.RootId, Orientation.Row, new SummaryPane(PaneControlType.Health));
-
-        return tree;
-    }
 
     [Fact]
     public void Left_And_Right_Move_Between_The_Health_Panes_Then_Back_To_The_Menu()
@@ -590,6 +555,15 @@ public sealed class MainScreen2Tests : IDisposable
         mainScreen.KeyPressed(Key(ConsoleKey.UpArrow), ref handled);
 
         Assert.Contains(SummaryChartScale, CapturedOutput());
+    }
+
+    // An empty pane beside a Health pane showing only its resources: neither takes focus.
+    private static LayoutTree<SummaryPane> NothingToFocus()
+    {
+        LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
+        tree.Split(tree.RootId, Orientation.Row, new SummaryPane(PaneControlType.Health));
+
+        return tree;
     }
 
     // Regression test: the selected detail took focus, and the screen redraws a control as it loses
@@ -656,6 +630,43 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.True(ShowsFocusBorder(menuControl));
     }
 
+    // Regression test: the screen kept hold of the control focused before Setup opened, and moving
+    // focus to the menu on return redrew it - unloaded, so the CPU detail indexed its emptied lists.
+    [Fact]
+    public void Returning_From_Setup_With_Performance_Focused_Leaves_Focus_On_The_Menu()
+    {
+        (MainScreen2 mainScreen, SetupScreen setupScreen) = ShowMainScreen();
+        PerformanceControl performance = mainScreen.GetControl<PerformanceControl>();
+        bool               handled     = false;
+
+        // Room for the CPU detail to draw; the screen takes the small mock terminal's size when shown.
+        mainScreen.Width  = 160;
+        mainScreen.Height = 50;
+        mainScreen.Resize();
+
+        mainScreen.SetActiveControl(mainScreen.SelectMenuItem(performance));
+        mainScreen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled);
+
+        RaiseSnapshotUpdated(new SystemSnapshot {
+            Cpu = new CpuInfo {
+                CoreMetrics = Enumerable.Range(0, Environment.ProcessorCount)
+                    .Select(index => new CpuInfo.CpuCoreMetric(index.ToString(), 0.5))
+                    .ToImmutableArray()
+            }
+        });
+
+        Assert.True(performance.Focused);
+
+        mainScreen.KeyPressed(Key(ConsoleKey.F2), ref handled);
+        setupScreen.Close();
+
+        Exception? exception = Record.Exception(mainScreen.Show);
+
+        Assert.Null(exception);
+        Assert.True(mainScreen.MenuView.Focused);
+        Assert.False(performance.Focused);
+    }
+
     [Fact]
     public void Right_Leaves_Focus_On_The_Menu_When_No_Summary_Pane_Takes_Focus()
     {
@@ -706,43 +717,6 @@ public sealed class MainScreen2Tests : IDisposable
         mainScreen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled);
 
         Assert.True(summaryControl.PaneControls[0].Focused);
-    }
-
-    // Regression test: the screen kept hold of the control focused before Setup opened, and moving
-    // focus to the menu on return redrew it - unloaded, so the CPU detail indexed its emptied lists.
-    [Fact]
-    public void Returning_From_Setup_With_Performance_Focused_Leaves_Focus_On_The_Menu()
-    {
-        (MainScreen2 mainScreen, SetupScreen setupScreen) = ShowMainScreen();
-        PerformanceControl performance = mainScreen.GetControl<PerformanceControl>();
-        bool               handled     = false;
-
-        // Room for the CPU detail to draw; the screen takes the small mock terminal's size when shown.
-        mainScreen.Width  = 160;
-        mainScreen.Height = 50;
-        mainScreen.Resize();
-
-        mainScreen.SetActiveControl(mainScreen.SelectMenuItem(performance));
-        mainScreen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled);
-
-        RaiseSnapshotUpdated(new SystemSnapshot {
-            Cpu = new CpuInfo {
-                CoreMetrics = Enumerable.Range(0, Environment.ProcessorCount)
-                    .Select(index => new CpuInfo.CpuCoreMetric(index.ToString(), 0.5))
-                    .ToImmutableArray()
-            }
-        });
-
-        Assert.True(performance.Focused);
-
-        mainScreen.KeyPressed(Key(ConsoleKey.F2), ref handled);
-        setupScreen.Close();
-
-        Exception? exception = Record.Exception(mainScreen.Show);
-
-        Assert.Null(exception);
-        Assert.True(mainScreen.MenuView.Focused);
-        Assert.False(performance.Focused);
     }
 
     // Regression test: Setup re-applies its theme to every list on each draw, which used to
@@ -892,5 +866,31 @@ public sealed class MainScreen2Tests : IDisposable
 
         Assert.True(handled);
         Assert.Equal(1, footer.TipIndex);
+    }
+
+    // Two layouts next to each other in Setup order, the first in use.
+    private (SummaryControlLayout First, SummaryControlLayout Second) UseAdjacentLayouts(
+        LayoutTree<SummaryPane> first,
+        LayoutTree<SummaryPane> second)
+    {
+        SummaryControlLayout firstLayout  = SummaryControlLayout.FromTree("Zz Focus Test 1", first);
+        SummaryControlLayout secondLayout = SummaryControlLayout.FromTree("Zz Focus Test 2", second);
+
+        TestLayouts.Register(runContext.AppConfig, secondLayout);
+        TestLayouts.Use(runContext.AppConfig, firstLayout);
+
+        List<SummaryControlLayout> layouts = LayoutsInSetupOrder();
+        Assert.Same(secondLayout, layouts[layouts.IndexOf(firstLayout) + 1]);
+
+        return (firstLayout, secondLayout);
+    }
+
+    // CPU and memory side by side (panes 1 and 2), then a lone GPU chart (pane 0).
+    private (SummaryControlLayout TwoPanes, SummaryControlLayout OnePane) UseLayoutsWithDifferentPanes()
+    {
+        LayoutTree<SummaryPane> twoPanes = new(new SummaryPane(PaneControlType.Cpu));
+        twoPanes.Split(twoPanes.RootId, Orientation.Row, new SummaryPane(PaneControlType.Memory));
+
+        return UseAdjacentLayouts(twoPanes, new LayoutTree<SummaryPane>(new SummaryPane(PaneControlType.Gpu)));
     }
 }

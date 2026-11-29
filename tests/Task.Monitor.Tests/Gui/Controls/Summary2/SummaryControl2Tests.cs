@@ -456,6 +456,24 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
+    private SummaryControl2 FocusedSummary(LayoutTree<SummaryPane> tree)
+    {
+        ForwardingTerminal terminal = new(runContext.Terminal);
+        Screen screen = new(terminal) { Width = 120, Height = 40 };
+
+        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, tree) {
+            Width  = 120,
+            Height = 40
+        };
+
+        screen.Controls.Add(ctrl);
+        ctrl.Load();
+        ctrl.Resize();
+        ctrl.SetFocus();
+
+        return ctrl;
+    }
+
     // Regression coverage for the same OnGotFocus redirect bug this session hit repeatedly:
     // SummaryControl2 itself never holds Focused = true (it always redirects to whichever pane
     // was last focused), so callers must ask HasFocus, not Focused.
@@ -485,14 +503,6 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    private static Control? GetFocusedPane(SummaryControl2 ctrl)
-    {
-        MethodInfo? method = typeof(SummaryControl2).GetMethod(
-            "FindFocusedPane", BindingFlags.NonPublic | BindingFlags.Instance);
-
-        return (Control?)method!.Invoke(ctrl, null);
-    }
-
     // Regression test: a Health pane showing only its resources took focus without drawing it.
     // Its hidden lists must not take focus either.
     [Fact]
@@ -516,6 +526,14 @@ public sealed class SummaryControl2Tests
         Assert.False(health.CausesView.Focused);
 
         ctrl.Unload();
+    }
+
+    private static Control? GetFocusedPane(SummaryControl2 ctrl)
+    {
+        MethodInfo? method = typeof(SummaryControl2).GetMethod(
+            "FindFocusedPane", BindingFlags.NonPublic | BindingFlags.Instance);
+
+        return (Control?)method!.Invoke(ctrl, null);
     }
 
     // Regression test: Left and Right stopped on an empty pane, which has nothing in it to focus.
@@ -560,58 +578,6 @@ public sealed class SummaryControl2Tests
 
         Assert.True(handled);
         Assert.Same(ctrl.PaneControls[memoryId], GetFocusedPane(ctrl));
-
-        ctrl.Unload();
-    }
-
-    private SummaryControl2 FocusedSummary(LayoutTree<SummaryPane> tree)
-    {
-        ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 120, Height = 40 };
-
-        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, tree) {
-            Width  = 120,
-            Height = 40
-        };
-
-        screen.Controls.Add(ctrl);
-        ctrl.Load();
-        ctrl.Resize();
-        ctrl.SetFocus();
-
-        return ctrl;
-    }
-
-    // Regression test: the pane last moved to was remembered by id across a new tree, so focusing
-    // the control looked up a pane the new tree didn't have.
-    [Fact]
-    public void Showing_A_Tree_Without_The_Focused_Pane_Focuses_Its_First_Pane()
-    {
-        LayoutTree<SummaryPane> twoPanes = new(new SummaryPane(PaneControlType.Cpu));
-        twoPanes.Split(twoPanes.RootId, Orientation.Row, new SummaryPane(PaneControlType.Memory));
-
-        ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 120, Height = 40 };
-
-        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, twoPanes) {
-            Width  = 120,
-            Height = 40
-        };
-
-        screen.Controls.Add(ctrl);
-        ctrl.Load();
-        ctrl.Resize();
-        ctrl.SetFocus();
-
-        bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.RightArrow, false, false, false), ref handled);
-        Assert.True(handled);
-
-        ctrl.Show(new LayoutTree<SummaryPane>(new SummaryPane(PaneControlType.Gpu)));
-        ctrl.Resize();
-        ctrl.SetFocus();
-
-        Assert.Same(ctrl.PaneControls[0], GetFocusedPane(ctrl));
 
         ctrl.Unload();
     }
@@ -978,6 +944,40 @@ public sealed class SummaryControl2Tests
 
         Assert.True(Press(ConsoleKey.LeftArrow));
         Assert.IsType<Chart>(GetFocusedPane(ctrl));
+
+        ctrl.Unload();
+    }
+
+    // Regression test: the pane last moved to was remembered by id across a new tree, so focusing
+    // the control looked up a pane the new tree didn't have.
+    [Fact]
+    public void Showing_A_Tree_Without_The_Focused_Pane_Focuses_Its_First_Pane()
+    {
+        LayoutTree<SummaryPane> twoPanes = new(new SummaryPane(PaneControlType.Cpu));
+        twoPanes.Split(twoPanes.RootId, Orientation.Row, new SummaryPane(PaneControlType.Memory));
+
+        ForwardingTerminal terminal = new(runContext.Terminal);
+        Screen screen = new(terminal) { Width = 120, Height = 40 };
+
+        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, twoPanes) {
+            Width  = 120,
+            Height = 40
+        };
+
+        screen.Controls.Add(ctrl);
+        ctrl.Load();
+        ctrl.Resize();
+        ctrl.SetFocus();
+
+        bool handled = false;
+        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.RightArrow, false, false, false), ref handled);
+        Assert.True(handled);
+
+        ctrl.Show(new LayoutTree<SummaryPane>(new SummaryPane(PaneControlType.Gpu)));
+        ctrl.Resize();
+        ctrl.SetFocus();
+
+        Assert.Same(ctrl.PaneControls[0], GetFocusedPane(ctrl));
 
         ctrl.Unload();
     }

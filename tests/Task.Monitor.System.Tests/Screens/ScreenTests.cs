@@ -27,6 +27,10 @@ public sealed class ScreenTests
     }
 
     [Fact]
+    public void Screen_Canary_Test() =>
+        Assert.Equal(15, CanaryTestHelper.GetPropertyCount<TestScreen1>());
+
+    [Fact]
     public void Close_Drops_Focus_So_The_Next_Show_Does_Not_Redraw_The_Control_That_Had_It()
     {
         Mock<ISystemTerminal> terminalMock = TerminalMock.Setup();
@@ -48,10 +52,6 @@ public sealed class ScreenTests
         Assert.Equal(drawsBeforeShow, second.DrawCount);
         Assert.True(first.Focused);
     }
-
-    [Fact]
-    public void Screen_Canary_Test() =>
-        Assert.Equal(15, CanaryTestHelper.GetPropertyCount<TestScreen1>());
 
     [Fact]
     public void Should_Construct_Default()

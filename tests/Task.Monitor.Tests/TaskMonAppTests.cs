@@ -145,7 +145,7 @@ public class TaskMonAppTests
         Assert.False(result);
         Assert.DoesNotContain(actions, action => action is RunAppAction);
         Assert.Equal(
-            $"{Constants.AppName}: the interactive view needs a terminal; run it without redirecting input or output",
+            $"{Constants.AppName}: interactive view needs a terminal; run it without redirecting stdin/stdout",
             stringErrorWriter.ToString().Trim());
     }
 

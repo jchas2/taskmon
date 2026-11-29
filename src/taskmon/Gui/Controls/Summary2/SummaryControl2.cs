@@ -304,9 +304,6 @@ public sealed class SummaryControl2 : Control
         return null;
     }
 
-    private IEnumerable<int> FocusablePaneIds() =>
-        tree.Panes().Select(pane => pane.Id).Where(paneId => TakesFocus(panes[paneId].Control));
-
     private Control? FindFocusedPane() =>
         panes.Values.Select(pane => pane.Control).FirstOrDefault(control => control.HasFocus);
 
@@ -350,7 +347,12 @@ public sealed class SummaryControl2 : Control
             : Math.Max(first, second);
     }
 
+    private IEnumerable<int> FocusablePaneIds() =>
+        tree.Panes().Select(pane => pane.Id).Where(paneId => TakesFocus(panes[paneId].Control));
+
     private static string FormatPercentage(double ratio) => MetreControl.FormatLegendPercentage(ratio);
+
+    internal bool HasFocusablePane => FocusablePaneIds().Any();
 
     private (Control, Action<SystemSnapshot>) MetrePane(
         string                                                title,
@@ -641,8 +643,6 @@ public sealed class SummaryControl2 : Control
         };
     }
 
-    internal bool HasFocusablePane => FocusablePaneIds().Any();
-
     internal IReadOnlyDictionary<int, Rectangle> PaneBounds => paneBounds;
 
     internal IReadOnlyDictionary<int, Control> PaneControls =>
@@ -654,9 +654,6 @@ public sealed class SummaryControl2 : Control
             Strings.SummaryTopProcesses, 
             sortColumn.ToString().ToUpperInvariant(), 
             processCount);
-
-    private static bool TakesFocus(Control pane) =>
-        pane.Visible && pane is not (EmptyPaneControl or HealthControl { ShowCausesAndEvents: false });
 
     // These controls don't scroll or stretch, so they keep their content's height
     // and the rest of a column split goes to the other pane.
@@ -718,6 +715,9 @@ public sealed class SummaryControl2 : Control
             }
         }
     }
+
+    private static bool TakesFocus(Control pane) =>
+        pane.Visible && pane is not (EmptyPaneControl or HealthControl { ShowCausesAndEvents: false });
 
     private void ThemePane(Control control)
     {
