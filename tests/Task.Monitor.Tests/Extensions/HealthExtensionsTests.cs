@@ -206,15 +206,12 @@ public sealed class HealthExtensionsTests
         Assert.Equal("Filling 2.0 MB/min", volume.ToSaturationText());
     }
 
-    // Regression test: pages read from disk were shown as "hard faults/s", overstating the faults
-    // as each one usually reads several pages.
     [Fact]
     public void ToSaturationText_Names_Pages_Read_In_As_Pages()
     {
         Assert.Equal("Commit 31%, 600 pages in/s", new MemoryHealthMeasures(80.0, 31.0, 600.0, null).ToSaturationText());
     }
 
-    // Regression test: "CPU limit 100%" read as fully limited, when 100 means nothing is held back.
     [Theory]
     [InlineData(100.0, "CPU not limited")]
     [InlineData(99.7, "CPU not limited")]
@@ -269,8 +266,6 @@ public sealed class HealthExtensionsTests
         Assert.Equal(expected, measures.ToUtilisationText());
     }
 
-    // Regression test: the rate was written in MB/s to one decimal place, so traffic under about
-    // 51 KB/s read "0.0" and the network looked idle while the Summary charts showed it moving.
     [Fact]
     public void ToUtilisationText_Drops_A_Low_Network_Rate_To_KB_Per_Second()
     {

@@ -81,8 +81,6 @@ public sealed class ThermalListControlTests
         return ctrl;
     }
 
-    // Ten drives in a pane that shows two rows: the second Down moves the selection past the
-    // bottom, so the list scrolls a row.
     [Fact]
     public void Down_Moves_The_Selection_And_The_Next_Readings_Keep_It()
     {
@@ -146,7 +144,6 @@ public sealed class ThermalListControlTests
     public void Highlights_The_Table_Border_While_Focused()
     {
         ThermalListControl ctrl = CreateControl();
-
         ctrl.Focused = true;
         ctrl.Draw();
 
@@ -257,7 +254,6 @@ public sealed class ThermalListControlTests
             Source      = source
         };
 
-    // A desktop with one GPU and one NVMe drive, as the specs services report them.
     private static SystemSnapshot SnapshotWith(params ThermalSensor[] sensors) =>
         new() {
             Cpu     = new CpuInfo     { Specs   = new CpuSpecs  { CpuName = "AMD Ryzen 7 7800X3D" } },

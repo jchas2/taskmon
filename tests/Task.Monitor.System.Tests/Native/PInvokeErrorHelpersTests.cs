@@ -45,7 +45,6 @@ public sealed class PInvokeErrorHelpersTests
         Assert.Equal($"HRESULT ERROR 0xA0001234: {message}", Assert.Single(capture.LinesContaining(message)));
     }
 
-    // PDH reports its status through the PInvoke helpers. It used to come out in decimal.
     [Fact]
     public void TraceOnPInvokeError_Shows_A_Large_Code_In_Hex()
     {

@@ -187,8 +187,6 @@ public sealed class ProcessControlEndTaskTests : IDisposable
         ctrl.Unload();
     }
 
-    // Regression test: the selection was kept by row, so a re-sort just before the key press could
-    // end a process the user never chose.
     [Fact]
     public void K_Ends_The_Selected_Process_After_The_List_Re_Sorts()
     {
@@ -224,7 +222,6 @@ public sealed class ProcessControlEndTaskTests : IDisposable
         runContext.AppConfig.ConfirmTaskDelete = false;
         ProcessControl ctrl = CreateControl();
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(1111, 2222));
-
         Press(ctrl, EndTaskKey);
 
         Assert.Equal([1111], processOperations.EndedPids);
@@ -238,7 +235,6 @@ public sealed class ProcessControlEndTaskTests : IDisposable
     public void K_With_An_Empty_List_Does_Nothing()
     {
         ProcessControl ctrl = CreateControl();
-
         Press(ctrl, EndTaskKey);
 
         Assert.False(ctrl.IsEndTaskDialogVisible);

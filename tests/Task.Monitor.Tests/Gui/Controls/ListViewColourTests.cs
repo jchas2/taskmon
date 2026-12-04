@@ -24,11 +24,6 @@ using Task.Monitor.Tests.Process;
 
 namespace Task.Monitor.Tests.Gui.Controls;
 
-// Every ListView - and every row it holds - must be painted with the theme's listview.background
-// and listview.foreground rather than control.background / control.foreground, and its border
-// with listview.borderforeground / listview.borderbackground. Lists never borrow the chart
-// colours, even beside charts. Each test sets every one of these, and the chart border pair, to a
-// distinct colour, so anything using a control colour or a chart colour fails.
 public sealed class ListViewColourTests
 {
     private static readonly Color ListViewBackground = ConsolePalette.DarkCyan;
@@ -54,8 +49,6 @@ public sealed class ListViewColourTests
         Assert.NotEqual(runContext.AppConfig.Theme.Foreground, runContext.AppConfig.Theme.ListViewForeground);
     }
 
-    // Pop-up dialogs (DriveInputBox, PickerBox) own a private list drawn in the dialog.list.*
-    // colours, not a themed pane, so their lists are left out.
     private static void AssertListViewsUseListViewColours(Control host)
     {
         List<ListView> listViews = ThemedListViews(host);
@@ -69,8 +62,6 @@ public sealed class ListViewColourTests
         });
     }
 
-    // Foregrounds legitimately vary per cell (key colours, disabled / high-CPU highlights), but no
-    // cell should fall back to the control background.
     private static List<ListViewItem> AssertRowsUseListViewBackground(Control host)
     {
         List<ListViewItem> rows = ThemedListViews(host)
@@ -84,16 +75,12 @@ public sealed class ListViewColourTests
         return rows;
     }
 
-    // Two sets of Low / Mid / High swatches leave the list background. The CHART COLOURS key shows
-    // the range colours as the charts draw them, on the chart background. The Metric row's swatches
-    // show how metric cells look in the process list, on the range colours. Every other cell uses
-    // the list background.
     [Fact]
     public void HelpScreen_Rows_Use_The_ListView_Background()
     {
         runContext.AppConfig.Theme.ChartBackground = ConsolePalette.Gray;
 
-        HelpScreen screen = Loaded(new HelpScreen(runContext));
+        HelpScreen screen = LoadControl(new HelpScreen(runContext));
 
         List<ListViewSubItem> swatches = ThemedListViews(screen)
             .SelectMany(listView => listView.Items.Cast<ListViewItem>())
@@ -155,7 +142,7 @@ public sealed class ListViewColourTests
             _ => throw new ArgumentOutOfRangeException(nameof(hostName))
         };
 
-        Loaded(host);
+        LoadControl(host);
 
         // SetupScreen re-applies its (preview) theme on every draw rather than in OnLoad.
         if (host is SetupScreen) {
@@ -167,7 +154,7 @@ public sealed class ListViewColourTests
         host.Unload();
     }
 
-    private static T Loaded<T>(T control) where T : Control
+    private static T LoadControl<T>(T control) where T : Control
     {
         control.Width = 160;
         control.Height = 48;
@@ -176,7 +163,7 @@ public sealed class ListViewColourTests
         return control;
     }
 
-    private ProcessInfoControl LoadedProcessInfoControl()
+    private ProcessInfoControl LoadProcessInfoControl()
     {
         ProcessSample? sample = new ProcessService().Operations.GetProcessSample(Environment.ProcessId);
         Assert.NotNull(sample);
@@ -193,7 +180,7 @@ public sealed class ListViewColourTests
             SelectedProcessId = sample.Pid
         };
 
-        return Loaded(control);
+        return LoadControl(control);
     }
 
     public static TheoryData<string> PerformanceHosts => new() {
@@ -205,8 +192,6 @@ public sealed class ListViewColourTests
         nameof(NpuPerformanceControl)
     };
 
-    // Each performance control's specs list (two columns, no headers) holds "Key:" / value rows,
-    // drawn like the header's labels and values: keys in property.key, values in property.value.
     [Theory]
     [MemberData(nameof(PerformanceHosts))]
     public void Performance_Specs_Rows_Use_The_Property_Colours(string hostName)
@@ -227,7 +212,7 @@ public sealed class ListViewColourTests
             _ => throw new ArgumentOutOfRangeException(nameof(hostName))
         };
 
-        Loaded(host);
+        LoadControl(host);
 
         ListView specs = Assert.Single(
             ThemedListViews(host),
@@ -242,7 +227,6 @@ public sealed class ListViewColourTests
         host.Unload();
     }
 
-    // DETAIL lists "Key:" / value rows, drawn like the performance specs lists.
     [Fact]
     public void ProcessInfoControl_Detail_Rows_Use_The_Property_Colours()
     {
@@ -252,7 +236,7 @@ public sealed class ListViewColourTests
         runContext.AppConfig.Theme.PropertyKey   = propertyKey;
         runContext.AppConfig.Theme.PropertyValue = propertyValue;
 
-        ProcessInfoControl control = LoadedProcessInfoControl();
+        ProcessInfoControl control = LoadProcessInfoControl();
 
         ListView detail = Assert.Single(
             ThemedListViews(control),
@@ -269,7 +253,7 @@ public sealed class ListViewColourTests
     [Fact]
     public void ProcessInfoControl_ListViews_And_Rows_Use_The_ListView_Colours()
     {
-        ProcessInfoControl control = LoadedProcessInfoControl();
+        ProcessInfoControl control = LoadProcessInfoControl();
 
         AssertListViewsUseListViewColours(control);
         List<ListViewItem> rows = AssertRowsUseListViewBackground(control);
@@ -283,7 +267,7 @@ public sealed class ListViewColourTests
     [Fact]
     public void StartupControl_Rows_Use_The_ListView_Colours()
     {
-        StartupControl control = Loaded(
+        StartupControl control = LoadControl(
             new StartupControl(runContext.ServiceController, Terminal, runContext.AppConfig));
 
         control.Sample(new SystemSnapshot {
@@ -304,8 +288,6 @@ public sealed class ListViewColourTests
 
         List<ListViewItem> rows = AssertRowsUseListViewBackground(control);
 
-        // NAME cell of the main table uses the list colour; the "Name" field row of the detail pane
-        // is a property row, so its field takes property.key.
         Assert.Contains(rows, row => row.SubItems[0].Text == "OneDrive"
             && row.SubItems[0].ForegroundColor == ListViewForeground);
         Assert.Contains(rows, row => row.SubItems[0].Text == "Name"
@@ -326,11 +308,10 @@ public sealed class ListViewColourTests
         return ControlTreeHelper.FindAll<ListView>(host).Where(listView => !dialogLists.Contains(listView)).ToList();
     }
 
-    // The main screen's menu is a plain ListView; its other views are only loaded when shown.
     [Fact]
     public void The_Main_Menu_Uses_The_ListView_Colours()
     {
-        MainScreen2 screen = Loaded(new MainScreen2(runContext, new ScreenApplication(runContext.Terminal)));
+        MainScreen2 screen = LoadControl(new MainScreen2(runContext, new ScreenApplication(runContext.Terminal)));
         ListView    menu   = screen.MenuView;
 
         Assert.Equal(ListViewBackground, menu.BackgroundColour);

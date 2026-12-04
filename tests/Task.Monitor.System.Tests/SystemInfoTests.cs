@@ -8,8 +8,6 @@ public sealed class SystemInfoTests
 
     public SystemInfoTests(ITestOutputHelper testOutputHelper) => this.testOutputHelper = testOutputHelper;
 
-    // A process counts as high usage once it takes a whole core: Windows reports usage as a fraction of
-    // all cores, macOS as a percentage of one core.
     [Fact]
     public void Cpu_High_Core_Usage_Starts_At_One_Whole_Core()
     {

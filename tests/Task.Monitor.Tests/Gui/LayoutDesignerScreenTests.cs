@@ -43,9 +43,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     [Fact]
     public void An_Unselected_Chart_Pane_Uses_The_Theme_Border_Foreground()
     {
-        runContext.AppConfig.Theme.ChartBorderForeground = ConsolePalette.DarkRed;
-
-        LayoutDesignerScreen screen = CreateCpuProcessScreen();
+        runContext.AppConfig.Theme.ChartBorderForeground = ConsolePalette.DarkRed; LayoutDesignerScreen screen = CreateCpuProcessScreen();
 
         bool handled = false;
         screen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled);
@@ -92,9 +90,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // Regression test: charts are passive (they only move when something calls Add() on them),
-    // unlike Process/Drivers/Services panes which subscribe to snapshots themselves - the designer
-    // never fed its chart panes, so they previewed as permanently empty.
     [Fact]
     public void A_Published_Snapshot_Feeds_The_Chart_Panes()
     {
@@ -116,7 +111,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // The labels used to be the member names split into words, so British users see no change.
     [Fact]
     public void British_Labels_Are_The_Member_Names_Split_Into_Words()
     {
@@ -141,14 +135,10 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.NotEqual(runContext.AppConfig.Theme.Background, runContext.AppConfig.Theme.ChartBorderBackground);
 
         LayoutDesignerScreen screen = CreateCpuProcessScreen();
-
         Chart cpuPane = Panes(screen).OfType<Chart>().Single();
 
         Assert.Equal(ConsolePalette.DarkMagenta, cpuPane.BackgroundColour);
         Assert.Equal(ConsolePalette.DarkBlue, cpuPane.BorderBackgroundColour);
-
-        // Cpu is selected by default, and the selection highlight reaches the chart's border
-        // foreground through the BorderColour alias.
         Assert.Equal(Control.FocusSelectionColour, cpuPane.BorderForegroundColour);
 
         screen.Unload();
@@ -163,13 +153,10 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Null(screen.LayoutName);
     }
 
-    // The picker is built from Enum.GetValues<PaneControlType>(), so a new member shows up in it
-    // automatically - this pins that the CpuCores pane really is assignable and swaps the control in.
     [Fact]
     public void Cpu_Cores_Can_Be_Assigned_To_A_Pane()
     {
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-
         LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
@@ -188,7 +175,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     public void Cpu_Metre_Can_Be_Assigned_To_A_Pane()
     {
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-
         LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
@@ -203,8 +189,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // Cpu on the left, Process on the right - Right arrow from the default selection (Cpu, first
-    // in tree order) lands on the Process pane.
     private LayoutDesignerScreen CreateCpuProcessScreen()
     {
         LayoutTree<SummaryPane> tree = LayoutTree<SummaryPane>.FromNodes([
@@ -222,9 +206,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         return screen;
     }
 
-    // Opens the multi-pane example tree explicitly - the designer itself now starts on a single
-    // empty pane (see Defaults_To_One_Empty_Pane), and most tests here need panes to split,
-    // delete and move between.
     private LayoutDesignerScreen CreateScreen(int width = 120, int height = 40)
     {
         LayoutDesignerScreen screen = new(runContext) {
@@ -263,9 +244,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     {
         LayoutDesignerScreen screen = CreateScreen();
 
-        // A minimal two-pane tree with Process as the first pane in tree order, so it's already
-        // selected on Open() - avoids needing to reason about the example tree's spatial layout
-        // (arrow movement here is spatial, not the tree-order cycling SummaryControl2 uses).
+        // A minimal two-pane tree with Process as the first pane in tree order.
         const int processPaneId = 1;
 
         LayoutTree<SummaryPane> tree = LayoutTree<SummaryPane>.FromNodes([
@@ -298,8 +277,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // The column picker starts from the pane's own columns, or SUMMARY's defaults, never from the
-    // PROCESSES view's columns in taskmon.ini.
     [Fact]
     public void C_On_A_Process_Pane_Without_Columns_Starts_From_The_Summary_Defaults()
     {
@@ -358,7 +335,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     [Fact]
     public void Delete_On_The_Root_Pane_Does_Nothing()
     {
-        // A tree with a single pane (the root itself) - nothing to merge it into.
         LayoutTree<SummaryPane> singlePaneTree = LayoutTree<SummaryPane>.FromNodes(
             [new LayoutNode<SummaryPane> { Id = 0, Pane = new(PaneControlType.Cpu) }], rootId: 0);
 
@@ -394,8 +370,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // The pickers and dialogs turn off the process-wide Control.RedrawEnabled while they are open.
-    // A test that leaves one open would stop every test after it from drawing.
     public void Dispose() => Control.RedrawEnabled = true;
 
     [Fact]
@@ -445,12 +419,12 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         LayoutDesignerScreen screen = CreateScreen();
 
         bool handled = false;
-        screen.KeyPressed(Key(ConsoleKey.V), ref handled); // split -> new Empty pane selected
-        screen.KeyPressed(Key(ConsoleKey.Enter), ref handled); // open the control-type picker
+        screen.KeyPressed(Key(ConsoleKey.V), ref handled);     // Split -> new Empty pane selected.
+        screen.KeyPressed(Key(ConsoleKey.Enter), ref handled); // Open the control-type picker.
 
         // The picker is sorted, so Cpu is the first row; PageUp from Empty reaches it.
         screen.KeyPressed(Key(ConsoleKey.PageUp), ref handled);
-        screen.KeyPressed(Key(ConsoleKey.Enter), ref handled); // confirm
+        screen.KeyPressed(Key(ConsoleKey.Enter), ref handled); // Confirm.
 
         Assert.Equal(PaneControlType.Cpu, screen.Tree.Nodes[screen.SelectedNodeId].Pane!.ControlType);
 
@@ -496,7 +470,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
 
         screen.KeyPressed(Key(ConsoleKey.Escape), ref handled);
 
-        Assert.True(handled); // swallowed by the dialog - not left to bubble out and close the screen
+        Assert.True(handled); // Eaten by the dialog - not left to bubble out and close the screen
         Assert.Null(screen.LayoutName);
         Assert.DoesNotContain(runContext.AppConfig.Layouts, l => l.Name == "Nope");
 
@@ -606,13 +580,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // Regression test: ProcessControl and SystemInfoControl used to grab their own internal
-    // focus unconditionally in OnLoad (processView.SetFocus() / navMenu.SetFocus()) - fine for
-    // their usual standalone hosting, where a subsequent OnGotFocus-driven SetFocus() from the
-    // host masks it, but fatal here, where nothing ever calls SetFocus() on a pane at all
-    // (selectedNodeId is a designer-owned cursor, not real focus - see the class comment). That
-    // stray real focus produced a second, permanent "orange border" on top of the designer's own
-    // selection overlay, on whichever pane happened to grab it during Load.
     [Fact]
     public void No_Pane_Holds_Real_Focus_After_Load()
     {
@@ -640,7 +607,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     public void Open_Replaces_The_Tree_And_Resets_The_Layout_Name()
     {
         LayoutDesignerScreen screen = CreateScreen();
-
         LayoutTree<SummaryPane> freshTree = TestLayouts.Example();
         screen.Open(freshTree, "My Dashboard");
 
@@ -695,7 +661,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // The panes sit in the summary control the designer hosts.
     private static IEnumerable<Control> Panes(LayoutDesignerScreen screen) =>
         screen.Controls.OfType<SummaryControl2>().Single().PaneControls.Values;
 
@@ -748,7 +713,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     [Fact]
     public void Plus_On_A_Pane_Under_A_Metre_Resizes_The_Split_Above_The_Metre()
     {
-        // CpuCores over (Metre over Process): the inner split's ratio is ignored, so the outer one moves.
         LayoutTree<SummaryPane> tree = LayoutTree<SummaryPane>.FromNodes([
             new LayoutNode<SummaryPane> { Id = 0, IsSplit = true, Orientation = Orientation.Column, Ratio = 0.3f, FirstId = 1, SecondId = 2 },
             new LayoutNode<SummaryPane> { Id = 1, Pane = new(PaneControlType.CpuCores) },
@@ -811,8 +775,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // Reflection is the only way to raise this from a test: ServiceController only ever raises it
-    // itself, from inside its real worker loop.
     private void RaiseSnapshotUpdated(SystemSnapshot snapshot)
     {
         MulticastDelegate? handler = (MulticastDelegate?)typeof(ServiceController)
@@ -822,11 +784,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         handler?.DynamicInvoke(runContext.ServiceController, new SystemSnapshotEventArgs(snapshot));
     }
 
-    // Regression test for the reported "replacing the bottom Process pane with Drivers flickers
-    // and jumps around": OnLoad Load()ed every pane explicitly AND via base.OnLoad() (Control's
-    // default OnLoad loads every child), so the Process pane subscribed to snapshot updates twice.
-    // Replacing it Unload()ed once, removing only one subscription - the detached ProcessControl
-    // kept redrawing itself at its old position, underneath the new Drivers pane.
     [Fact]
     public void Replacing_A_Loaded_Process_Pane_Leaves_No_Process_Subscription_Behind()
     {
@@ -835,9 +792,9 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Equal(1, SnapshotSubscriberCount("ProcessControl"));
 
         bool handled = false;
-        screen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled); // onto Process
-        screen.KeyPressed(Key(ConsoleKey.Enter), ref handled);      // picker opens on Process
-        screen.KeyPressed(Key(ConsoleKey.UpArrow), ref handled);    // Process -> Power (sorted)
+        screen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled); // Onto Process.
+        screen.KeyPressed(Key(ConsoleKey.Enter), ref handled);      // Picker opens on Process.
+        screen.KeyPressed(Key(ConsoleKey.UpArrow), ref handled);    // Process -> Power (sorted).
         screen.KeyPressed(Key(ConsoleKey.Enter), ref handled);
 
         Assert.Equal(PaneControlType.Power, screen.Tree.Nodes[screen.SelectedNodeId].Pane!.ControlType);
@@ -879,11 +836,9 @@ public sealed class LayoutDesignerScreenTests : IDisposable
             screen.KeyPressed(Typed(ch), ref handled);
         }
 
-        // The message box turns off the process-wide Control.RedrawEnabled until it is dismissed -
-        // always put it back, so a failed assertion can't blind every test that runs after this.
         try {
             runContextHelper.terminal.Invocations.Clear();
-            screen.KeyPressed(Key(ConsoleKey.Enter), ref handled);
+            screen.KeyPressed(Key(ConsoleKey.Enter), ref handled); // Show the message box.
 
             Assert.Contains("is a built-in layout.", CapturedOutput());
             Assert.Null(screen.LayoutName);
@@ -894,6 +849,8 @@ public sealed class LayoutDesignerScreenTests : IDisposable
             Assert.True(Control.RedrawEnabled);
         }
         finally {
+            // The message box turns off the process-wide Control.RedrawEnabled until it is dismissed -
+            // restore so a failed assertion can't break every test that runs after this.
             Control.RedrawEnabled = true;
         }
 
@@ -912,7 +869,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     private static IEnumerable<Control> Subtree(Control control) =>
         new[] { control }.Concat(control.Controls.SelectMany(Subtree));
 
-    // Built-in layouts are read-only, so editing one starts the save from a copy's name.
     [Fact]
     public void S_On_A_Built_In_Layout_Prefills_A_Copys_Name_And_Enter_Saves_The_Copy()
     {
@@ -939,9 +895,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // Regression test: re-saving an already-named layout used to write straight over it with no
-    // dialog - and no visible change either (the banner already showed the name), so S looked
-    // dead. It now always prompts, pre-filled with the current name.
     [Fact]
     public void S_With_An_Existing_Name_Opens_The_Dialog_Prefilled_And_Enter_Overwrites()
     {
@@ -967,8 +920,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // Plain S rather than Ctrl+S: consoles take Ctrl+S as "pause output" (XOFF) and it never
-    // reaches the app - the reported "screen hangs until the next key, no save dialog".
     [Fact]
     public void S_With_No_Name_Prompts_And_Then_Saves_On_Enter()
     {
@@ -976,6 +927,8 @@ public sealed class LayoutDesignerScreenTests : IDisposable
 
         LayoutDesignerScreen screen = CreateScreen();
 
+        // The app uses S vs Ctrl+S as some terminals take Ctrl+S as pause output (XOFF) which can 
+        // then hang the app.
         bool handled = false;
         screen.KeyPressed(Key(ConsoleKey.S), ref handled);
         Assert.True(handled);
@@ -1017,8 +970,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // The picker widens past 40 columns to show its whole key help when the screen has room; at 40
-    // the multi-select help was cut short. German has the longest help.
     [Theory]
     [InlineData(UiCulture.British, "↑ ↓ browse   Space toggle   ↵ confirm   Esc cancel")]
     [InlineData(UiCulture.German,  "↑ ↓ blättern   Leertaste an/aus   ↵ bestätigen   Esc Abbruch")]
@@ -1068,7 +1019,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Contains(PaneControlType.DiskStack, LayoutDesignerScreen.AssignableControlTypes);
 
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-
         LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
@@ -1089,7 +1039,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Contains(PaneControlType.GpuStack, LayoutDesignerScreen.AssignableControlTypes);
 
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-
         LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
@@ -1104,8 +1053,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // The flicker the user saw happened on exactly this path: a tick redraws the Process pane by
-    // itself. The highlight is a property the pane's own redraw reads, so it survives the tick.
     [Fact]
     public void The_Highlight_Survives_A_Snapshot_Tick()
     {
@@ -1138,7 +1085,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Contains(PaneControlType.NetworkStack, LayoutDesignerScreen.AssignableControlTypes);
 
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-
         LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
@@ -1153,9 +1099,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // A layout's name becomes its [section] name in the saved .layout file, and ConfigParser only
-    // accepts letters, digits, '-' and spaces there - e.g. "My_Dash" would save, then fail to parse
-    // on the next load. So the save dialog won't accept anything else.
     [Fact]
     public void The_Save_Dialog_Rejects_Characters_A_Layout_Section_Name_Cannot_Hold()
     {
@@ -1179,12 +1122,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // Regression test: selection used to be an outline painted over the pane from outside, which
-    // flickered - a pane with a live snapshot subscription (Process, or a chart fed on the tick)
-    // repaints its own default-coloured border on every tick, and the outline could only go back
-    // on after that. The selected pane now draws its own borders in the focus colour, so there is
-    // nothing to repaint afterwards. Walks the whole subtree because ProcessControl draws no
-    // border itself - its inner, active ListView does.
     [Fact]
     public void The_Selected_Pane_Draws_Every_Border_In_Its_Subtree_In_The_Focus_Colour()
     {
@@ -1209,7 +1146,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Contains(PaneControlType.ThermalList, LayoutDesignerScreen.AssignableControlTypes);
 
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-
         LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
@@ -1224,9 +1160,6 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Unload();
     }
 
-    // Typed with each letter's real ConsoleKey (not a placeholder key) - so the 'S' in "My Stats"
-    // arrives as ConsoleKey.S, the save key itself, proving the save-name prompt swallows it
-    // rather than it re-triggering a save mid-typing.
     private static ConsoleKeyInfo Typed(char ch) =>
         new(ch, char.IsLetter(ch) ? Enum.Parse<ConsoleKey>(char.ToUpperInvariant(ch).ToString()) : ConsoleKey.Spacebar,
             shift: char.IsUpper(ch), alt: false, control: false);

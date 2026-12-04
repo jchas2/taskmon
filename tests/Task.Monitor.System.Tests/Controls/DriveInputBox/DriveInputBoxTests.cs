@@ -16,7 +16,6 @@ public sealed class DriveInputBoxTests
     {
         terminal ??= TerminalMock.Setup();
 
-        // The app supplies the dialog's wording; these are its British defaults.
         DriveInputBoxControl control = new(new ForwardingTerminal(terminal.Object)) {
             CancelText     = "Cancel",
             CustomPathText = "Custom path...",
@@ -46,8 +45,6 @@ public sealed class DriveInputBoxTests
         bool handled = false;
         control.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
 
-        // Browsing the list must only touch the list's own rows - repainting the border, title,
-        // buttons or help text on every arrow press is what caused the whole dialog to flicker.
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("Select a drive"))), Times.Never);
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("Custom path..."))), Times.Never);
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("confirm"))), Times.Never);
@@ -134,7 +131,6 @@ public sealed class DriveInputBoxTests
         DriveInputBoxControl control = CreateBox();
         control.ShowDriveInputBox();
 
-        // Matches DriveInputBox.OnResize: list.X = X + 1, list.Y = Y + 2, list.Width = Width - 2.
         Assert.Equal(control.X + 1, control.ListX);
         Assert.Equal(control.Y + 2, control.ListY);
         Assert.Equal(control.Width - 2, control.ListWidth);
@@ -155,7 +151,6 @@ public sealed class DriveInputBoxTests
         Assert.False(control.CustomPathRequested);
     }
 
-    // The scan path field is placed on this row, over "Custom path...".
     [Fact]
     public void SelectedRowY_Follows_The_Highlighted_Entry()
     {
@@ -177,7 +172,6 @@ public sealed class DriveInputBoxTests
         DriveInputBoxControl control = CreateBox();
         control.ShowDriveInputBox();
 
-        // Selecting past the two real candidates lands on "Custom path...".
         bool handled = false;
         control.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
         control.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
@@ -246,8 +240,6 @@ public sealed class DriveInputBoxTests
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("Custom path..."))), Times.AtLeastOnce);
     }
 
-    // The dialog has every key while it's open, so its list shows the focused highlight rather
-    // than the faint inactive one, which in some themes matches the dialog background.
     [Fact]
     public void The_Selected_Drive_Uses_The_Focused_Highlight()
     {

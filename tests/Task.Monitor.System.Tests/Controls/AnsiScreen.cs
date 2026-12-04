@@ -4,9 +4,6 @@ using Task.Monitor.Cli.Utils;
 
 namespace Task.Monitor.System.Tests.Controls;
 
-// Replays the ANSI stream a control writes (e.g. RecordingTerminal.Output) and records the
-// glyph and colours each cell ends up with. Understands only the sequences AnsiScreenBuffer
-// emits for truecolour: cursor moves, 24-bit colours, default colours, reverse video and reset.
 public sealed class AnsiScreen
 {
     // SGR 49: the terminal's own background, which shows through.
@@ -91,7 +88,6 @@ public sealed class AnsiScreen
         }
     }
 
-    // The colours the left and right halves of a cell show, for glyphs split down the middle.
     public (string Left, string Right) HalvesAt(int x, int y)
     {
         Cell cell = this[x, y];
@@ -105,13 +101,11 @@ public sealed class AnsiScreen
         };
     }
 
-    // How a colour appears in cells: Transparent, or "r;g;b".
     public static string Key(Color colour) =>
         colour.IsTransparent() ? Transparent : $"{colour.R};{colour.G};{colour.B}";
 
     public Cell this[int x, int y] => cells[(x, y)];
 
-    // The colours the top and bottom halves of a cell show, for glyphs split across the middle.
     public (string Top, string Bottom) TopAndBottomAt(int x, int y)
     {
         Cell cell = this[x, y];

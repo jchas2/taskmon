@@ -99,8 +99,6 @@ public sealed partial class StartupServiceTests
         Assert.Equal(StartupEntryState.Enabled, entry.State);
     }
 
-    // Toggles the override for a made-up label that no plist uses, so nothing loads or stops. launchd
-    // keeps the label's override once written, so the label is fixed rather than one per run.
     [Fact]
     public void SetEnabled_Writes_The_Launchd_Override_The_Scan_Reads()
     {

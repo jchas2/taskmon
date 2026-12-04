@@ -25,8 +25,6 @@ public sealed class StartupControlTests : IDisposable
         runContext = runContextHelper.GetRunContext();
     }
 
-    // Regression test: a disabled entry's STATUS was drawn in chart.range.mid.foreground - the dark
-    // text that goes on the mid colour block - so it showed black on the list background.
     [Fact]
     public void A_Disabled_Entry_Shows_Its_Status_In_The_Mid_Range_Colour()
     {
@@ -81,7 +79,6 @@ public sealed class StartupControlTests : IDisposable
         ctrl.Sample(SnapshotWith(Enumerable.Range(0, 60).Select(i => Entry($"App {i:00}")).ToArray()));
         ctrl.Draw();
 
-        // Down to the 41st row, scrolling the list, then back up 10 rows, which doesn't scroll it.
         for (int i = 0; i < 40; i++) {
             ListKeys.Press(ctrl, ConsoleKey.DownArrow);
         }
@@ -202,8 +199,6 @@ public sealed class StartupControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // DETAIL lists field / value rows like the other property lists: fields in property.key and
-    // values in property.value, except a disabled entry's status, which keeps its highlight.
     [Fact]
     public void Detail_Rows_Use_The_Property_Colours()
     {
@@ -236,10 +231,12 @@ public sealed class StartupControlTests : IDisposable
     public void Draws_A_Checkbox_Per_Row_From_The_Entry_State_And_Keeps_The_Command_Column()
     {
         StartupControl ctrl = CreateControl(canSetEnabled: true);
+        
         ctrl.Sample(SnapshotWith(
             Entry("Alpha App"),
             Entry("Bravo App", state: StartupEntryState.Disabled),
             Entry("Charlie App", state: StartupEntryState.Unknown)));
+        
         ctrl.Draw();
 
         string output = VisibleOutput();
@@ -267,8 +264,6 @@ public sealed class StartupControlTests : IDisposable
 
         string output = CapturedOutput();
 
-        // The first row is selected by default; its fields show in full in the detail pane, even
-        // though the command is too long to fit in the main table's COMMAND column.
         foreach (string fragment in new[] {
             "FIELD", "VALUE", "Name", "Publisher", "Type", "Scope", "Status", "Command",
             "OneDrive", "Microsoft Corporation", StartupTestSources.PrimaryText, "User", "Enabled", longCommand
@@ -336,10 +331,12 @@ public sealed class StartupControlTests : IDisposable
     public void Escape_Clears_The_Filter()
     {
         StartupControl ctrl = CreateControl();
+        
         ctrl.Sample(SnapshotWith(
             Entry("Alpha App", command: "alpha.exe"),
             Entry("Bravo App", state: StartupEntryState.Disabled, command: "bravo.exe"),
             Entry("Charlie App", command: "charlie.exe")));
+        
         ctrl.Draw();
         ListKeys.ApplyFilter(ctrl, "bravo");
 
@@ -360,9 +357,11 @@ public sealed class StartupControlTests : IDisposable
     public void Filter_Matches_The_Type_And_Scope_Text()
     {
         StartupControl ctrl = CreateControl();
+        
         ctrl.Sample(SnapshotWith(
             Entry("Alpha App", source: StartupTestSources.Primary, scope: StartupEntryScope.User),
             Entry("Bravo App", source: StartupTestSources.Secondary, scope: StartupEntryScope.Machine)));
+        
         ctrl.Draw();
 
         ListKeys.ApplyFilter(ctrl, StartupTestSources.SecondaryText);
@@ -410,10 +409,12 @@ public sealed class StartupControlTests : IDisposable
     public void Footer_Shows_The_Clear_Hint_Only_While_Filtered_And_Counts_All_Entries()
     {
         StartupControl ctrl = CreateControl();
+        
         ctrl.Sample(SnapshotWith(
             Entry("Alpha App", command: "alpha.exe"),
             Entry("Bravo App", state: StartupEntryState.Disabled, command: "bravo.exe"),
             Entry("Charlie App", command: "charlie.exe")));
+        
         ctrl.Draw();
 
         Assert.Contains("r Refresh   s Sort   f Filter   ↑ ↓", VisibleOutput());
@@ -482,7 +483,6 @@ public sealed class StartupControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // Stands in for StartupService.SetEnabled, which updates the entry when the change takes.
     private static Func<StartupEntry, bool, StartupToggleResult> RecordingToggle(
         List<(string Name, bool Enable)> calls,
         StartupToggleResult              result = StartupToggleResult.Succeeded) =>
@@ -507,7 +507,6 @@ public sealed class StartupControlTests : IDisposable
 
         ListKeys.Press(ctrl, ConsoleKey.DownArrow);
 
-        // A rescan builds new entries, so the selection is found again by the entry's identity.
         ctrl.Sample(SnapshotWith(
             Entry("Alpha App", command: "alpha.exe"),
             Entry("Bravo App", command: "bravo.exe"),
@@ -533,6 +532,7 @@ public sealed class StartupControlTests : IDisposable
             Entry("A"),
             Entry("B", state: StartupEntryState.Disabled),
             Entry("C")));
+
         ctrl.Draw();
 
         Assert.Contains("2 enabled / 3 total", CapturedOutput());
@@ -549,10 +549,12 @@ public sealed class StartupControlTests : IDisposable
         StartupControl ctrl = CreateControl(canSetEnabled: true);
         List<(string Name, bool Enable)> calls = [];
         ctrl.SetEntryEnabled = RecordingToggle(calls);
+        
         ctrl.Sample(SnapshotWith(
             Entry("Alpha App", command: "alpha.exe"),
             Entry("Bravo App", command: "bravo.exe"),
             Entry("Charlie App", command: "charlie.exe")));
+        
         ctrl.Draw();
 
         ListKeys.Press(ctrl, ConsoleKey.DownArrow);
@@ -636,9 +638,11 @@ public sealed class StartupControlTests : IDisposable
         StartupControl ctrl = CreateControl(canSetEnabled: true);
         List<(string Name, bool Enable)> calls = [];
         ctrl.SetEntryEnabled = RecordingToggle(calls);
+        
         ctrl.Sample(SnapshotWith(
             Entry("Alpha App"),
             Entry("Bravo App")));
+        
         ctrl.Draw();
 
         ListKeys.Press(ctrl, ConsoleKey.F);
@@ -723,9 +727,9 @@ public sealed class StartupControlTests : IDisposable
         ctrl.Sample(SnapshotWith(
             Entry("OneDrive", publisher: "Microsoft Corporation"),
             Entry("Steam", scope: StartupEntryScope.Machine, publisher: "Valve")));
+        
         ctrl.Draw();
         runContextHelper.terminal.Invocations.Clear();
-
         bool handled = false;
         ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
 

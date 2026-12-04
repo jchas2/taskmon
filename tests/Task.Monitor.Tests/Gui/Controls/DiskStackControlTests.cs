@@ -30,15 +30,11 @@ public sealed class DiskStackControlTests
                 && invocation.Arguments[0] is string)
             .Select(invocation => (string)invocation.Arguments[0]!));
 
-    // Active time is a load of its own, so its bar takes the load colours. The read and write bars
-    // are measured against the busiest recent transfer, so they keep one colour.
     [Fact]
     public void Colours_The_Active_Metre_By_Its_Load_And_The_Rate_Metres_In_One_Colour()
     {
         DiskStackControl ctrl = CreateControl();
-
         ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(0, active: 0.9, readMb: 400, writeMb: 400)]));
-
         ListViewItem row = Assert.Single(ctrl.DiskView.Items.Cast<ListViewItem>());
 
         Assert.Equal(runContext.AppConfig.Theme.StatusError, row.SubItems[3].ForegroundColor);
@@ -53,8 +49,6 @@ public sealed class DiskStackControlTests
         ctrl.Unload();
     }
 
-    // The name gives way first. Then the read and write bars go, then the active bar, and the
-    // values stay.
     [Theory]
     [InlineData(120, 38, 11, 11)]
     [InlineData(94,  12, 11, 11)]
@@ -91,8 +85,8 @@ public sealed class DiskStackControlTests
         return ctrl;
     }
 
-    // An NVMe drive and a hard disk, listed out of order. Only the NVMe drive has a temperature.
     private static SystemSnapshot DesktopSnapshot() =>
+        // An NVMe drive and a hard disk, listed out of order. Only the NVMe drive has a temperature.
         SnapshotWith(
             [Device(1, "ST4000DM004-2CV104"), Device(0, "KINGSTON SKC3000D2048G")],
             [Metrics(0, active: 0.12, readMb: 100, writeMb: 50), Metrics(1, active: 0.885, readMb: 25, writeMb: 10)])
@@ -107,17 +101,14 @@ public sealed class DiskStackControlTests
     private static DiskDevice Device(int index, string model) =>
         new() { Index = index, Model = model };
 
-    // Ten disks in a pane that shows two rows: the second Down moves the selection past the bottom,
-    // so the list scrolls a row.
     [Fact]
     public void Down_Moves_The_Selection_And_The_Next_Readings_Keep_It()
     {
+        // Ten disks in a pane that shows two rows: the second Down moves the selection past the bottom,
+        // so the list scrolls a row.
         DiskStackControl ctrl = CreateControl(height: 5);
-
         SystemSnapshot snapshot = SnapshotWith([.. Enumerable.Range(0, 10).Select(i => Device(i, $"Disk model {i}"))], []);
-
         ctrl.Sample(snapshot);
-
         bool handled = false;
         ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
         ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
@@ -138,9 +129,7 @@ public sealed class DiskStackControlTests
     public void Draws_The_Column_Headers_And_Each_Disk()
     {
         DiskStackControl ctrl = CreateControl();
-
         ctrl.Sample(DesktopSnapshot());
-
         string output = CapturedOutput();
 
         Assert.Contains("DISKS", output);
@@ -170,7 +159,6 @@ public sealed class DiskStackControlTests
     public void Highlights_The_Table_Border_While_Focused()
     {
         DiskStackControl ctrl = CreateControl();
-
         ctrl.Focused = true;
         ctrl.Draw();
 
@@ -184,7 +172,6 @@ public sealed class DiskStackControlTests
         ctrl.Unload();
     }
 
-    // "Datenträger 10" is fourteen characters, so the ID column grows to fit it rather than cutting it.
     [Theory]
     [InlineData(UiCulture.British, 8)]
     [InlineData(UiCulture.Spanish, 9)]
@@ -200,7 +187,6 @@ public sealed class DiskStackControlTests
     public void Keeps_Its_Rows_When_A_Snapshot_Has_No_Disk_Readings()
     {
         DiskStackControl ctrl = CreateControl();
-
         ctrl.Sample(DesktopSnapshot());
         ctrl.Sample(new SystemSnapshot());
 
@@ -216,7 +202,6 @@ public sealed class DiskStackControlTests
     {
         DiskStackControl ctrl = CreateControl();
         ctrl.Sample(DesktopSnapshot());
-
         bool handled = false;
         ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
 
@@ -225,13 +210,10 @@ public sealed class DiskStackControlTests
         ctrl.Unload();
     }
 
-    // The NVMe drive's 100 MB/s read is the busiest transfer, so it fills its bar and every other
-    // read and write is measured against it.
     [Fact]
     public void Lists_Each_Disk_In_Index_Order_With_Its_Readings()
     {
         DiskStackControl ctrl = CreateControl();
-
         ctrl.Sample(DesktopSnapshot());
 
         Assert.Equal(
@@ -252,15 +234,11 @@ public sealed class DiskStackControlTests
             WriteBytesPerSecond = writeMb * Megabyte
         };
 
-    // Below the 1 MB/s floor the bars are measured against the floor, so background writes stay
-    // close to empty instead of filling the bar.
     [Fact]
     public void Rate_Metres_Keep_Light_Traffic_Low_Under_The_Floor()
     {
         DiskStackControl ctrl = CreateControl();
-
         ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(0, active: 0.01, readMb: 0, writeMb: 0.1)]));
-
         string[] row = Assert.Single(Rows(ctrl));
 
         Assert.Equal("          ", row[5]);
@@ -273,7 +251,6 @@ public sealed class DiskStackControlTests
     public void Rate_Metres_Start_Again_After_A_Reload()
     {
         DiskStackControl ctrl = CreateControl();
-
         ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(0, active: 0.5, readMb: 100, writeMb: 0)]));
         ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(0, active: 0.5, readMb: 10, writeMb: 0)]));
 
@@ -281,7 +258,6 @@ public sealed class DiskStackControlTests
 
         ctrl.Unload();
         ctrl.Load();
-
         ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(0, active: 0.5, readMb: 10, writeMb: 0)]));
 
         Assert.Equal("⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿", Assert.Single(Rows(ctrl))[5]);
@@ -299,7 +275,6 @@ public sealed class DiskStackControlTests
     public void Shows_Not_Available_For_A_Disk_Without_Metrics()
     {
         DiskStackControl ctrl = CreateControl();
-
         ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], []));
 
         Assert.Equal(

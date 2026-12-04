@@ -6,7 +6,6 @@ namespace Task.Monitor.System.Services.Tests;
 
 public sealed class WorkerServiceTests
 {
-    // Records IsFirstCycle for each sample, and signals once two have run.
     private sealed class FirstCycleSpyService : WorkerService
     {
         public readonly List<bool>           FirstCycleFlags = new();
@@ -130,7 +129,6 @@ public sealed class WorkerServiceTests
         }
     }
 
-    // "started" follows the first sample, so it covers the checks a service makes there too.
     [Fact]
     public void Start_Logs_Starting_And_Then_Started_After_The_First_Sample()
     {
@@ -153,7 +151,6 @@ public sealed class WorkerServiceTests
         Assert.Matches(new Regex($@"^{nameof(FirstCycleSpyService)}: started in \d+ ms, status Running$"), lines[1]);
     }
 
-    // The exception's own lines do not say which of the services threw it.
     [Fact]
     public void Start_Names_The_Service_When_Start_Up_Throws()
     {
@@ -184,7 +181,6 @@ public sealed class WorkerServiceTests
     {
         SpyWorkerService service = new();
 
-        // As above: a natural next cycle is 10s away, a woken one runs within milliseconds.
         service.Delay = 10_000;
         service.Start();
 

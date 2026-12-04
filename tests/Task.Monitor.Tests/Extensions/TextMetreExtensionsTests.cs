@@ -39,8 +39,6 @@ public sealed class TextMetreExtensionsTests
         Assert.Equal(expected, ratio.ToTextMetreColour(theme));
     }
 
-    // Every bar is ten cells wide whatever the load, so the column lines up. Any load shows a cell,
-    // 0.3 doesn't round up to four cells, and values outside 0-1 are held to the ends.
     [Theory]
     [InlineData(0.0,        0)]
     [InlineData(0.001,      1)]
@@ -55,6 +53,8 @@ public sealed class TextMetreExtensionsTests
     [InlineData(double.NaN, 0)]
     public void ToTextMetre_Fills_A_Cell_For_Each_Tenth(double ratio, int cells)
     {
+        // Every bar is ten cells wide whatever the load, so the column lines up. Any load shows a cell,
+        // 0.3 doesn't round up to four cells, and values outside 0-1 are held to the ends.
         string metre = ratio.ToTextMetre();
 
         Assert.Equal(TextMetreExtensions.TextMetreCells, metre.Length);

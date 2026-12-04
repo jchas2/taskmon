@@ -15,7 +15,6 @@ public sealed class VolumeTrendTrackerTests
     {
         Read("E:\\", freeMb: 1000, minutes: 0);
         Read("E:\\", freeMb: 900, minutes: 3);
-
         tracker.Update([], Start.AddMinutes(4));
 
         Assert.Null(Read("E:\\", freeMb: 500, minutes: 5).FillBytesPerMinute);
@@ -25,7 +24,6 @@ public sealed class VolumeTrendTrackerTests
     public void A_Drive_That_Is_Filling_Has_A_Positive_Rate()
     {
         Read("E:\\", freeMb: 1000, minutes: 0);
-
         HealthVolume volume = Read("E:\\", freeMb: 700, minutes: 3);
 
         Assert.Equal(100.0 * Megabyte, volume.FillBytesPerMinute);
@@ -78,9 +76,7 @@ public sealed class VolumeTrendTrackerTests
     public void Volumes_Are_Tracked_Separately()
     {
         DateTime later = Start.AddMinutes(4);
-
         tracker.Update([Volume("C:\\", 1000), Volume("E:\\", 1000)], Start);
-
         IReadOnlyList<HealthVolume> volumes = tracker.Update([Volume("C:\\", 1000), Volume("E:\\", 600)], later);
 
         Assert.Equal(0.0, volumes[0].FillBytesPerMinute);

@@ -20,8 +20,6 @@ public sealed class FormattedTextWriterTraceListenerTests : IDisposable
         Directory.Delete(directory, recursive: true);
     }
 
-    // The oldest log can belong to a taskmon that is still running, which holds it open. Windows
-    // won't delete an open file, so pruning leaves it for a later start.
     [Fact]
     public void Initialise_Skips_An_Old_Log_That_Is_Still_Open()
     {

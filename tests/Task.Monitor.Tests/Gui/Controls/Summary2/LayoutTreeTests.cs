@@ -2,10 +2,6 @@ using Task.Monitor.Gui.Controls.Summary2.Layout;
 
 namespace Task.Monitor.Tests.Gui.Controls.Summary2;
 
-// Covers the tree's own operations, including Split/Remove/AdjustRatio/FindParentSplitId, which
-// LayoutDesignerScreen drives. The panes hold plain names, since the tree never looks inside them.
-// Example()'s shape throughout: Column(Row(Cpu[3], Row(Memory[5], Gpu[6])[4])[1], Process[2])[0],
-// root id 0.
 public sealed class LayoutTreeTests
 {
     [Fact]
@@ -24,8 +20,7 @@ public sealed class LayoutTreeTests
     public void AdjustRatio_Returns_False_For_A_Pane_Id()
     {
         LayoutTree<string> tree = Example();
-
-        bool adjusted = tree.AdjustRatio(3, 0.1f); // node 3 is a pane, not a split
+        bool adjusted = tree.AdjustRatio(3, 0.1f); // Node 3 is a pane, not a split.
 
         Assert.False(adjusted);
     }
@@ -118,8 +113,7 @@ public sealed class LayoutTreeTests
     public void Remove_Refuses_A_Split_Node_Id()
     {
         LayoutTree<string> tree = Example();
-
-        bool removed = tree.Remove(1); // node 1 is a split, not a pane
+        bool removed = tree.Remove(1); // Node 1 is a split, not a pane.
 
         Assert.False(removed);
         Assert.True(tree.Nodes.ContainsKey(1));
@@ -129,7 +123,6 @@ public sealed class LayoutTreeTests
     public void Remove_Refuses_To_Remove_The_Root()
     {
         LayoutTree<string> tree = Example();
-
         bool removed = tree.Remove(tree.RootId);
 
         Assert.False(removed);
@@ -177,7 +170,6 @@ public sealed class LayoutTreeTests
     public void Split_Keeps_The_Original_Id_As_The_New_Split_Node()
     {
         LayoutTree<string> tree = Example();
-
         (int firstId, int secondId) = tree.Split(3, Orientation.Column, "New");
 
         LayoutNode<string> splitNode = tree.Nodes[3];
@@ -196,7 +188,6 @@ public sealed class LayoutTreeTests
     public void Split_Moves_The_Panes_Content_First_And_Puts_The_New_Pane_Second()
     {
         LayoutTree<string> tree = Example();
-
         (int firstId, int secondId) = tree.Split(3, Orientation.Row, "New");
 
         Assert.Equal("Cpu", tree.Nodes[firstId].Pane);

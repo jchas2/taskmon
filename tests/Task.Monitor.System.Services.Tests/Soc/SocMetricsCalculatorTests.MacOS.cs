@@ -12,8 +12,6 @@ namespace Task.Monitor.System.Services.Tests.Soc;
 public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
 {
     private const int MinimumDelay = 500;
-
-    // The M3 Pro GPU table as read from pmgr: OFF, then P1..P13.
     private static readonly double[] M3ProGpuMhz = [0, 338, 618, 796, 832, 924, 952, 1056, 1064, 1182, 1182, 1312, 1242, 1380];
 
     [Fact]

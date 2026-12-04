@@ -4,8 +4,6 @@ using Task.Monitor.System.Controls;
 
 namespace Task.Monitor.System.Tests.Controls;
 
-// A strip with half-cell ends, as the main screen's banners draw it. Control.DrawingCapabilities
-// is a process-wide static; each test sets it and Dispose puts back the default.
 public sealed class HalfBlockTests : IDisposable
 {
     private const string Title = "VIEW MENU";
@@ -64,7 +62,6 @@ public sealed class HalfBlockTests : IDisposable
         Assert.Equal((inside, outside), screen.HalvesAt(Right, 0));
     }
 
-    // conhost lacks only the quadrant glyphs, so it gets the half-cell edges too.
     [Theory]
     [InlineData(DrawingCapabilities.All)]
     [InlineData(DrawingCapabilities.SeamlessBlockGlyphs)]
@@ -80,8 +77,6 @@ public sealed class HalfBlockTests : IDisposable
         Assert.Equal(Title[0], screen[1, 0].Glyph);
     }
 
-    // Terminal.app leaves a seam above '▌' and '▐', so there the edge cells show the screen
-    // behind the strip and the strip stops half a cell inside the borders.
     [Fact]
     public void Without_Seamless_Glyphs_The_Edge_Cells_Show_The_Screen_Behind_The_Strip()
     {

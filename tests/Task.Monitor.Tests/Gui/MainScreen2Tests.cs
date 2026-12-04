@@ -34,7 +34,6 @@ public sealed class MainScreen2Tests : IDisposable
     private readonly RunContext runContext;
     private readonly ScreenApplication screenApp;
 
-    // The top of a SUMMARY chart's scale, drawn only when SUMMARY itself is drawn.
     private const string SummaryChartScale = "100%┤";
 
     public MainScreen2Tests()
@@ -147,10 +146,7 @@ public sealed class MainScreen2Tests : IDisposable
 
         bool handled = false;
         mainScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.F12, false, false, false), ref handled);
-
         string output = CapturedOutput();
-
-        // Closing stops the mascot's animation timer.
         aboutScreen.Close();
 
         Assert.True(handled);
@@ -207,11 +203,6 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.Empty(processControl.FilterText);
     }
 
-    // Regression test: MainScreen2's constructor has always taken a ScreenApplication, and
-    // SetupScreen/HelpScreen/AboutScreen have always been registered in RunAppAction, but nothing
-    // ever actually called ShowScreen<T>() for any of them - Setup was unreachable from the
-    // running app. F2 is the fix, needed so LayoutDesignerScreen (reached from Setup's LAYOUTS
-    // tab) is reachable at all.
     [Fact]
     public void F2_Shows_The_Setup_Screen()
     {
@@ -255,7 +246,6 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.True(processesControl.ProcessControl.IsFilterDialogVisible);
     }
 
-    // PROCESSES moves focus to its details pane when it loads, which F3's reload must not keep.
     [Fact]
     public void F3_Keeps_Focus_On_The_Menu()
     {
@@ -309,10 +299,8 @@ public sealed class MainScreen2Tests : IDisposable
 
         runContext.AppConfig.Theme = themes[first];
         mainScreen.SetActiveControl(new MenuListViewItem(processesControl, "PROCESSES"));
-
         mainScreen.KeyPressed(Key(ConsoleKey.F3), ref handled);
 
-        // The process list takes its colours from its parent's load, not from the screen directly.
         Assert.Equal(themes[first + 1].Background.ToArgb(), processesControl.ProcessControl.BackgroundColour.ToArgb());
     }
 
@@ -461,8 +449,6 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.Same(layouts[0], runContext.AppConfig.DefaultLayout);
     }
 
-    // Regression test: SUMMARY remembered the pane last moved to by id, and F4 then focused the
-    // pane with that id in the new layout - which had no such pane.
     [Fact]
     public void F4_With_A_Summary_Pane_Focused_Focuses_The_New_Layouts_First_Pane()
     {
@@ -495,12 +481,9 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.IsType<HealthControl>(items[1].AssociatedControl);
     }
 
-    // Regression test: the menu raises a click on every arrow key, even when Up can't move off the
-    // first item, and each one reloaded and redrew SUMMARY - so holding Up redrew it on every repeat.
     [Fact]
     public void Holding_Up_On_The_First_Menu_Item_Does_Not_Reload_The_View()
     {
-        // The fallback layout's percentage charts draw the scale this looks for.
         runContext.AppConfig.DefaultLayout = null;
 
         (MainScreen2 mainScreen, _) = ShowMainScreen();
@@ -542,7 +525,6 @@ public sealed class MainScreen2Tests : IDisposable
     [Fact]
     public void Moving_Back_Up_To_Summary_Still_Shows_It()
     {
-        // The fallback layout's percentage charts draw the scale this looks for.
         runContext.AppConfig.DefaultLayout = null;
 
         (MainScreen2 mainScreen, _) = ShowMainScreen();
@@ -557,7 +539,6 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.Contains(SummaryChartScale, CapturedOutput());
     }
 
-    // An empty pane beside a Health pane showing only its resources: neither takes focus.
     private static LayoutTree<SummaryPane> NothingToFocus()
     {
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
@@ -566,8 +547,6 @@ public sealed class MainScreen2Tests : IDisposable
         return tree;
     }
 
-    // Regression test: the selected detail took focus, and the screen redraws a control as it loses
-    // focus - so going back from Memory to CPU repainted the memory detail over the cleared area.
     [Fact]
     public void Performance_Moving_Back_To_A_Detail_Does_Not_Redraw_The_One_Left()
     {
@@ -575,7 +554,6 @@ public sealed class MainScreen2Tests : IDisposable
         PerformanceControl performance = mainScreen.GetControl<PerformanceControl>();
         bool               handled     = false;
 
-        // Room for the details to draw; the screen takes the small mock terminal's size when shown.
         mainScreen.Width  = 160;
         mainScreen.Height = 50;
         mainScreen.Resize();
@@ -609,9 +587,6 @@ public sealed class MainScreen2Tests : IDisposable
         handler?.DynamicInvoke(runContext.ServiceController, new SystemSnapshotEventArgs(snapshot));
     }
 
-    // Regression test: back from Setup, MainScreen2 reloads and re-themes its controls, which used
-    // to overwrite the focus colour on the control that still held focus - so nothing looked
-    // focused until the app was restarted.
     [Fact]
     public void Returning_From_Setup_Shows_The_Focus_Colour_On_The_Menu()
     {
@@ -622,7 +597,6 @@ public sealed class MainScreen2Tests : IDisposable
         bool handled = false;
         mainScreen.KeyPressed(Key(ConsoleKey.F2), ref handled);
 
-        // What ScreenApplication's loop does with an unhandled Escape: close Setup, show the screen under it.
         setupScreen.Close();
         mainScreen.Show();
 
@@ -630,8 +604,6 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.True(ShowsFocusBorder(menuControl));
     }
 
-    // Regression test: the screen kept hold of the control focused before Setup opened, and moving
-    // focus to the menu on return redrew it - unloaded, so the CPU detail indexed its emptied lists.
     [Fact]
     public void Returning_From_Setup_With_Performance_Focused_Leaves_Focus_On_The_Menu()
     {
@@ -639,7 +611,6 @@ public sealed class MainScreen2Tests : IDisposable
         PerformanceControl performance = mainScreen.GetControl<PerformanceControl>();
         bool               handled     = false;
 
-        // Room for the CPU detail to draw; the screen takes the small mock terminal's size when shown.
         mainScreen.Width  = 160;
         mainScreen.Height = 50;
         mainScreen.Resize();
@@ -689,8 +660,6 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.IsType<HealthControl>(mainScreen.GetActiveControl);
     }
 
-    // Regression test: SUMMARY remembered the pane last moved to by id while Setup changed the
-    // layout, so the Right arrow from the menu focused a pane the new layout didn't have.
     [Fact]
     public void Right_Onto_Summary_After_Setup_Changed_The_Layout_Focuses_Its_First_Pane()
     {
@@ -708,7 +677,6 @@ public sealed class MainScreen2Tests : IDisposable
         handled = false;
         mainScreen.KeyPressed(Key(ConsoleKey.F2), ref handled);
 
-        // What saving a new default layout in Setup does, then ScreenApplication's loop on F10.
         runContext.AppConfig.DefaultLayout = onePane;
         setupScreen.Close();
         mainScreen.Show();
@@ -719,15 +687,12 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.True(summaryControl.PaneControls[0].Focused);
     }
 
-    // Regression test: Setup re-applies its theme to every list on each draw, which used to
-    // overwrite the focus colour a list's border had been switched to - so no list on the screen
-    // ever showed focus.
     [Fact]
     public void Setup_Shows_The_Focus_Colour_On_The_Focused_List_As_Focus_Moves()
     {
         (MainScreen2 mainScreen, SetupScreen setupScreen) = ShowMainScreen();
 
-        // The premise: an unfocused list's border is visibly different from a focused one's.
+        // An unfocused list's border should be visibly different from one that is focused.
         Assert.NotEqual(
             Control.FocusSelectionColour.ToArgb(),
             runContext.AppConfig.Theme.ListViewBorderForeground.ToArgb());
@@ -750,7 +715,7 @@ public sealed class MainScreen2Tests : IDisposable
     private (MainScreen2 Main, SetupScreen Setup) ShowMainScreen()
     {
         // A list border colour distinct from the focus colour (white by default), so a focused
-        // border is visibly different. This AppConfig is this test's own.
+        // border is visibly different.
         ConfigSection themeSection = new("Focus Test Theme");
         themeSection.Add(Constants.Keys.ListViewBorderForeground, "#123456");
         runContext.AppConfig.Theme.Update(themeSection);
@@ -770,8 +735,6 @@ public sealed class MainScreen2Tests : IDisposable
         return (mainScreen, setupScreen);
     }
 
-    // Read rather than set: Control.FocusSelectionColour is a process-wide static that other test
-    // classes, running in parallel, read too.
     private static bool ShowsFocusBorder(Control control) =>
         control.DisplayBorderColour.ToArgb() == Control.FocusSelectionColour.ToArgb();
 
@@ -827,7 +790,6 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.Equal(2, footer.Height);
         Assert.Equal(mainScreen.Height - 2, footer.Y);
 
-        // What returning from Setup does: show this screen again, which lays it out afresh.
         runContext.AppConfig.ShowTips = false;
         mainScreen.Show();
 
@@ -868,7 +830,6 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.Equal(1, footer.TipIndex);
     }
 
-    // Two layouts next to each other in Setup order, the first in use.
     private (SummaryControlLayout First, SummaryControlLayout Second) UseAdjacentLayouts(
         LayoutTree<SummaryPane> first,
         LayoutTree<SummaryPane> second)
@@ -885,7 +846,6 @@ public sealed class MainScreen2Tests : IDisposable
         return (firstLayout, secondLayout);
     }
 
-    // CPU and memory side by side (panes 1 and 2), then a lone GPU chart (pane 0).
     private (SummaryControlLayout TwoPanes, SummaryControlLayout OnePane) UseLayoutsWithDifferentPanes()
     {
         LayoutTree<SummaryPane> twoPanes = new(new SummaryPane(PaneControlType.Cpu));

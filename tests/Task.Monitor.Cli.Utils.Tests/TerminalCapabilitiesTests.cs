@@ -98,7 +98,6 @@ public sealed class TerminalCapabilitiesTests
     [Fact]
     public void ResolveEffective_Env_Var_Overrides_Persisted_Preference()
     {
-        // Persisted preference is Truecolour; env var forces Indexed and must win.
         ColourMode effective = TerminalCapabilities.ResolveEffective(
             ColourMode.Truecolour,
             Env((TerminalCapabilities.ColourModeEnvVar, "indexed")));
@@ -131,7 +130,6 @@ public sealed class TerminalCapabilitiesTests
     [InlineData("truecolour", false)]
     public void ResolvePreferIndexed_Env_Var_Overrides_Config(string envValue, bool expected)
     {
-        // Config says the opposite of the env var; env var must win.
         ColourMode config = expected ? ColourMode.Truecolour : ColourMode.Indexed;
 
         bool result = TerminalCapabilities.ResolvePreferIndexed(
@@ -144,14 +142,14 @@ public sealed class TerminalCapabilitiesTests
     [Fact]
     public void ResolvePreferIndexed_Honours_Explicit_Indexed_Config()
     {
-        // Even on an unrecognised terminal, explicit Indexed wins.
+        // On an unrecognised terminal, explicit Indexed wins.
         Assert.True(TerminalCapabilities.ResolvePreferIndexed(ColourMode.Indexed, Env(("TERM", "xterm"))));
     }
 
     [Fact]
     public void ResolvePreferIndexed_Honours_Explicit_Truecolor_Config()
     {
-        // Even on a modern terminal, explicit Truecolour wins.
+        // On a modern terminal, explicit Truecolour wins.
         Assert.False(TerminalCapabilities.ResolvePreferIndexed(ColourMode.Truecolour, Env(("TERM_PROGRAM", "ghostty"))));
     }
 

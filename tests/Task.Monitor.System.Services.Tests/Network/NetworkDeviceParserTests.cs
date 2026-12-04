@@ -47,7 +47,6 @@ public sealed class NetworkDeviceParserTests
 
     [Fact]
     public void Should_Format_An_Empty_Mac_Address_As_Empty() =>
-        // The loopback pseudo interface reports a zero length physical address.
         Assert.Equal(string.Empty, NetworkDeviceParser.FormatMacAddress(ReadOnlySpan<byte>.Empty));
 
     [Fact]
@@ -88,9 +87,6 @@ public sealed class NetworkDeviceParserTests
     [InlineData(NetIoApi.IF_TYPE_PROP_VIRTUAL)]
     [InlineData(NetIoApi.IF_TYPE_PPP)]
     public void Should_Keep_Overlay_Adapters_Out_Of_The_Aggregate(uint ifType) =>
-        // An overlay adapter reports the same bytes as the adapter underneath it. A Private
-        // Internet Access adapter reports PROP_VIRTUAL rather than TUNNEL, so excluding only
-        // tunnels would still double count everything sent over that VPN.
         Assert.False(NetworkDeviceParser.CountsTowardAggregate(ifType, isActive: true));
 
     [Fact]
@@ -105,7 +101,6 @@ public sealed class NetworkDeviceParserTests
 
     [Fact]
     public void Should_Not_Treat_Loopback_As_Active() =>
-        // Loopback reports itself as up and holds 127.0.0.1, so it has to be excluded by type.
         Assert.False(NetworkDeviceParser.IsActiveAdapter(
             NetIoApi.IF_TYPE_SOFTWARE_LOOPBACK, NetIoApi.IfOperStatusUp, addressCount: 2));
 

@@ -29,10 +29,6 @@ public sealed class ProcessesControlTests : IDisposable
         runContext = runContextHelper.GetRunContext();
     }
 
-    // Regression test for a real bug: arrow-key movement inside processView never reached
-    // ProcessControl.OnDraw() (ListView repaints just the two affected rows directly instead of
-    // going through a full Draw()), so the only existing hook - a diff check at the end of
-    // OnDraw() - only ever caught snapshot-driven selection changes, never arrow-driven ones.
     [Fact]
     public void Arrow_Down_Syncs_To_ProcessInfoControl()
     {
@@ -58,23 +54,21 @@ public sealed class ProcessesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // The [sort] settings in taskmon.ini belong to the PROCESSES view, which keeps them in step.
     [Fact]
     public void A_And_D_Save_The_Sort_Direction_To_The_Settings()
     {
         ProcessesControl ctrl = CreateFocusableControl();
-
         Press(ctrl, new ConsoleKeyInfo('a', ConsoleKey.A, false, false, false));
+
         Assert.True(runContext.AppConfig.SortAscending);
 
         Press(ctrl, new ConsoleKeyInfo('d', ConsoleKey.D, false, false, false));
+        
         Assert.False(runContext.AppConfig.SortAscending);
 
         ctrl.Unload();
     }
 
-    // Regression test: the selection was kept by row, so the next re-sort put another process in
-    // the row a jump from HEALTH had selected.
     [Fact]
     public void A_Process_Requested_From_Health_Stays_Selected_After_A_Re_Sort()
     {
@@ -94,9 +88,6 @@ public sealed class ProcessesControlTests : IDisposable
     private static SystemSnapshot BuildSnapshot(params int[] pids) =>
         BuildSnapshot(pids.Select((pid, i) => (pid, cpu: 1.0 - i * 0.1)).ToArray());
 
-    // Default sort column is Cpu, descending - so the pid with the highest cpu value sorts to
-    // index 0, letting a test move "whoever is selected" without any key press, matching a
-    // background sort re-publish rather than user input.
     private static SystemSnapshot BuildSnapshot(params (int pid, double cpu)[] entries) =>
         new() {
             Processes = new ProcessInfo {
@@ -137,8 +128,6 @@ public sealed class ProcessesControlTests : IDisposable
         Assert.NotNull(ctrl);
     }
 
-    // SetFocus() is a no-op without a parent Screen to route through (GetParentScreen() finds
-    // nothing to call FocusInternal on), so the focus-routing tests need one.
     private ProcessesControl CreateFocusableControl(int width = 120, int height = 40)
     {
         ForwardingTerminal terminal = new(runContext.Terminal);
@@ -162,10 +151,6 @@ public sealed class ProcessesControlTests : IDisposable
 
     public void Dispose() => Control.RedrawEnabled = true;
 
-    // Regression test for a real bug: ProcessInfoControl's own menuView.ColumnHeaders[0].Width
-    // was set to the outer control width instead of the inner content width (border columns
-    // excluded), which made ListView.DrawItem's columnWidth-vs-viewport guard trip on every row
-    // and silently blank all menu item text - the menu rendered its border but no labels.
     [Fact]
     public void Draw_Shows_ProcessInfoControls_Menu_Labels()
     {
@@ -204,7 +189,6 @@ public sealed class ProcessesControlTests : IDisposable
     {
         ProcessesControl ctrl = CreateFocusableControl();
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(1111, 2222));
-
         Press(ctrl, FilterKey);
 
         Assert.True(ctrl.ProcessControl.IsFilterDialogVisible);
@@ -226,12 +210,10 @@ public sealed class ProcessesControlTests : IDisposable
     {
         ProcessesControl ctrl = CreateFocusableControl();
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(1111, 2222));
-
         bool handled = false;
         ctrl.KeyPressed(SortKey, ref handled);
 
-        // Sort items are the visible columns in Columns order - PROCESS, then PID - so one step
-        // down from the top lands on PID, which no default config sorts by.
+        // Should move from PROCESS to PID sort column.
         handled = false;
         ctrl.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
         handled = false;
@@ -250,7 +232,6 @@ public sealed class ProcessesControlTests : IDisposable
         ProcessesControl ctrl = CreateFocusableControl();
         ctrl.ProcessControl.FilterText = "proc2222";
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(1111, 2222));
-
         runContextHelper.terminal.Invocations.Clear();
         bool handled = Press(ctrl, ControlHelper.GetConsoleKeyInfo(ConsoleKey.Escape));
 
@@ -403,13 +384,10 @@ public sealed class ProcessesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // Pid auto-binding resumes once focus leaves ProcessInfoControl, so it must be DETAIL that's
-    // on screen then - not MODULES, which can shell out (macOS) on every rebind.
     [Fact]
     public void Leaving_ProcessInfoControl_Resets_Menu_To_Detail()
     {
         ProcessesControl ctrl = CreateFocusableControl();
-
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(1111, 2222));
 
         bool handled = false;
@@ -418,8 +396,7 @@ public sealed class ProcessesControlTests : IDisposable
 
         Assert.False(ctrl.ProcessInfoControl.IsDetailActiveForTests);
 
-        // Stepping into the MODULES tab and back to the menu stays inside ProcessInfoControl, so
-        // the user's choice of tab must survive it.
+        // Step into MODULES tab and then back to menu.
         handled = false;
         ctrl.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.RightArrow), ref handled);
         handled = false;
@@ -428,7 +405,7 @@ public sealed class ProcessesControlTests : IDisposable
         Assert.True(ctrl.ProcessInfoControl.HasFocus);
         Assert.False(ctrl.ProcessInfoControl.IsDetailActiveForTests);
 
-        // This LeftArrow actually leaves ProcessInfoControl.
+        // The LeftArrow leaves ProcessInfoControl.
         handled = false;
         ctrl.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.LeftArrow), ref handled);
 
@@ -454,15 +431,13 @@ public sealed class ProcessesControlTests : IDisposable
         ctrl.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.RightArrow), ref handled);
         Assert.True(handled);
 
-        // First LeftArrow: ProcessInfoControl claims it internally, stepping from its active tab
-        // back to its own menu - focus should still be somewhere inside ProcessInfoControl.
+        // LeftArrow back to the ProcessInfoControl menu.
         handled = false;
         ctrl.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.LeftArrow), ref handled);
         Assert.True(handled);
         Assert.True(ctrl.ProcessInfoControl.HasFocus);
 
-        // Second LeftArrow: ProcessInfoControl's menu has nowhere further left to go, so this
-        // bubbles out to ProcessesControl, which steps focus back to processControl.
+        // Second LeftArrow bubbles out to ProcessesControl.
         handled = false;
         ctrl.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.LeftArrow), ref handled);
         Assert.True(handled);
@@ -471,8 +446,6 @@ public sealed class ProcessesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // The sort menu is modal - left/right must neither leave it open behind focus moving into the
-    // info pane (RightArrow) nor bubble out towards the main menu (LeftArrow).
     [Theory]
     [InlineData(ConsoleKey.RightArrow)]
     [InlineData(ConsoleKey.LeftArrow)]
@@ -502,8 +475,6 @@ public sealed class ProcessesControlTests : IDisposable
         return handled;
     }
 
-    // Reflection is the only way to raise this from a test: ServiceController only ever raises it
-    // itself, from inside its real worker loop.
     private static void RaiseSnapshotUpdated(ServiceController serviceController, SystemSnapshot snapshot)
     {
         FieldInfo? field = typeof(ServiceController).GetField(
@@ -536,7 +507,7 @@ public sealed class ProcessesControlTests : IDisposable
         Assert.Equal(ctrl.Y, ctrl.ProcessControl.Y);
         Assert.Equal((int)(height * 0.6), ctrl.ProcessControl.Height);
 
-        // Stacked directly below processControl, with no gap, never overlapping it.
+        // Should be stacked directly below processControl, with no gap or overlap.
         Assert.Equal(ctrl.ProcessControl.Y + ctrl.ProcessControl.Height, ctrl.ProcessInfoControl.Y);
         Assert.Equal(height - ctrl.ProcessControl.Height, ctrl.ProcessInfoControl.Height);
 
@@ -613,8 +584,7 @@ public sealed class ProcessesControlTests : IDisposable
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot((2222, 0.9), (3333, 0.1)));
         Assert.Equal(1111, ctrl.ProcessInfoControl.SelectedProcessId);
 
-        // Walk back out: first LeftArrow only steps ProcessInfoControl's own menu <-> tab focus,
-        // second LeftArrow is the one that actually leaves it.
+        // Step out using left arrow navigation to ProcessControl.
         handled = false;
         ctrl.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.LeftArrow), ref handled);
         handled = false;
@@ -626,14 +596,10 @@ public sealed class ProcessesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // Usability fix: while the user is scrolling one of ProcessInfoControl's own lists, a
-    // background snapshot that moves the pid grid's selection (nothing the user did) must not
-    // yank them onto a different pid mid-scroll.
     [Fact]
     public void Selection_Change_Is_Ignored_While_ProcessInfoControl_Has_Focus()
     {
         ProcessesControl ctrl = CreateFocusableControl();
-
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot((1111, 0.9), (2222, 0.1)));
         Assert.Equal(1111, ctrl.ProcessInfoControl.SelectedProcessId);
 
@@ -655,7 +621,6 @@ public sealed class ProcessesControlTests : IDisposable
     public void Selection_Falls_Back_To_Its_Row_When_The_Process_Exits()
     {
         ProcessesControl ctrl = CreateFocusableControl();
-
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot((1111, 0.9), (2222, 0.5), (3333, 0.1)));
         Press(ctrl, ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow));
 

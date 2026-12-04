@@ -127,7 +127,6 @@ public sealed class InstalledAppBundleEntryTests
     [Fact]
     public void Parse_Uses_The_Bundle_Folder_Name_Over_The_Info_Plist_Names()
     {
-        // Visual Studio Code's Info.plist calls it "Code"; Finder, like taskmon, shows the folder name.
         InstalledApp? app = Parse(info: Info(
             ("CFBundleName", "Code"),
             ("CFBundleDisplayName", "Code"),
@@ -139,7 +138,6 @@ public sealed class InstalledAppBundleEntryTests
     [Fact]
     public void Parse_Uses_The_Copyright_For_An_App_Store_Build()
     {
-        // App Store builds are re-signed by Apple, so the certificate only names the store.
         InstalledApp? app = Parse(
             info: Info(("NSHumanReadableCopyright", "© 2024 Acme Corporation. All rights reserved.")),
             signingPublisher: "Mac App Store");

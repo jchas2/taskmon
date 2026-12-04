@@ -55,9 +55,9 @@ public sealed class ThermalsControlTests
     [Fact]
     public void Collapses_A_Multi_Sensor_Drive_To_A_Single_Chart()
     {
+        // TODO: Review 
         ThermalsControl ctrl = CreateControl();
 
-        // A drive that reports a composite plus a hotter controller sensor is still one "Disk 0".
         ctrl.Sample(SnapshotWith(
             Sensor(ThermalComponent.Disk, "0", "Composite", 35, ThermalSource.NvmeHealthLog),
             Sensor(ThermalComponent.Disk, "0", "Sensor 2", 63, ThermalSource.NvmeHealthLog)));
@@ -67,8 +67,6 @@ public sealed class ThermalsControlTests
 
         string output = CapturedOutput();
 
-        // One "Disk 0" chart (one title in a single frame), plotting the composite - not the
-        // controller sensor.
         int first = output.IndexOf("Disk 0", StringComparison.Ordinal);
         Assert.True(first >= 0);
         Assert.Equal(-1, output.IndexOf("Disk 0", first + 1, StringComparison.Ordinal));
@@ -118,7 +116,6 @@ public sealed class ThermalsControlTests
         return ctrl;
     }
 
-    // SetFocus needs a screen to hold the focus.
     private ThermalsControl CreateOnScreen(int height = 40)
     {
         ForwardingTerminal terminal = new(runContext.Terminal);
@@ -233,7 +230,6 @@ public sealed class ThermalsControlTests
     public void Highlights_The_Scroll_Bar_While_Focused()
     {
         ThermalsControl ctrl = CreateControl();
-
         ctrl.Focused = true;
 
         Assert.Equal(Control.FocusSelectionColour, ctrl.ScrollBarColour);
@@ -300,7 +296,6 @@ public sealed class ThermalsControlTests
     public void Ignores_A_Snapshot_With_No_Thermal_Info()
     {
         ThermalsControl ctrl = CreateControl();
-
         ctrl.Sample(new SystemSnapshot());
         ctrl.Draw();
 
@@ -322,7 +317,6 @@ public sealed class ThermalsControlTests
 
         ctrl.Unload();
         runContextHelper.terminal.Invocations.Clear();
-
         ctrl.Load();
         ctrl.Resize();
         ctrl.Draw();
@@ -336,7 +330,6 @@ public sealed class ThermalsControlTests
 
     private static ConsoleKeyInfo Key(ConsoleKey key) => new('\0', key, false, false, false);
 
-    // One chart fits, so Down would scroll the charts if it reached them.
     [Fact]
     public void Keys_Go_To_The_Focused_Side_Pane()
     {
@@ -377,7 +370,6 @@ public sealed class ThermalsControlTests
         ctrl.Unload();
     }
 
-    // ServiceController only raises this from its worker loop, and the fans pane subscribes itself.
     private void RaiseSnapshotUpdated(SystemSnapshot snapshot)
     {
         MulticastDelegate? handler = (MulticastDelegate?)typeof(ServiceController)
@@ -432,7 +424,7 @@ public sealed class ThermalsControlTests
     [Fact]
     public void Scrolls_Charts_That_Do_Not_Fit()
     {
-        // Height 40 / 9 per chart = 4 visible; the sixth component is off screen until PageDown.
+        // Height 40 / 9 per chart = 4 visible; the sixth component is off-screen until PageDown.
         ThermalsControl ctrl = CreateControl(height: 40);
 
         ctrl.Sample(SnapshotWith(

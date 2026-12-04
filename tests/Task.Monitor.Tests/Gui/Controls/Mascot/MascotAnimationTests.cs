@@ -37,8 +37,6 @@ public sealed class MascotAnimationTests
         Assert.Equal(new MascotStep("hello", 0, 0), intro[^1]);
     }
 
-    // The shipped asset is parsed in full, so an edit that breaks the format fails here rather
-    // than when the About screen opens.
     [Fact]
     public void LoadEmbedded_Parses_The_Shipped_Asset()
     {
@@ -84,7 +82,6 @@ public sealed class MascotAnimationTests
     public void Parse_Rejects_A_Malformed_File_Naming_The_Line(string line, string replacement, string message)
     {
         string text = Valid.Replace(line, replacement);
-
         FormatException error = Assert.Throws<FormatException>(() => MascotAnimation.Parse(text));
 
         Assert.StartsWith($"Mascot.anim {message}", error.Message);

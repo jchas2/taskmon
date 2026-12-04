@@ -35,7 +35,6 @@ public sealed class HealthServiceEventsTests : IDisposable
         SystemSnapshot? latest = snapshots.WaitForUpdates(snapshot => snapshot.Health, count: 1);
         controller.Stop();
 
-        // The service reads the real machine, which can add events of its own, like a nearly full drive.
         Assert.Contains(latest?.Health?.Events ?? [], healthEvent => healthEvent.StartUtc == Start);
     }
 }

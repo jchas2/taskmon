@@ -12,14 +12,11 @@ public sealed class TextInputDialogTests
     public void TextInputDialog_Canary_Test() =>
         Assert.Equal(31, CanaryTestHelper.GetPropertyCount<TextInputDialogControl>());
 
-    // Buttons are written one character at a time (so the first letter of the focused one can be
-    // highlighted), so assert on everything written, in order, rather than any single Write.
     private static string AllWritten(Mock<ISystemTerminal> terminal) =>
         string.Concat(terminal.Invocations
             .Where(i => i.Method.Name == "Write" && i.Arguments.Count == 1)
             .Select(i => i.Arguments[0]?.ToString() ?? string.Empty));
 
-    // A label longer than the usual 10-column button widens both buttons rather than being cut.
     [Fact]
     public void A_Long_Button_Label_Widens_The_Buttons()
     {
@@ -66,7 +63,6 @@ public sealed class TextInputDialogTests
     {
         terminal ??= TerminalMock.Setup();
 
-        // The app supplies the dialog's wording; these are its British defaults.
         TextInputDialogControl control = new(new ForwardingTerminal(terminal.Object)) {
             CancelText = "Cancel",
             Height = TextInputDialogControl.PreferredHeight,
@@ -99,7 +95,6 @@ public sealed class TextInputDialogTests
         Assert.Equal(TextInputDialogResult.Cancel, control.Result);
     }
 
-    // Left/Right edit the text, so they must never be taken for button navigation.
     [Fact]
     public void Left_Arrow_Moves_The_Caret_So_Typing_Inserts_Mid_Text()
     {
@@ -116,7 +111,6 @@ public sealed class TextInputDialogTests
         Assert.Equal(TextInputDialogResult.None, control.Result);
     }
 
-    // Text longer than the field scrolls rather than spilling past the dialog's right border.
     [Fact]
     public void Long_Text_Scrolls_Within_The_Field()
     {
@@ -232,8 +226,6 @@ public sealed class TextInputDialogTests
         new(ch, char.IsLetter(ch) ? Enum.Parse<ConsoleKey>(char.ToUpperInvariant(ch).ToString()) : ConsoleKey.Spacebar,
             shift: char.IsUpper(ch), alt: false, control: false);
 
-    // Matches DriveInputBox/PickerBox: a keystroke redraws only the field row, never the frame -
-    // a full repaint per keystroke is what made DriveInputBox flicker.
     [Fact]
     public void Typing_Does_Not_Repaint_The_Frame_Or_Title()
     {

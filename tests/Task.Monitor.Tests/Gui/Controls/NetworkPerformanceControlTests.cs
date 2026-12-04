@@ -169,8 +169,6 @@ public sealed class NetworkPerformanceControlTests
         ctrl.Sample(new SystemSnapshot { Network = BuildNetworkInfo() });
         ctrl.Draw();
 
-        // All four rows have to render: ListView.DrawItems draws Height - 1 rows, so the last
-        // one is clipped if the list view is sized to its row count.
         foreach (string key in new[] {
             "Total Bytes Sent:",
             "Total Bytes Received:",
@@ -200,8 +198,6 @@ public sealed class NetworkPerformanceControlTests
     [Fact]
     public void Should_Draw_Send_And_Receive_Throughput()
     {
-        // Wrap the mock terminal so the Chart's ReadOnlySpan<char> blit doesn't hit the Moq
-        // proxy (which can't proxy ref-struct params); other writes still forward to the mock.
         NetworkPerformanceControl ctrl = new(
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
@@ -219,7 +215,6 @@ public sealed class NetworkPerformanceControlTests
         runContextHelper.terminal.Verify(
             t => t.Write(It.Is<string>(s => s.Contains("Receive"))), Times.AtLeastOnce);
 
-        // 512 KB/s up, 28.5 MB/s down.
         runContextHelper.terminal.Verify(
             t => t.Write(It.Is<string>(s => s.Contains("512.0 KB/s"))), Times.AtLeastOnce);
         runContextHelper.terminal.Verify(

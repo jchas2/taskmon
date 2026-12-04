@@ -30,7 +30,6 @@ public sealed class ProcessControlUserColumnTests
         Assert.Equal(Other,   UserColour(ProcessAccount.User, "someone-else"));
     }
 
-    // A distinct colour for each kind of account, so a wrong choice fails.
     private static AppConfig CreateAppConfig()
     {
         AppConfig appConfig = new RunContextHelper().GetRunContext().AppConfig;
@@ -46,7 +45,6 @@ public sealed class ProcessControlUserColumnTests
     private static Color UserColour(ProcessAccount account, string userName)
     {
         ProcessEntry entry = new() { Pid = 1, FileDescription = "test.exe", CmdLine = "test", Account = account, UserName = userName };
-
         ProcessControl.ProcessListViewItem item = new(entry, TotalPhysicalMemory, CreateAppConfig());
 
         return item.SubItems[(int)ProcessControl.Columns.User].ForegroundColor;

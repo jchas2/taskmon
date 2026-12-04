@@ -5,8 +5,7 @@ public sealed class StringExtensionsTests
     [Fact]
     public void TerminalWidth_Counts_CJK_Characters_As_Two_Columns()
     {
-        // "公司名稱" (Chinese: "company name") - 4 chars, each rendered as two terminal columns.
-        Assert.Equal(8, "公司名稱".TerminalWidth());
+         Assert.Equal(8, "公司名稱".TerminalWidth());
     }
 
     [Fact]
@@ -51,8 +50,6 @@ public sealed class StringExtensionsTests
     [Fact]
     public void TruncateToTerminalWidth_Stops_Before_A_Wide_Char_That_Would_Overflow()
     {
-        // "AB" + "公" (2 columns) = 4 columns, exceeds a budget of 3 - the wide char must not be
-        // half-emitted, so only "AB" (2 columns) fits.
         int length = "AB公".TruncateToTerminalWidth(3, out int width);
 
         Assert.Equal(2, length);

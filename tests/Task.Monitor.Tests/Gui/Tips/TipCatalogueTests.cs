@@ -6,11 +6,8 @@ namespace Task.Monitor.Tests.Gui.Tips;
 
 public sealed class TipCatalogueTests
 {
-    // A footer on a typical 120-column terminal has room for this after "● Tip: " and the
-    // next-tip hint. A longer tip is cut short, so fail here rather than in front of a user.
     private const int MaxVisibleLength = 100;
 
-    // A longer "Tip:" label or next-tip hint in another language leaves less room for the tip.
     [Theory]
     [InlineData(UiCulture.British)]
     [InlineData(UiCulture.American)]

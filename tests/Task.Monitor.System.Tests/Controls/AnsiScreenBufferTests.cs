@@ -150,7 +150,6 @@ public sealed class AnsiScreenBufferTests
         AnsiScreenBuffer buffer = new();
         buffer.SetColour(ConsolePalette.Green, ConsolePalette.Black);
 
-        // Background precedes foreground, matching AnsiConsoleStringExtensions.
         Assert.Equal(Bg(ConsolePalette.Black) + Fg(ConsolePalette.Green), buffer.AsSpan().ToString());
     }
 

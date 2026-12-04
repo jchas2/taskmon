@@ -4,8 +4,7 @@ namespace Task.Monitor.System.Services.Tests.DiskSpace;
 
 public sealed class DiskSpaceAccumulatorTests
 {
-    // Built from the platform's own root and separator ("C:\Root" on Windows, "/Root" on macOS), so
-    // the tests exercise the same path handling as a real scan on whichever OS runs them.
+    // Works cross-platform. 
     private static readonly string Root = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "Root");
 
     [Fact]
@@ -22,9 +21,6 @@ public sealed class DiskSpaceAccumulatorTests
 
         Assert.Equal(100, specs.RootNode!.TotalBytes);
 
-        // Only the scan root's immediate children are tracked/retained - a file several levels
-        // down is attributed to its root-level ancestor ("A"), and nothing deeper is kept in
-        // memory for the whole scanned volume.
         DiskSpaceFolderNode a = Assert.Single(specs.RootNode.Children);
         Assert.Equal("A", a.Name);
         Assert.Equal(100, a.TotalBytes);

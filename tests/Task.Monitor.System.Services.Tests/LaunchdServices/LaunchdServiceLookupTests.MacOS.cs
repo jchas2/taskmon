@@ -69,7 +69,6 @@ public sealed class LaunchdServiceLookupTests
         LaunchdOverrides?                                    overrides = null) =>
         Assert.Single(LaunchdServiceLookup.Merge(LaunchdDomain.System, [plist], jobs, overrides ?? NoOverrides));
 
-    // launchd tracks every running app as an "application." job; those aren't services.
     [Fact]
     public void Merge_Leaves_Out_Running_Apps()
     {

@@ -19,8 +19,6 @@ public sealed class ProcessServiceFirstSampleTests
         Assert.Equal(0.0, ProcessService.FirstDiskBytesPerSecond(sample, PreviousSample, 1.5));
     }
 
-    // Regression test: dd writes 256 MB in about 60 ms, so almost every dd was seen once, by a sample
-    // that only recorded its baseline.
     [Fact]
     public void A_Process_Started_Since_The_Last_Sample_Counts_All_Of_Its_Disk_Use()
     {

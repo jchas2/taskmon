@@ -26,12 +26,9 @@ public sealed class ProcessInfoControlTests
         runContext.ServiceController.AddService(new ProcessService(processOperations));
     }
 
-    // ProcessSample's setters are internal to Task.Monitor.System.Services, so these use the real
-    // current process rather than hand-built fixtures.
     private (int Pid, string ProcessName) AddCurrentProcess()
     {
         ProcessSample sample = CurrentProcessSample();
-
         processOperations.Add(sample);
 
         return (sample.Pid, sample.ProcessName);
@@ -56,7 +53,6 @@ public sealed class ProcessInfoControlTests
         Assert.NotNull(ctrl);
     }
 
-    // A refresh interval starts the thread refresh worker; without one there is no worker.
     private ProcessInfoControl CreateLoadedControl(TimeSpan? refreshInterval = null)
     {
         ProcessInfoControl ctrl = new(
@@ -126,8 +122,6 @@ public sealed class ProcessInfoControlTests
         runContextHelper.terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("Modules could not be loaded"))), Times.AtLeastOnce);
     }
 
-    // The process details are the one place a load error shows outside a dialog; it takes the
-    // theme's app.error colour rather than a hard-coded red.
     [Fact]
     public void LoadProcess_Shows_A_Load_Error_In_The_Theme_Error_Colour()
     {
@@ -234,7 +228,6 @@ public sealed class ProcessInfoControlTests
         Assert.Equal(callsAfterModulesShown, processOperations.ModuleRequestedPids.Count);
     }
 
-    // DETAIL is the first menu item and the tab shown by default (no selection needed).
     [Fact]
     public void Should_Draw_Detail_By_Default()
     {
@@ -254,6 +247,8 @@ public sealed class ProcessInfoControlTests
         ctrl.Load();
         ctrl.Resize();
         ctrl.Draw();
+
+        // DETAIL is the first menu item and the tab shown by default.
 
         runContextHelper.terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("Pid:"))), Times.Once);
         // No verification for Pid.
@@ -276,8 +271,6 @@ public sealed class ProcessInfoControlTests
         MockInvocationsHelper.WriteInvocations(runContextHelper.terminal.Invocations, outputHelper);
     }
 
-    // THREADS is menu index 1 (DETAIL=0, THREADS=1, MODULES=2, HANDLES=3) - its content only
-    // draws once selected, since it's no longer the default active tab.
     [Fact]
     public void Should_Draw_Threads_When_Selected()
     {
@@ -295,9 +288,6 @@ public sealed class ProcessInfoControlTests
                 ThreadState = "Running"
             });
 
-        // Wider than the DETAIL test: the THREADS columns' fixed widths sum to more than 128, so
-        // a narrower control here would clip USER TIME/TOTAL TIME before this ever gets to assert
-        // their content.
         ProcessInfoControl ctrl = new(
             runContext.ServiceController,
             runContext.Terminal,
@@ -309,6 +299,7 @@ public sealed class ProcessInfoControlTests
         ctrl.AutoRefresh = false;
         ctrl.SelectedProcessId = pid;
 
+        // THREADS menu is item 1.
         ctrl.Load();
         ctrl.Resize();
         ctrl.SelectMenuItemForTests(1);
@@ -350,7 +341,6 @@ public sealed class ProcessInfoControlTests
         Assert.Equal(requestsAtUnload, ThreadRequestCount());
     }
 
-    // The worker asks the process service for threads while holding DrawingLock.
     private int ThreadRequestCount()
     {
         lock (ProcessInfoControl.DrawingLockForTests) {
@@ -368,8 +358,6 @@ public sealed class ProcessInfoControlTests
         ctrl.Unload();
         stopwatch.Stop();
 
-        // Unload used to wait for the worker to sleep out its interval, which held the next key
-        // for up to a second after leaving PROCESSES. The cancelled wait now ends at once too.
         Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(1));
         await worker.WaitAsync(TimeSpan.FromSeconds(5));
     }
@@ -385,8 +373,8 @@ public sealed class ProcessInfoControlTests
         WorkerTask worker = ctrl.WorkerTaskForTests!;
 
         // A menu key unloads PROCESSES from inside KeyPressed, which holds DrawingLock. Holding it
-        // past a refresh interval leaves the worker blocked on the lock, as a refresh falling due
-        // mid-key would. Waiting for the worker from inside the lock never returned.
+        // past a refresh interval leaves the worker blocked on the lock, same as a refresh falling due
+        // mid-key. Waiting for the worker from inside the lock should return.
         WorkerTask unload = WorkerTask.Run(() => {
             lock (ProcessInfoControl.DrawingLockForTests) {
                 Thread.Sleep(100);

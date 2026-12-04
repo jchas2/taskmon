@@ -35,10 +35,7 @@ public sealed class ProcessServiceModulesTests
             Assert.Equal(Path.GetFileName(moduleInfo.FileName), moduleInfo.ModuleName);
         }
 
-        // The runtime always maps at least one .dylib, so the name filter must fire.
         Assert.Contains(modules, m => m.FileName.EndsWith(".dylib", StringComparison.Ordinal));
-
-        // Paths are deduped.
         Assert.Equal(modules.Select(m => m.FileName).Distinct().Count(), modules.Count);
     }
 
@@ -49,7 +46,6 @@ public sealed class ProcessServiceModulesTests
         using SysDiag::Process currentProcess = SysDiag::Process.GetCurrentProcess();
         List<ModuleInfo> modules = new ProcessService().Operations.GetModules(currentProcess.Id);
 
-        // The test host has the runtime dylibs mapped, so the walk must find some.
         Assert.InRange(modules.Count, 1, int.MaxValue);
     }
 
@@ -67,7 +63,6 @@ public sealed class ProcessServiceModulesTests
     public void Should_Return_No_Modules_For_A_Negative_Pid() =>
         Assert.Empty(new ProcessService().Operations.GetModules(-1));
 
-    // Regression test: run as root, reading kernel_task's memory map logged an EXC_GUARD crash report.
     [SkippableFact]
     [SupportedOSPlatform("macos")]
     public void Should_Return_No_Modules_For_Kernel_Task_MacOS()

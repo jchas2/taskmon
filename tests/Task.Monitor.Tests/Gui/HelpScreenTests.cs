@@ -30,8 +30,6 @@ public sealed class HelpScreenTests
                 && invocation.Arguments[0] is string)
             .Select(invocation => (string)invocation.Arguments[0]!));
 
-    // Regression test: the key used the low range colour on the list background, which a theme
-    // with a light list and dark charts (Windows XP, Windows 95) couldn't make readable.
     [Fact]
     public void Chart_Colours_Are_Shown_On_The_Chart_Background()
     {
@@ -121,12 +119,10 @@ public sealed class HelpScreenTests
             "Show the next tip in the footer"
         };
 
-    // Key names are coloured as in the footer, and their descriptions as list text.
     [Fact]
     public void Key_Names_Use_The_HotKey_Colour()
     {
         runContext.AppConfig.Theme.HotKey = Color.FromArgb(7, 8, 9);
-
         HelpScreen helpScreen = Sized(new HelpScreen(runContext));
 
         Assert.All(new[] { "KEYS", "FUNCTION KEYS", "OTHER KEYS" }, title =>
@@ -141,7 +137,6 @@ public sealed class HelpScreenTests
     {
         HelpScreen helpScreen = new(runContext);
         runContextHelper.terminal.SetupSet(t => t.CursorVisible = false).Verifiable();
-        
         helpScreen.Load();
 
         runContextHelper.terminal.VerifySet(t => t.CursorVisible = false, Times.AtLeastOnce);
@@ -152,26 +147,21 @@ public sealed class HelpScreenTests
     {
         HelpScreen helpScreen = new(runContext);
         runContextHelper.terminal.SetupSet(t => t.CursorVisible = true).Verifiable();
-        
         helpScreen.Unload();
 
         runContextHelper.terminal.VerifySet(t => t.CursorVisible = true, Times.Once);
     }
 
-    // The old "End Task:" text section is now the OTHER KEYS box.
     [Fact]
     public void OnLoad_Relabels_End_Task_As_Other_Keys()
     {
         HelpScreen helpScreen = Sized(new HelpScreen(runContext));
-
         ListViewItem row = Assert.Single(Rows(Section(helpScreen, "OTHER KEYS")));
 
         Assert.Equal("k:", row.SubItems[0].Text);
         Assert.DoesNotContain(Sections(helpScreen), section => section.HeaderText.Contains("END TASK"));
     }
 
-    // At 120 columns no text is cut short in any UI language: each fits its column, less the
-    // trailing space every cell keeps.
     [Theory]
     [InlineData(UiCulture.British)]
     [InlineData(UiCulture.American)]
@@ -203,8 +193,6 @@ public sealed class HelpScreenTests
             }));
     }
 
-    // The border takes two rows, so a section is two taller than its rows; the key list's last row
-    // ("t:") used to be cut off.
     [Fact]
     public void OnResize_Gives_Every_Section_Room_For_All_Its_Rows()
     {
@@ -214,7 +202,6 @@ public sealed class HelpScreenTests
         Assert.Equal("t:", Rows(Section(helpScreen, "KEYS"))[^1].SubItems[0].Text);
     }
 
-    // A short terminal loses whole sections from the bottom, never one drawn over the exit key.
     [Fact]
     public void OnResize_Hides_The_Sections_That_Do_Not_Fit_Above_The_Exit_Key()
     {
@@ -265,7 +252,6 @@ public sealed class HelpScreenTests
         Assert.Contains(helpText, CapturedOutput());
     }
 
-    // Loaded and laid out at 120 columns.
     private static HelpScreen Sized(HelpScreen helpScreen, int height = 40)
     {
         helpScreen.Width  = 120;
@@ -297,7 +283,7 @@ public sealed class HelpScreenTests
             [("Current user", 1), ("Other user", 2), ("System account", 3), ("Root or SYSTEM", 4)],
             rows.Take(4).Select(row => (row.SubItems[4].Text, (int)row.SubItems[4].ForegroundColor.R)));
 
-        // The status colours in the last row, like the Metric row's swatches.
+        // The status colours in the last row.
         ListViewItem status = rows[^1];
 
         Assert.Equal("Status", status.SubItems[0].Text);
@@ -307,8 +293,6 @@ public sealed class HelpScreenTests
         Assert.All(Enumerable.Range(1, 3), i => Assert.Equal(theme.ListViewBackground, status.SubItems[i].BackgroundColor));
     }
 
-    // The swatch, label and key description columns widen to fit the UI language, so text longer
-    // than the English isn't cut short.
     [Theory]
     [InlineData(UiCulture.German,  "Niedrig")]
     [InlineData(UiCulture.German,  "Prozess mit niedriger Priorität (nice)")]
@@ -320,9 +304,7 @@ public sealed class HelpScreenTests
     public void Translated_Help_Text_Shows_In_Full(string cultureName, string helpText)
     {
         using IDisposable _ = UiCulture.Use(cultureName);
-
         HelpScreen helpScreen = Sized(new HelpScreen(runContext));
-
         helpScreen.Draw();
 
         Assert.Contains(helpText, CapturedOutput());

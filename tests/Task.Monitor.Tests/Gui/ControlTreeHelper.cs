@@ -13,11 +13,11 @@ internal static class ControlTreeHelper
         _ => []
     };
 
-    // Finds every T under host. Child controls reach a host either through its Controls tree or
-    // held privately in fields (single controls, lists of tabs or per-core charts, per-key caches),
-    // so both are searched.
     internal static List<T> FindAll<T>(Control host) where T : Control
     {
+        // Finds every T under host. Child controls reach a host either through its Controls tree or
+        // held privately in fields (single controls, lists of tabs or per-core charts, per-key caches),
+        // so both are searched.
         HashSet<T> found = new(ReferenceEqualityComparer.Instance);
         HashSet<object> visited = new(ReferenceEqualityComparer.Instance);
 

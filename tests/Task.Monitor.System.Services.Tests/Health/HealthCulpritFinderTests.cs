@@ -11,8 +11,6 @@ public sealed class HealthCulpritFinderTests
 
     private readonly HealthCulpritFinder finder = new();
 
-    // Regression test: 36 yes processes used 996% CPU between them, and a browser at 84% was named
-    // alongside them as if it shared the blame.
     [Fact]
     public void A_Process_Far_Behind_The_Top_User_Is_Not_Named()
     {
@@ -44,7 +42,6 @@ public sealed class HealthCulpritFinderTests
         Assert.Null(culprit.GpuPercent);
     }
 
-    // Heat comes from both the CPU and the GPU, so a culprit behind Thermal shows its use of each.
     [Fact]
     public void A_Thermal_Culprit_Carries_Its_Cpu_And_Gpu_Use()
     {
@@ -99,8 +96,6 @@ public sealed class HealthCulpritFinderTests
         Assert.Empty(finder.Find([HealthResource.Cpu]));
     }
 
-    // Regression test: a process holding 54 GB of unwritten commit has a tiny working set, so going
-    // by the working set blamed whichever other programs happened to be largest.
     [Fact]
     public void Memory_Goes_By_What_A_Process_Holds_Not_Its_Working_Set()
     {
@@ -184,8 +179,6 @@ public sealed class HealthCulpritFinderTests
         Assert.True(finder.Find([HealthResource.Cpu, HealthResource.Memory, HealthResource.Disk]).Count <= 5);
     }
 
-    // Regression test: a process using a little of both CPU and disk was listed ahead of yes and dd,
-    // the processes doing the work, for being behind two resources.
     [Fact]
     public void The_Top_User_Of_Each_Resource_Comes_Before_A_Lesser_User_Of_Both()
     {

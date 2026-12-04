@@ -28,9 +28,6 @@ public sealed class PowerControlTests
                 && invocation.Arguments[0] is string)
             .Select(invocation => (string)invocation.Arguments[0]!));
 
-    // The Windows readings at the THERMALS side pane's width: each sized column fits its widest entry
-    // ("COMPONENT", "Drive", "888.8 W (rated)") and its spacing, and the name takes the other 35,
-    // which shows the GPU's whole name.
     [Fact]
     public void Columns_Fit_Their_Widest_Entry_And_The_Name_Takes_The_Rest()
     {
@@ -81,8 +78,6 @@ public sealed class PowerControlTests
         return ctrl;
     }
 
-    // Ten readings in a pane that shows two rows: the second Down moves the selection past the
-    // bottom, so the list scrolls a row.
     [Fact]
     public void Down_Moves_The_Selection_And_The_Next_Readings_Keep_It()
     {
@@ -222,7 +217,6 @@ public sealed class PowerControlTests
     public void Separates_Each_Component_From_Its_Name()
     {
         PowerControl ctrl = CreateControl(width: 100);
-
         ctrl.Sample(WindowsSnapshot(22.8));
 
         Assert.Equal(
@@ -241,7 +235,6 @@ public sealed class PowerControlTests
         ctrl.Unload();
     }
 
-    // A reading that gains a digit mustn't widen the power column and shift the others.
     [Fact]
     public void The_Power_Column_Holds_Its_Width_As_Readings_Change()
     {
@@ -258,7 +251,6 @@ public sealed class PowerControlTests
         ctrl.Unload();
     }
 
-    // A desktop with one GPU and one NVMe drive, as the Windows power and specs services report them.
     private static SystemSnapshot WindowsSnapshot(double gpuWatts) =>
         new() {
             Gpu   = new GpuInfo  { Specs = new GpuSpecs  { Devices = [new GpuDevice  { AdapterLuid = 111, Description = "NVIDIA GeForce RTX 4070 SUPER" }] } },

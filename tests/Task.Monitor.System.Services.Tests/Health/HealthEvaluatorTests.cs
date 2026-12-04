@@ -120,8 +120,6 @@ public sealed class HealthEvaluatorTests
         Assert.Equal(["notepad"], Assert.Single(info.Events).Culprits);
     }
 
-    // Regression test: any process with high disk I/O was named behind a nearly full USB drive,
-    // when nothing says that I/O was going to that drive, and the name was saved with the event.
     [Fact]
     public void A_Nearly_Full_Volume_Blames_Nobody_However_Busy_The_Disks_Are()
     {
@@ -146,8 +144,6 @@ public sealed class HealthEvaluatorTests
         Assert.Equal(new HealthCause(HealthCauseKind.CpuBusy, 96.0), Assert.Single(info.Events).PeakCause);
     }
 
-    // Regression test: on a real run the CPU averaged 99.7% and never reached Critical, as one
-    // sample at 97.7% was enough to restart the timer.
     [Fact]
     public void A_One_Sample_Dip_Does_Not_Restart_The_Critical_Timer()
     {
@@ -204,7 +200,6 @@ public sealed class HealthEvaluatorTests
         Assert.Empty(info.Events);
     }
 
-    // Regression test: one sample of 6,206 pages in/s restarted the clear timer.
     [Fact]
     public void A_Single_Spike_Does_Not_Restart_The_Clear_Timer()
     {
@@ -270,8 +265,6 @@ public sealed class HealthEvaluatorTests
         Assert.Equal(HealthLevel.Ok, CpuLevel(Run(Busy(0.20), from: 105, to: 105)));
     }
 
-    // Regression test: on macOS the load average peaks after the work has finished, which replaced
-    // the process that did the work with whatever was still running.
     [Fact]
     public void A_Warning_Reading_Does_Not_Replace_A_Critical_Peak()
     {
@@ -392,8 +385,6 @@ public sealed class HealthEvaluatorTests
         Assert.Equal(Start.AddSeconds(40), finished.EndUtc);
     }
 
-    // Regression test: the clear timer started when the value left Critical, so a disk that then
-    // left Warning went straight to OK 2 seconds after its load ended.
     [Fact]
     public void Leaving_Warning_Gets_Its_Own_Clear_Period_After_Leaving_Critical()
     {
@@ -408,15 +399,11 @@ public sealed class HealthEvaluatorTests
     private static HealthLevel Level(HealthInfo info, HealthResource resource) =>
         info.Resources.Single(reading => reading.Resource == resource).Level;
 
-    // Regression test: a status stays raised for its clear period after the work ends, and the list
-    // named whichever process was left running.
     [Fact]
     public void Nobody_Is_Named_Once_The_Value_Has_Stayed_Back_Under_The_Threshold()
     {
         ProcessInfo processes = Processes(new ProcessEntry { ProcessName = "editor", Pid = 1, CpuTimePercent = 0.9 });
-
         Run(Busy(0.95, processes), from: 0, to: 40);
-
         HealthInfo info = Run(Busy(0.20, processes), from: 45, to: 55);
 
         Assert.Equal(HealthLevel.Warning, CpuLevel(info));
@@ -436,7 +423,6 @@ public sealed class HealthEvaluatorTests
     public void Overall_Level_Is_The_Worst_Resource()
     {
         HealthSample sample = Busy(0.95) with { Volumes = [new HealthVolume("C:\\", 1, 100, false)] };
-
         HealthInfo info = evaluator.Evaluate(sample, thresholds, Start);
 
         Assert.Equal(HealthLevel.Critical, info.Level);
@@ -450,14 +436,11 @@ public sealed class HealthEvaluatorTests
         return info;
     }
 
-    // Regression test: with a grace per dip, hard fault bursts a few seconds apart kept the timer
-    // running, so a single burst raised a Warning straight after the status had cleared.
     [Fact]
     public void Regular_Spikes_Cannot_Keep_A_Sustain_Timer_Running()
     {
         for (int seconds = 0; seconds <= 120; seconds += 2) {
             HealthSample sample = seconds % 6 == 0 ? Busy(0.95) : Busy(0.20);
-
             Assert.Equal(HealthLevel.Ok, CpuLevel(evaluator.Evaluate(sample, thresholds, Start.AddSeconds(seconds))));
         }
     }
@@ -484,9 +467,7 @@ public sealed class HealthEvaluatorTests
         };
 
         HealthThresholds small = new() { EventHistorySize = 2 };
-
         evaluator.Restore([Saved(30), Saved(20), Saved(10)]);
-
         HealthInfo info = evaluator.Evaluate(Busy(0.20), small, Start);
 
         Assert.Equal([Start.AddMinutes(-10), Start.AddMinutes(-20)], info.Events.Select(healthEvent => healthEvent.StartUtc));
@@ -507,9 +488,7 @@ public sealed class HealthEvaluatorTests
     public void Settings_Change_The_Timing()
     {
         HealthThresholds quick = new() { WarningSustainSeconds = 5 };
-
         evaluator.Evaluate(Busy(0.95), quick, Start);
-
         HealthInfo info = evaluator.Evaluate(Busy(0.95), quick, Start.AddSeconds(5));
 
         Assert.Equal(HealthLevel.Warning, CpuLevel(info));
@@ -536,7 +515,6 @@ public sealed class HealthEvaluatorTests
     public void Volumes_Skip_The_Sustain_Period()
     {
         HealthSample sample = new() { Volumes = [new HealthVolume("D:\\", 8, 100, false)] };
-
         HealthInfo info = evaluator.Evaluate(sample, thresholds, Start);
 
         Assert.Equal(HealthLevel.Warning, Level(info, HealthResource.Volumes));

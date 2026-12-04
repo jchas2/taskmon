@@ -10,7 +10,6 @@ public sealed class CpuServiceTests
     public void GetCpuName_Returns_A_Name() =>
         Assert.False(string.IsNullOrWhiteSpace(CpuService.GetCpuName()));
 
-    // The startup log calls GetCpuName before the services start; the specs must carry the same name.
     [Fact]
     public void Published_Specs_Carry_The_Name_GetCpuName_Returns()
     {

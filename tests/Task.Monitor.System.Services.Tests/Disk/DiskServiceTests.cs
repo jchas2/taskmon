@@ -15,7 +15,6 @@ public sealed class DiskServiceTests
         controller.AddService(new DiskService { Delay = MinimumDelay });
         controller.Start();
 
-        // The first cycle primes the counters, so rates arrive from the third.
         SystemSnapshot? latest = snapshots.WaitForUpdates(snapshot => snapshot.Disk, count: 3);
         controller.Stop();
 

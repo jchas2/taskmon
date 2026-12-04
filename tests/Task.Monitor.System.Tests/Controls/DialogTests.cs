@@ -4,7 +4,6 @@ using Task.Monitor.System.Controls;
 
 namespace Task.Monitor.System.Tests.Controls;
 
-// Every colour differs, so a line drawn in the text colour, or text in the border colour, fails.
 public sealed class DialogTests
 {
     private static readonly Color Background       = Color.FromArgb(1, 1, 1);
@@ -82,7 +81,6 @@ public sealed class DialogTests
         public void WriteLine(string message) { }
     }
 
-    // Opens up the protected drawing methods.
     private sealed class TestDialog(ISystemTerminal terminal) : Dialog(terminal)
     {
         public void Bottom(int y) => DrawBottomLine(y);

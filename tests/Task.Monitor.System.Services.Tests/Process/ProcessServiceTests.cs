@@ -41,8 +41,6 @@ public sealed partial class ProcessServiceTests
         controller.AddService(new ProcessService() { Delay = MinimumDelay });
         controller.Start();
 
-        // Several cycles: the first only primes the per pid baselines, so the second is the earliest
-        // that can report a rate at all.
         SystemSnapshot? latest = snapshots.WaitForUpdates(snapshot => snapshot.Processes, count: 3);
         controller.Stop();
 
@@ -54,7 +52,6 @@ public sealed partial class ProcessServiceTests
         Assert.NotEmpty(metrics.Entries);
         Assert.Equal(metrics.Entries.Count, metrics.ProcessCount);
 
-        // Every process has at least one thread.
         Assert.True(metrics.ThreadCount >= metrics.ProcessCount);
         Assert.True(metrics.RunningCount <= metrics.ProcessCount);
     }
@@ -74,8 +71,6 @@ public sealed partial class ProcessServiceTests
         Assert.NotNull(latest?.Processes);
 
         foreach (ProcessEntry entry in latest!.Processes!.Metrics.Entries) {
-            // A divide by a zero interval used to be the way these turned into Infinity or NaN,
-            // which then propagated through the running mean and poisoned it permanently.
             Assert.False(double.IsNaN(entry.CpuTimePercent));
             Assert.False(double.IsInfinity(entry.CpuTimePercent));
             Assert.False(double.IsNaN(entry.DiskBytesPerSecond));
@@ -85,7 +80,6 @@ public sealed partial class ProcessServiceTests
             Assert.True(entry.DiskBytesPerSecond >= 0.0);
             Assert.True(entry.GpuTimePercent >= 0.0);
 
-            // The running mean can never exceed the peak it was fed alongside.
             Assert.True(entry.CpuTimePercentAvg <= entry.CpuTimePercentMax + double.Epsilon);
         }
     }

@@ -4,13 +4,9 @@ using Task.Monitor.System.Controls;
 
 namespace Task.Monitor.System.Tests.Controls;
 
-// Control.DrawingCapabilities is a process-wide static; each test sets it and Dispose
-// puts back the default.
 public sealed class BevelRectangleTests : IDisposable
 {
-    private const string QuadrantGlyphs = "▖▗▘▝▞";
-
-    // The block glyphs that reach the top of a cell, which Terminal.app leaves a seam above.
+    private const string QuadrantGlyphs    = "▖▗▘▝▞";
     private const string TopReachingGlyphs = "▀▌▐█▘▝▞";
 
     private const DrawingCapabilities AppleTerminal = DrawingCapabilities.QuadrantGlyphs;
@@ -39,7 +35,6 @@ public sealed class BevelRectangleTests : IDisposable
         Assert.Equal('▝', screen[0,     Bottom].Glyph);
         Assert.Equal('▘', screen[Right, Bottom].Glyph);
 
-        // The part of the corner outside the bevel shows the background.
         Assert.Equal(AnsiScreen.Transparent, screen[0, 0].Background);
     }
 
@@ -95,8 +90,6 @@ public sealed class BevelRectangleTests : IDisposable
         }
     }
 
-    // Regression test: without corner glyphs a selected PERFORMANCE panel's bevel had half-cell edges
-    // meeting at blank corners. It is now a block of whole cells, one cell in from each edge.
     [Theory]
     [InlineData(Conhost)]
     [InlineData(DrawingCapabilities.None)]
@@ -115,8 +108,6 @@ public sealed class BevelRectangleTests : IDisposable
         }
     }
 
-    // Regression test: none of the fonts conhost offers by default has the quadrant glyphs,
-    // so a selected PERFORMANCE panel's bevel drew '?' in each corner.
     [Theory]
     [InlineData(Width)]
     [InlineData(1)]
@@ -127,8 +118,6 @@ public sealed class BevelRectangleTests : IDisposable
         Assert.Equal(-1, output.IndexOfAny(QuadrantGlyphs.ToCharArray()));
     }
 
-    // Regression test: Terminal.app draws block glyphs from the font, which leaves a strip at the
-    // top of the cell uncovered, so a selected PERFORMANCE panel's sides and bottom edge were dashed.
     [Theory]
     [InlineData(AppleTerminal, Width)]
     [InlineData(AppleTerminal, 1)]
@@ -140,8 +129,6 @@ public sealed class BevelRectangleTests : IDisposable
         Assert.Equal(-1, output.IndexOfAny(TopReachingGlyphs.ToCharArray()));
     }
 
-    // The sides become whole cells, but the top and bottom keep their half-cell margins: the bottom
-    // row's bevel colour comes from the cell background, with the outside drawn in reverse video.
     [Fact]
     public void Without_Seamless_Glyphs_The_Bevel_Keeps_Half_Cell_Top_And_Bottom_Edges()
     {

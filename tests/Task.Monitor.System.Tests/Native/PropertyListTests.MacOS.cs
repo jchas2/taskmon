@@ -7,7 +7,6 @@ namespace Task.Monitor.System.Tests.Native;
 
 public sealed class PropertyListTests
 {
-    // The XmlJob below converted with "plutil -convert binary1"; launchd plists ship in both forms.
     private const string BinaryJob =
         "YnBsaXN0MDDXAQIDBAUGBwgJCgsOERJUQmxvYl8QEFRocm90dGxlSW50ZXJ2YWxUTmljZV8QEFByb2dyYW1Bcmd1bWVudHNZ" +
         "S2VlcEFsaXZlWVJ1bkF0TG9hZFVMYWJlbEMBAgMQHiM/+AAAAAAAAKIMDV8QNC9BcHBsaWNhdGlvbnMvRXhhbXBsZSBBcHAu" +

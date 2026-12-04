@@ -16,8 +16,6 @@ public sealed class ServicesControlTests : IDisposable
     private readonly RunContextHelper runContextHelper;
     private readonly RunContext runContext;
 
-    // Records each request, as WindowsServicesService.RequestControl would take it, and keeps its
-    // completion so a test can finish it as the worker would.
     private sealed class RecordedRequests
     {
         public readonly List<(string ServiceName, bool Start, Action<ServiceControlOutcome> Completed)> All = [];
@@ -53,7 +51,6 @@ public sealed class ServicesControlTests : IDisposable
         Assert.Contains("Stop Service", CapturedOutput());
         Assert.Contains("Couldn't stop Print Spooler", CapturedOutput());
 
-        // The dialog takes every key while it is up.
         Assert.True(ListKeys.Press(ctrl, Space));
         Assert.Single(requests.All);
 
@@ -77,7 +74,6 @@ public sealed class ServicesControlTests : IDisposable
 
         ListKeys.Press(ctrl, Space);
 
-        // The keys move on, to the menu or another pane, before the service settles.
         ctrl.ServicesView.Focused = false;
         requests.Complete(ServiceControlResult.StoppedAfterStarting);
 
@@ -113,7 +109,6 @@ public sealed class ServicesControlTests : IDisposable
     public void A_Running_Service_Shows_Its_Status_In_The_Ok_Status_Colour()
     {
         runContext.AppConfig.Theme.StatusOk = ConsolePalette.Magenta;
-
         ServicesControl ctrl = CreateControl();
         ctrl.Sample(SnapshotWith(Service("Print Spooler", status: WindowsServiceStatus.Running)));
 
@@ -129,7 +124,6 @@ public sealed class ServicesControlTests : IDisposable
         WindowsServiceInfo[] services = Enumerable.Range(0, 60).Select(i => Service($"Service {i:00}")).ToArray();
         ServicesControl      ctrl     = CreateFocusedControl(requests, services);
 
-        // Down to the 41st row, scrolling the list, then back up 10 rows, which doesn't scroll it.
         for (int i = 0; i < 40; i++) {
             ListKeys.Press(ctrl, ConsoleKey.DownArrow);
         }
@@ -157,8 +151,6 @@ public sealed class ServicesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // Regression test: a stopped service's STATUS was drawn in chart.range.mid.foreground - the dark
-    // text that goes on the mid colour block - so "Stopped" showed black on the list background.
     [Fact]
     public void A_Stopped_Service_Shows_Its_Status_In_The_Warning_Status_Colour()
     {
@@ -244,12 +236,10 @@ public sealed class ServicesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // The Service Control Manager is inconsistent about casing for these well-known accounts - real
-    // services on the same machine have returned both "NT AUTHORITY\LocalService" and
-    // "NT Authority\LocalService" - so the friendly name must not depend on exact casing.
     [Fact]
     public void Describes_A_Well_Known_LogOnAs_Account_Regardless_Of_Casing()
     {
+        // Note: Some API calls have returned "NT Authority" as "NT AUTHORITY".
         ServicesControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(Service("Application Identity", logOnAs: @"NT Authority\LocalService")));
@@ -284,8 +274,6 @@ public sealed class ServicesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // DETAIL lists field / value rows like the other property lists: fields in property.key and
-    // values in property.value, except the status, which keeps its running / stopped highlight.
     [Fact]
     public void Detail_Rows_Use_The_Property_Colours()
     {
@@ -359,8 +347,6 @@ public sealed class ServicesControlTests : IDisposable
 
         string output = CapturedOutput();
 
-        // The first row is selected by default; its fields show in full in the detail pane, even
-        // though the description is too long to fit in the main table's DESCRIPTION column.
         foreach (string fragment in new[] {
             "FIELD", "VALUE", "Name", "Status", "Startup Type", "Log On As", "Description",
             "Windows Update", "Running", "Automatic", "Local System", longDescription
@@ -415,10 +401,12 @@ public sealed class ServicesControlTests : IDisposable
     public void Escape_Clears_The_Filter()
     {
         ServicesControl ctrl = CreateControl();
+        
         ctrl.Sample(SnapshotWith(
             Service("Alpha Service", description: "Alpha description."),
             Service("Bravo Service", status: WindowsServiceStatus.Stopped, description: "Bravo description."),
             Service("Charlie Service", description: "Charlie description.")));
+
         ctrl.Draw();
         ListKeys.ApplyFilter(ctrl, "bravo");
 
@@ -439,10 +427,12 @@ public sealed class ServicesControlTests : IDisposable
     public void Filter_Shows_Only_Matching_Rows_And_The_Match_Count_In_The_Title()
     {
         ServicesControl ctrl = CreateControl();
+        
         ctrl.Sample(SnapshotWith(
             Service("Alpha Service", description: "Alpha description."),
             Service("Bravo Service", status: WindowsServiceStatus.Stopped, description: "Bravo description."),
             Service("Charlie Service", description: "Charlie description.")));
+        
         ctrl.Draw();
 
         ListKeys.ApplyFilter(ctrl, "bravo");
@@ -462,10 +452,12 @@ public sealed class ServicesControlTests : IDisposable
     public void Footer_Shows_The_Clear_Hint_Only_While_Filtered_And_Counts_All_Entries()
     {
         ServicesControl ctrl = CreateControl();
+        
         ctrl.Sample(SnapshotWith(
             Service("Alpha Service", description: "Alpha description."),
             Service("Bravo Service", status: WindowsServiceStatus.Stopped, description: "Bravo description."),
             Service("Charlie Service", description: "Charlie description.")));
+        
         ctrl.Draw();
 
         Assert.Contains("r Refresh   s Sort   f Filter   ↑ ↓", VisibleOutput());
@@ -498,7 +490,6 @@ public sealed class ServicesControlTests : IDisposable
     public void Ignores_A_Snapshot_With_No_WindowsServices_Info()
     {
         ServicesControl ctrl = CreateControl();
-
         ctrl.Sample(new SystemSnapshot());
         ctrl.Draw();
 
@@ -511,11 +502,11 @@ public sealed class ServicesControlTests : IDisposable
     public void Rebuilds_The_Rows_When_The_Service_Set_Changes()
     {
         ServicesControl ctrl = CreateControl();
-
         ctrl.Sample(SnapshotWith(Service("Only")));
         ctrl.Draw();
+        
         runContextHelper.terminal.Invocations.Clear();
-
+        
         ctrl.Sample(SnapshotWith(Service("Only"), Service("Added")));
         ctrl.Draw();
 
@@ -524,7 +515,6 @@ public sealed class ServicesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // Service names are unique, as Windows requires; by default one is made from the display name.
     private static WindowsServiceInfo Service(
         string displayName,
         string? serviceName = null,
@@ -774,7 +764,9 @@ public sealed class ServicesControlTests : IDisposable
         ctrl.Sample(SnapshotWith(
             Service("Windows Update"),
             Service("Fax", description: "Enables you to send and receive faxes.")));
+        
         ctrl.Draw();
+        
         runContextHelper.terminal.Invocations.Clear();
 
         bool handled = false;
@@ -801,6 +793,7 @@ public sealed class ServicesControlTests : IDisposable
         ctrl.ServicesView.Focused = true;
         ctrl.Sample(SnapshotWith(Service("Print Spooler")));
         ctrl.Draw();
+        
         runContextHelper.terminal.Invocations.Clear();
 
         Assert.True(ListKeys.Press(ctrl, Space));

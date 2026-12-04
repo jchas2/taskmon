@@ -124,8 +124,6 @@ public sealed class ConfigFileMergerTests
         Assert.Contains("Default-Theme=Nord\nshow-graphs=True\n\n; stats live here\n[stats]", merged);
     }
 
-    // A key with no comment directly above it in the template, such as the second of a pair that
-    // share one, or a key the template doesn't have, is added on its own.
     [Theory]
     [InlineData("theme", "Nord")]
     [InlineData("not-in-template", "1")]
@@ -149,8 +147,6 @@ public sealed class ConfigFileMergerTests
         Assert.Equal("2", merged.GetConfigSection("ux").GetString("b"));
     }
 
-    // A key a newer version adds reads as it would in a file created from the template: after a
-    // blank line, below the comment the template has for it, with the current value.
     [Fact]
     public void A_Missing_Key_Takes_Its_Comment_From_The_Template()
     {
@@ -162,8 +158,6 @@ public sealed class ConfigFileMergerTests
         Assert.Equal("[ux]\ntheme=Dracula\n\n; Shows tips.\n; True or False.\nshow-tips=False\n", merged);
     }
 
-    // A section a newer version adds is written as the template has it, with the comments above
-    // and inside it, the current values, and any key the template lacks at the end.
     [Fact]
     public void A_Missing_Section_Is_Added_As_The_Template_Has_It()
     {

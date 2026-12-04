@@ -7,7 +7,6 @@ namespace Task.Monitor.System.Services.Tests.Startup;
 
 public sealed class KeyedArchiveTests
 {
-    // A hand built archive: $objects[1] is the root, $objects[2] its class.
     private static Dictionary<string, object?> Archive(params object?[] objects) => new() {
         ["$archiver"] = "NSKeyedArchiver",
         ["$top"]      = new Dictionary<string, object?> { ["root"] = new PropertyListUid(1) },

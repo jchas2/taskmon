@@ -3,10 +3,11 @@ using Task.Monitor.Gui;
 
 namespace Task.Monitor.Tests.Gui.Controls.Summary2;
 
-// The layout designer moves its selection with the arrow keys to the nearest pane that way. A 2x2 grid of panes, ids matching their screen position: TopLeft(1) TopRight(2) / BottomLeft(3)
-// BottomRight(4) - deliberately simple bounds so each direction's expected answer is unambiguous.
 public sealed class LayoutDesignerNavigationTests
 {
+    // The layout designer moves its selection with the arrow keys to the nearest pane.
+    // A 2x2 grid of panes, ids matching their screen position: TopLeft(1) TopRight(2) / BottomLeft(3)
+    // BottomRight(4) - deliberately simple bounds so each direction's expected answer is unambiguous.
     [Fact]
     public void Down_From_TopLeft_Finds_BottomLeft()
     {
@@ -31,8 +32,8 @@ public sealed class LayoutDesignerNavigationTests
     {
         Dictionary<int, Rectangle> bounds = new() {
             [1] = new Rectangle(0, 0, 20, 20),
-            [2] = new Rectangle(20, 0, 20, 20),   // adjacent
-            [3] = new Rectangle(40, 0, 20, 20),   // further right
+            [2] = new Rectangle(20, 0, 20, 20),   // Adjacent.
+            [3] = new Rectangle(40, 0, 20, 20),   // Further right.
         };
 
         Assert.Equal(2, LayoutDesignerScreen.FindNearest(bounds, 1, ConsoleKey.RightArrow));

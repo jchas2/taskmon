@@ -28,7 +28,6 @@ public sealed class NetworkStackControlTests
                 && invocation.Arguments[0] is string)
             .Select(invocation => (string)invocation.Arguments[0]!));
 
-    // The bars are measured against the busiest recent transfer, so they keep one colour.
     [Fact]
     public void Colours_The_Send_And_Receive_Metres_In_One_Colour()
     {
@@ -49,7 +48,6 @@ public sealed class NetworkStackControlTests
         ctrl.Unload();
     }
 
-    // The name gives way first. Then both packet columns go, then both bars, and the speeds stay.
     [Theory]
     [InlineData(120, 36, 11, 12)]
     [InlineData(96,  12, 11, 12)]
@@ -60,6 +58,7 @@ public sealed class NetworkStackControlTests
     [InlineData(0,   0,  0,  0)]
     public void ComputeColumnWidths_Drops_The_Packets_Then_The_Metres_Before_The_Speeds(int width, int name, int metre, int packets)
     {
+        // The name gives way first. Then both packet columns go, then both bars, and the speeds stay.
         Assert.Equal([name, 11, metre, 12, metre, 12, packets, packets], NetworkStackControl.ComputeColumnWidths(width));
     }
 
@@ -86,8 +85,6 @@ public sealed class NetworkStackControlTests
         return ctrl;
     }
 
-    // Ethernet and a WSL switch are up. The Bluetooth adapter is down, so the service has no metrics
-    // for it.
     private static SystemSnapshot DesktopSnapshot() =>
         SnapshotWith(
             [
@@ -96,12 +93,11 @@ public sealed class NetworkStackControlTests
                 Spec(3, "vEthernet (WSL)",              10_000_000_000),
             ],
             [
+                // Bluetooth adapter down, no metrics.
                 Metrics(1, sendKb: 512, receiveKb: 2048, sentPackets: 412, receivedPackets: 1530.4),
                 Metrics(3, sendKb: 1,   receiveKb: 1024, sentPackets: 2,   receivedPackets: 760),
             ]);
 
-    // Ten adapters in a pane that shows two rows: the second Down moves the selection past the
-    // bottom, so the list scrolls a row.
     [Fact]
     public void Down_Moves_The_Selection_And_The_Next_Readings_Keep_It()
     {
@@ -210,8 +206,6 @@ public sealed class NetworkStackControlTests
         ctrl.Unload();
     }
 
-    // Only the adapters the service measured are listed, in its order. Ethernet's 2 MB/s receive is
-    // the busiest transfer, so it fills its bar and every other send and receive is measured against it.
     [Fact]
     public void Lists_Each_Active_Adapter_With_Its_Readings()
     {
@@ -239,8 +233,6 @@ public sealed class NetworkStackControlTests
             ReceivePacketsPerSecond = receivedPackets
         };
 
-    // Under the 256 KB/s floor the bars are measured against the floor, so idle traffic stays
-    // close to empty instead of filling the bar.
     [Fact]
     public void Rate_Metres_Keep_Idle_Traffic_Low_Under_The_Floor()
     {
@@ -260,7 +252,6 @@ public sealed class NetworkStackControlTests
     public void Rate_Metres_Start_Again_After_A_Reload()
     {
         NetworkStackControl ctrl = CreateControl();
-
         ctrl.Sample(SnapshotWith([Spec(1, "Ethernet", 1_000_000_000)], [Metrics(1, sendKb: 0, receiveKb: 2048)]));
         ctrl.Sample(SnapshotWith([Spec(1, "Ethernet", 1_000_000_000)], [Metrics(1, sendKb: 0, receiveKb: 256)]));
 
@@ -282,12 +273,10 @@ public sealed class NetworkStackControlTests
             .Select(row => row.SubItems.Cast<ListViewSubItem>().Select(cell => cell.Text).ToArray())
             .ToArray();
 
-    // An adapter measured before its specs were read has no name or link speed of its own yet.
     [Fact]
     public void Shows_A_Numbered_Name_And_No_Link_Speed_Without_Specs()
     {
         NetworkStackControl ctrl = CreateControl();
-
         ctrl.Sample(SnapshotWith([], [Metrics(9, sendKb: 0, receiveKb: 0)]));
 
         string[] row = Assert.Single(Rows(ctrl));

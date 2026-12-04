@@ -2,8 +2,6 @@ using Task.Monitor.System.Services.Process;
 
 namespace Task.Monitor.Tests.Process;
 
-// Stands in for ProcessService's single-process calls, passed to a ProcessService registered in the
-// ServiceController. It reads nothing from the system and ends no real processes.
 public sealed class ProcessOperationsFake : IProcessOperations
 {
     private readonly List<ModuleInfo>    moduleInfos = [];

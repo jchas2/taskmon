@@ -14,7 +14,6 @@ public sealed class GpuDeviceMatcherTests
     [Fact]
     public void Match_Hands_Each_Device_Out_Once()
     {
-        // Two identical cards: each library GPU must get its own device, not both the first.
         GpuDeviceMatcher matcher = new([Device(1, Nvidia, 0x2684), Device(2, Nvidia, 0x2684)]);
 
         Assert.Equal(1, matcher.Match(Nvidia, 0x2684)?.AdapterLuid);

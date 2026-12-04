@@ -11,8 +11,6 @@ public sealed partial class DeviceChangeNotifierTests
     private static readonly TimeSpan NotificationTimeout = TimeSpan.FromSeconds(10);
     private static readonly char[]   OutputSeparators    = ['\n', '\t', ' '];
 
-    // A disk image attached without mounting is a new disk to IOKit, as a USB stick would be, without
-    // needing any hardware.
     [SkippableFact]
     public void DeviceChanged_Raises_Storage_When_A_Disk_Image_Attaches_And_Detaches()
     {

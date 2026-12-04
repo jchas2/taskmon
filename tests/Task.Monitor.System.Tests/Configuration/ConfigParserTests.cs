@@ -145,22 +145,22 @@ key2=value2";
         Assert.Equal(12345678, configParser.Sections[0].GetInt("int-key1"));
         Assert.Equal(-12345678, configParser.Sections[0].GetInt("int-key2"));
         // Legacy colour names still parse, via the name-fallback in ConsolePalette.FromHex.
-        Assert.Equal(ConsolePalette.Black.ToArgb(), configParser.Sections[0].GetColour("console-color-black").ToArgb());
-        Assert.Equal(ConsolePalette.DarkBlue.ToArgb(), configParser.Sections[0].GetColour("console-color-darkblue").ToArgb());
-        Assert.Equal(ConsolePalette.DarkGreen.ToArgb(), configParser.Sections[0].GetColour("console-color-darkgreen").ToArgb());
-        Assert.Equal(ConsolePalette.DarkCyan.ToArgb(), configParser.Sections[0].GetColour("console-color-darkcyan").ToArgb());
-        Assert.Equal(ConsolePalette.DarkRed.ToArgb(), configParser.Sections[0].GetColour("console-color-darkred").ToArgb());
+        Assert.Equal(ConsolePalette.Black.ToArgb(),       configParser.Sections[0].GetColour("console-color-black").ToArgb());
+        Assert.Equal(ConsolePalette.DarkBlue.ToArgb(),    configParser.Sections[0].GetColour("console-color-darkblue").ToArgb());
+        Assert.Equal(ConsolePalette.DarkGreen.ToArgb(),   configParser.Sections[0].GetColour("console-color-darkgreen").ToArgb());
+        Assert.Equal(ConsolePalette.DarkCyan.ToArgb(),    configParser.Sections[0].GetColour("console-color-darkcyan").ToArgb());
+        Assert.Equal(ConsolePalette.DarkRed.ToArgb(),     configParser.Sections[0].GetColour("console-color-darkred").ToArgb());
         Assert.Equal(ConsolePalette.DarkMagenta.ToArgb(), configParser.Sections[0].GetColour("console-color-darkmagenta").ToArgb());
-        Assert.Equal(ConsolePalette.DarkYellow.ToArgb(), configParser.Sections[0].GetColour("console-color-darkyellow").ToArgb());
-        Assert.Equal(ConsolePalette.Gray.ToArgb(), configParser.Sections[0].GetColour("console-color-gray").ToArgb());
-        Assert.Equal(ConsolePalette.DarkGray.ToArgb(), configParser.Sections[0].GetColour("console-color-darkgray").ToArgb());
-        Assert.Equal(ConsolePalette.Blue.ToArgb(), configParser.Sections[0].GetColour("console-color-blue").ToArgb());
-        Assert.Equal(ConsolePalette.Green.ToArgb(), configParser.Sections[0].GetColour("console-color-green").ToArgb());
-        Assert.Equal(ConsolePalette.Cyan.ToArgb(), configParser.Sections[0].GetColour("console-color-cyan").ToArgb());
-        Assert.Equal(ConsolePalette.Red.ToArgb(), configParser.Sections[0].GetColour("console-color-red").ToArgb());
-        Assert.Equal(ConsolePalette.Magenta.ToArgb(), configParser.Sections[0].GetColour("console-color-magenta").ToArgb());
-        Assert.Equal(ConsolePalette.Yellow.ToArgb(), configParser.Sections[0].GetColour("console-color-yellow").ToArgb());
-        Assert.Equal(ConsolePalette.White.ToArgb(), configParser.Sections[0].GetColour("console-color-white").ToArgb());
+        Assert.Equal(ConsolePalette.DarkYellow.ToArgb(),  configParser.Sections[0].GetColour("console-color-darkyellow").ToArgb());
+        Assert.Equal(ConsolePalette.Gray.ToArgb(),        configParser.Sections[0].GetColour("console-color-gray").ToArgb());
+        Assert.Equal(ConsolePalette.DarkGray.ToArgb(),    configParser.Sections[0].GetColour("console-color-darkgray").ToArgb());
+        Assert.Equal(ConsolePalette.Blue.ToArgb(),        configParser.Sections[0].GetColour("console-color-blue").ToArgb());
+        Assert.Equal(ConsolePalette.Green.ToArgb(),       configParser.Sections[0].GetColour("console-color-green").ToArgb());
+        Assert.Equal(ConsolePalette.Cyan.ToArgb(),        configParser.Sections[0].GetColour("console-color-cyan").ToArgb());
+        Assert.Equal(ConsolePalette.Red.ToArgb(),         configParser.Sections[0].GetColour("console-color-red").ToArgb());
+        Assert.Equal(ConsolePalette.Magenta.ToArgb(),     configParser.Sections[0].GetColour("console-color-magenta").ToArgb());
+        Assert.Equal(ConsolePalette.Yellow.ToArgb(),      configParser.Sections[0].GetColour("console-color-yellow").ToArgb());
+        Assert.Equal(ConsolePalette.White.ToArgb(),       configParser.Sections[0].GetColour("console-color-white").ToArgb());
     }
 
     [Theory]

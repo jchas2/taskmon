@@ -57,10 +57,6 @@ public sealed class SquarifiedTreemapLayoutTests
         Assert.Equal(items.Select(i => i.Id).OrderBy(id => id), cells.Select(c => c.Id).OrderBy(id => id));
     }
 
-    // Regression case for a rounding bug: a middle item's cumulative offset can independently
-    // round up to the full strip length before the row's actual last item is reached, which used
-    // to steal the last unit of space and push that final item's cell one column past the right
-    // edge - exactly the "colours bleed into the border" symptom reported against the live control.
     [Fact]
     public void Middle_Item_Rounding_Up_To_Strip_Length_Does_Not_Push_The_Last_Cell_Out_Of_Bounds()
     {
@@ -107,9 +103,6 @@ public sealed class SquarifiedTreemapLayoutTests
         long totalCellArea = cells.Sum(c => (long)c.Bounds.Width * c.Bounds.Height);
         long boundsArea = (long)bounds.Width * bounds.Height;
 
-        // Rounding each cell's boundary to a whole character independently can drift the total by
-        // a handful of cells on a small grid; a tolerance proportional to the item count covers
-        // that without hiding a real layout bug.
         Assert.InRange(totalCellArea, boundsArea - items.Length * 2, boundsArea);
     }
 

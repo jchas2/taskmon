@@ -15,69 +15,69 @@ public sealed class MessageBoxTests
     public static TheoryData<List<ConsoleKey>, MessageBoxResult> KeyPressData()
         => new() {
             // Key combinations with defined behaviour.
-            { new List<ConsoleKey>() { ConsoleKey.Escape }, MessageBoxResult.Cancel },
-            { new List<ConsoleKey>() { ConsoleKey.Enter }, MessageBoxResult.Ok },
-            { new List<ConsoleKey>() { ConsoleKey.O, ConsoleKey.Enter }, MessageBoxResult.Ok },
-            { new List<ConsoleKey>() { ConsoleKey.Y, ConsoleKey.Enter }, MessageBoxResult.Ok },
-            { new List<ConsoleKey>() { ConsoleKey.LeftArrow, ConsoleKey.Enter }, MessageBoxResult.Ok },
-            { new List<ConsoleKey>() { ConsoleKey.LeftArrow, ConsoleKey.Escape }, MessageBoxResult.Cancel },
-            { new List<ConsoleKey>() { ConsoleKey.RightArrow, ConsoleKey.Enter }, MessageBoxResult.Cancel },
-            { new List<ConsoleKey>() { ConsoleKey.C, ConsoleKey.Enter }, MessageBoxResult.Cancel },
-            { new List<ConsoleKey>() { ConsoleKey.N, ConsoleKey.Enter }, MessageBoxResult.Cancel },
+            { new List<ConsoleKey>() { ConsoleKey.Escape },                        MessageBoxResult.Cancel },
+            { new List<ConsoleKey>() { ConsoleKey.Enter },                         MessageBoxResult.Ok },
+            { new List<ConsoleKey>() { ConsoleKey.O, ConsoleKey.Enter },           MessageBoxResult.Ok },
+            { new List<ConsoleKey>() { ConsoleKey.Y, ConsoleKey.Enter },           MessageBoxResult.Ok },
+            { new List<ConsoleKey>() { ConsoleKey.LeftArrow, ConsoleKey.Enter },   MessageBoxResult.Ok },
+            { new List<ConsoleKey>() { ConsoleKey.LeftArrow, ConsoleKey.Escape },  MessageBoxResult.Cancel },
+            { new List<ConsoleKey>() { ConsoleKey.RightArrow, ConsoleKey.Enter },  MessageBoxResult.Cancel },
+            { new List<ConsoleKey>() { ConsoleKey.C, ConsoleKey.Enter },           MessageBoxResult.Cancel },
+            { new List<ConsoleKey>() { ConsoleKey.N, ConsoleKey.Enter },           MessageBoxResult.Cancel },
             { new List<ConsoleKey>() { ConsoleKey.RightArrow, ConsoleKey.Escape }, MessageBoxResult.Cancel },
             // Keys with no action.
-            { new List<ConsoleKey>() { ConsoleKey.A }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.B }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.D }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.E }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.G }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.H }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.I }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.J }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.K }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.L }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.M }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.P }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Q }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.R }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.S }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.T }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.U }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.V }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.W }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.X }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Z }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Add }, MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.A },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.B },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.D },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.E },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.G },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.H },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.I },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.J },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.K },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.L },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.M },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.P },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Q },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.R },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.S },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.T },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.U },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.V },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.W },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.X },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Z },         MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Add },       MessageBoxResult.None },
             { new List<ConsoleKey>() { ConsoleKey.Backspace }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Clear }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Decimal }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Delete }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Divide }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.End }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F1 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F2 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F3 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F4 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F5 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F6 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F7 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F8 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F9 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F10 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F11 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.F12 }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Help }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Home }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Insert }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Multiply }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Print }, MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Clear },     MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Decimal },   MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Delete },    MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Divide },    MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.End },       MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F1 },        MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F2 },        MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F3 },        MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F4 },        MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F5 },        MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F6 },        MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F7 },        MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F8 },        MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F9 },        MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F10 },       MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F11 },       MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.F12 },       MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Help },      MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Home },      MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Insert },    MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Multiply },  MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Print },     MessageBoxResult.None },
             { new List<ConsoleKey>() { ConsoleKey.Separator }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Spacebar }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Subtract }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.Tab }, MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Spacebar },  MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Subtract },  MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.Tab },       MessageBoxResult.None },
             { new List<ConsoleKey>() { ConsoleKey.DownArrow }, MessageBoxResult.None },
-            { new List<ConsoleKey>() { ConsoleKey.UpArrow }, MessageBoxResult.None },
+            { new List<ConsoleKey>() { ConsoleKey.UpArrow },   MessageBoxResult.None },
         };
 
     [Theory]
@@ -192,13 +192,14 @@ public sealed class MessageBoxTests
             Y = 10
         };
 
-        Assert.Equal(ConsolePalette.Gray, control.BackgroundColour);
-        Assert.Equal(ConsolePalette.Green, control.DialogBackgroundColour);
-        Assert.Equal(ConsolePalette.Yellow, control.DialogBorderColour);
-        Assert.Equal(ConsolePalette.Magenta, control.DialogButtonBackgroundColour);
-        Assert.Equal(ConsolePalette.Red, control.DialogButtonForegroundColour);
+        Assert.Equal(ConsolePalette.Gray,     control.BackgroundColour);
+        Assert.Equal(ConsolePalette.Green,    control.DialogBackgroundColour);
+        Assert.Equal(ConsolePalette.Yellow,   control.DialogBorderColour);
+        Assert.Equal(ConsolePalette.Magenta,  control.DialogButtonBackgroundColour);
+        Assert.Equal(ConsolePalette.Red,      control.DialogButtonForegroundColour);
         Assert.Equal(ConsolePalette.DarkBlue, control.DialogForegroundColour);
-        Assert.Equal(ConsolePalette.Black, control.ForegroundColour);
+        Assert.Equal(ConsolePalette.Black,    control.ForegroundColour);
+        
         Assert.True(control.Buttons == MessageBoxButtons.OkCancel);
         Assert.Equal(12, control.Height);
         Assert.Equal(text, control.Text);
@@ -209,8 +210,6 @@ public sealed class MessageBoxTests
         Assert.Equal(10, control.Y);
     }
 
-    // The highlighted first letter of each button selects it in any UI language, e.g. the A of
-    // Italian "Annulla", as well as the English O/Y and C/N keys.
     [Fact]
     public void The_First_Letter_Of_Each_Label_Selects_Its_Button()
     {

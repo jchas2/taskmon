@@ -26,7 +26,6 @@ public sealed class DiskSpaceWalkerTests : IDisposable
             Directory.Delete(root, recursive: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-            // Best effort - a stray open handle on a temp dir shouldn't fail the test run.
         }
     }
 
@@ -39,16 +38,13 @@ public sealed class DiskSpaceWalkerTests : IDisposable
 
         DiskSpaceAccumulator accumulator = new(root);
         DiskSpaceWalker.Walk(root, accumulator, CancellationToken.None);
+        DiskSpaceSpecs specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
+        DiskSpaceFolderNode music = specs.RootNode!.Children.Single(c => c.Name == "Music");
 
-        var specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
-
-        var music = specs.RootNode!.Children.Single(c => c.Name == "Music");
         Assert.Equal(500, music.TotalBytes);
 
-        // Only the scan root's immediate children are tracked - a file nested under
-        // Documents\Work still counts toward Documents' total, but no separate node is kept for
-        // Work itself.
-        var documents = specs.RootNode.Children.Single(c => c.Name == "Documents");
+        DiskSpaceFolderNode documents = specs.RootNode.Children.Single(c => c.Name == "Documents");
+       
         Assert.Equal(100, documents.TotalBytes);
         Assert.Empty(documents.Children);
     }
@@ -63,9 +59,12 @@ public sealed class DiskSpaceWalkerTests : IDisposable
         DiskSpaceAccumulator accumulator = new(root);
         int visits = 0;
 
-        DiskSpaceWalker.Walk(root, accumulator, CancellationToken.None, onFolderVisited: () => visits++);
+        DiskSpaceWalker.Walk(
+            root, 
+            accumulator, 
+            CancellationToken.None, 
+            onFolderVisited: () => visits++);
 
-        // The root plus sub1 and sub2.
         Assert.Equal(3, visits);
     }
 
@@ -78,17 +77,14 @@ public sealed class DiskSpaceWalkerTests : IDisposable
 
         DiskSpaceAccumulator accumulator = new(root);
         DiskSpaceWalker.Walk(root, accumulator, CancellationToken.None);
-
-        // Walk itself never calls MarkScanComplete - that is the service's job once it knows the
-        // whole walk finished without error - so the very last root-level folder visited isn't
-        // counted as done until it does.
         DiskSpaceSpecs beforeMarkedComplete = accumulator.Snapshot(DiskSpaceScanState.Scanning, elapsedMilliseconds: 0);
+        
         Assert.Equal(2, beforeMarkedComplete.RootLevelFoldersTotal);
         Assert.Equal(1, beforeMarkedComplete.RootLevelFoldersCompleted);
 
         accumulator.MarkScanComplete();
-
         DiskSpaceSpecs completed = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
+        
         Assert.Equal(2, completed.RootLevelFoldersTotal);
         Assert.Equal(2, completed.RootLevelFoldersCompleted);
     }
@@ -101,8 +97,7 @@ public sealed class DiskSpaceWalkerTests : IDisposable
 
         DiskSpaceAccumulator accumulator = new(root);
         DiskSpaceWalker.Walk(root, accumulator, CancellationToken.None);
-
-        var specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
+        DiskSpaceSpecs specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
 
         Assert.Equal(big, specs.TopFiles.First().FullPath);
     }
@@ -120,16 +115,13 @@ public sealed class DiskSpaceWalkerTests : IDisposable
             Directory.CreateSymbolicLink(linkPath, root);
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) {
-            // Creating a directory symlink can require elevation or Developer Mode depending on
-            // the host - the behaviour under test (skip, don't loop) only matters when a reparse
-            // point can actually be created here.
+            // Bail on the test if link can't be created.
             return;
         }
 
         DiskSpaceAccumulator accumulator = new(root);
 
-        // A loop back to the scan root would hang (or eventually stack/queue-overflow) if reparse
-        // points were followed; completing at all is the assertion.
+        // A link back to the scan root would eventually stack/queue-overflow, completing is the assertion.
         DiskSpaceWalker.Walk(root, accumulator, CancellationToken.None);
 
         var specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);

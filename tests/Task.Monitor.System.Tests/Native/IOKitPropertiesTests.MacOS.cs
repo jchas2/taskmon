@@ -18,8 +18,6 @@ public sealed class IOKitPropertiesTests
         Assert.IsType<string>(bsd["OSBundlePath"]);
     }
 
-    // The full entries carry class and dependency tables; only the asked-for keys (plus the two
-    // KextManager always adds) should come back.
     [Fact]
     public void GetLoadedKextInfo_Reads_Only_The_Requested_Keys()
     {

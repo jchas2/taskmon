@@ -6,8 +6,6 @@ namespace Task.Monitor.System.Services.Tests.Common;
 
 public sealed class PdhQueryTests
 {
-    // Present on every Windows machine: an instance per logical processor (in the first processor
-    // group, on machines with more than 64) plus _Total.
     private const string ProcessorTimeCounterPath = @"\Processor(*)\% Processor Time";
 
     [Fact]
@@ -22,8 +20,6 @@ public sealed class PdhQueryTests
         using PdhQuery? query = PdhQuery.Open(nameof(PdhQueryTests), out _, ProcessorTimeCounterPath);
 
         Assert.NotNull(query);
-
-        // A rate counter needs two samples before it can format a value.
         Assert.True(query.Collect());
         Thread.Sleep(100);
         Assert.True(query.Collect());

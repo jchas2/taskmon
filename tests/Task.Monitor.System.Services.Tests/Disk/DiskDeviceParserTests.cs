@@ -16,15 +16,14 @@ public sealed class DiskDeviceParserTests
     private const int SerialNumberOffset     = 0x18;
     private const int BusTypeOffset          = 0x1C;
 
-    // Builds a STORAGE_DEVICE_DESCRIPTOR: a fixed header whose four string fields hold byte
-    // offsets into the same buffer, each pointing at NUL terminated ASCII appended after it.
+    // Builds a STORAGE_DEVICE_DESCRIPTOR.
     private static byte[] BuildDescriptor(
         string? vendorId,
         string? productId,
         string? productRevision,
         string? serialNumber,
-        uint busType,
-        bool removableMedia)
+        uint    busType,
+        bool    removableMedia)
     {
         List<byte> strings = new();
 
@@ -41,10 +40,10 @@ public sealed class DiskDeviceParserTests
             return offset;
         }
 
-        uint vendorOffset = Append(vendorId);
-        uint productOffset = Append(productId);
+        uint vendorOffset   = Append(vendorId);
+        uint productOffset  = Append(productId);
         uint revisionOffset = Append(productRevision);
-        uint serialOffset = Append(serialNumber);
+        uint serialOffset   = Append(serialNumber);
 
         byte[] descriptor = new byte[HeaderLength + strings.Count];
 
@@ -62,12 +61,12 @@ public sealed class DiskDeviceParserTests
     }
 
     [Theory]
-    [InlineData(FileApi.DRIVE_FIXED, "Fixed")]
+    [InlineData(FileApi.DRIVE_FIXED,     "Fixed")]
     [InlineData(FileApi.DRIVE_REMOVABLE, "Removable")]
-    [InlineData(FileApi.DRIVE_CDROM, "CD-ROM")]
-    [InlineData(FileApi.DRIVE_REMOTE, "Network")]
-    [InlineData(FileApi.DRIVE_RAMDISK, "RAM Disk")]
-    [InlineData(FileApi.DRIVE_UNKNOWN, Constants.NotAvailable)]
+    [InlineData(FileApi.DRIVE_CDROM,     "CD-ROM")]
+    [InlineData(FileApi.DRIVE_REMOTE,    "Network")]
+    [InlineData(FileApi.DRIVE_RAMDISK,   "RAM Disk")]
+    [InlineData(FileApi.DRIVE_UNKNOWN,   Constants.NotAvailable)]
     public void Should_Decode_Drive_Type(uint driveType, string expected) =>
         Assert.Equal(expected, DiskDeviceParser.DecodeDriveType(driveType));
 
@@ -98,7 +97,6 @@ public sealed class DiskDeviceParserTests
 
         // Drop the NUL that terminates the vendor id so it runs to the end of the buffer.
         byte[] truncated = descriptor[..^1];
-
         DiskDevice device = DiskDeviceParser.Parse(truncated);
 
         Assert.Equal("Seagate", device.Manufacturer);
@@ -181,12 +179,12 @@ public sealed class DiskDeviceParserTests
         // A zero offset means the device did not supply that field, which is common for the
         // vendor id on consumer NVMe drives.
         byte[] descriptor = BuildDescriptor(
-            vendorId: null,
-            productId: "WD Blue SN580",
+            vendorId:        null,
+            productId:       "WD Blue SN580",
             productRevision: null,
-            serialNumber: null,
+            serialNumber:    null,
             WinIoCtl.BusTypeNvme,
-            removableMedia: false);
+            removableMedia:  false);
 
         DiskDevice device = DiskDeviceParser.Parse(descriptor);
 

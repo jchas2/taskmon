@@ -59,9 +59,6 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // The SUMMARY screen's layout is chosen in Setup (or edited in the designer) while this control
-    // already exists - it has to pick the change up the next time it's shown (Unload + Load, which
-    // is what MainScreen2 does when it comes back to the front).
     [Fact]
     public void A_Changed_Default_Layout_Is_Picked_Up_On_The_Next_Load()
     {
@@ -73,8 +70,9 @@ public sealed class SummaryControl2Tests
             Height = 40
         };
 
+        // Loads "Taskmon Essentials 1" by default, 7 charts, metres and lists + the process list
         ctrl.Load();
-        Assert.Equal(8, ctrl.Controls.Count); // Taskmon Essentials 1, the default: 7 charts, metres and lists + the process list
+        Assert.Equal(8, ctrl.Controls.Count); 
         ctrl.Unload();
 
         runContext.AppConfig.DefaultLayout =
@@ -83,7 +81,7 @@ public sealed class SummaryControl2Tests
         ctrl.Load();
         Assert.Equal(4, ctrl.Controls.Count); // CpuCores, the process list, the memory and virtual memory metres
 
-        // The new panes are live - exactly one ProcessControl subscription, none left from before.
+        // The new panes are live - exactly one ProcessControl subscription, none left over from before.
         MulticastDelegate? handler = (MulticastDelegate?)typeof(ServiceController)
             .GetField("SystemSnapshotUpdated", BindingFlags.NonPublic | BindingFlags.Instance)!
             .GetValue(runContext.ServiceController);
@@ -117,11 +115,12 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // A SUMMARY process list takes its columns and sort from the layout. The PROCESSES view's
-    // settings in taskmon.ini never apply to it.
     [Fact]
     public void A_Process_Pane_Takes_Its_Columns_And_Sort_From_The_Layout()
     {
+        // A SUMMARY process list takes its columns and sort from the layout ini file, The PROCESSES view's
+        // settings in taskmon.ini must never apply to it.
+        
         runContext.AppConfig.SortColumn     = Statistics.Pid;
         runContext.AppConfig.SortAscending  = false;
         runContext.AppConfig.VisibleColumns = Statistics.User;
@@ -147,7 +146,6 @@ public sealed class SummaryControl2Tests
         runContext.AppConfig.VisibleColumns = Statistics.User;
 
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Process));
-
         SummaryControl2 ctrl = new(runContext.ServiceController, runContext.Terminal, runContext.AppConfig, tree);
         ProcessControl processes = Assert.IsType<ProcessControl>(ctrl.PaneControls.Values.Single());
 
@@ -160,7 +158,6 @@ public sealed class SummaryControl2Tests
     public void Builds_A_Cpu_Metre_Pane()
     {
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.CpuMetre));
-
         TestLayouts.Use(runContext.AppConfig, SummaryControlLayout.FromTree("Cpu Metre Pane Test", tree));
 
         SummaryControl2 ctrl = new(
@@ -182,7 +179,6 @@ public sealed class SummaryControl2Tests
     public void Builds_A_Health_Pane_With_Only_The_Resources_List()
     {
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Health));
-
         TestLayouts.Use(runContext.AppConfig, SummaryControlLayout.FromTree("Health Pane Test", tree));
 
         SummaryControl2 ctrl = new(
@@ -194,7 +190,6 @@ public sealed class SummaryControl2Tests
         };
 
         ctrl.Load();
-
         HealthControl health = Assert.Single(ctrl.Controls.OfType<HealthControl>());
 
         Assert.False(health.ShowCausesAndEvents);
@@ -207,7 +202,6 @@ public sealed class SummaryControl2Tests
     public void Builds_A_Power_Pane()
     {
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Power));
-
         TestLayouts.Use(runContext.AppConfig, SummaryControlLayout.FromTree("Power Pane Test", tree));
 
         SummaryControl2 ctrl = new(
@@ -219,7 +213,6 @@ public sealed class SummaryControl2Tests
         };
 
         ctrl.Load();
-
         PowerControl power = Assert.Single(ctrl.Controls.OfType<PowerControl>());
 
         Assert.False(power.TabStop);
@@ -300,8 +293,6 @@ public sealed class SummaryControl2Tests
         Assert.NotNull(ctrl);
     }
 
-    // The runtime summary used to theme only its Chart panes, leaving a CpuCores (or Empty) pane's
-    // border at the white Control default while the designer showed it in the theme colour.
     [Fact]
     public void CpuCores_And_Empty_Panes_Take_The_Theme_Border_Colour()
     {
@@ -370,9 +361,6 @@ public sealed class SummaryControl2Tests
         MockInvocationsHelper.WriteInvocations(runContextHelper.terminal.Invocations, outputHelper);
     }
 
-    // Regression test: panes are loaded by base.OnLoad() (Control.OnLoad loads every child), so an
-    // extra explicit Load() loop here double-subscribed ProcessControl to snapshot updates -
-    // rows redrawn twice per tick, and an Unload() that left one live subscription behind.
     [Fact]
     public void Each_Pane_Is_Subscribed_To_Snapshot_Updates_Exactly_Once()
     {
@@ -474,9 +462,6 @@ public sealed class SummaryControl2Tests
         return ctrl;
     }
 
-    // Regression coverage for the same OnGotFocus redirect bug this session hit repeatedly:
-    // SummaryControl2 itself never holds Focused = true (it always redirects to whichever pane
-    // was last focused), so callers must ask HasFocus, not Focused.
     [Fact]
     public void Focus_Redirects_To_The_First_Pane_In_Tree_Order()
     {
@@ -503,8 +488,6 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // Regression test: a Health pane showing only its resources took focus without drawing it.
-    // Its hidden lists must not take focus either.
     [Fact]
     public void Focus_Skips_A_Health_Pane_Showing_Only_Its_Resources()
     {
@@ -536,7 +519,6 @@ public sealed class SummaryControl2Tests
         return (Control?)method!.Invoke(ctrl, null);
     }
 
-    // Regression test: Left and Right stopped on an empty pane, which has nothing in it to focus.
     [Fact]
     public void Left_And_Right_Skip_An_Empty_Pane()
     {
@@ -586,8 +568,6 @@ public sealed class SummaryControl2Tests
     public void Process_Header_Shows_The_Sort_Column_And_The_Total() =>
         Assert.Equal("Top GPU Processes    460 Total", SummaryControl2.ProcessHeaderText(Statistics.Gpu, 460));
 
-    // A Process pane's rows come from ProcessControl's own snapshot subscription, wired in its
-    // OnLoad - which runs via SummaryControl2's base.OnLoad() (Control.OnLoad loads every child).
     [Fact]
     public void Process_Pane_Populates_Rows_From_A_Published_Snapshot()
     {
@@ -624,8 +604,6 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // Reflection is the only way to raise this from a test: ServiceController only ever raises it
-    // itself, from inside its real worker loop.
     private static void RaiseSnapshotUpdated(ServiceController serviceController, SystemSnapshot snapshot)
     {
         FieldInfo? field = typeof(ServiceController).GetField(
@@ -635,8 +613,6 @@ public sealed class SummaryControl2Tests
         handler?.DynamicInvoke(serviceController, new SystemSnapshotEventArgs(snapshot));
     }
 
-    // Regression test: OnDraw used to feed the last snapshot into every chart, so each redraw (a
-    // held arrow key, a focus change) added a copy of the latest value and sped the charts up.
     [Fact]
     public void Redraws_And_Pane_Navigation_Add_No_Chart_Samples()
     {
@@ -703,14 +679,15 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // Regression test: only Left/Right should cycle between panes. Up/Down go to the focused
-    // pane's own handling (e.g. a Process pane's list scrolling) and must never move focus to
-    // another pane, and Right must reach every pane - including stepping down out of the chart
-    // row into the Process pane underneath it, which a spatial (rather than tree-order) search
-    // previously failed to do.
     [Fact]
     public void Right_Arrow_Cycles_Through_Every_Pane_In_Tree_Order_And_Then_Stops()
     {
+        // Only Left/Right should cycle between panes. Up/Down go to the focused pane's own 
+        // handling (e.g. a Process pane's list scrolling) and must never move focus to
+        // another pane, and Right must reach every pane - including stepping down out of the chart
+        // row into the Process pane underneath it, which a spatial (rather than tree-order) search
+        // previously failed to do.
+
         // The pane count below is the fallback layout's (Cpu, Memory, Gpu, Process) - clear
         // the configured default so that's the tree loaded, not the shipped default layout.
         runContext.AppConfig.DefaultLayout = null;
@@ -746,11 +723,12 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // Six disks in a DiskStack pane that shows three rows: once Right reaches the pane, Down moves
-    // the selection in its list, and Left still moves focus back.
     [Fact]
     public void Right_Onto_A_Disk_Stack_Pane_Then_Down_Moves_Its_Selection()
     {
+        // Six disks in a DiskStack pane that shows three rows: once Right reaches the pane, Down moves
+        // the selection in its list, and Left still moves focus back.
+        
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Cpu));
         tree.Split(tree.RootId, Orientation.Row, new SummaryPane(PaneControlType.DiskStack));
 
@@ -796,11 +774,12 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // Six GPUs in a GpuStack pane that shows three rows: once Right reaches the pane, Down moves the
-    // selection in its list, and Left still moves focus back.
     [Fact]
     public void Right_Onto_A_Gpu_Stack_Pane_Then_Down_Moves_Its_Selection()
     {
+        // Six GPUs in a GpuStack pane that shows three rows: once Right reaches the pane, Down moves the
+        // selection in its list, and Left still moves focus back.
+        
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Cpu));
         tree.Split(tree.RootId, Orientation.Row, new SummaryPane(PaneControlType.GpuStack));
 
@@ -846,11 +825,12 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // Six adapters in a NetworkStack pane that shows three rows: once Right reaches the pane, Down
-    // moves the selection in its list, and Left still moves focus back.
     [Fact]
     public void Right_Onto_A_Network_Stack_Pane_Then_Down_Moves_Its_Selection()
     {
+        // Six adapters in a NetworkStack pane that shows three rows: once Right reaches the pane, Down
+        // moves the selection in its list, and Left still moves focus back.
+        
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Cpu));
         tree.Split(tree.RootId, Orientation.Row, new SummaryPane(PaneControlType.NetworkStack));
 
@@ -896,11 +876,12 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // Ten readings in a Power pane that shows five rows: once Right reaches the pane, Down moves the
-    // selection in its list, and Left still moves focus back.
     [Fact]
     public void Right_Onto_A_Power_Pane_Then_Down_Moves_Its_Selection()
     {
+        // Ten readings in a Power pane that shows five rows: once Right reaches the pane, Down moves the
+        // selection in its list, and Left still moves focus back.
+        
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Cpu));
         tree.Split(tree.RootId, Orientation.Row, new SummaryPane(PaneControlType.Power));
 
@@ -948,8 +929,6 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // Regression test: the pane last moved to was remembered by id across a new tree, so focusing
-    // the control looked up a pane the new tree didn't have.
     [Fact]
     public void Showing_A_Tree_Without_The_Focused_Pane_Focuses_Its_First_Pane()
     {
@@ -982,11 +961,12 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // A sort chosen on SUMMARY lasts for the session only. The PROCESSES view's sort, which Setup
-    // saves to taskmon.ini, stays as it was, and the pane's header follows the pane's own sort.
     [Fact]
     public void Sorting_A_Process_Pane_Leaves_The_Processes_View_Sort_Alone()
     {
+        // A sort chosen on SUMMARY lasts for the session only. The PROCESSES view's sort, which Setup
+        // saves to taskmon.ini, stays as it was, and the pane's header follows the pane's own sort.
+        
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Process));
 
         ForwardingTerminal terminal = new(runContext.Terminal);
@@ -1020,14 +1000,13 @@ public sealed class SummaryControl2Tests
         ctrl.Unload();
     }
 
-    // Regression test: Up/Down must never move focus between panes - only Left/Right do.
     [Fact]
     public void Up_And_Down_Arrows_Never_Move_Focus_Between_Panes()
     {
         SummaryControl2 ctrl = FocusedSummary(TestLayouts.Example());
 
         // Move onto the Process pane, which does have its own internal use for Down (scrolling),
-        // so it is the sharpest case for confirming Down never bubbles into pane-switching.
+        // so it is the best case for confirming Down never bubbles into pane-switching.
         bool handled = false;
         ConsoleKeyInfo right = new('\0', ConsoleKey.RightArrow, false, false, false);
         ctrl.KeyPressed(right, ref handled);

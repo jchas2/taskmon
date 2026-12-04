@@ -24,7 +24,6 @@ public sealed class ChartTests
         Assert.Equal(0, terminal.WriteStringCalls);
         Assert.Equal(0, terminal.WriteCharCalls);
 
-        // The samples are there: a redraw now shows the high bars.
         chart.Draw();
         Assert.Contains(ConsolePalette.ForegroundSgr(chart.ColourHigh), terminal.Output);
     }
@@ -50,7 +49,6 @@ public sealed class ChartTests
         chart.BorderForegroundColour = ConsolePalette.Magenta;
         Assert.Equal(ConsolePalette.Magenta, chart.BorderColour);
 
-        // Generic focus / selection code recolours a border through BorderColour.
         chart.BorderColour = ConsolePalette.Yellow;
         Assert.Equal(ConsolePalette.Yellow, chart.BorderForegroundColour);
     }
@@ -71,7 +69,6 @@ public sealed class ChartTests
         terminal.Reset();
         chart.Draw();
 
-        // No bars of any range colour: the buffer is empty, so every cell is grid or blank.
         Assert.DoesNotContain(ConsolePalette.ForegroundSgr(chart.ColourHigh), terminal.Output);
         Assert.DoesNotContain(ConsolePalette.ForegroundSgr(chart.ColourMid), terminal.Output);
         Assert.DoesNotContain(ConsolePalette.ForegroundSgr(chart.ColourLow), terminal.Output);
@@ -190,7 +187,6 @@ public sealed class ChartTests
         chart.GridColour             = grid;
         chart.ShowGrid               = true;
 
-        // The grid shows only behind samples, so fill the plot with zeros.
         for (int i = 0; i < 8; i++) {
             chart.AddData(0.0);
         }
@@ -204,7 +200,6 @@ public sealed class ChartTests
         Assert.DoesNotContain(ConsolePalette.ForegroundSgr(Color.DarkGray), output);
     }
 
-    // The whole label is the title colour, the reading as well as the name.
     [Fact]
     public void OnDraw_Draws_The_Title_In_TitleColour()
     {
@@ -318,17 +313,13 @@ public sealed class ChartTests
         string output = terminal.Output;
         string border = ConsolePalette.BackgroundSgr(ConsolePalette.DarkBlue) + ConsolePalette.ForegroundSgr(ConsolePalette.Magenta);
 
-        // Top-left corner, and the right edge drawn straight after a plot cell.
         Assert.Contains(border + "╭", output);
         Assert.Contains(border + "│", output);
 
-        // The bottom label sits on the border line: the title colour, which follows the chart
-        // foreground until set, on the border background.
         Assert.Contains(
             ConsolePalette.BackgroundSgr(ConsolePalette.DarkBlue) + ConsolePalette.ForegroundSgr(ConsolePalette.White) + " CPU ",
             output);
 
-        // The plot area keeps the chart's own background.
         Assert.Contains(ConsolePalette.BackgroundSgr(ConsolePalette.Black), output);
     }
 
@@ -361,7 +352,6 @@ public sealed class ChartTests
         Assert.Equal(ConsolePalette.Cyan, chart.TitleColour);
     }
 
-    // Regression test: a label longer than the scale is cut short, so "150.5k" showed as "150.5".
     [Fact]
     public void Y_Axis_Formatters_Fit_The_Scale_Width()
     {

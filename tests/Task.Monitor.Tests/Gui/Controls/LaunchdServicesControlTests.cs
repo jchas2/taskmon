@@ -97,7 +97,6 @@ public sealed class LaunchdServicesControlTests : IDisposable
     {
         LaunchdServicesControl ctrl = CreateControl();
 
-        // 9 is a SIGKILL; 256 is exit code 1.
         ctrl.Sample(SnapshotWith(Service("com.example.killed", lastExitStatus: 9)));
         ctrl.Draw();
         Assert.Contains("Signal 9", CapturedOutput());
@@ -130,9 +129,6 @@ public sealed class LaunchdServicesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // DETAIL lists field / value rows like the other property lists: fields in property.key and
-    // values in property.value, except a failed service's status and last exit, which keep their
-    // highlight.
     [Fact]
     public void Detail_Rows_Use_The_Property_Colours()
     {
@@ -249,9 +245,6 @@ public sealed class LaunchdServicesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // Regression test: STATUS was drawn in chart.range.high.foreground for a failed service and
-    // chart.range.mid.foreground for one not running - the dark text that goes on those colour
-    // blocks - so both showed black on the list background.
     [Fact]
     public void Failed_And_Stopped_Services_Show_Their_Status_In_The_Range_Colours()
     {
@@ -415,7 +408,6 @@ public sealed class LaunchdServicesControlTests : IDisposable
             PlistPath      = plistPath
         };
 
-    // Waiting is launchd's normal on-demand state, so only Running counts towards the total.
     [Fact]
     public void Shows_The_Running_And_Total_Counts_In_The_Header()
     {

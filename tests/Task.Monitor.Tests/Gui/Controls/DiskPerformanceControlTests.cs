@@ -12,14 +12,14 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class DiskPerformanceControlTests
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public DiskPerformanceControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     private static DiskInfo BuildDiskInfo() =>
@@ -173,8 +173,6 @@ public sealed class DiskPerformanceControlTests
     [Fact]
     public void Should_Draw_Combined_Disk_Metrics()
     {
-        // Wrap the mock terminal so the Chart's ReadOnlySpan<char> blit doesn't hit the Moq
-        // proxy (which can't proxy ref-struct params); other writes still forward to the mock.
         DiskPerformanceControl ctrl = new(
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {

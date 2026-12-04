@@ -138,8 +138,6 @@ public sealed class ThemeTests
         Assert.Equal(ColorTranslator.FromHtml("#123456"), theme.ChartBorderBackground);
     }
 
-    // A theme without these keys keeps the look charts had before they were read: titles in the
-    // control foreground and the grid in #A9A9A9.
     [Fact]
     public void ChartTitle_And_ChartGrid_Fall_Back_When_Not_Set()
     {
@@ -169,7 +167,6 @@ public sealed class ThemeTests
         Assert.Equal(expected, theme.ColourMode);
     }
 
-    // A theme without these keys keeps the look it had before they were read.
     [Fact]
     public void CommandForegroundDisabled_Falls_Back_To_Dark_Grey_When_Not_Set() =>
         Assert.Equal(ConsolePalette.DarkGray, new Theme(new ConfigSection("theme-test")).CommandForegroundDisabled);
@@ -184,12 +181,10 @@ public sealed class ThemeTests
         AssertThemeColours(theme);
     }
 
-    // Red marked the focused dialog button before the colour was themed.
     [Fact]
     public void DialogButtonFocus_Falls_Back_To_Red_When_Not_Set() =>
         Assert.Equal(ConsolePalette.Red, new Theme(new ConfigSection("theme-test")).DialogButtonFocus);
 
-    // A transparent list would show the terminal's own background inside the dialog.
     [Fact]
     public void DialogList_Colours_Fall_Back_To_The_Dialog_Colours_When_The_List_Is_Transparent()
     {
@@ -220,7 +215,6 @@ public sealed class ThemeTests
         Assert.Equal(ColorTranslator.FromHtml("#202020"), theme.DialogListForeground);
     }
 
-    // Themes without dialog.* keys keep the colours dialogs had before the keys existed.
     [Fact]
     public void Dialog_Colours_Fall_Back_To_Header_And_Highlight_Colours_When_Not_Set()
     {
@@ -504,12 +498,9 @@ public sealed class ThemeTests
     [Fact]
     public void Setters_ReadBack_All_Colour_Properties_Successfully()
     {
-        // Arrange – use a distinct colour per property so a mis-mapped setter is caught.
         ConfigSection section = new("Read-Back Theme");
-
         Theme theme = new(section);
 
-        // Act – write every colour property through its setter.
         theme.Background                  = ColorTranslator.FromHtml("#010101");
         theme.BackgroundHighlight         = ColorTranslator.FromHtml("#020202");
         theme.BackgroundHighlightInactive = ColorTranslator.FromHtml("#1e1e1e");
@@ -579,7 +570,6 @@ public sealed class ThemeTests
         theme.RangeLowForeground          = ColorTranslator.FromHtml("#1a1a1a");
         theme.RangeMidForeground          = ColorTranslator.FromHtml("#1b1b1b");
 
-        // Assert – read every colour property back through its getter.
         Assert.Equal(ColorTranslator.FromHtml("#010101"), theme.Background);
         Assert.Equal(ColorTranslator.FromHtml("#020202"), theme.BackgroundHighlight);
         Assert.Equal(ColorTranslator.FromHtml("#1e1e1e"), theme.BackgroundHighlightInactive);
@@ -780,8 +770,6 @@ public sealed class ThemeTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    // The About screen's sampler dots, and the footer's dot when data stops, are drawn in these on
-    // the window background. A transparent window counts as black, as every theme with one is dark.
     [Fact]
     public void Shipped_Themes_Draw_Readable_Status_Dots()
     {
@@ -811,9 +799,6 @@ public sealed class ThemeTests
         Assert.True(unreadable.Count == 0, string.Join(Environment.NewLine, unreadable));
     }
 
-    // The DISK SPACE status line is drawn in the heatmap.state colours on the window background.
-    // A transparent window shows the terminal's own background, and every theme with one is dark,
-    // so it counts as black.
     [Fact]
     public void Shipped_Themes_Draw_The_Disk_Scan_Status_Readably()
     {
@@ -854,8 +839,6 @@ public sealed class ThemeTests
         Assert.True(unreadable.Count == 0, string.Join(Environment.NewLine, unreadable));
     }
 
-    // The footer's version banner is drawn like a selected row, so each shipped theme copies its
-    // highlight pair into the banner keys.
     [Fact]
     public void Shipped_Themes_Draw_The_Version_Banner_In_Their_Highlight_Colours()
     {
@@ -865,7 +848,6 @@ public sealed class ThemeTests
         }
     }
 
-    // The banner reads like a selected row: it falls back to the highlight colours.
     [Fact]
     public void Statusbar_Banner_Falls_Back_To_The_Highlight_Colours_When_Not_Set()
     {

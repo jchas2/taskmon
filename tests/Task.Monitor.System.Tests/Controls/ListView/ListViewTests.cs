@@ -11,11 +11,6 @@ public sealed class ListViewTests
 {
     private readonly RecordingTerminal terminal = new();
 
-    // Note: a corrupted row still contains every column's text verbatim in the raw output - the
-    // corruption is the *rendered* width once a real terminal interprets the wide characters, which
-    // does not show up in a plain Contains() check. This strips the ANSI escapes DrawItem emits
-    // (cursor moves, colour/bold sets) and measures what is left with the same TerminalWidth logic
-    // a real terminal would apply, to catch the actual overflow.
     private static readonly Regex AnsiEscape = new(@"\x1b\[[0-9;]*[A-Za-z]", RegexOptions.Compiled);
     private static readonly Regex MoveToEscape = new(@"\x1b\[\d+;\d+H", RegexOptions.Compiled);
 
@@ -33,8 +28,6 @@ public sealed class ListViewTests
     public void ListView_Canary_Test() =>
         Assert.Equal(37, CanaryTestHelper.GetPropertyCount<ListViewControl>());
 
-    // An empty list's message is centred inside the list wherever the list sits, and a message
-    // longer than the list is cut before the right border instead of drawing over it.
     [Theory]
     [InlineData("Gathering…")]
     [InlineData("Raccolta delle informazioni di sistema…")]
@@ -109,7 +102,6 @@ public sealed class ListViewTests
         Assert.Contains("Item 7", terminal.Output);
     }
 
-    // A one-row list has one indicator cell, so paging back to the top must turn ▲ into ▼, not │.
     [Fact]
     public void A_One_Row_List_Shows_The_Down_Indicator_After_Paging_Back_To_The_Top()
     {
@@ -161,7 +153,6 @@ public sealed class ListViewTests
         listView.BorderForegroundColour = ConsolePalette.Magenta;
         Assert.Equal(ConsolePalette.Magenta, listView.BorderColour);
 
-        // Control's focus handling swaps BorderColour to the focus colour and back.
         listView.BorderColour = ConsolePalette.Yellow;
         Assert.Equal(ConsolePalette.Yellow, listView.BorderForegroundColour);
     }
@@ -195,9 +186,6 @@ public sealed class ListViewTests
         return listView;
     }
 
-    // RowCount for this geometry (Width=40, Height=10, ShowBorder=true, ShowColumnHeaders=false):
-    // inset=1, Bounds.Height = Height-2 = 8, RowCount = Bounds.Height-1 = 7. Ten items overflow
-    // seven visible rows, giving CurrentPageIndex a range of 0..3 to move through while paging.
     private static ListViewControl BuildOverflowingListView(
         RecordingTerminal terminal,
         int itemCount = 10,
@@ -228,7 +216,6 @@ public sealed class ListViewTests
     {
         ListViewControl listView = BuildColourfulListView(terminal, checkboxes: true);
 
-        // Every cell sets its own background, so the highlight can only come from the gutter or filler.
         listView.Items[0].SubItems[0].BackgroundColor = CellBackground;
         listView.Items[0].SubItems[1].BackgroundColor = CellBackground;
         listView.Draw();
@@ -254,16 +241,14 @@ public sealed class ListViewTests
     public void Clears_The_Up_Indicator_After_Paging_Back_To_The_Top()
     {
         ListViewControl listView = BuildOverflowingListView(terminal);
-        listView.Draw(); // establishes viewPort.RowCount before any key-driven paging
+        listView.Draw(); 
 
         bool handled = false;
 
-        // Reach the bottom (CurrentPageIndex = 3, only the up indicator showing) ...
         for (int i = 0; i < 9; i++) {
             listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
         }
 
-        // ... then page all the way back to the top.
         listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.PageUp), ref handled);
         listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.PageUp), ref handled);
 
@@ -271,8 +256,6 @@ public sealed class ListViewTests
         listView.Draw();
         string output = terminal.Output;
 
-        // A buggy implementation that only ever paints an indicator (never repaints the plain
-        // border character back over it) would leave the stale ▲ from the bottom-of-list state.
         Assert.DoesNotContain(Up, output);
         Assert.Contains(Down, output);
     }
@@ -318,9 +301,6 @@ public sealed class ListViewTests
         ListViewControl listView = CreatePopulatedListView(terminal);
         listView.ShowBorder = false;
 
-        // The first column is 16 columns wide; this publisher-style string is short in char count
-        // but, at 2 columns per CJK char, would occupy far more than 16 display columns if sized
-        // by string.Length the way the column layout used to.
         listView.Items[0].SubItems[0].Text = "TODO: <公司名稱>";
         listView.Draw();
 
@@ -333,10 +313,6 @@ public sealed class ListViewTests
 
     private static string Fg(Color c) => ConsolePalette.ForegroundSgr(c);
 
-    // Regression coverage for a column cell whose text contains East Asian wide characters (each
-    // rendered as two terminal columns): sizing the cell by string.Length instead of terminal
-    // display width let the cell overflow its column, shifting everything drawn after it in the
-    // row - reported as a corrupted StartupControl row when a vendor's CompanyName was in Chinese.
     [Fact]
     public void FormatColumnCell_Fits_Ascii_Text_Exactly_In_The_Column_Width()
     {
@@ -465,12 +441,9 @@ public sealed class ListViewTests
 
         listView.Draw();
 
-        // " k Kill " is 8 visible columns, leaving 35 dashes either side of the 78 column inner width.
         Assert.Equal("╰" + new string('─', 35) + " k Kill " + new string('─', 35) + "╯", VisibleBottomBorder());
     }
 
-    // Bold is deliberately not used for the header: terminals commonly desaturate a bold
-    // foreground colour, which can make it unreadable against some header colour pairs.
     [Fact]
     public void OnDraw_Does_Not_Render_The_Header_In_Bold()
     {
@@ -492,8 +465,6 @@ public sealed class ListViewTests
         Assert.Equal(0, terminal.BackgroundColorSets);
     }
 
-    // A footer of hot keys too wide for the border drops the ones that don't fit, rather than
-    // cutting a label in half ("k B").
     [Fact]
     public void OnDraw_Drops_The_Footer_Hot_Keys_That_Do_Not_Fit()
     {
@@ -505,7 +476,6 @@ public sealed class ListViewTests
 
         listView.Draw();
 
-        // " s Sortieren " is 13 of the 18 inner columns: 2 dashes before it and 3 after.
         Assert.Equal("╰──" + " s Sortieren " + "───╯", VisibleBottomBorder());
     }
 
@@ -532,13 +502,10 @@ public sealed class ListViewTests
         
         string output = terminal.Output;
         
-        // The default selection is row 0. Unfocused, the highlight background is Gray
-        // and the highlight foreground is Black.
         Assert.Contains(Fg(ConsolePalette.Black), output);
         Assert.Contains(Bg(ConsolePalette.Gray), output);
     }
 
-    // Hot keys that exactly fill the border keep them all and lose only the trailing padding.
     [Fact]
     public void OnDraw_Keeps_Every_Footer_Hot_Key_That_Fits_Without_Its_Padding()
     {
@@ -564,7 +531,7 @@ public sealed class ListViewTests
 
         string output = terminal.Output;
 
-        Assert.DoesNotContain("╭", output); // no top-left corner
+        Assert.DoesNotContain("╭", output);
         Assert.DoesNotContain("Processes", output);
         Assert.DoesNotContain("2 items", output);
     }
@@ -631,12 +598,10 @@ public sealed class ListViewTests
 
         string output = terminal.Output;
 
-        // Border glyphs (corners) are emitted in the border colour.
         Assert.Contains(Fg(ConsolePalette.Red), output);
-        Assert.Contains("╭", output); // top-left corner
-        Assert.Contains("╯", output); // bottom-right corner
+        Assert.Contains("╭", output);
+        Assert.Contains("╯", output);
 
-        // Header and footer labels are drawn into the border.
         Assert.Contains("Processes", output);
         Assert.Contains("2 items", output);
     }
@@ -652,8 +617,6 @@ public sealed class ListViewTests
 
         listView.Draw();
 
-        // The border shares the label's colours, so without the reset the frame would skip writing
-        // them and the dashes would be drawn in the footer's last colour.
         string border = Bg(ConsolePalette.DarkBlue) + Fg(ConsolePalette.White);
         Assert.Contains("k " + AnsiConsoleStringExtensions.Reset + border + "─", terminal.Output);
     }
@@ -683,16 +646,12 @@ public sealed class ListViewTests
     [Fact]
     public void Paints_The_Indicator_Cell_Exactly_Once_Per_Full_Draw()
     {
-        // A full redraw must never draw the plain border character and then immediately overwrite
-        // it with the arrow glyph at the same cell - that double-write is what caused the flicker.
         ListViewControl listView = BuildOverflowingListView(terminal);
         listView.Draw();
 
         string output = terminal.Output;
-        Assert.Contains(Down, output); // sanity: this draw does show the down arrow
+        Assert.Contains(Down, output);
 
-        // Row 8 (1-based), column 40 (1-based): the down-arrow cell for this geometry (Bounds.Y=1,
-        // RowCount=7, so bottomRow=7 -> screen row 7 -> 1-based 8; X+Width-1=39 -> 1-based 40).
         string move = $"{Esc}[8;40H";
         int firstIndex = output.IndexOf(move, StringComparison.Ordinal);
         Assert.True(firstIndex >= 0, "expected the down-arrow cell to be addressed");
@@ -701,7 +660,6 @@ public sealed class ListViewTests
         Assert.Equal(-1, secondIndex);
     }
 
-    // The slice of the ANSI output for one screen row: from that row's cursor-move to the next.
     private static string RowSegment(string output, int screenRow)
     {
         int start = output.IndexOf($"{Esc}[{screenRow + 1};", StringComparison.Ordinal);
@@ -717,7 +675,6 @@ public sealed class ListViewTests
         ListViewControl listView = BuildOverflowingListView(terminal);
         listView.Draw();
 
-        // Clearing the items empties the view port, which knew how many rows fit.
         listView.Items.Clear();
 
         for (int i = 0; i < 10; i++) {
@@ -768,11 +725,6 @@ public sealed class ListViewTests
     [Fact]
     public void Selected_Row_Does_Not_Preserve_A_Sub_Item_That_Only_Changed_Its_Foreground()
     {
-        // The rule is background-only: a cell that kept the list's background but changed its
-        // foreground is still folded into the highlight, so the selected row stays legible.
-        // Background is set explicitly to the row's own default first, the way every real
-        // consumer touches it, so the sub-item's style carries a resolved background rather than
-        // falling through to ListViewSubItem's uninitialised style default.
         ListViewControl listView = BuildColourfulListView(terminal);
         ListViewSubItem cell = listView.Items[0].SubItems[1];
         cell.BackgroundColor = RowBackground;
@@ -785,8 +737,6 @@ public sealed class ListViewTests
         Assert.Contains(Bg(ConsolePalette.Gray), row);
     }
 
-    // In a transparent theme a cell's transparent background is the list's own, so only the flag
-    // keeps its colour out of the selection band.
     [Fact]
     public void Selected_Row_Keeps_A_Sub_Item_Marked_To_Keep_Its_Colour()
     {
@@ -1212,9 +1162,9 @@ public sealed class ListViewTests
         Assert.DoesNotContain(Bg(ConsolePalette.Gray), row);
     }
 
-    // The bottom border row as the terminal shows it, colour sequences removed.
     private string VisibleBottomBorder()
     {
+        // The bottom border row as the terminal shows it, colour sequences removed.
         string row = Assert.Single(MoveToEscape.Split(terminal.Output), segment => segment.Contains('╰'));
         return AnsiEscape.Replace(row, string.Empty);
     }

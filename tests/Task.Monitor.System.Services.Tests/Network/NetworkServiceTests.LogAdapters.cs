@@ -18,7 +18,6 @@ public sealed partial class NetworkServiceTests
         ]
     };
 
-    // A Wi-Fi link rate moves all the time, and the specs refresh on a timer.
     [Fact]
     public void LogAdapters_Ignores_A_Link_Speed_Change()
     {

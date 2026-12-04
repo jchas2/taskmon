@@ -10,7 +10,7 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class FansControlTests
 {
     private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContext       runContext;
 
     public FansControlTests()
     {
@@ -30,8 +30,6 @@ public sealed class FansControlTests
         Assert.Equal([4, 4, 4, 4, 6], FansControl.ComputeColumnWidths(25));
     }
 
-    // Ten fans in a pane that shows two rows: the second Down moves the selection past the bottom, so
-    // the list scrolls a row. Left and Right are left to the host.
     [Fact]
     public void Down_Moves_The_Selection_And_The_Next_Readings_Keep_It()
     {
@@ -43,6 +41,7 @@ public sealed class FansControlTests
         ctrl.Load();
         ctrl.Resize();
 
+        // Add ten fans to the snapshot so the visible ctrl view must scroll.
         SystemSnapshot snapshot = new() {
             Thermal = new ThermalInfo {
                 Metrics = new ThermalMetrics {

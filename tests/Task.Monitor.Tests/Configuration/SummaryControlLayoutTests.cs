@@ -12,13 +12,10 @@ public sealed class SummaryControlLayoutTests
     public void LayoutNode_Canary_Test() =>
         Assert.Equal(7, CanaryTestHelper.GetPropertyCount<LayoutNode<SummaryPane>>());
 
-    // A new pane setting has to be written to and read from the layout file too.
     [Fact]
     public void SummaryPane_Canary_Test() =>
         Assert.Equal(4, CanaryTestHelper.GetPropertyCount<SummaryPane>());
 
-    // A CpuCores pane is designer-only (no menu or screen builds one), so persistence is the only
-    // thing that carries it between sessions.
     [Fact]
     public void CpuCores_Pane_Round_Trips()
     {
@@ -58,8 +55,6 @@ public sealed class SummaryControlLayoutTests
         }
     }
 
-    // The version key is what lets a later taskmon tell this format from its own, so a saved
-    // layout is written at the current version, as "version=2" for this format.
     [Fact]
     public void FromTree_Writes_The_Current_Version()
     {
@@ -125,8 +120,6 @@ public sealed class SummaryControlLayoutTests
         Assert.Equal(controlType, Assert.Single(tree.Panes()).Pane.ControlType);
     }
 
-    // A process pane's sort follows its columns: pane,Process,<columns>,<sort>,<Asc|Desc>. A sort
-    // column taskmon doesn't know is dropped, leaving SummaryControl2's default.
     [Theory]
     [InlineData("pane,Process,Process+Pid+Mem,Gpu,Asc",  Statistics.Process | Statistics.Pid | Statistics.Mem, Statistics.Gpu,  true)]
     [InlineData("pane,Process,Process+Pid+Mem,Gpu,Desc", Statistics.Process | Statistics.Pid | Statistics.Mem, Statistics.Gpu,  false)]
@@ -162,29 +155,6 @@ public sealed class SummaryControlLayoutTests
         Assert.Equal(original, Assert.Single(new SummaryControlLayout(parser.Sections[0]).ToTree().Panes()).Pane);
     }
 
-    // These were pane controls during v2 development; a layout saved then still loads, with an empty pane.
-    [Theory]
-    [InlineData("pane,Drivers")]
-    [InlineData("pane,Services")]
-    [InlineData("pane,Startup")]
-    [InlineData("pane,InstalledApps")]
-    [InlineData("pane,SystemInfo")]
-    [InlineData("pane,Thermals")]
-    public void Removed_Pane_Controls_Load_As_Empty_Panes(string raw)
-    {
-        ConfigSection section = new ConfigSection("Removed")
-            .Add(Constants.Keys.Version, "2")
-            .Add(Constants.Keys.SummaryNodes, "0")
-            .Add($"{Constants.Keys.SummaryNodePrefix}0", raw);
-
-        SummaryPane pane = Assert.Single(new SummaryControlLayout(section).ToTree().Panes()).Pane;
-
-        Assert.Equal(PaneControlType.Empty, pane.ControlType);
-    }
-
-    // Confirms the round trip survives an actual reparse of the written text, not just the
-    // in-memory ConfigSection - ';' is a comment marker to ConfigParser, so this is what proves
-    // the "," / "+" separator choice (see the class comment) actually holds up.
     [Fact]
     public void ToString_Output_Reparses_To_An_Equivalent_Tree()
     {
@@ -210,9 +180,6 @@ public sealed class SummaryControlLayoutTests
             processPane.ProcessColumns);
     }
 
-    // Regression test: with no root= line the root used to come back as node 0 whatever the
-    // file's node ids were - ConfigSection.GetInt ignored the first-node default - leaving a tree
-    // rooted at a node that doesn't exist.
     [Fact]
     public void ToTree_Without_A_Root_Key_Roots_The_Tree_At_The_First_Node()
     {

@@ -18,8 +18,6 @@ public sealed class AppConfigHealthTests
     public void HealthThresholds_Canary_Test() =>
         Assert.Equal(33, CanaryTestHelper.GetPropertyCount<HealthThresholds>());
 
-    // Every HealthThresholds property, so a new one fails HealthThresholds_Canary_Test until it is
-    // added here and to Thresholds_From_The_File_Are_Applied.
     [Fact]
     public void A_New_Config_Writes_Every_Threshold_With_Its_Default()
     {
@@ -68,8 +66,6 @@ public sealed class AppConfigHealthTests
         }
     }
 
-    // An existing file without the section gets it as the built-in template has it, comments
-    // included, so it reads as it would in a new file.
     [Fact]
     public void A_New_Health_Section_Is_Added_To_A_File_With_Its_Template_Comments()
     {
@@ -111,8 +107,6 @@ public sealed class AppConfigHealthTests
         Assert.Equal(90, Load("cpu-warning-percent=lots").HealthThresholds.CpuWarningPercent);
     }
 
-    // Regression test: the other default paths fall back to the temp folder, where pruning old
-    // event files could delete another program's .ini files.
     [Fact]
     public void The_Events_Path_Does_Not_Fall_Back_To_The_Temp_Folder()
     {
@@ -122,7 +116,6 @@ public sealed class AppConfigHealthTests
         Assert.Null(new AppConfig(fileSystem.Object).DefaultEventsPath);
     }
 
-    // Every value differs from its default, so a threshold that is never read from the file fails.
     [Fact]
     public void Thresholds_From_The_File_Are_Applied()
     {

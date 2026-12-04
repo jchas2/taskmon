@@ -43,7 +43,6 @@ public sealed class RollingPeakTests
         Assert.Equal(1.0, peak.Scale(500), precision: 9);
     }
 
-    // Scale reads the window without adding to it, so one peak can measure several values a sample.
     [Fact]
     public void Scale_Measures_Against_The_Peak_Without_Adding_To_The_Window()
     {

@@ -7,6 +7,7 @@ public sealed class ColumnsEnumTests
     public static TheoryData<ProcessControl.Columns, string> ColumnTitleData()
         => new()
         {
+            // The titles are the British defaults of their Strings.resx entries.
             { ProcessControl.Columns.Process, "PROCESS" },
             { ProcessControl.Columns.Pid, "PID" },
             { ProcessControl.Columns.User, "USER" },
@@ -19,7 +20,6 @@ public sealed class ColumnsEnumTests
             { ProcessControl.Columns.Count, "" }
         };
 
-    // The titles are the British defaults of their Strings.resx entries.
     [Theory]
     [MemberData(nameof(ColumnTitleData))]
     public void Column_Has_The_Expected_Title(ProcessControl.Columns column, string expectedTitle) =>

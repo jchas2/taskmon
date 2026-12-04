@@ -16,7 +16,6 @@ public sealed partial class ProcessServiceTests
         controller.AddService(new ProcessService { Delay = MinimumDelay });
         controller.Start();
 
-        // ProcessService maps the list published before its cycle, so its first cycle may have none.
         SystemSnapshot? latest = snapshots.WaitFor(snapshot =>
             snapshot.WindowsServices is not null &&
             snapshot.Processes?.Metrics.Entries.Any(entry => entry.IsDaemon) == true);

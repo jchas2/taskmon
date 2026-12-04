@@ -12,7 +12,6 @@ public sealed class HungAppTrackerTests
     public void A_Hang_Counts_From_When_It_Was_First_Seen()
     {
         tracker.Update([7], Name, Start);
-
         HungApp app = Assert.Single(tracker.Update([7], Name, Start.AddSeconds(12)));
 
         Assert.Equal(12.0, app.Seconds);
@@ -24,7 +23,6 @@ public sealed class HungAppTrackerTests
     {
         tracker.Update([7], Name, Start);
         Assert.Empty(tracker.Update([], Name, Start.AddSeconds(10)));
-
         HungApp app = Assert.Single(tracker.Update([7], Name, Start.AddSeconds(20)));
 
         Assert.Equal(0.0, app.Seconds);

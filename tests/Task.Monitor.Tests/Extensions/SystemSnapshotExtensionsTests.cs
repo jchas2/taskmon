@@ -13,7 +13,6 @@ public sealed class SystemSnapshotExtensionsTests
         Disk = new DiskInfo { Specs = new DiskSpecs { Devices = [new DiskDevice { Index = 0, Model = "APPLE SSD" }] } }
     };
 
-    // The title shows the total as the CPU metre does, without the kernel and user split.
     [Fact]
     public void ToCpuChartTitle_Shows_The_Total_Only() =>
         Assert.Equal("CPU 13.5%", new CpuMetrics { CpuPercentKernelTime = 0.05, CpuPercentUserTime = 0.085 }.ToCpuChartTitle());
@@ -67,8 +66,6 @@ public sealed class SystemSnapshotExtensionsTests
         }.ToGpuName("333"));
     }
 
-    // A rate is averaged over the sample, so it can have a fraction. Like a byte rate, it never
-    // shows below zero.
     [Theory]
     [InlineData(0.0,       "0/s")]
     [InlineData(0.4,       "0/s")]

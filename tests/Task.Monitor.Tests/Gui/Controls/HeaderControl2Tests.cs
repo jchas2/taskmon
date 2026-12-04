@@ -9,17 +9,17 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class HeaderControl2Tests
 {
     private static readonly Regex CursorMove = new(@"\x1b\[(\d+);(\d+)H", RegexOptions.Compiled);
-    private static readonly Regex Sgr = new(@"\x1b\[[0-9;]*m", RegexOptions.Compiled);
+    private static readonly Regex Sgr        = new(@"\x1b\[[0-9;]*m", RegexOptions.Compiled);
 
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public HeaderControl2Tests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     private string CapturedOutput() =>
@@ -75,10 +75,10 @@ public sealed class HeaderControl2Tests
         MockInvocationsHelper.WriteInvocations(runContextHelper.terminal.Invocations, outputHelper);
     }
 
-    // Replays the cursor moves in the bordered frame to rebuild each screen row (0-based) as plain
-    // text, with the colour codes stripped.
     private static Dictionary<int, string> FrameRows(string output)
     {
+        // Replays the cursor moves in the bordered frame to rebuild each screen row (0-based) as plain
+        // text, with the colour codes stripped.
         Dictionary<int, string> rows = new();
         MatchCollection moves = CursorMove.Matches(output);
 

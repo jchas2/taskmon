@@ -3,7 +3,6 @@ using Task.Monitor.System.Services.WindowsServices;
 
 namespace Task.Monitor.System.Services.Tests.WindowsServices;
 
-// Only services that don't exist are started or stopped here: run elevated, a real one would be.
 public sealed class WindowsServicesServiceTests
 {
     private const int ERROR_SERVICE_DOES_NOT_EXIST = 1060;

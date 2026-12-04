@@ -51,7 +51,6 @@ public sealed class LaunchdScanCacheTests : IDisposable
         Assert.Equal("Apple Inc.", new LaunchdScanCache().GetPublisher("/bin/ls"));
     }
 
-    // A plist no scan has read since the last prune has been removed, so its parse mustn't be kept.
     [Fact]
     public void Prune_Drops_Plists_Not_Read_Since_The_Last_Prune()
     {

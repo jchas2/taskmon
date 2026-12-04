@@ -20,7 +20,6 @@ public sealed class PickerBoxTests
     {
         terminal ??= TerminalMock.Setup();
 
-        // The app supplies the key help; these are its British defaults.
         PickerBoxControl control = new(new ForwardingTerminal(terminal.Object)) {
             Height = 10,
             HelpText = multiSelect
@@ -50,9 +49,6 @@ public sealed class PickerBoxTests
         bool handled = false;
         control.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
 
-        // Browsing the list must only touch the list's own rows - repainting the border, title
-        // or help text on every arrow press is what caused DriveInputBox's dialog to flicker
-        // before PickerBox copied its incremental-redraw approach.
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("Choose a control"))), Times.Never);
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("confirm") || s.Contains("select"))), Times.Never);
     }
@@ -60,7 +56,6 @@ public sealed class PickerBoxTests
     [Fact]
     public void DownArrow_Then_Enter_Selects_The_Second_Row_In_Sorted_Order()
     {
-        // Cpu, Memory, Gpu are listed as Cpu, Gpu, Memory; the second row is Gpu, index 2 in the caller's list.
         PickerBoxControl control = CreateBox();
         control.ShowPickerBox();
 
@@ -153,9 +148,6 @@ public sealed class PickerBoxTests
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("[ ]"))), Times.AtLeastOnce);
     }
 
-    // Regression test: the label column was sized to the full list width, ignoring the "[x] "
-    // checkbox ListView draws ahead of it in MultiSelect mode - so the label no longer fit and
-    // ListView.DrawItem skipped it, leaving rows with only a checkbox and no text.
     [Fact]
     public void MultiSelect_Shows_The_Row_Labels_Alongside_The_Checkboxes()
     {
@@ -175,9 +167,7 @@ public sealed class PickerBoxTests
         control.ShowPickerBox();
 
         bool handled = false;
-        // Rows are sorted Cpu, Gpu, Memory. Check Cpu, move to Memory and check that too, leaving Gpu
-        // unchecked - confirming that Enter reads back whatever is checked, not merely whichever
-        // row happens to be highlighted at the time, as indices into the caller's list.
+        
         control.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.Spacebar), ref handled);
         control.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
         control.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
@@ -263,8 +253,6 @@ public sealed class PickerBoxTests
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("[ ]") || s.Contains("[x]"))), Times.Never);
     }
 
-    // The picker has every key while it's open, so its list shows the focused highlight rather
-    // than the faint inactive one, which in some themes matches the dialog background.
     [Fact]
     public void The_Selected_Row_Uses_The_Focused_Highlight()
     {

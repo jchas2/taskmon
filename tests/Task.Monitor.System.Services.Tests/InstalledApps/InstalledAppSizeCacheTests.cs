@@ -9,7 +9,7 @@ public sealed class InstalledAppSizeCacheTests : IDisposable
 
     public InstalledAppSizeCacheTests()
     {
-        // A fake bundle: 1,000 + 2,500 bytes, one of them in a hidden file, one level down.
+        // Create a fake bundle: 1,000 + 2,500 bytes, one of them in a hidden file, one level down.
         bundle = Directory.CreateTempSubdirectory("taskmon-bundle-").FullName;
         string contents = Directory.CreateDirectory(Path.Combine(bundle, "Contents")).FullName;
 
@@ -21,7 +21,6 @@ public sealed class InstalledAppSizeCacheTests : IDisposable
     public void ComputePending_Leaves_Apps_Pending_When_The_Budget_Is_Spent()
     {
         InstalledAppSizeCache cache = new();
-
         InstalledAppsSpecs result = cache.ComputePending(PendingSpecs(), TimeSpan.Zero, CancellationToken.None);
 
         Assert.True(result.Apps[0].SizePending);
@@ -32,7 +31,6 @@ public sealed class InstalledAppSizeCacheTests : IDisposable
     {
         InstalledAppSizeCache cache = new();
         InstalledAppsSpecs specs = PendingSpecs();
-
         InstalledAppsSpecs result = cache.ComputePending(specs, TimeSpan.FromSeconds(30), CancellationToken.None);
 
         Assert.False(result.Apps[0].SizePending);
@@ -52,7 +50,6 @@ public sealed class InstalledAppSizeCacheTests : IDisposable
     [SupportedOSPlatform("macos")]
     public void ComputeSizeKb_Does_Not_Follow_Symbolic_Links()
     {
-        // Bundles often link to shared frameworks; following the link would count them twice.
         string target = Directory.CreateTempSubdirectory("taskmon-target-").FullName;
 
         try {

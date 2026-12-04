@@ -8,8 +8,6 @@ using Task.Monitor.Tests.Common;
 
 namespace Task.Monitor.Tests.Gui.Controls.Summary2;
 
-// The split math SummaryControl2 lays its panes out with. The metres here are GPU metres, three rows
-// high with their border; the other panes are empty ones, which take whatever they are given.
 public sealed class SummaryControl2LayoutTests
 {
     private const int MetreHeight = 3;
@@ -64,7 +62,6 @@ public sealed class SummaryControl2LayoutTests
     public void A_Fixed_Pane_Below_A_Ratio_Pane_Takes_Exactly_Its_Rows_At_The_Bottom()
     {
         LayoutTree<SummaryPane> tree = LayoutTree<SummaryPane>.FromNodes([Split(0, Orientation.Column, 0.5f, 1, 2), Pane(1), Pane(2)], rootId: 0);
-
         Dictionary<int, Rectangle> bounds = LayoutWithFixed(tree, [2], height: 40);
 
         Assert.Equal(new Rectangle(0, 0,  120, 37), bounds[1]);
@@ -78,7 +75,6 @@ public sealed class SummaryControl2LayoutTests
     public void A_Fixed_Pane_On_Top_Takes_Exactly_Its_Rows_Whatever_The_Ratio(int height)
     {
         LayoutTree<SummaryPane> tree = LayoutTree<SummaryPane>.FromNodes([Split(0, Orientation.Column, 0.1f, 1, 2), Pane(1), Pane(2)], rootId: 0);
-
         Dictionary<int, Rectangle> bounds = LayoutWithFixed(tree, [1], height);
 
         Assert.Equal(new Rectangle(0, 0,           120, MetreHeight),          bounds[1]);
@@ -93,7 +89,6 @@ public sealed class SummaryControl2LayoutTests
     {
         LayoutTree<SummaryPane> tree = LayoutTree<SummaryPane>.FromNodes([Split(0, Orientation.Column, ratio, 1, 2), Pane(1), Pane(2)], rootId: 0);
         tree.Nodes[1].Pane = new SummaryPane(PaneControlType.Health);
-
         SummaryControl2 summary = Laid(tree, []);
         int             rows    = HealthControl.ResourcesViewHeight;
 
@@ -113,10 +108,10 @@ public sealed class SummaryControl2LayoutTests
         Assert.False(summary.PaneControls[tree.RootId].Visible);
     }
 
-    // Beside a taller pane a metre keeps its own height; the summary blanks the rest of its pane.
     [Fact]
     public void A_Metre_Given_More_Rows_Keeps_Its_Own_Height()
     {
+        // Beside a taller pane a metre keeps its own height; the summary blanks the rest of its pane.
         LayoutTree<SummaryPane> tree = LayoutTree<SummaryPane>.FromNodes([Split(0, Orientation.Row, 0.5f, 1, 2), Pane(1), Pane(2)], rootId: 0);
 
         SummaryControl2 summary = Laid(tree, [1]);
@@ -247,7 +242,6 @@ public sealed class SummaryControl2LayoutTests
     public void Sets_The_Pane_Controls_Own_Bounds_To_Match()
     {
         LayoutTree<SummaryPane> tree = TestLayouts.Example();
-
         SummaryControl2 summary = Laid(tree, []);
 
         int cpuPaneId = tree.Panes().Single(p => p.Pane.ControlType == PaneControlType.Cpu).Id;

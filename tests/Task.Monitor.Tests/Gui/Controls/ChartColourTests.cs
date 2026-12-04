@@ -12,10 +12,6 @@ using Task.Monitor.System.Tests.Controls;
 
 namespace Task.Monitor.Tests.Gui.Controls;
 
-// Every control that hosts a Chart must paint it with the theme's chart.background,
-// chart.borderforeground and chart.borderbackground rather than the control colours. Each test
-// sets all three to colours distinct from the control pair, so a chart still picking up a control
-// colour fails.
 public sealed class ChartColourTests
 {
     private static readonly Color ChartBackground = ConsolePalette.DarkMagenta;

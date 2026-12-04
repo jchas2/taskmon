@@ -28,10 +28,6 @@ public class ControlTests
             new Control(SystemTerminalSingleton.Object)
         };
 
-    // Regression test: focus used to be shown by swapping BorderColour to the focus colour, so a
-    // screen re-applying its theme to a focused control (on every Load or Draw) wiped the cue out.
-    // Focus is now applied when the border is drawn; theming only ever sets the unfocused colour.
-    // Reads Control.FocusSelectionColour rather than setting it - it is a process-wide static.
     [Theory]
     [MemberData(nameof(BorderedControls))]
     public void Retheming_A_Focused_Control_Keeps_The_Focus_Colour_Until_Focus_Leaves(string kind)

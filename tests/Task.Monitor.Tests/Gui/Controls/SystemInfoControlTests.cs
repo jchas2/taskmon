@@ -23,7 +23,7 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class SystemInfoControlTests
 {
-    // Index into navMenu.MenuItems / the Section enum - keep in sync with SystemInfoControl's nav.
+    // Note: Index into navMenu.MenuItems - keep in sync with SystemInfoControl's nav.
     private const int Cpu = 0;
     private const int Memory = 1;
     private const int Gpu = 2;
@@ -51,7 +51,6 @@ public sealed class SystemInfoControlTests
         runContext = runContextHelper.GetRunContext();
     }
 
-    // Checks every label/value row; blank spacer rows and device sub-header rows are skipped.
     private static void AssertPropertyColours(
         ListViewItemCollection items,
         Color background,
@@ -226,8 +225,6 @@ public sealed class SystemInfoControlTests
         return ctrl;
     }
 
-    // SetFocus() is a no-op without a parent Screen to route through (GetParentScreen() finds
-    // nothing to call FocusInternal on), so the focus-routing tests need one, unlike CreateControl.
     private SystemInfoControl CreateFocusableControl(int width = 120, int height = 240)
     {
         ForwardingTerminal terminal = new(runContext.Terminal);
@@ -356,10 +353,8 @@ public sealed class SystemInfoControlTests
     [Fact]
     public void Labels_And_Values_Take_The_Theme_Property_Colours_In_Every_Section()
     {
-        // Distinct from control/listview foreground, so a cell that fell back to the list view's
-        // own colours would fail.
-        Color background = ColorTranslator.FromHtml("#101010");
-        Color keyColour = ColorTranslator.FromHtml("#a1a1a1");
+        Color background  = ColorTranslator.FromHtml("#101010");
+        Color keyColour   = ColorTranslator.FromHtml("#a1a1a1");
         Color valueColour = ColorTranslator.FromHtml("#b2b2b2");
 
         ConfigSection themeSection = new("Property Colours Theme");
@@ -405,8 +400,6 @@ public sealed class SystemInfoControlTests
     [Fact]
     public void LeftArrow_On_The_Nav_Is_Left_Unhandled_So_It_Can_Bubble_Out()
     {
-        // Nothing further left of the nav inside SystemInfoControl - MainScreen2 relies on this
-        // staying unhandled so it can move focus back to its own outer app menu.
         SystemInfoControl ctrl = CreateFocusableControl();
         ctrl.Sample(BuildSnapshot());
 
@@ -418,7 +411,6 @@ public sealed class SystemInfoControlTests
         ctrl.Unload();
     }
 
-    // Firmware lists empty slots as memory devices with no size. They are not installed modules.
     [Fact]
     public void Memory_Section_Counts_Only_The_Slots_With_A_Module_Installed()
     {
@@ -558,7 +550,6 @@ public sealed class SystemInfoControlTests
     [Fact]
     public void RightArrow_On_The_Content_Pane_Is_Left_Unhandled()
     {
-        // Nothing further right of the content pane.
         SystemInfoControl ctrl = CreateFocusableControl();
         ctrl.Sample(BuildSnapshot());
 

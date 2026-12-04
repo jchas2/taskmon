@@ -86,7 +86,6 @@ public sealed class ThermalMetricsExtensionsTests
             ]
         };
 
-        // "GPU" is the headline reading; a hotter memory-junction sensor must not hijack it.
         Assert.Equal(60, metrics.GpuTemperature(42));
     }
 

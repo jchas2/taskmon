@@ -5,8 +5,6 @@ namespace Task.Monitor.System.Tests.Native;
 
 public sealed class VersionResourceTests
 {
-    // kernel32.dll is present with a real version resource on every Windows install, making it a
-    // stable target without depending on anything this repo ships.
     private static readonly string Kernel32Path =
         Path.Combine(Environment.GetEnvironmentVariable("SystemRoot") ?? @"C:\Windows", "System32", "kernel32.dll");
 

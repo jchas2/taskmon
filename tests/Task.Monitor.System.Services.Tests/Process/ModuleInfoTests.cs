@@ -14,7 +14,7 @@ public sealed class ModuleInfoTests
     {
         ModuleInfo moduleInfo = new() {
             ModuleName = "test",
-            FileName = "test.dll"
+            FileName   = "test.dll"
         };
 
         Assert.Equal("test", moduleInfo.ModuleName);

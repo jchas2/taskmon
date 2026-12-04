@@ -7,10 +7,6 @@ using Task.Monitor.Tests.Common;
 
 namespace Task.Monitor.Tests.Gui.Controls;
 
-// VisibleColumnsOverride lets a ProcessControl hosted outside the PROCESSES screen (e.g. a
-// SummaryControl2 pane) show its own nominated column subset independent of the app-wide
-// AppConfig.VisibleColumns setting - these tests confirm two instances against the same AppConfig
-// render different columns purely from their own override.
 public sealed class ProcessControlColumnOverrideTests
 {
     private readonly RunContextHelper runContextHelper;
@@ -66,9 +62,7 @@ public sealed class ProcessControlColumnOverrideTests
     public void Null_Override_Falls_Back_To_The_AppConfig_Wide_Setting()
     {
         runContext.AppConfig.VisibleColumns = Statistics.Mem;
-
         ProcessControl ctrl = CreateControl(visibleColumnsOverride: null);
-
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot());
         ctrl.Draw();
 
@@ -80,8 +74,6 @@ public sealed class ProcessControlColumnOverrideTests
         ctrl.Unload();
     }
 
-    // Reflection is the only way to raise this from a test: ServiceController only ever raises it
-    // itself, from inside its real worker loop.
     private static void RaiseSnapshotUpdated(ServiceController serviceController, SystemSnapshot snapshot)
     {
         FieldInfo? field = typeof(ServiceController).GetField(
@@ -95,9 +87,7 @@ public sealed class ProcessControlColumnOverrideTests
     public void Shows_Only_The_Overrides_Own_Columns_Not_The_AppConfig_Wide_Setting()
     {
         runContext.AppConfig.VisibleColumns = Statistics.Mem;
-
         ProcessControl ctrl = CreateControl(Statistics.Cpu);
-
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot());
         ctrl.Draw();
 

@@ -5,7 +5,6 @@ namespace Task.Monitor.System.Tests.Native;
 
 public sealed partial class ErrorCodesTests
 {
-    // Only macOS has text for Mach codes.
     [Fact]
     public void DescribeKernReturn_Is_The_Number_Alone() =>
         Assert.Equal("0xE00002C1", ErrorCodes.DescribeKernReturn(unchecked((int)0xE00002C1)));

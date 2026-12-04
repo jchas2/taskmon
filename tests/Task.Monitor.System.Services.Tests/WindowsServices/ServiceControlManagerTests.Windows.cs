@@ -4,8 +4,6 @@ using Task.Monitor.System.Services.WindowsServices;
 
 namespace Task.Monitor.System.Services.Tests.WindowsServices;
 
-// Every Windows machine runs the event log service and has the NTFS file system driver, which
-// the tests below rely on.
 public sealed class ServiceControlManagerTests
 {
     [Fact]

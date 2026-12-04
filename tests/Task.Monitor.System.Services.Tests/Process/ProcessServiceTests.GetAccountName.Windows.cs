@@ -16,8 +16,6 @@ public sealed partial class ProcessServiceTests
         Assert.EndsWith("SYSTEM", ProcessService.GetAccountName(localSystem));
     }
 
-    // An orphaned SID, such as a deleted account's, has no name. Translating it used to throw out of
-    // the process sampling, losing the whole list and leaking its handles.
     [Fact]
     [SupportedOSPlatform("windows")]
     public void GetAccountName_Returns_The_Sid_For_An_Account_That_Does_Not_Exist()

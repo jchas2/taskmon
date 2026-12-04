@@ -13,14 +13,12 @@ public sealed class ProcessPowerScoreTests
     [Fact]
     public void A_Process_Holding_A_Whole_Core_Is_High()
     {
-        // One full core of eight.
         Assert.Equal(ProcessPowerBucket.High, ProcessPowerScore.Classify(0.125, 0, 0));
     }
 
     [Fact]
     public void A_Process_Nudging_One_Core_Is_Low()
     {
-        // ~2% of an 8-core machine.
         Assert.Equal(ProcessPowerBucket.Low, ProcessPowerScore.Classify(0.02, 0, 0));
     }
 

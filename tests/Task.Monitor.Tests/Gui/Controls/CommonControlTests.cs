@@ -27,8 +27,6 @@ public sealed class CommonControlTests
     private static readonly Color ListBackground         = ColorTranslator.FromHtml("#606060");
     private static readonly Color ListForeground         = ColorTranslator.FromHtml("#707070");
 
-    // Every chart is themed here, so the title and grid keys reach the SUMMARY, Performance and
-    // Thermals charts alike. The title differs from control.foreground, which it falls back to.
     [Fact]
     public void Charts_Take_Their_Title_And_Grid_Colours_From_The_Theme()
     {
@@ -44,8 +42,6 @@ public sealed class CommonControlTests
         Assert.Equal(ColorTranslator.FromHtml("#202020"), chart.GridColour);
     }
 
-    // Dialog colours that differ from the header and highlight colours they fall back to, so a
-    // dialog themed from those instead would fail.
     private static Theme CreateDialogTheme()
     {
         ConfigSection section = new("dialog-theme-test");
@@ -125,7 +121,6 @@ public sealed class CommonControlTests
         Assert.Equal(ListForeground, textInputDialog.FieldForegroundColour);
     }
 
-    // The dialogs in Task.Monitor.System hold no wording of their own; the app supplies it.
     [Fact]
     public void Dialogs_Take_Their_Wording_From_Strings()
     {
@@ -163,7 +158,6 @@ public sealed class CommonControlTests
         Assert.Equal("Tab select button   ↵ confirm   Esc cancel", textInputDialog.HelpText);
     }
 
-    // A key that can't be used draws its key and label in the theme's disabled colour.
     [Fact]
     public void DrawKeyBind_Draws_A_Disabled_Key_In_The_Disabled_Colour()
     {
@@ -171,9 +165,7 @@ public sealed class CommonControlTests
         List<Color>           written  = [];
 
         terminal.SetupSet(t => t.ForegroundColor = It.IsAny<Color>()).Callback<Color>(written.Add);
-
         Theme theme = new(new ConfigSection("theme-test")) { CommandForegroundDisabled = Color.FromArgb(1, 2, 3) };
-
         CommonControl.DrawKeyBind("F5", "Refresh", x: 0, y: 0, width: 10, theme, enabled: false, terminal.Object);
 
         Assert.Equal([Color.FromArgb(1, 2, 3), Color.FromArgb(1, 2, 3)], written.Take(2));
@@ -183,15 +175,13 @@ public sealed class CommonControlTests
     public void DrawKeyBind_Draws_The_Key_And_Its_Label()
     {
         Mock<ISystemTerminal> terminal = new();
-
         int columns = CommonControl.DrawKeyBind("F10", "Exit", x: 0, y: 23, width: 10, new Theme(), enabled: true, terminal.Object);
-
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("F10"))), Times.Once);
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("Exit"))), Times.Once);
+
         Assert.Equal("F10 ".Length + 10, columns);
     }
 
-    // A label too long for the width widens the button instead of being cut.
     [Fact]
     public void DrawKeyBind_Widens_For_A_Long_Label() =>
         Assert.Equal("F1 ".Length + "Configuration".Length + 2,
@@ -248,7 +238,6 @@ public sealed class CommonControlTests
     public void FormatHotKey_Lower_Cases_All_But_Function_Keys(string key, string expected) =>
         Assert.Equal(expected, CommonControl.FormatHotKey(key));
 
-    // The scan path field edits the highlighted row of the drive dialog in place, so it matches that row.
     [Fact]
     public void The_Text_Field_Takes_The_Highlighted_Row_Colours()
     {

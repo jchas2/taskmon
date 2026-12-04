@@ -15,7 +15,6 @@ public sealed partial class NetworkServiceTests
         controller.AddService(new NetworkService { Delay = MinimumDelay });
         controller.Start();
 
-        // The first cycle primes the counters, so rates arrive from the third.
         SystemSnapshot? latest = snapshots.WaitForUpdates(snapshot => snapshot.Network, count: 3);
         controller.Stop();
 

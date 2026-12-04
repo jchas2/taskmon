@@ -29,10 +29,12 @@ public sealed class CpuTopologyParserTests
         return result;
     }
 
-    // A SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX record: DWORD Relationship; DWORD Size; payload.
-    // The payload beyond the fields the parser reads is left zeroed; only Size has to be honest.
     private static byte[] Record(uint relationship)
     {
+        // A SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX record:
+        //   DWORD Relationship;
+        //   DWORD Size;
+        // The payload beyond the fields the parser reads is left zeroed.
         byte[] record = new byte[24];
         BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(0), relationship);
         BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(4), (uint)record.Length);
@@ -51,7 +53,6 @@ public sealed class CpuTopologyParserTests
 
     [Fact]
     public void Should_Ignore_A_Trailing_Truncated_Record() =>
-        // Four trailing bytes, fewer than a record header.
         Assert.Equal(1u, CpuTopologyParser.Parse(
             Concat(Record(RelationProcessorPackage), new byte[4])).SocketCount);
 
@@ -62,7 +63,6 @@ public sealed class CpuTopologyParserTests
     [Fact]
     public void Should_Stop_On_A_Zero_Size_Record()
     {
-        // Relationship set, Size left at zero: a naive walk would never advance.
         byte[] record = new byte[24];
         BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(0), RelationProcessorPackage);
 

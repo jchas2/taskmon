@@ -12,10 +12,8 @@ namespace Task.Monitor.Tests;
 internal class RunContextHelper
 {
     internal ServiceController serviceController = new();
-    // Internal for Mock Verification pattern.
     internal Mock<IFileSystem> fileSystem = new();
     internal Mock<ISystemTerminal> terminal = new();
-    //internal Mock<IOutputWriter> outputWriter = new();
     internal AppConfig appConfig;
 
     public RunContextHelper()
@@ -35,5 +33,4 @@ internal class RunContextHelper
             fileSystem.Object,
             new ForwardingTerminal(terminal.Object),
             appConfig);
-    //outputWriter.Object);
 }

@@ -51,7 +51,6 @@ public sealed class CodeSigningPublisherTests
         }
     }
 
-    // Apple's kext bundles hold no code, so they carry no signature; the sealed volume vouches for them.
     [SkippableFact]
     public void Resolve_Treats_Unsigned_Code_On_The_System_Volume_As_Apples()
     {

@@ -21,7 +21,6 @@ public sealed class SetupScreenTests
 {
     private const string RestartHint = "Restart taskmon to use the new language";
 
-    // The list views the category menu switches between.
     private static readonly string[] TabNames =
         ["generalView", "columnsView", "themeView", "layoutView", "metreView", "delayView", "languageView"];
 
@@ -40,8 +39,6 @@ public sealed class SetupScreenTests
     public void SetupScreen_Canary_Test() =>
         Assert.Equal(15, CanaryTestHelper.GetPropertyCount<SetupScreen>());
 
-    // Makes LAYOUTS the active tab with its list focused - what Right arrow does after picking
-    // LAYOUTS in the category menu.
     private static ListView ActivateLayoutsTab(SetupScreen setupScreen)
     {
         foreach (ListView tab in setupScreen.Controls.OfType<ListView>().Where(c => TabNames.Contains(c.Name))) {
@@ -235,13 +232,6 @@ public sealed class SetupScreenTests
         setupScreen.Unload();
     }
 
-    // Regression test: every list here defaults to ShowBorder = true, which insets the actual
-    // drawable viewport by one column each side - OnResize was setting column 0's width to the
-    // control's raw Width/MenuViewWidth with no allowance for that inset, which tripped
-    // ListView.DrawItem's viewport-fit guard on every row's first column and silently blanked
-    // every list on the screen. No prior test caught this because none of them called Resize()
-    // before Draw() - only setting Width/Height via the object initializer leaves every column
-    // at its unconfigured default, never touching the bug at all.
     [Fact]
     public void Draw_After_Resize_Shows_Menu_And_Tab_Row_Text()
     {
@@ -341,8 +331,6 @@ public sealed class SetupScreenTests
         Assert.Equal(PaneControlType.Empty, Assert.Single(designer.Tree.Panes()).Pane.ControlType);
     }
 
-    // Enter only acts once the list itself has focus (Right arrow into it) - with focus still on
-    // the category menu it must not open anything.
     [Fact]
     public void Enter_While_The_Category_Menu_Has_Focus_Does_Not_Open_The_Designer()
     {
@@ -364,10 +352,10 @@ public sealed class SetupScreenTests
         setupScreen.Unload();
     }
 
-    // The new language waits for the next start: many labels are set when the screens are built.
     [Fact]
     public void F10_Keeps_The_Screens_In_Their_Language_Until_The_Next_Start()
     {
+        // F10 also pushes the sampling settings onto the running ProcessService.
         runContext.ServiceController.AddService(new Task.Monitor.System.Services.Process.ProcessService());
         string running = CultureInfo.CurrentUICulture.Name;
 
@@ -383,10 +371,10 @@ public sealed class SetupScreenTests
         setupScreen.Unload();
     }
 
-    // it-IT and it give the same translation, so an untouched it-IT is saved as written.
     [Fact]
     public void F10_Leaves_A_Language_Written_Another_Way_As_It_Is()
     {
+        // F10 also pushes the sampling settings onto the running ProcessService.
         runContext.ServiceController.AddService(new Task.Monitor.System.Services.Process.ProcessService());
         runContext.AppConfig.UiLanguage = "it-IT";
 
@@ -400,11 +388,10 @@ public sealed class SetupScreenTests
         setupScreen.Unload();
     }
 
-    // The highlighted layout becomes the SUMMARY screen's layout on F10 Done, like the THEMES tab.
     [Fact]
     public void F10_Makes_The_Highlighted_Layout_The_Summary_Default()
     {
-        // F10 also pushes the sampling settings onto the running ProcessService (ApplySamplingSettings).
+        // F10 also pushes the sampling settings onto the running ProcessService.
         runContext.ServiceController.AddService(new Task.Monitor.System.Services.Process.ProcessService());
 
         SetupScreen setupScreen = new(runContext, screenApp) { Width = 100, Height = 30 };
@@ -423,6 +410,7 @@ public sealed class SetupScreenTests
     [Fact]
     public void F10_Saves_And_Applies_The_Highlighted_Delay()
     {
+        // F10 also pushes the sampling settings onto the running ProcessService.
         runContext.ServiceController.AddService(new Task.Monitor.System.Services.Process.ProcessService());
 
         SetupScreen setupScreen = new(runContext, screenApp) { Width = 100, Height = 30 };
@@ -445,6 +433,7 @@ public sealed class SetupScreenTests
     [InlineData("Português (Brasil)",       "pt-BR")]
     public void F10_Saves_The_Highlighted_Language(string row, string expected)
     {
+        // F10 also pushes the sampling settings onto the running ProcessService.
         runContext.ServiceController.AddService(new Task.Monitor.System.Services.Process.ProcessService());
 
         SetupScreen setupScreen = new(runContext, screenApp);
@@ -461,6 +450,7 @@ public sealed class SetupScreenTests
     [Fact]
     public void F10_That_Fails_To_Save_Shows_A_Message_Until_It_Is_Dismissed()
     {
+        // F10 also pushes the sampling settings onto the running ProcessService.
         runContext.ServiceController.AddService(new Task.Monitor.System.Services.Process.ProcessService());
         runContextHelper.fileSystem.Setup(fs => fs.FileExists(It.IsAny<string>())).Returns(true);
         runContextHelper.fileSystem.Setup(fs => fs.ReadAllText(It.IsAny<string>())).Throws(new IOException("Disk unavailable"));
@@ -469,8 +459,6 @@ public sealed class SetupScreenTests
         setupScreen.Load();
         setupScreen.Resize();
 
-        // The message box turns off the process-wide Control.RedrawEnabled until it is dismissed -
-        // always put it back, so a failed assertion can't blind every test that runs after this.
         try {
             runContextHelper.terminal.Invocations.Clear();
 
@@ -489,6 +477,8 @@ public sealed class SetupScreenTests
             Assert.True(Control.RedrawEnabled);
         }
         finally {
+            // The message box turns off the process-wide Control.RedrawEnabled until it is dismissed -
+            // always restore, so a failed assertion doesn't break every subsequent test.
             Control.RedrawEnabled = true;
         }
 
@@ -517,6 +507,7 @@ public sealed class SetupScreenTests
     [Fact]
     public void F10_With_The_System_Default_Highlighted_Clears_The_Language()
     {
+        // F10 also pushes the sampling settings onto the running ProcessService (ApplySamplingSettings).
         runContext.ServiceController.AddService(new Task.Monitor.System.Services.Process.ProcessService());
         runContext.AppConfig.UiLanguage = "de";
 
@@ -649,7 +640,6 @@ public sealed class SetupScreenTests
         setupScreen.Unload();
     }
 
-    // A ui-language Setup has no row for keeps a row of its own, so F10 leaves it alone.
     [Fact]
     public void Language_Tab_Keeps_An_Unlisted_Language_As_A_Highlighted_Row()
     {
@@ -688,7 +678,6 @@ public sealed class SetupScreenTests
         setupScreen.Unload();
     }
 
-    // The hint is one sentence with no gap between hot keys, so a cut would land mid-word.
     [Theory]
     [InlineData(UiCulture.British)]
     [InlineData(UiCulture.American)]
@@ -703,7 +692,6 @@ public sealed class SetupScreenTests
     public void Language_Tab_Shows_Its_Whole_Restart_Hint_At_80_Columns(string cultureName)
     {
         using IDisposable _ = UiCulture.Use(cultureName);
-
         SetupScreen setupScreen = ShowTab("languageView", width: 80);
 
         runContextHelper.terminal.Invocations.Clear();
@@ -847,12 +835,14 @@ public sealed class SetupScreenTests
     [Fact]
     public void N_Key_On_A_Different_Tab_Does_Nothing()
     {
+        // N key is used to add new layouts when LAYOUTS is focused.
+        // GENERAL is the active tab by default, not LAYOUTS.
         ScreenApplication localScreenApp = new(runContext.Terminal);
         LayoutDesignerScreen designer = new(runContext);
         localScreenApp.RegisterScreen(designer);
 
         SetupScreen setupScreen = new(runContext, localScreenApp);
-        setupScreen.Load(); // GENERAL is the active tab by default, not LAYOUTS
+        setupScreen.Load(); 
 
         bool handled = false;
         setupScreen.KeyPressed(new ConsoleKeyInfo('n', ConsoleKey.N, false, false, false), ref handled);
@@ -862,10 +852,6 @@ public sealed class SetupScreenTests
         setupScreen.Unload();
     }
 
-    // Regression coverage for the minimal LayoutDesignerScreen entry point: 'N' only means
-    // anything while the LAYOUTS tab is the active one, and it must call Open() (a fresh tree of
-    // one empty pane, no name) before showing the designer, since that's the only way the singleton screen
-    // ever picks up per-visit state.
     [Fact]
     public void N_Key_On_The_Layouts_Tab_Opens_The_Layout_Designer_On_A_Fresh_Tree()
     {
@@ -903,8 +889,6 @@ public sealed class SetupScreenTests
     public void Preview_Process_Columns_Grow_With_The_Width(int innerWidth, Statistics expected) =>
         Assert.Equal(expected, SetupScreen.PreviewProcessColumns(innerWidth));
 
-    // Coming back from the designer (its Esc pops back to this screen, which is Show()n again)
-    // lands on the LAYOUTS tab with the list focused, not reset to GENERAL.
     [Fact]
     public void Returning_From_The_Designer_Reopens_The_Layouts_Tab()
     {

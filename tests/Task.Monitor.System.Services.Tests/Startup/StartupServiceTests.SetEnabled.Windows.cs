@@ -140,8 +140,6 @@ public sealed partial class StartupServiceTests
         Assert.Equal(StartupEntryState.Enabled, entry.State);
     }
 
-    // Writes, and then removes, an approval for a made-up HKCU Run value: Explorer ignores an
-    // approval with no Run value of the same name, so nothing starts or stops at sign-in.
     [Fact]
     public void SetEnabled_Writes_The_Per_User_Approval_Explorer_Reads()
     {

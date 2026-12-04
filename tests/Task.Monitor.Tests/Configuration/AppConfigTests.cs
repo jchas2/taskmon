@@ -126,9 +126,6 @@ use-irix-cpu-reporting=False
         Assert.Contains("taskmon.ini", result);
     }
 
-    // Each missing folder is created on its own, from the top down, which is what lets every one
-    // of them be handed to the user under sudo. Creating v2 in one go would leave the taskmon
-    // folder above it owned by root.
     [Fact]
     public void DefaultConfigPath_Creates_Each_Missing_Folder_From_The_Top_Down()
     {
@@ -149,8 +146,6 @@ use-irix-cpu-reporting=False
         Assert.Equal([appPath, configPath], created);
     }
 
-    // Version 2's files live in a folder of their own, so a version 1 install alongside, or one
-    // rolled back to, finds its files exactly as it left them.
     [Fact]
     public void DefaultConfigPath_Holds_Every_Config_File_Read_Or_Written()
     {
@@ -317,9 +312,6 @@ use-irix-cpu-reporting=True
         return appConfig;
     }
 
-    // The built-in folder is taskmon's: a file there that isn't a built-in's copy, such as one for a
-    // layout that no longer ships, is deleted. The match ignores case, as a built-in renamed only
-    // by case keeps the old file name on a case-insensitive disk.
     [Fact]
     public void LoadLayouts_Deletes_Files_In_The_Built_In_Folder_That_Are_Not_Built_Ins()
     {
@@ -388,8 +380,6 @@ node.2=pane,process,process+pid+cpu+mem
             processPane.ProcessColumns);
     }
 
-    // A layout file is loaded only at the version this build writes. One with no version, or
-    // another version, isn't loaded as a tree with whatever it happens to contain.
     [Theory]
     [InlineData("")]
     [InlineData("version=1")]
@@ -407,8 +397,6 @@ node.2=pane,process,process+pid+cpu+mem
         Assert.DoesNotContain(appConfig.Layouts, t => t.Name == "My Layout");
     }
 
-    // A version 1 fixed-grid layout file copied into the folder has no version, so it is skipped
-    // rather than translated.
     [Fact]
     public void LoadLayouts_Skips_A_Version_1_Grid_Layout_On_Disk()
     {
@@ -428,9 +416,6 @@ charts=0,1,2,3,4,5,6,7
         Assert.Contains(appConfig.Layouts, t => t.Name == "Taskmon Essentials 1");
     }
 
-    // Built-in names are reserved: a file whose header names a built-in layout is skipped, whatever
-    // the file is called, so the Layout Designer, which won't save under a built-in's name, and
-    // the files on disk agree.
     [Theory]
     [InlineData("Taskmon Essentials 1.layout")]
     [InlineData("Renamed File.layout")]
@@ -466,8 +451,6 @@ control.foreground=#abcdef
         Assert.Equal(ColorTranslator.FromHtml("#123456"), customTheme.Background);
     }
 
-    // Each built-in theme's copy goes in the built-in folder, never the folder people's own themes
-    // are in, so it can't overwrite one of theirs that has the same name.
     [Fact]
     public void LoadThemes_ManifestThemes_Write_To_Disk_On_Load()
     {
@@ -485,8 +468,6 @@ control.foreground=#abcdef
             It.IsAny<string>()), Times.Never);
     }
 
-    // A theme is named by its [header], not its file name: that is the name Setup lists and the
-    // default-theme setting stores.
     [Fact]
     public void LoadThemes_Names_A_Theme_By_Its_Header()
     {
@@ -499,8 +480,6 @@ control.foreground=#abcdef
         Assert.DoesNotContain(appConfig.Themes, t => t.Name == "Old File Name");
     }
 
-    // A version 1 theme (no version, and the old key names) or a theme of another version is
-    // skipped rather than loaded with fallback colours for every key it doesn't know.
     [Theory]
     [InlineData("background=#123456\nforeground=#abcdef\n")]
     [InlineData("version=1\ncontrol.background=#123456\n")]
@@ -515,8 +494,6 @@ control.foreground=#abcdef
         Assert.DoesNotContain(appConfig.Themes, t => t.Name == "My Theme");
     }
 
-    // Built-in names are reserved, ignoring case: a file whose header names a built-in theme is
-    // skipped, so the built-in is what loads.
     [Fact]
     public void LoadThemes_Skips_A_Theme_Named_Like_A_Built_In()
     {
@@ -577,9 +554,6 @@ control.foreground=#abcdef
         Assert.Equal(iniConfig.Count(ch => ch == ']'), expectedSections.Count);
     }
 
-    // Regression test: SaveLayout replaces the list entry for a re-saved name, but the
-    // default kept pointing at the replaced instance - so edits to the layout in use never
-    // reached the SUMMARY screen (which rebuilds when the default instance changes).
     [Fact]
     public void Resaving_The_Default_Layout_Repoints_The_Default_At_The_New_Version()
     {
@@ -647,8 +621,6 @@ control.foreground=#abcdef
             .SelectMany(section => section.Entries.Select(entry => (Key: $"[{section.Name}] {entry.Key}", entry.Value)))
             .ToDictionary(setting => setting.Key, setting => setting.Value);
 
-    // Puts files in the folder people keep their own themes or layouts in, leaving the built-in
-    // folder inside it empty.
     private void SetupUserFiles(string folder, params (string FileName, string Text)[] files)
     {
         string[] paths = files.Select(file => $"/fake/path/{folder}/{file.FileName}").ToArray();
@@ -682,9 +654,6 @@ control.foreground=#abcdef
         }
     }
 
-    // A control name taskmon doesn't know loads as an empty pane, and a macOS-only one shows as
-    // empty on Windows, so either would leave a blank space in a shipped layout. Each also has one
-    // process list, which names its own columns rather than taking the PROCESSES view's.
     [Fact]
     public void Shipped_Layouts_Name_A_Known_Control_In_Every_Pane()
     {
@@ -703,9 +672,6 @@ control.foreground=#abcdef
         }
     }
 
-    // Each shipped layout's process list is sorted by what the layout is about, highest first: the
-    // disk and GPU layouts by Disk and Gpu, the rest by Cpu. Network has no per-process column.
-    // Taskmon Essentials 3 names no sort, so it gets SUMMARY's default.
     [Theory]
     [InlineData("Classic Monitoring 1", Statistics.Cpu)]
     [InlineData("Classic Monitoring 2", Statistics.Cpu)]
@@ -731,9 +697,6 @@ control.foreground=#abcdef
         Assert.False(processPane.SortAscending);
     }
 
-    // A layout file in Assets\Layouts that isn't an EmbeddedResource in taskmon.csproj never
-    // reaches the built-in folder. Setting the build action on several files at once in an IDE can
-    // miss some of them, so the folder and the embedded resources must match.
     [Fact]
     public void Ships_Every_Layout_In_The_Assets_Folder()
     {
@@ -943,8 +906,6 @@ control.foreground=#abcdef
         Assert.Equal("Classic Monitoring 1", appConfig.DefaultLayout?.Name);
     }
 
-    // SUMMARY's default and the layouts --cpu-only and --gpu-only open are found by name, so a
-    // built-in that is renamed or dropped would leave them pointing at nothing.
     [Theory]
     [InlineData(Constants.Sections.LayoutDefault)]
     [InlineData(Constants.Sections.LayoutCpuOnly)]
@@ -1042,8 +1003,6 @@ node.2=pane,memory
         Assert.True(result);
     }
 
-    // A setting a newer version adds to an existing file arrives with the comment the template has
-    // for it, while the settings already there are left as they were.
     [Fact]
     public void TrySave_Adds_A_Missing_Setting_With_Its_Template_Comment()
     {
@@ -1064,9 +1023,6 @@ node.2=pane,memory
         Assert.Contains("\n\n; How metres are drawn: Blocks, Bars or Dots.\nmetre-style=Dots\n", saved);
     }
 
-    // A missing file is created from the commented template, with every setting at its current
-    // value: a value that differs from the template's, such as a platform's default, is written
-    // in beside its comment.
     [Fact]
     public void TrySave_Creates_A_Missing_File_From_The_Template()
     {
@@ -1089,7 +1045,6 @@ node.2=pane,memory
         Assert.Equal(Settings(appConfig.ToString()), Settings(saved));
     }
 
-    // A later save from Setup changes only the setting changed, so the template's comments stay.
     [Fact]
     public void TrySave_Keeps_The_Template_Comments_When_Saving_Again()
     {
@@ -1112,8 +1067,6 @@ node.2=pane,memory
         Assert.Equal(created!.Replace("show-tips=True", "show-tips=False"), resaved);
     }
 
-    // Every setting the code creates is in the template, so none is written without its comment,
-    // and the template has no setting the code doesn't know.
     [Fact]
     public void TrySave_Template_Has_Every_Setting_And_No_Others()
     {
@@ -1124,8 +1077,6 @@ node.2=pane,memory
             Settings(ConfigTemplate()).Keys.Order());
     }
 
-    // The template documents the defaults, so each value it shows is the default, except one
-    // that depends on the platform, which a new file is given anyway.
     [Fact]
     public void TrySave_Template_Values_Are_The_Defaults()
     {
@@ -1162,8 +1113,6 @@ node.2=pane,memory
         Assert.True(result);
     }
 
-    // Version 2 never reads version 1's taskmon.ini, but one copied in by hand keeps its version 1
-    // keys untouched, and they are not added to a config that doesn't have them.
     [Fact]
     public void Version_1_Layout_Keys_Are_Left_Alone_But_Not_Added()
     {

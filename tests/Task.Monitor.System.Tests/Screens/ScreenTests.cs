@@ -12,8 +12,6 @@ public sealed class ScreenTests
     public class TestScreen1(ISystemTerminal systemTerminal) : Screen(systemTerminal);
     public class TestScreen2(ISystemTerminal systemTerminal) : Screen(systemTerminal);
 
-    // Loads none of its controls, as a screen that loads only what it shows does - so
-    // Screen.OnLoad, which picks the first control to focus, never runs.
     private sealed class SelectiveLoadScreen(ISystemTerminal systemTerminal) : Screen(systemTerminal)
     {
         protected override void OnLoad() { }

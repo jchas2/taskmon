@@ -2,7 +2,6 @@ using Task.Monitor.System.Services.Startup;
 
 namespace Task.Monitor.Tests.Gui.Controls;
 
-// Sample sources for the current platform, and the text StartupControl draws for each.
 internal static class StartupTestSources
 {
 #if __WIN32__

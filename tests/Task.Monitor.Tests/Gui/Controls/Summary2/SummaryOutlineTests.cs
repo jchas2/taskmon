@@ -6,7 +6,6 @@ using Task.Monitor.Tests.Common;
 
 namespace Task.Monitor.Tests.Gui.Controls.Summary2;
 
-// The outline panes a layout preview is drawn with: what each pane becomes, and how an outline draws.
 public sealed class SummaryOutlineTests
 {
     private readonly RunContextHelper runContextHelper;
@@ -57,10 +56,11 @@ public sealed class SummaryOutlineTests
         Assert.True(written.IndexOf("Process", StringComparison.Ordinal) < written.IndexOf("CPU %, Memory", StringComparison.Ordinal));
     }
 
-    // Too short for its rows, a Health pane is hidden, and its space must not keep what was drawn there before.
     [Fact]
     public void A_Hidden_Fixed_Pane_Clears_Its_Space()
     {
+        // Too short for its rows, a Health pane is hidden, and its space
+        // must not keep what was drawn there before.
         SummaryControl2 summary = Summary(new LayoutTree<SummaryPane>(new SummaryPane(PaneControlType.Health)), width: 30, height: 5);
 
         summary.Draw();
@@ -93,7 +93,6 @@ public sealed class SummaryOutlineTests
         Assert.Contains("Cpu Metre ⣿", Written());
     }
 
-    // The sort column is marked with its direction, and is listed even when the columns leave it out.
     [Theory]
     [InlineData(Statistics.Process | Statistics.Pid | Statistics.Cpu | Statistics.Mem, null, false, "CPU % ↓, Memory")]
     [InlineData(null, null, false, "CPU % ↓, Memory")]

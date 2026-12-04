@@ -31,8 +31,6 @@ public sealed class CpuPerformanceControlTests
 
     private CpuPerformanceControl CreateControl()
     {
-        // Wrap the mock terminal so the Chart's ReadOnlySpan<char> blit doesn't hit the Moq
-        // proxy (which can't proxy ref-struct params); other writes still forward to the mock.
         CpuPerformanceControl ctrl = new(new ForwardingTerminal(runContext.Terminal), runContext.AppConfig) {
             Width  = 120,
             Height = 40
@@ -43,7 +41,6 @@ public sealed class CpuPerformanceControlTests
         return ctrl;
     }
 
-    // Regression test: the Tasks and Threads cells were never filled in and always showed 0.
     [Fact]
     public void Draws_The_Task_And_Thread_Counts()
     {
@@ -84,7 +81,6 @@ public sealed class CpuPerformanceControlTests
     public void Names_The_Process_Count_Tasks_As_The_Header_Does()
     {
         CpuPerformanceControl ctrl = CreateControl();
-
         ctrl.Sample(new SystemSnapshot { Cpu = BuildCpuInfo() });
         ctrl.Draw();
 
@@ -94,7 +90,6 @@ public sealed class CpuPerformanceControlTests
         ctrl.Unload();
     }
 
-    // The panel's metre is the same control as SUMMARY's Cpu Kernel User Metre pane.
     [Fact]
     public void Shows_Kernel_And_User_Time_In_Its_Metre()
     {

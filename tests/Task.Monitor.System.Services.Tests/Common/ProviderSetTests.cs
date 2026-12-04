@@ -28,7 +28,6 @@ public sealed class ProviderSetTests
         Assert.Equal([$"ThermalService: {name} OK, 3 sensors"], capture.LinesContaining(name));
     }
 
-    // Providers are probed again every few seconds. Only a different outcome is worth a line.
     [Fact]
     public void Log_Writes_Again_Only_When_A_Result_Changes()
     {

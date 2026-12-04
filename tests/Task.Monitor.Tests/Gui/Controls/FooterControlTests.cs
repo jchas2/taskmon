@@ -15,9 +15,8 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class FooterControlTests : IDisposable
 {
-    private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     private FooterControl? control;
 
@@ -26,7 +25,6 @@ public sealed class FooterControlTests : IDisposable
 
     public FooterControlTests(ITestOutputHelper outputHelper)
     {
-        this.outputHelper = outputHelper;
         runContextHelper = new RunContextHelper();
         runContext = runContextHelper.GetRunContext();
         runContext.ServiceController.SetSamplingDelay(60_000);
@@ -237,7 +235,6 @@ public sealed class FooterControlTests : IDisposable
         ctrl.NextTip();
         Assert.Equal((first + 1) % TipCatalogue.Tips.Count, ctrl.TipIndex);
 
-        // Five minutes from the start, but only one since the key press: no rotation yet.
         now += TimeSpan.FromMinutes(1);
         ctrl.Draw();
         Assert.Equal((first + 1) % TipCatalogue.Tips.Count, ctrl.TipIndex);
@@ -287,8 +284,6 @@ public sealed class FooterControlTests : IDisposable
     private static SystemSnapshot SnapshotWith(HealthLevel level) =>
         new() { Health = new HealthInfo { Level = level } };
 
-    // Every part of the status row has its own key, set here to distinct colours so a part drawn
-    // in another part's colour, or a fixed one, fails.
     private Theme StatusbarTheme()
     {
         Theme theme = runContext.AppConfig.Theme;
@@ -312,8 +307,6 @@ public sealed class FooterControlTests : IDisposable
         return theme;
     }
 
-    // Regression test: the hints went as one block, so adding F3 hid F1, F2 and F10 as well on
-    // narrower terminals. 95 columns has room for the core hints but not the full set.
     [Fact]
     public void Theme_And_Layout_Hints_Are_Dropped_First_On_A_Narrower_Footer()
     {
@@ -329,7 +322,6 @@ public sealed class FooterControlTests : IDisposable
         Assert.True(text.Length <= 95);
     }
 
-    // The footer is short of space: the full version is on the About screen.
     [Fact]
     public void The_Banner_Shows_Only_The_Major_And_Minor_Version()
     {
@@ -489,7 +481,6 @@ public sealed class FooterControlTests : IDisposable
         Assert.DoesNotContain("Critical", output);
     }
 
-    // The visible text written after the cursor moves to the given row, up to the next move.
     private string VisibleRow(int row)
     {
         Match match = Regex.Match(CapturedOutput(), $@"\x1b\[{row + 1};1H(.*?)(?=\x1b\[\d+;\d+H|$)", RegexOptions.Singleline);

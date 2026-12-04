@@ -20,7 +20,6 @@ public sealed class PowerServiceTests(ITestOutputHelper output)
         controller.AddService(new PowerService { Delay = MinimumDelay });
         controller.Start();
 
-        // Several power cycles, so the providers that read the GPU and disk results have them.
         SystemSnapshot? latest = snapshots.WaitForUpdates(snapshot => snapshot.Power, count: 5);
         controller.Stop();
 

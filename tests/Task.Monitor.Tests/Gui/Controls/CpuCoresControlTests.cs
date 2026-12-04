@@ -13,14 +13,14 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class CpuCoresControlTests
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public CpuCoresControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     private string CapturedOutput() =>
@@ -30,8 +30,6 @@ public sealed class CpuCoresControlTests
                 && invocation.Arguments[0] is string)
             .Select(invocation => (string)invocation.Arguments[0]!));
 
-    // Whatever the pane size, the last column's rightmost cell (label + bar + percentage) has to
-    // land inside the inner area, or a row would overwrite the right-hand border.
     [Theory]
     [InlineData(4)]
     [InlineData(8)]
@@ -70,7 +68,7 @@ public sealed class CpuCoresControlTests
     private CpuCoresControl CreateControl(int width, int height)
     {
         CpuCoresControl ctrl = new(runContext.ServiceController, runContext.Terminal, runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -91,22 +89,16 @@ public sealed class CpuCoresControlTests
         Assert.Contains("0%", output);
         Assert.Contains("50%", output);
         Assert.Contains("100%", output);
-
-        // The default metre style is Dots, so a fully loaded core's bar is drawn in full braille
-        // cells - proof the metres themselves rendered, not just the labels around them.
         Assert.Contains('⣿', output);
 
         ctrl.Unload();
     }
 
-    // Like the charts and metres, the title sits centred on the bottom border; the top border is bare.
     [Fact]
     public void Draws_The_Title_Centred_On_The_Bottom_Border()
     {
         CpuCoresControl ctrl = CreateControl(width: 42, height: 7);
-
         ctrl.Sample(SnapshotWithCores(0.1, 0.2));
-
         string output = AnsiTestHelper.StripColours(CapturedOutput());
 
         // 40 inner columns: " Cpu Cores " takes 11, leaving 14 dashes to its left and 15 to its right.
@@ -120,9 +112,7 @@ public sealed class CpuCoresControlTests
     public void Draws_Title_And_Every_Core_That_Fits()
     {
         CpuCoresControl ctrl = CreateControl(width: 42, height: 7);
-
         ctrl.Sample(SnapshotWithCores(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8));
-
         string output = CapturedOutput();
 
         Assert.Contains("Cpu Cores", output);
@@ -135,8 +125,6 @@ public sealed class CpuCoresControlTests
         MockInvocationsHelper.WriteInvocations(runContextHelper.terminal.Invocations, outputHelper);
     }
 
-    // The worked example from the design: 8 cores in a 5-high pane fill the first column top to
-    // bottom (C0-C4) before starting a second one (C5-C7).
     [Fact]
     public void Eight_Cores_In_Five_Rows_Fill_Two_Columns_Column_Major()
     {
@@ -147,8 +135,6 @@ public sealed class CpuCoresControlTests
         Assert.Equal(5, grid.Rows);
     }
 
-    // The only route to this control: assigning PaneControlType.CpuCores to a pane. It takes no
-    // input, so unlike the list panes it must stay out of the tab order.
     [Fact]
     public void Factory_Builds_The_Control_For_A_CpuCores_Pane()
     {
@@ -164,17 +150,13 @@ public sealed class CpuCoresControlTests
         Assert.False(control.TabStop);
     }
 
-    // A tick carrying fewer cores than the last one must not leave the dropped rows on screen.
     [Fact]
     public void Fewer_Cores_Than_Before_Clears_The_Stale_Rows()
     {
         CpuCoresControl ctrl = CreateControl(width: 42, height: 7);
-
         ctrl.Sample(SnapshotWithCores(0.1, 0.2, 0.3, 0.4));
         runContextHelper.terminal.Invocations.Clear();
-
         ctrl.Sample(SnapshotWithCores(0.1, 0.2));
-
         string output = CapturedOutput();
 
         Assert.Contains("C0", output);
@@ -184,8 +166,6 @@ public sealed class CpuCoresControlTests
         ctrl.Unload();
     }
 
-    // Too narrow for two columns, so the cores that would have been in the second one are dropped
-    // rather than drawn outside the pane.
     [Fact]
     public void Narrow_Control_Falls_Back_To_A_Single_Column()
     {
@@ -202,9 +182,7 @@ public sealed class CpuCoresControlTests
     public void No_Core_Data_Draws_The_Unavailable_Message()
     {
         CpuCoresControl ctrl = CreateControl(width: 60, height: 6);
-
         ctrl.Sample(new SystemSnapshot());
-
         string output = CapturedOutput();
 
         Assert.Contains("Cpu Cores", output);
@@ -226,10 +204,8 @@ public sealed class CpuCoresControlTests
     public void Tiny_Control_Draws_Without_Throwing()
     {
         CpuCoresControl ctrl = CreateControl(width: 8, height: 3);
-
         ctrl.Sample(SnapshotWithCores(0.5, 0.6, 0.7, 0.8));
         ctrl.Draw();
-
         ctrl.Unload();
     }
 

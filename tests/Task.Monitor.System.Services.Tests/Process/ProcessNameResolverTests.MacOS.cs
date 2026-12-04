@@ -51,9 +51,9 @@ public sealed class ProcessNameResolverTests : IDisposable
     [Fact]
     public void ChooseName_Uses_The_Symlink_A_Process_Was_Launched_By() =>
         Assert.Equal(
-            "claude",
+            "code",
             ProcessNameResolver.ChooseName(
-                "/Users/someone/.local/share/claude/versions/2.1.311", null, "/Users/someone/.local/bin/claude", "2.1.311"));
+                "/Users/someone/.local/share/code/versions/2.1.311", null, "/Users/someone/.local/bin/code", "2.1.311"));
 
     private string CreateBundle(string folderName, string? mainExecutable)
     {

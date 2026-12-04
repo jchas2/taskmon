@@ -33,8 +33,6 @@ public sealed partial class DriverLookupTests
         Assert.DoesNotContain(DriverLookup.GetDrivers(), driver => driver.Name.StartsWith("com.apple.kpi.", StringComparison.Ordinal));
     }
 
-    // The kernel's page table and trusted execution monitors both report the same bundle path, which
-    // doesn't exist on disk; neither may hide the other.
     [SkippableFact]
     public void GetDrivers_Lists_Every_Kext_Loaded_From_Outside_The_Extensions_Folders()
     {

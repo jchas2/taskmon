@@ -15,7 +15,6 @@ public sealed class LanguageHelpActionTests : IDisposable
     public void Dispose() =>
         OutputWriter.SetOutputWriter(previousOutputWriter);
 
-    // One line per translation, the code a --lang value would take and then the name, lined up.
     [Fact]
     public void Run_Lists_Each_Language_Code_With_Its_Own_Name()
     {

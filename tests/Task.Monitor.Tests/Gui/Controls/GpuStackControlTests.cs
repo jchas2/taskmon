@@ -61,7 +61,6 @@ public sealed class GpuStackControlTests
         ctrl.Unload();
     }
 
-    // The name gives way first, then both metres go together, and the percentages stay.
     [Theory]
     [InlineData(120, 57, 11)]
     [InlineData(75,  12, 11)]
@@ -96,9 +95,9 @@ public sealed class GpuStackControlTests
         return ctrl;
     }
 
-    // A desktop with an NVIDIA card and Intel integrated graphics, listed out of order. Only the
-    // NVIDIA card has temperature and power readings.
     private static SystemSnapshot DesktopSnapshot() =>
+        // A desktop with an NVIDIA card and Intel integrated graphics, listed out of order. Only the
+        // NVIDIA card has temperature and power readings.
         new() {
             Gpu = new GpuInfo {
                 Specs = new GpuSpecs {
@@ -129,13 +128,12 @@ public sealed class GpuStackControlTests
     private static GpuDevice Device(int index, long luid, string description) =>
         new() { Index = index, AdapterLuid = luid, Description = description };
 
-    // Ten GPUs in a pane that shows two rows: the second Down moves the selection past the bottom,
-    // so the list scrolls a row.
     [Fact]
     public void Down_Moves_The_Selection_And_The_Next_Readings_Keep_It()
     {
         GpuStackControl ctrl = CreateControl(height: 5);
-
+        
+        // Add 10 so the list scrolls.
         SystemSnapshot snapshot = new() {
             Gpu = new GpuInfo {
                 Specs = new GpuSpecs { Devices = [.. Enumerable.Range(0, 10).Select(i => Device(i, 100 + i, $"GPU model {i}"))] }
@@ -239,7 +237,6 @@ public sealed class GpuStackControlTests
         ctrl.Unload();
     }
 
-    // The Intel GPU has no temperature or power reading, and its light load still shows one cell.
     [Fact]
     public void Lists_Each_Gpu_In_Index_Order_With_Its_Readings()
     {
@@ -272,8 +269,6 @@ public sealed class GpuStackControlTests
             .Select(row => row.SubItems.Cast<ListViewSubItem>().Select(cell => cell.Text).ToArray())
             .ToArray();
 
-    // In a transparent theme a metre's background is the list's own, so the selection used to
-    // replace its load colour with the highlight colours.
     [Fact]
     public void Selected_Row_Keeps_The_Metre_Load_Colours_In_A_Transparent_Theme()
     {
@@ -305,8 +300,6 @@ public sealed class GpuStackControlTests
         ctrl.Unload();
     }
 
-    // On Windows a GPU whose memory statistics can't be read has no metrics, so its row has no
-    // metres and no percentages.
     [Fact]
     public void Shows_Not_Available_For_A_Gpu_Without_Metrics()
     {

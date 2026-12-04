@@ -4,8 +4,6 @@ public sealed class ServiceControllerTests
 {
     private const int MinimumDelay = 500;
 
-    // Publishes something so the controller's snapshot cycle runs (it skips while no service has
-    // published anything at all).
     private sealed class FakeAlphaService : WorkerService
     {
         protected override void OnDoWork(CancellationToken cancellationToken) => Publish(new object());
@@ -26,7 +24,6 @@ public sealed class ServiceControllerTests
 
     private sealed class DerivedCharlieService : FakeCharlieService { }
 
-    // Read straight from the services, so it works before the first snapshot and without one.
     [Fact]
     public void GetServiceHealth_Lists_Every_Registered_Service_Without_Starting_The_Controller()
     {
@@ -42,7 +39,6 @@ public sealed class ServiceControllerTests
         Assert.All(services, service => Assert.Equal(ServiceStatus.None, service.Status));
     }
 
-    // A service registered as a subclass is still found by its base type.
     [Fact]
     public void GetService_Finds_A_Registered_Subclass_By_Its_Base_Type()
     {
@@ -66,7 +62,6 @@ public sealed class ServiceControllerTests
             .AddService(new FakeBravoService());
         controller.Start();
 
-        // A service reports Starting until its worker is up, so wait for a snapshot with both running.
         SystemSnapshot? latest = snapshots.WaitFor(snapshot =>
             snapshot.Services.Count == 2 &&
             snapshot.Services.All(service => service.Status == ServiceStatus.Running));

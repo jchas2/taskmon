@@ -18,8 +18,6 @@ public sealed class IntegerExtensionsTests
             { 1024 * 1024, "1.0 MB" },
             { 1024 * 1024 * 1024, "1.0 GB" },
 
-            // The GPU memory figures, which are the reason the decimal place is fixed: the
-            // dedicated and shared totals have to render as Task Manager shows them.
             { 12_878_610_432, "12.0 GB" },
             { 17_044_301_824, "15.9 GB" },
             { 29_922_912_256, "27.9 GB" }

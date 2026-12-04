@@ -134,8 +134,6 @@ public class ConfigSectionTests
         Assert.False(configSection.GetBool("bool", true));
     }
 
-    // Regression test: the typed getters used to ignore their default, returning 0 / false for a
-    // missing or unreadable value whatever the caller asked for.
     [Theory]
     [InlineData(null)]
     [InlineData("")]

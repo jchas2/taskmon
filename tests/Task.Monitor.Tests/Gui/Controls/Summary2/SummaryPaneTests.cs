@@ -30,8 +30,6 @@ using Keys = Task.Monitor.Configuration.Constants.Keys;
 
 namespace Task.Monitor.Tests.Gui.Controls.Summary2;
 
-// What each kind of pane is made as, and how the charts and metres show a snapshot. Each test shows
-// a one-pane tree and publishes snapshots as the service controller does.
 public sealed class SummaryPaneTests
 {
     private const double Gibibyte = 1024.0 * 1024.0 * 1024.0;
@@ -46,10 +44,10 @@ public sealed class SummaryPaneTests
         runContext       = runContextHelper.GetRunContext();
     }
 
-    // Each key is set to a colour nothing else uses, so a chart themed from the wrong key fails.
     [Fact]
     public void A_Chart_Pane_Takes_The_Chart_Colours()
     {
+        // Each key is set to a colour nothing else uses, so a chart themed from the wrong key fails.
         ConfigSection themeSection = new("Summary Pane Theme");
         themeSection.Add(Keys.Foreground, "#202020");
         themeSection.Add(Keys.ChartBackground, "#303030");
@@ -140,7 +138,6 @@ public sealed class SummaryPaneTests
         summary.Unload();
     }
 
-    // Like a metre, it keeps its own height, so a taller box leaves the rest to the next pane.
     [Fact]
     public void Cpu_Kernel_User_Metre_Pane_Keeps_Its_Height_And_Shows_Kernel_And_User_Time()
     {
@@ -191,13 +188,10 @@ public sealed class SummaryPaneTests
         summary.Unload();
     }
 
-    // Regression test: the pane was fed MB/s on an axis with no units, so a 3 GB/s peak read "3.3k"
-    // above a "2.1 MB/s" label.
     [Fact]
-    public void Disk_Chart_Shows_Bytes_On_Its_Axis_And_Label()
+    public void Disk_Chart_Shows_Correct_Bytes_On_Its_Axis_And_Label()
     {
         RecordingTerminal terminal = new();
-
         runContext.AppConfig.ShowMetreDiskNumerically = true;
 
         (SummaryControl2 summary, Control pane) = Shown(PaneControlType.Disk, height: 10, terminal: terminal);
@@ -446,7 +440,6 @@ public sealed class SummaryPaneTests
         summary.Unload();
     }
 
-    // ServiceController only raises this from its worker loop.
     private void Publish(SystemSnapshot snapshot)
     {
         MulticastDelegate? handler = (MulticastDelegate?)typeof(ServiceController)

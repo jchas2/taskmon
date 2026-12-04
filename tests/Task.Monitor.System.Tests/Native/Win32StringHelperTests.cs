@@ -26,7 +26,6 @@ public sealed class Win32StringHelperTests
     [Fact]
     public void FromNullTerminatedAnsi_Should_Not_Trim_Whitespace()
     {
-        // Space padded STORAGE_DEVICE_DESCRIPTOR fields are trimmed by the caller.
         byte[] buffer = Encoding.ASCII.GetBytes("  WDC  \0");
 
         Assert.Equal("  WDC  ", Win32StringHelper.FromNullTerminatedAnsi(buffer));
@@ -61,11 +60,9 @@ public sealed class Win32StringHelperTests
     [Fact]
     public void FromNullTerminated_Should_Stop_At_The_First_Terminator()
     {
-        // Fixed size buffers carry stale content after the terminator.
         Assert.Equal("NTFS", Win32StringHelper.FromNullTerminated("NTFS\0FAT32\0".AsSpan()));
     }
 
-    // Formats the enum only, no Registry access, so safe to run on every platform.
     [Theory]
     [InlineData(RegistryHive.LocalMachine, "HKLM")]
     [InlineData(RegistryHive.CurrentUser, "HKCU")]

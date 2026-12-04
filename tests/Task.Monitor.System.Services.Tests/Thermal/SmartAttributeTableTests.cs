@@ -34,10 +34,10 @@ public sealed class SmartAttributeTableTests
         Assert.Null(SmartAttributeTable.TemperatureCelsius(Table((5, 0), (9, 100))));
     }
 
-    // Builds a 512-byte SMART attribute table with one 12-byte entry per (id, rawLowByte) pair,
-    // starting at offset 2.
     private static byte[] Table(params (byte Id, byte RawLowByte)[] attributes)
     {
+        // Builds a 512-byte SMART attribute table with one 12-byte entry per (id, rawLowByte) pair,
+        // starting at offset 2.
         byte[] table = new byte[512];
 
         for (int i = 0; i < attributes.Length; i++) {

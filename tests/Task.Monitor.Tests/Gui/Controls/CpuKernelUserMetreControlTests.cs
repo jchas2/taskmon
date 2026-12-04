@@ -29,8 +29,6 @@ public sealed class CpuKernelUserMetreControlTests
         return ctrl;
     }
 
-    // SUMMARY hides a pane that is too short for its fixed height, and the metre draws itself on
-    // every sample, so hiding the control has to hide the metre as well.
     [Fact]
     public void Hiding_The_Control_Hides_Its_Metre()
     {
@@ -51,7 +49,6 @@ public sealed class CpuKernelUserMetreControlTests
     public void Keeps_Its_Two_Series_Across_Reloads()
     {
         CpuKernelUserMetreControl ctrl = CreateControl(new RecordingTerminal());
-
         ctrl.Unload();
         ctrl.Load();
 

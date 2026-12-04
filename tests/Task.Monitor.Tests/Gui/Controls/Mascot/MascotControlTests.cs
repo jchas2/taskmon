@@ -43,14 +43,12 @@ public sealed class MascotControlTests
         blink  50  1000  0
         """;
 
-    // The timeline runs 200 ms; the four caption characters type out over the next 88 ms.
-    private const int IntroEnd   = 200;
-    private const int CaptionEnd = IntroEnd + 4 * 22;
-
+    private const int IntroEnd     = 200;
+    private const int CaptionEnd   = IntroEnd + 4 * 22;
     private const int ControlWidth = 12;
 
     // The resting sprite's left edge: centred in the control.
-    private const int RestLeft = (ControlWidth - 4) / 2;
+    private const int RestLeft     = (ControlWidth - 4) / 2;
 
     private static readonly Color  Navy = Color.FromArgb(0, 0, 112);
     private static readonly string Red  = AnsiScreen.Key(Color.FromArgb(224, 16, 16));
@@ -58,11 +56,11 @@ public sealed class MascotControlTests
 
     private readonly RecordingTerminal terminal = new();
 
-    // On a screen too short for the robot, its caption shows on its own from the top, all at once,
-    // and nothing plays, so a key press isn't spent skipping an intro no one can see.
     [Fact]
     public void CaptionOnly_Draws_The_Whole_Caption_From_The_Top_Without_The_Sprite()
     {
+        // On a screen too short for the robot, its caption shows on its own from the top, all at once,
+        // and nothing plays, so a key press isn't spent skipping an intro no one can see.
         MascotControl ctrl = CreateControl();
         ctrl.CaptionOnly = true;
         ctrl.Height      = 2;
@@ -97,9 +95,7 @@ public sealed class MascotControlTests
     public void DrawState_Centres_The_Resting_Sprite()
     {
         MascotControl ctrl = CreateControl();
-
         ctrl.DrawState(new State("rest", 0, 4));
-
         AnsiScreen screen = new(terminal.Output);
 
         Assert.Equal((Red, Blue), screen.TopAndBottomAt(RestLeft, 0));
@@ -118,12 +114,11 @@ public sealed class MascotControlTests
         Assert.Empty(terminal.Output);
     }
 
-    // The caption sits under a blank row, each line centred; untyped characters are blanks.
     [Fact]
     public void DrawState_Draws_The_Caption_Typed_So_Far_Centred_Under_The_Sprite()
     {
+        // The caption sits under a blank row, each line centred; untyped characters are blanks.
         MascotControl ctrl = CreateControl();
-
         ctrl.DrawState(new State("rest", 0, 3));
 
         AnsiScreen screen = new(terminal.Output);
@@ -133,15 +128,13 @@ public sealed class MascotControlTests
         Assert.Equal("v ", $"{screen[left, 4].Glyph}{screen[left + 1, 4].Glyph}");
     }
 
-    // Offsets move the sprite from its resting place; whatever falls outside the control is cut,
-    // and every row is repainted edge to edge so a walk leaves no trail.
     [Fact]
     public void DrawState_Moves_The_Sprite_By_Its_Offset_And_Clips_It_To_The_Control()
     {
+        // Offsets move the sprite from its resting place; whatever falls outside the control is cut,
+        // and every row is repainted edge to edge so a walk leaves no trail.
         MascotControl ctrl = CreateControl();
-
         ctrl.DrawState(new State("rest", -RestLeft - 2, 0));
-
         AnsiScreen screen = new(terminal.Output);
 
         // Columns 0 and 1 show the sprite's last two columns: r over b on the top row.
@@ -156,7 +149,6 @@ public sealed class MascotControlTests
     {
         MascotControl ctrl = CreateControl();
         ctrl.BackgroundColour = Navy;
-
         ctrl.DrawState(new State("rest", 0, 4));
 
         AnsiScreen screen = new(terminal.Output);
@@ -208,7 +200,6 @@ public sealed class MascotControlTests
     public void Play_Animates_On_A_Timer()
     {
         MascotControl ctrl = CreateControl();
-
         ctrl.Play();
 
         // The walk frame draws at once, the rest frame 200 ms later, then the caption types.
@@ -259,7 +250,6 @@ public sealed class MascotControlTests
         Assert.Equal("v1", $"{screen[left, 4].Glyph}{screen[left + 1, 4].Glyph}");
     }
 
-    // Asking about an earlier moment after a later one gives the same answer as asking in order.
     [Fact]
     public void StateAt_Answers_For_Any_Moment_In_Any_Order()
     {
@@ -303,15 +293,13 @@ public sealed class MascotControlTests
         Assert.Equal(4, ctrl.StateAt(CaptionEnd).CaptionChars);
     }
 
-    // The About screen sets the product name apart: only the first line takes the title colour.
     [Fact]
     public void TitleColour_Colours_Only_The_First_Caption_Line()
     {
+        // The About screen sets the product name apart: only the first line takes the title colour.
         Color title = Color.FromArgb(250, 20, 120);
-
         MascotControl ctrl = CreateControl();
         ctrl.TitleColour = title;
-
         ctrl.DrawState(new State("rest", 0, 4));
 
         AnsiScreen screen = new(terminal.Output);

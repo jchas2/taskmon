@@ -11,14 +11,8 @@ using Xunit.Abstractions;
 
 namespace Task.Monitor.Tests.Gui.Controls;
 
-// Control.RedrawEnabled is a process-wide static the scan-path prompt toggles off while it is
-// open (the same mechanism Screen's own message/input boxes use) - IDisposable here guarantees it
-// is always put back, even if a test fails before it would otherwise be restored, so one test
-// opening the prompt can never silently blind every Draw() call in tests that run after it.
 public sealed class DiskSpaceControlTests : IDisposable
 {
-    // Built from the platform's own root and separator ("C:\Root" on Windows, "/Root" on macOS), so
-    // the tests exercise the same path handling as a real scan on whichever OS runs them.
     private static readonly string Root = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "Root");
 
     private readonly ITestOutputHelper outputHelper;
@@ -40,10 +34,10 @@ public sealed class DiskSpaceControlTests : IDisposable
         return accumulator.Snapshot(DiskSpaceScanState.Scanning, elapsedMilliseconds: 500);
     }
 
-    // Entering folder i marks folder i-1 done (once the walk has moved on to a new root-level
-    // sibling), so entering one more folder than `completed` leaves exactly `completed` done.
     private static DiskSpaceSpecs BuildSpecsWithRootProgress(int total, int completed)
     {
+        // Entering folder i marks folder i-1 done (once the walk has moved on to a new root-level
+        // sibling), so entering one more folder than `completed` leaves exactly `completed` done.
         DiskSpaceAccumulator accumulator = new(Root);
 
         for (int i = 0; i < total; i++) {
@@ -83,8 +77,6 @@ public sealed class DiskSpaceControlTests : IDisposable
         runContextHelper.terminal.Invocations.Clear();
         ctrl.KeyPressed(new ConsoleKeyInfo('\r', ConsoleKey.Enter, false, false, false), ref handled);
 
-        // ShowScanPathPrompt pre-fills the free-text box with the system drive, same as before
-        // this control existed - that's the visible signal the fallback prompt actually opened.
         string defaultRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
         Assert.Contains(defaultRoot, CapturedOutput());
 
@@ -148,7 +140,6 @@ public sealed class DiskSpaceControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // The footer is set when the control loads, so the keys show before the first snapshot arrives.
     [Fact]
     public void Draws_The_Scan_Hot_Keys_In_The_File_List_Footer_Before_Any_Scan_Has_Started()
     {
@@ -287,9 +278,6 @@ public sealed class DiskSpaceControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // The controller raises a snapshot every tick whether or not the scan published anything, so
-    // once a scan has finished the same specs keep arriving. Redrawing them each time repainted
-    // every heat map cell and flickered; they should only redraw while cells are still fading in.
     [Fact]
     public void Sample_Stops_Redrawing_Unchanged_Specs_Once_The_Heat_Map_Has_Faded_In()
     {
@@ -410,7 +398,6 @@ public sealed class DiskSpaceControlTests : IDisposable
 
         string output = CapturedOutput();
 
-        // Matched as the status row words them: the footer's "Start Scanning" isn't a status.
         foreach (string state in new[] { "Scanning…", "Cancelling…", "Completed -", "Cancelled -", "Failed:" }) {
             Assert.DoesNotContain(state, output);
         }
@@ -525,8 +512,6 @@ public sealed class DiskSpaceControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // The dialog holds no wording of its own, so without the app's text its buttons are blank
-    // blocks, the help line is empty and the custom path row is an invisible blank row.
     [Fact]
     public void S_Opens_A_Drive_Selection_Prompt_With_Its_Buttons_Help_And_Custom_Path_Row()
     {
@@ -554,8 +539,6 @@ public sealed class DiskSpaceControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // The file list has the input focus, so the scan keys sit in its footer, and rebuilding its rows
-    // as the scan finds files keeps them there.
     [Fact]
     public void The_Scan_Hot_Keys_Stay_In_The_File_List_Footer_While_Scanning()
     {

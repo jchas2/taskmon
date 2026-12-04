@@ -3,8 +3,6 @@ using System.Diagnostics;
 
 namespace Task.Monitor.Tests.Common;
 
-// Collects every line written through Trace while it is attached. Trace is process wide, so tests
-// running alongside also write here: assert on lines carrying something unique to the test.
 public sealed class TraceCapture : TraceListener
 {
     private readonly ConcurrentQueue<string> lines = new();

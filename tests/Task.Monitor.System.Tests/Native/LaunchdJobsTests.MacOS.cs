@@ -38,8 +38,6 @@ public sealed class LaunchdJobsTests
         Assert.Equal("/usr/sbin/syslogd", syslogd.GetValueOrDefault("Program") ?? (syslogd.GetValueOrDefault("ProgramArguments") as List<object?>)?[0]);
     }
 
-    // launchd keeps a handful of system daemons running at all times, and reports their pids to any
-    // caller, root or not.
     [Fact]
     public void GetSystemJobs_Reports_The_Pid_Of_A_Running_Daemon()
     {

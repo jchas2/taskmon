@@ -14,8 +14,8 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class DriversControlTests : IDisposable
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public DriversControlTests(ITestOutputHelper outputHelper)
     {
@@ -24,14 +24,12 @@ public sealed class DriversControlTests : IDisposable
         runContext = runContextHelper.GetRunContext();
     }
 
-    // Loaded is how a macOS kernel extension reports running; both count as running drivers.
     [Theory]
     [InlineData(DriverStatus.Running)]
     [InlineData(DriverStatus.Loaded)]
     public void A_Running_Driver_Shows_Its_Status_In_The_Ok_Status_Colour(DriverStatus running)
     {
         runContext.AppConfig.Theme.StatusOk = ConsolePalette.Magenta;
-
         DriversControl ctrl = CreateControl();
         ctrl.Sample(SnapshotWith(Driver("Disk Driver", status: running)));
 
@@ -40,8 +38,6 @@ public sealed class DriversControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // Regression test: a stopped driver's STATUS was drawn in chart.range.mid.foreground - the dark
-    // text that goes on the mid colour block - so "Stopped" showed black on the list background.
     [Fact]
     public void A_Stopped_Driver_Shows_Its_Status_In_The_Warning_Status_Colour()
     {
@@ -99,7 +95,7 @@ public sealed class DriversControlTests : IDisposable
 
         runContextHelper.terminal.Invocations.Clear();
         ctrl.Draw();
-
+        
         string output = CapturedOutput();
         string detail = output[output.IndexOf("DETAIL", StringComparison.Ordinal)..];
 
@@ -132,8 +128,6 @@ public sealed class DriversControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // DETAIL lists field / value rows like the other property lists: fields in property.key and
-    // values in property.value, except the status, which keeps its running / stopped highlight.
     [Fact]
     public void Detail_Rows_Use_The_Property_Colours()
     {
@@ -181,8 +175,6 @@ public sealed class DriversControlTests : IDisposable
 
         string output = CapturedOutput();
 
-        // The first row is selected by default; its fields show in full in the detail pane, even
-        // though the path is too long to fit in the main table's PATH column.
         foreach (string fragment in new[] {
             "FIELD", "VALUE", "Name", "Status", "Startup Type", "Version", "Publisher", "Path",
             "ACPI Processor Aggregator Driver", "Running", "Boot Start", "Microsoft Corporation", longPath
@@ -423,9 +415,6 @@ public sealed class DriversControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // Regression test: OnGotFocus redirects focus down to driversView, which makes this
-    // control's own Focused flip back to false the instant that happens (see
-    // Screen.FocusInternal's reentrant redirect) - HasFocus is the override that survives it.
     [Fact]
     public void HasFocus_Survives_The_OnGotFocus_Redirect()
     {
@@ -442,6 +431,7 @@ public sealed class DriversControlTests : IDisposable
         ctrl.Resize();
         ctrl.SetFocus();
 
+        // DriversControl contains a child control DriversView - OnGotFocus redirects to DriversView.
         Assert.False(ctrl.Focused);
         Assert.True(ctrl.HasFocus);
 
@@ -492,7 +482,6 @@ public sealed class DriversControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // A loaded kext is macOS's running driver, so it counts towards the same total.
     [Fact]
     public void Shows_Loaded_Kexts_In_The_Running_Count()
     {

@@ -15,8 +15,7 @@ public sealed class KernelHandleScopeTests
     {
         string path = Path.Combine(Path.GetTempPath(), $"kernel-handle-scope-{Guid.NewGuid():N}.tmp");
 
-        // The file is deleted when its last handle closes, which shows the handle really was closed.
-        // Probing the handle value itself isn't reliable, as Windows soon reuses a freed value.
+        // The file should be deleted when its last handle closes.
         using (KernelHandleScope scope = new(FileApi.CreateFileW(
             path,
             GENERIC_WRITE,
@@ -33,8 +32,6 @@ public sealed class KernelHandleScopeTests
         Assert.False(File.Exists(path));
     }
 
-    // OpenProcess fails with null, CreateFileW and CreateToolhelp32Snapshot with -1. Neither may be
-    // closed: -1 is also the pseudo handle for the current process.
     [Fact]
     public void IsInvalid_Is_True_For_Both_Failure_Values()
     {
@@ -49,7 +46,6 @@ public sealed class KernelHandleScopeTests
     public void Value_Converts_Implicitly_To_The_Handle()
     {
         using KernelHandleScope scope = new(Kernel32.CreateToolhelp32Snapshot(Kernel32.TH32CS_SNAPPROCESS, 0));
-
         nint value = scope;
 
         Assert.False(scope.IsInvalid);

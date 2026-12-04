@@ -55,7 +55,6 @@ public sealed class HealthControlTests
         Assert.DoesNotContain("ongoing", text);
     }
 
-    // The view is 64 wide on an 80 column terminal, and the reason for a warning has to survive that.
     [Fact]
     public void A_Narrow_Terminal_Keeps_The_Reason_For_A_Warning()
     {
@@ -315,8 +314,6 @@ public sealed class HealthControlTests
 
     private static SystemSnapshot Snapshot(HealthInfo info) => new() { Health = info };
 
-    // Regression test: the network rate was always shown in MB/s, so everyday traffic read
-    // "↓ 0.0 ↑ 0.0 MB/s" while the Summary charts showed it moving in KB/s.
     [Fact]
     public void The_Network_Row_Shows_Light_Traffic_In_KB_Per_Second()
     {

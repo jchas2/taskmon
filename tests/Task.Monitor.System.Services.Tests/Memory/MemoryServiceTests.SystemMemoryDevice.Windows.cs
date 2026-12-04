@@ -5,7 +5,6 @@ namespace Task.Monitor.System.Services.Tests.Memory;
 
 public sealed partial class MemoryServiceTests
 {
-    // The stand-in for firmware that lists no memory devices: one device holding the total.
     [Fact]
     public void SystemMemoryDevice_Holds_The_Total_As_One_Device()
     {

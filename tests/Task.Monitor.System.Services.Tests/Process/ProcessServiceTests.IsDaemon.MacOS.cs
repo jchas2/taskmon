@@ -5,7 +5,6 @@ namespace Task.Monitor.System.Services.Tests.Process;
 
 public sealed partial class ProcessServiceTests
 {
-    // launchd starts every app, agent and XPC service too, but as the logged-in user.
     [Theory]
     [InlineData(400, 1,   501u)]  // an app opened from the Dock
     [InlineData(401, 1,   502u)]  // another user's agent

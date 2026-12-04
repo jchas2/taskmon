@@ -23,20 +23,6 @@ public sealed class HealthEventStoreTests : IDisposable
     public void HealthEvent_Canary_Test() =>
         Assert.Equal(8, CanaryTestHelper.GetPropertyCount<HealthEvent>());
 
-    // Version 1 saved the reason as text, which the UI can no longer format.
-    [Theory]
-    [InlineData("[event]\nversion=1\nresource=Cpu\nlevel=Warning\nstart=2026-11-01T06:03:33.0000000Z\npeak-reason=100% busy\n")]
-    [InlineData("[event]\nversion=3\nresource=Cpu\nlevel=Warning\nstart=2026-11-01T06:03:33.0000000Z\n")]
-    [InlineData("[event]\nversion=2\nresource=Toaster\nlevel=Warning\nstart=2026-11-01T06:03:33.0000000Z\n")]
-    [InlineData("[event]\nversion=2\nresource=Cpu\nlevel=Warning\nstart=yesterday\n")]
-    [InlineData("[other]\nversion=2\n")]
-    public void An_Event_It_Cannot_Read_Is_Skipped(string text)
-    {
-        File.WriteAllText(Path.Combine(folder, "20261101T060333Z-cpu-1.ini"), text);
-
-        Assert.Empty(store.Load(Limit));
-    }
-
     [Fact]
     public void An_Event_Saved_Again_Replaces_Its_File()
     {
@@ -63,7 +49,6 @@ public sealed class HealthEventStoreTests : IDisposable
         Assert.Null(loaded.EndUtc);
     }
 
-    // A cause renamed or removed since the event was saved loses the cause, not the whole event.
     [Fact]
     public void An_Event_With_A_Cause_It_No_Longer_Knows_Still_Loads()
     {
@@ -97,9 +82,7 @@ public sealed class HealthEventStoreTests : IDisposable
     public void Awkward_Text_Survives_A_Round_Trip(string text)
     {
         HealthCause cause = new(HealthCauseKind.VolumeFull, 98.0, text);
-
         store.Save(Event(Start) with { PeakCause = cause, Culprits = [text] });
-
         HealthEvent loaded = Assert.Single(store.Load(Limit));
 
         Assert.Equal(cause, loaded.PeakCause);

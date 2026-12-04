@@ -3,8 +3,6 @@ using Task.Monitor.System.Services.Common;
 
 namespace Task.Monitor.System.Services.Tests.Common;
 
-// Service and driver image paths use Windows semantics (drive letters, '\' separators) that Path
-// only applies on Windows, so the path-resolution tests run there only.
 public sealed class ImagePathResolverTests
 {
     private const string WindowsDir = @"C:\Windows";
@@ -73,9 +71,6 @@ public sealed class ImagePathResolverTests
         Assert.Equal(@"C:\Windows\System32\drivers\xyz.sys", result);
     }
 
-    // A handful of real drivers (Acx01000, ahcache, seen on a live machine) register with this
-    // exact form - no leading backslash, but already carrying their own directory component. It
-    // must not be mistaken for the bare-filename case above and get System32\drivers doubled up.
     [SkippableFact]
     [SupportedOSPlatform("windows")]
     public void Expand_Treats_A_Relative_Path_With_Its_Own_Directory_As_Relative_To_Windows_Directory()

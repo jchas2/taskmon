@@ -9,7 +9,7 @@ public sealed class InteropHelperTests
     public unsafe void ReadPointer_Should_Follow_A_Linked_Structure()
     {
         // The IP_ADAPTER_ADDRESSES style "Next" pointer chain.
-        byte* first = stackalloc byte[32];
+        byte* first  = stackalloc byte[32];
         byte* second = stackalloc byte[32];
         const int nextOffset = 8;
 

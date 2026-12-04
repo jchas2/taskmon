@@ -120,8 +120,6 @@ public sealed class InstalledAppsControlTests : IDisposable
         ctrl.Unload();
     }
 
-    // DETAIL lists field / value rows like the other property lists: fields in property.key and
-    // values in property.value.
     [Fact]
     public void Detail_Rows_Use_The_Property_Colours()
     {
@@ -161,8 +159,6 @@ public sealed class InstalledAppsControlTests : IDisposable
 
         string output = CapturedOutput();
 
-        // The first row is selected by default; its fields show in full in the detail pane, even
-        // though the install location is too long to fit in the main table's LOCATION column.
         foreach (string fragment in new[] {
             "FIELD", "VALUE", "Name", "Version", "Publisher", "Scope", "Installed", "Size", "Location",
             "Git", "2.44.0", "Git for Windows", "Machine", "2026-01-15", "50.0 MB", longLocation
@@ -315,8 +311,6 @@ public sealed class InstalledAppsControlTests : IDisposable
     [Fact]
     public void Redraws_A_Row_When_Its_Size_Arrives()
     {
-        // On macOS the app set stays the same while bundle sizes are measured after the scan, so a
-        // size alone must be enough to rebuild the rows.
         InstalledAppsControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(App("Xcode", sizePending: true)));

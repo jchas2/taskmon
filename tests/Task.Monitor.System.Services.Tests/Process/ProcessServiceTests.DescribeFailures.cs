@@ -5,7 +5,6 @@ namespace Task.Monitor.System.Services.Tests.Process;
 
 public sealed partial class ProcessServiceTests
 {
-    // One summary line replaces a line per process, so the most common error leads.
     [Fact]
     public void DescribeFailures_Lists_The_Most_Frequent_Error_First()
     {

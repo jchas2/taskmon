@@ -169,10 +169,10 @@ public class TaskMonAppTests
         Assert.Equal(Statistics.Cpu, runContext.AppConfig.SortColumn);
     }
 
-    // The language is set before the help text is printed, so --help comes out in it too.
     [Fact]
     public void Should_Set_Language_Before_Other_Actions()
     {
+        // The language is set before the help text is printed, so --help comes out in it too.
         RunContext runContext = new RunContextHelper().GetRunContext();
         TaskMonApp app = new(runContext);
         bool result = app.ProcessArgs(new[] { "--help", "--lang", "fr" }, out List<IAction> actions);
@@ -183,11 +183,11 @@ public class TaskMonAppTests
             action => Assert.IsType<ShowUsageAction>(action));
     }
 
-    // --lang is for this session only, so ui-language is left for Setup to save.
     [Theory]
     [MemberData(nameof(LanguageArgData))]
     public void Should_Set_Language_Then_Run_The_App(string argValue, string expectedCode)
     {
+        // --lang is for this session only, so ui-language is left for Setup to save.
         RunContext runContext = new RunContextHelper().GetRunContext();
         TaskMonApp app = new(runContext);
         bool result = app.ProcessArgs(new[] { "--lang", argValue }, out List<IAction> actions);

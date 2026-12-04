@@ -22,7 +22,6 @@ public sealed class ThermalServiceTests(ITestOutputHelper output)
         controller.AddService(new ThermalService { Delay = MinimumDelay });
         controller.Start();
 
-        // Several thermal cycles, so the providers that read the CPU, GPU and disk results have them.
         SystemSnapshot? latest = snapshots.WaitForUpdates(snapshot => snapshot.Thermal, count: 5);
         controller.Stop();
 

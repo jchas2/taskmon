@@ -30,7 +30,6 @@ public sealed class ConsolePaletteTests
         Assert.Equal(Esc + "[48;2;255;136;0m", ConsolePalette.BackgroundSgr(Color.FromArgb(255, 255, 136, 0)));
     }
 
-    // Every grey is the hardest case for its luminance, so this covers the worst a colour can get.
     [Fact]
     public void ContrastingText_Always_Reaches_At_Least_4_5_To_1()
     {

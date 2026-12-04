@@ -15,7 +15,6 @@ public sealed class ProcessControlPowerColumnTests
     private static ProcessEntry Entry(ProcessPowerBucket bucket) =>
         new() { Pid = 1, FileDescription = "test.exe", CmdLine = "test", PowerBucket = bucket };
 
-    // The bar keeps its load colour on a selected row, as the stack controls' metres do.
     [Fact]
     public void Keeps_Its_Load_Colour_On_A_Selected_Row()
     {
@@ -26,7 +25,6 @@ public sealed class ProcessControlPowerColumnTests
         Assert.True(power.KeepColourOnSelection);
     }
 
-    // Each bucket is a fixed-width bar of ten cells, so the column lines up whatever the bucket.
     [Theory]
     [InlineData(ProcessPowerBucket.VeryLow,  "⣿         ")]
     [InlineData(ProcessPowerBucket.Low,      "⣿⣿        ")]

@@ -20,7 +20,6 @@ public sealed class CopyrightPublisherTests
     [Fact]
     public void Parse_Returns_Null_For_Text_That_Is_Not_A_Copyright_Notice()
     {
-        // No copyright mark and no leading year: a description, not a notice naming a developer.
         Assert.Null(CopyrightPublisher.Parse("Version 1.0, built for macOS"));
     }
 
@@ -35,7 +34,7 @@ public sealed class CopyrightPublisherTests
         Assert.Null(CopyrightPublisher.Parse(copyright));
     }
 
-    // Real NSHumanReadableCopyright strings from installed bundles, and the forms they vary in.
+    // Real NSHumanReadableCopyright strings from installed bundles.
     [Theory]
     [InlineData("Copyright © 2004–2023 Apple Inc. All rights reserved.",             "Apple Inc.")]
     [InlineData("© 2003–2023 Apple Inc. All rights reserved.",                       "Apple Inc.")]
@@ -54,8 +53,6 @@ public sealed class CopyrightPublisherTests
     [Fact]
     public void Parse_Uses_Only_The_First_Line()
     {
-        // Apple's localized strings put "All rights reserved." on a second line, separated from the
-        // name by non-breaking spaces.
         Assert.Equal("Apple Inc.", CopyrightPublisher.Parse("Copyright ©\u00a02016–2025 Apple\u00a0Inc.\nAll rights reserved."));
     }
 

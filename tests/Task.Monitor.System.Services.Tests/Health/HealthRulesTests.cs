@@ -72,7 +72,6 @@ public sealed class HealthRulesTests
     private static HealthSample Cpu(CpuMetrics metrics) =>
         new() { Cpu = new CpuInfo { Metrics = metrics } };
 
-    // Regression test: sample timing put a real reading at 100.8%, shown as "101% busy".
     [Fact]
     public void Cpu_Busy_Time_Stops_At_100_Percent()
     {
@@ -109,8 +108,6 @@ public sealed class HealthRulesTests
         Assert.Equal(HealthLevel.Warning, HealthRules.Cpu(sample, relaxed).Level);
     }
 
-    // Regression test: the macOS load average keeps falling for over a minute after work ends, which
-    // held CPU at Warning with the machine 16% busy.
     [Fact]
     public void Cpu_Queue_Is_Ignored_On_A_Quiet_Cpu()
     {
@@ -238,7 +235,6 @@ public sealed class HealthRulesTests
         Assert.Equal(26.0, measures.MemoryUsedPercent!.Value, 0);
     }
 
-    // Regression test: with shared memory counted in, a full 12 GB card read 42% and never warned.
     [Fact]
     public void Gpu_A_Discrete_Card_Is_Judged_On_Its_Own_Memory()
     {
@@ -311,8 +307,6 @@ public sealed class HealthRulesTests
     private static HealthSample Memory(MemoryMetrics metrics) =>
         new() { Memory = new MemoryInfo { Metrics = metrics } };
 
-    // Regression test: Windows paging programs back in after a memory test looked like pressure,
-    // with 85% of memory available.
     [Fact]
     public void Memory_Hard_Faults_Do_Not_Count_With_Plenty_Available()
     {
@@ -482,8 +476,6 @@ public sealed class HealthRulesTests
         Assert.Equal(new HealthCause(HealthCauseKind.NetworkErrors, 1.5), reading.Cause);
     }
 
-    // Regression test: the rule wrote the rates in MB/s to one decimal place, so anything under about
-    // 51 KB/s read "0.0" and the network looked idle. The rates now go to the UI in bytes.
     [Fact]
     public void Network_Passes_On_The_Byte_Rates()
     {
@@ -583,7 +575,6 @@ public sealed class HealthRulesTests
     {
         ThermalMetrics metrics = new();
         metrics.Sensors.Add(new ThermalSensor { Component = ThermalComponent.Gpu, Celsius = 94.0, CriticalCelsius = 100.0 });
-
         HealthReading reading = HealthRules.Thermal(Thermal(metrics), thresholds);
 
         Assert.Equal(new HealthCause(HealthCauseKind.SensorNearLimit, 94.0, "Gpu", 100.0), reading.Cause);
@@ -600,12 +591,10 @@ public sealed class HealthRulesTests
         Assert.Equal(expected, HealthRules.Volumes(sample, thresholds).Level);
     }
 
-    // Regression test: a volume with nothing free used to be skipped as if it were a read-only image.
     [Fact]
     public void Volumes_A_Completely_Full_Volume_Is_Critical()
     {
         HealthSample sample = new() { Volumes = [new HealthVolume("D:\\", 0, 100, false)] };
-
         HealthReading reading = HealthRules.Volumes(sample, thresholds);
 
         Assert.Equal(HealthLevel.Critical, reading.Level);
@@ -650,8 +639,6 @@ public sealed class HealthRulesTests
         Assert.Equal(80.0, measures.FullPercent, 6);
     }
 
-    // Regression test: the row showed the fullest volume beside a reason naming another, which would
-    // now also pair one volume's percentage with the other's trend.
     [Fact]
     public void Volumes_Show_The_One_Behind_The_Status_Not_Just_The_Fullest()
     {
@@ -683,7 +670,6 @@ public sealed class HealthRulesTests
         HealthVolume system = new("C:\\", free * 1, total / 1000, true);
         HealthVolume other  = system with { IsSystem = false };
 
-        // 1 GB free of a 1 GB-ish volume is plenty as a percentage, so only the system limit can fire.
         Assert.Equal(HealthLevel.Critical, HealthRules.Volumes(new HealthSample { Volumes = [system] }, thresholds).Level);
         Assert.Equal(HealthLevel.Ok, HealthRules.Volumes(new HealthSample { Volumes = [other] }, thresholds).Level);
     }

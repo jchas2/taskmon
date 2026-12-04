@@ -11,14 +11,11 @@ using Task.Monitor.Tests.Common;
 
 namespace Task.Monitor.Tests.Gui;
 
-// With the one sampler these tests add, the robot is 19 rows, the figures 4 (heading, blank row and
-// two rows of figures) and the list 1, with a blank row between each.
 public sealed class AboutScreenTests
 {
     private readonly RunContextHelper runContextHelper;
     private readonly RunContext       runContext;
 
-    // Named for the sampler it stands in for: the list shows it as the CPU sampler.
     private sealed class CpuService : WorkerService
     {
         public void SetStatus(ServiceStatus status) => Status = status;
@@ -34,7 +31,6 @@ public sealed class AboutScreenTests
     public void AboutScreen_Canary_Test() =>
         Assert.Equal(15, CanaryTestHelper.GetPropertyCount<AboutScreen>());
 
-    // The list is refreshed from the samplers themselves, so it changes even without snapshots.
     [Fact]
     public void A_Status_Change_Redraws_The_List_And_Other_Ticks_Only_The_Figures()
     {
@@ -135,16 +131,13 @@ public sealed class AboutScreenTests
     public void Draw_Shows_The_Banner_And_The_Exit_Key()
     {
         AboutScreen screen = Shown();
-
         string output = CapturedOutput();
-
         screen.Close();
 
         Assert.Contains("ABOUT TASK MONITOR", output);
         Assert.Contains("ESC", output);
     }
 
-    // A running sampler is just its name; any other says what it is doing. The dot takes the status colour.
     [Fact]
     public void Each_Sampler_Has_A_Dot_In_Its_Status_Colour_And_Says_What_It_Is_Doing_Unless_Running()
     {
@@ -188,31 +181,27 @@ public sealed class AboutScreenTests
         runContextHelper.terminal.VerifySet(t => t.CursorVisible = true, Times.AtLeastOnce);
     }
 
-    // Esc must still close the screen while the mascot is mid-intro, so the screen leaves it unhandled
-    // for the application to pop the screen.
     [Theory]
     [InlineData(ConsoleKey.Escape)]
     [InlineData(ConsoleKey.F10)]
     public void OnKeyPressed_Leaves_The_Close_Keys_Unhandled_Mid_Intro(ConsoleKey key)
     {
+        // The exit keys must still close the screen while the mascot is mid-intro, so the screen leaves them unhandled
+        // for the app event loop to pop the screen.
         AboutScreen screen = Shown();
-
         bool handled = false;
         screen.KeyPressed(Key(key), ref handled);
-
         screen.Close();
 
         Assert.False(handled);
     }
 
-    // On a screen too short for the robot nothing plays, so the first key isn't spent skipping it.
     [Theory]
     [InlineData(30, true)]
     [InlineData(18, false)]
     public void OnKeyPressed_Skips_The_Intro_Only_While_The_Robot_Plays(int height, bool skipped)
     {
         AboutScreen screen = Shown(height: height);
-
         bool handled = false;
         screen.KeyPressed(Key(ConsoleKey.Spacebar), ref handled);
 
@@ -268,8 +257,6 @@ public sealed class AboutScreenTests
         return screen;
     }
 
-    // The heading and the labels are in the property key colour, the values in the value colour,
-    // with a blank row between the heading and the figures.
     [Fact]
     public void The_Figures_Sit_A_Blank_Row_Under_Their_Heading_In_The_Property_Colours()
     {
@@ -284,7 +271,6 @@ public sealed class AboutScreenTests
         int gap = stats.Y - (mascot.Y + mascot.Height);
 
         string output = CapturedOutput();
-
         screen.Close();
 
         Assert.Equal(1 + 2, gap);
@@ -293,7 +279,6 @@ public sealed class AboutScreenTests
         Assert.Contains(ConsolePalette.ForegroundSgr(value) + string.Format(CultureInfo.CurrentCulture, Strings.HealthDurationSeconds, runContext.ServiceController.Delay / 1000.0), output);
     }
 
-    // At 80×40 the three sections take 26 of the 38 rows between the bars: six spare above and below.
     [Fact]
     public void The_Sections_Shown_Are_Centred_In_The_Height()
     {

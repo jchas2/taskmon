@@ -60,7 +60,6 @@ public sealed class StableTreemapLayoutTests
             [new TreemapItem { Id = "A", Weight = 100 }, new TreemapItem { Id = "B", Weight = 99 }],
             Bounds);
 
-        // A and B swap rank without either moving by more than ~1% individually.
         IReadOnlyList<TreemapCell> second = layout.Layout(
             [new TreemapItem { Id = "A", Weight = 99 }, new TreemapItem { Id = "B", Weight = 100 }],
             Bounds);

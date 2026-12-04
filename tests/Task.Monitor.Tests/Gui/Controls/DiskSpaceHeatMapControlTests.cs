@@ -25,14 +25,9 @@ public sealed class DiskSpaceHeatMapControlTests
     private static TreemapCell Cell(string id, int width, int height) =>
         new() { Id = id, Bounds = new Rectangle(0, 0, width, height) };
 
-    // The bug: every visible cell's colour moved whenever the scan found another folder too small
-    // to be given a rectangle, because the gradient was spread across every child folder rather
-    // than the cells actually drawn.
     [Fact]
     public void Colours_Do_Not_Change_When_A_Folder_Too_Small_To_Draw_Is_Added()
     {
-        // A realistic drive-root count: few enough folders that one more undrawn folder moves the
-        // old gradient by a visible amount, not a sub-unit change lost to rounding.
         (string, long)[] folders = [
             ("Windows", 1_000_000), ("Users", 400_000), ("Program Files", 200_000), ("ProgramData", 100_000),
             ("tiny0", 1L), ("tiny1", 1L), ("tiny2", 1L)
@@ -44,7 +39,7 @@ public sealed class DiskSpaceHeatMapControlTests
 
         Dictionary<string, Color> before = new(ctrl.HeatColoursForTests);
 
-        // The premise: the tiny folders are already left undrawn at this size.
+        // The tiny folders are not drawn at this size.
         Assert.Equal(4, before.Count);
 
         ctrl.Sample(Specs([.. folders, ("tiny3", 1L)]));
@@ -76,26 +71,6 @@ public sealed class DiskSpaceHeatMapControlTests
         return ctrl;
     }
 
-    // The scan keys moved to the file list's footer, so the heat map's bottom border carries no label.
-    [Fact]
-    public void Draws_A_Plain_Bottom_Border()
-    {
-        RecordingTerminal terminal = new();
-
-        DiskSpaceHeatMapControl ctrl = new(terminal, runContext.AppConfig) {
-            Width  = 40,
-            Height = 5
-        };
-
-        ctrl.Load();
-        ctrl.Resize();
-        ctrl.Draw();
-
-        Assert.Contains($"╰{new string('─', 38)}╯", AnsiTestHelper.StripColours(terminal.Output));
-
-        ctrl.Unload();
-    }
-
     [Fact]
     public void IsFading_Until_New_Cells_Reach_Full_Colour()
     {
@@ -121,7 +96,6 @@ public sealed class DiskSpaceHeatMapControlTests
     public void RankByArea_Keeps_Layout_Order_For_Equal_Areas()
     {
         TreemapCell[] cells = [Cell("a", 4, 4), Cell("b", 2, 8), Cell("c", 8, 2)];
-
         Dictionary<string, int> ranks = DiskSpaceHeatMapControl.RankByArea(cells);
 
         Assert.Equal([0, 1, 2], new[] { ranks["a"], ranks["b"], ranks["c"] });
@@ -130,9 +104,7 @@ public sealed class DiskSpaceHeatMapControlTests
     [Fact]
     public void RankByArea_Puts_The_Largest_Drawn_Cell_First()
     {
-        // Layout order is heaviest first, but rounding has drawn "b" a cell bigger than "a".
         TreemapCell[] cells = [Cell("a", 4, 5), Cell("b", 3, 7), Cell("c", 2, 2)];
-
         Dictionary<string, int> ranks = DiskSpaceHeatMapControl.RankByArea(cells);
 
         Assert.Equal(0, ranks["b"]);

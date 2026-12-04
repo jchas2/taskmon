@@ -18,10 +18,10 @@ public sealed class EventLogReportParserTests
         Assert.Equal("ntdll.dll", report.Module);
     }
 
-    // Regression test: a real [Environment]::FailFast crash records the module as "unknown".
     [Fact]
     public void A_Crash_With_An_Unknown_Module_Just_Names_The_App()
     {
+        // Regression test: a real [Environment]::FailFast crash records the module as "unknown".
         HealthReport report = EventLogReportParser.Parse(Event(
             "Application Error",
             1000,

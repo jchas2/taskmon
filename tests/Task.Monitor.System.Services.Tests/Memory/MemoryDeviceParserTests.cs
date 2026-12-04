@@ -16,17 +16,14 @@ public sealed class MemoryDeviceParserTests
     public void MemoryDevice_Canary_Test() =>
         Assert.Equal(11, CanaryTestHelper.GetPropertyCount<MemoryDevice>());
 
-    // A Type 17 structure for a 16 GB DDR5 DIMM, 4800 MT/s configured at 4400, with no serial
-    // number. withStrings: false leaves every string index at 0 and an empty string table. A
-    // shorter formattedLength builds an older structure, without the fields that came later.
     private static byte[] MemoryDeviceStructure(
-        string deviceLocator = "DIMM 0",
-        ushort size = 16384,
-        uint extendedSize = 0,
-        int formattedLength = MemoryDeviceLength,
-        bool withStrings = true,
-        byte formFactor = 0x09,
-        byte memoryType = 0x22)
+        string deviceLocator   = "DIMM 0",
+        ushort size            = 16384,
+        uint   extendedSize    = 0,
+        int    formattedLength = MemoryDeviceLength,
+        bool   withStrings     = true,
+        byte   formFactor      = 0x09,
+        byte   memoryType      = 0x22)
     {
         string[] strings = withStrings ? [deviceLocator, "BANK 0", "Kingston", "KF548C38"] : [];
 
@@ -59,10 +56,8 @@ public sealed class MemoryDeviceParserTests
     [Fact]
     public void ParseTable_Decodes_A_Device_Whose_String_Table_Is_Cut_Off()
     {
-        byte[] full = MemoryDeviceStructure("DIMM 0");
-
-        // Cut inside "Kingston": no terminator for it, and no closing double NUL.
-        int cut = MemoryDeviceLength + "DIMM 0\0".Length + "BANK 0\0".Length + "Kingst".Length;
+        byte[] full  = MemoryDeviceStructure("DIMM 0");
+        int cut      = MemoryDeviceLength + "DIMM 0\0".Length + "BANK 0\0".Length + "Kingst".Length;
         byte[] table = full[..cut];
 
         List<MemoryDevice> devices = MemoryDeviceParser.ParseTable(table);
@@ -105,7 +100,6 @@ public sealed class MemoryDeviceParserTests
         Assert.Equal("DIMM 1", devices[1].DeviceLocator);
     }
 
-    // An older structure keeps the fields it has. Those added by later versions read as unknown.
     [Theory]
     [InlineData(0x15, (ushort)0,    NotAvailable, (ushort)0)]      // SMBIOS 2.1
     [InlineData(0x1B, (ushort)4800, "Kingston",   (ushort)0)]      // SMBIOS 2.3
@@ -136,11 +130,11 @@ public sealed class MemoryDeviceParserTests
     public void ParseTable_Returns_No_Devices_For_A_Table_Too_Short_For_A_Structure_Header(int length) =>
         Assert.Empty(MemoryDeviceParser.ParseTable(new byte[length]));
 
-    // SMBIOS 2.1 introduced Type 17 at 0x15 bytes. A shorter one is skipped, and does not take a
-    // slot number.
     [Fact]
     public void ParseTable_Skips_A_Memory_Device_Shorter_Than_The_Minimum_Length()
     {
+        // SMBIOS 2.1 introduced Type 17 at 0x15 bytes. A shorter one is skipped, and does not take a
+        // slot number.
         byte[] table = Table(
             MemoryDeviceStructure("BROKEN", formattedLength: 0x14),
             MemoryDeviceStructure("DIMM 0"));
@@ -170,8 +164,7 @@ public sealed class MemoryDeviceParserTests
     {
         // A header claiming a full Type 17 formatted area, with only 10 bytes of it present.
         byte[] truncated = [MemoryDeviceType, MemoryDeviceLength, 0, 0, 0, 0, 0, 0, 0, 0];
-
-        byte[] table = Table(MemoryDeviceStructure("DIMM 0"), truncated);
+        byte[] table     = Table(MemoryDeviceStructure("DIMM 0"), truncated);
 
         List<MemoryDevice> devices = MemoryDeviceParser.ParseTable(table);
 
@@ -193,10 +186,10 @@ public sealed class MemoryDeviceParserTests
         Assert.Equal("DIMM 1", devices[1].DeviceLocator);
     }
 
-    // Before SMBIOS 2.7 there is no extended size, so 0x7FFF is a size like any other.
     [Fact]
     public void Parse_Decodes_0x7FFF_As_Megabytes_In_A_Structure_Without_An_Extended_Size()
     {
+        // Before SMBIOS 2.7 there is no extended size, so 0x7FFF is a size like any other.
         MemoryDevice device = MemoryDeviceParser.Parse(MemoryDeviceStructure(size: 0x7FFF, formattedLength: 0x1B));
 
         Assert.Equal(32767u, device.SizeInMegabytes);
@@ -223,7 +216,7 @@ public sealed class MemoryDeviceParserTests
     [InlineData((byte)0x22, "DDR5")]
     [InlineData((byte)0x23, "LPDDR5")]
     [InlineData((byte)0x02, "Unknown")]
-    [InlineData((byte)0x16, "Unknown")]                             // Reserved.
+    [InlineData((byte)0x16, "Unknown")]             // Reserved.
     [InlineData((byte)0xFF, "Unknown")]
     public void Parse_Decodes_The_Memory_Type(byte memoryType, string expected) =>
         Assert.Equal(expected, MemoryDeviceParser.Parse(MemoryDeviceStructure(memoryType: memoryType)).MemoryType);
@@ -241,7 +234,7 @@ public sealed class MemoryDeviceParserTests
         Assert.Equal(expectedMegabytes, device.SizeInMegabytes);
     }
 
-    // An SMBIOS string table: each string NUL-terminated, then a closing NUL. A structure with no
+    // An SMBIOS string table: each string NUL-terminated, followed by a closing NUL. A structure with no
     // strings still ends in a double NUL.
     private static byte[] StringTable(string[] strings) =>
         strings.Length == 0

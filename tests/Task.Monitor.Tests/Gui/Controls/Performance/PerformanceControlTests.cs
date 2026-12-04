@@ -21,7 +21,6 @@ public sealed class PerformanceControlTests
     private static readonly Color TextColour      = ColorTranslator.FromHtml("#9ece6a");
     private static readonly Color PanelColour     = ColorTranslator.FromHtml("#0f1610");
 
-    // At 140 wide the column is its widest, 42, and its text 28 beside the 14-wide chart.
     private const int EntryHeight = 7;
     private const int TextWidth   = 42 - 14;
     private const int TitleRow    = 1;
@@ -35,10 +34,10 @@ public sealed class PerformanceControlTests
         runContext       = runContextHelper.GetRunContext();
     }
 
-    // The all-disks entry gives way to one per disk, and the selection moves to the first of them.
     [Fact]
     public void A_Selected_Entry_That_Goes_Passes_The_Selection_To_One_Of_Its_Kind()
     {
+        // The all-disks entry gives way to one per disk, and the selection moves to the first of them.
         PerformanceControl ctrl = Create();
 
         Press(ctrl, ConsoleKey.DownArrow, times: 3);
@@ -69,7 +68,6 @@ public sealed class PerformanceControlTests
         return ctrl;
     }
 
-    // Two entries: the CPU's, selected (without focus), over the memory's.
     private string DrawColumn(Color panelBg, Color stripBg)
     {
         RecordingTerminal terminal = new();
@@ -82,6 +80,7 @@ public sealed class PerformanceControlTests
         theme.PerformancePanelTitlebarBackground = stripBg;
         theme.PerformancePanelTitlebarForeground = TextColour;
 
+        // Two entries: the CPU's, selected (without focus), over the memory's.
         PerformanceControl ctrl = Create(width: 140, height: 2 * EntryHeight, terminal);
 
         terminal.Reset();
@@ -95,9 +94,7 @@ public sealed class PerformanceControlTests
     public void Draws_An_Npu_Entry_Titled_Like_The_Gpu()
     {
         PerformanceControl ctrl = Create();
-
         RaiseSnapshotUpdated(SnapshotWithNpu());
-
         string output = CapturedOutput();
 
         Assert.Contains("NPU 0  Apple Neural Engine", output);
@@ -107,15 +104,12 @@ public sealed class PerformanceControlTests
         ctrl.Unload();
     }
 
-    // A detail is kept while its device is, so its charts keep their history.
     [Fact]
     public void Each_Disk_Gets_An_Entry_That_Lasts_While_The_Disk_Does()
     {
         PerformanceControl ctrl = Create();
-
         RaiseSnapshotUpdated(SnapshotWithDisks(0, 1));
         List<DiskPerformanceControl> first = [.. ctrl.Details.OfType<DiskPerformanceControl>()];
-
         RaiseSnapshotUpdated(SnapshotWithDisks(0, 1));
         List<DiskPerformanceControl> second = [.. ctrl.Details.OfType<DiskPerformanceControl>()];
 
@@ -129,11 +123,15 @@ public sealed class PerformanceControlTests
     public void Each_Npu_Comes_After_The_Gpu()
     {
         PerformanceControl ctrl = Create();
-
         RaiseSnapshotUpdated(SnapshotWithNpu());
 
         Assert.Equal(
-            [typeof(CpuPerformanceControl), typeof(MemoryPerformanceControl), typeof(GpuPerformanceControl), typeof(NpuPerformanceControl), typeof(DiskPerformanceControl), typeof(NetworkPerformanceControl)],
+            [typeof(CpuPerformanceControl), 
+             typeof(MemoryPerformanceControl), 
+             typeof(GpuPerformanceControl), 
+             typeof(NpuPerformanceControl), 
+             typeof(DiskPerformanceControl), 
+             typeof(NetworkPerformanceControl)],
             Kinds(ctrl));
 
         ctrl.Unload();
@@ -168,7 +166,6 @@ public sealed class PerformanceControlTests
         }
     }
 
-    // ServiceController only raises this from its worker loop.
     private void RaiseSnapshotUpdated(SystemSnapshot snapshot)
     {
         MulticastDelegate? handler = (MulticastDelegate?)typeof(ServiceController)
@@ -178,11 +175,11 @@ public sealed class PerformanceControlTests
         handler?.DynamicInvoke(runContext.ServiceController, new SystemSnapshotEventArgs(snapshot));
     }
 
-    // Without corner glyphs (conhost) the selected entry's highlight is a block of whole cells one cell
-    // in from each edge. The title sits inside it, and the edge cells are blank panel background.
     [Fact]
     public void Selected_Entry_Without_Quadrants_Keeps_Its_Text_Inside_A_One_Cell_Margin()
     {
+        // Without corner glyphs (conhost on Windows) the selected entry's highlight is a block of whole cells one cell
+        // in from each edge instead of half cells.
         Control.DrawingCapabilities = DrawingCapabilities.SeamlessBlockGlyphs;
 
         try {
@@ -231,11 +228,11 @@ public sealed class PerformanceControlTests
             }
         };
 
-    // Before any snapshot there is one entry for each kind, covering all its devices; an NPU only
-    // gets one when there is a device.
     [Fact]
     public void Starts_With_One_Entry_Per_Kind_And_No_Npu()
     {
+        // Before any snapshot there is one entry for each kind, covering all its devices; an NPU only
+        // gets one when there is a device.
         PerformanceControl ctrl = Create();
 
         Assert.Equal(
@@ -245,7 +242,6 @@ public sealed class PerformanceControlTests
         ctrl.Unload();
     }
 
-    // With room for three entries, the column scrolls just far enough to keep the selection in view.
     [Fact]
     public void The_Column_Scrolls_To_Keep_The_Selection_In_View()
     {
@@ -269,9 +265,6 @@ public sealed class PerformanceControlTests
         Assert.Equal([false, true, true, true, false], backAtTheSecond);
     }
 
-    // Regression test: on themes with a transparent panel background (e.g. Tokyo Night) the
-    // half-cell edges of an unselected entry's title strip drew a bar in the title text colour.
-    // Each edge cell must be half panel background (outside) and half strip colour (inside).
     [Theory]
     [InlineData(true,  false)]
     [InlineData(false, false)]
@@ -291,7 +284,6 @@ public sealed class PerformanceControlTests
         Assert.Equal((inside, outside), screen.HalvesAt(x: TextWidth - 1, y: EntryHeight + TitleRow));
     }
 
-    // Terminal.app leaves a seam above '▌' and '▐', so there the edges are whole strip cells.
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

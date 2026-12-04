@@ -2,8 +2,6 @@ using Task.Monitor.System.Native;
 
 namespace Task.Monitor.System.Tests.Native;
 
-// The message text comes from the system and follows its display language, so these check where
-// a description came from by its shape, and only the code itself exactly.
 public sealed partial class ErrorCodesTests
 {
     [Fact]

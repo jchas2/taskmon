@@ -24,8 +24,6 @@ public sealed partial class DeviceChangeNotifierTests
         notifier.Dispose();
     }
 
-    // Other tests start notifiers too, so this only checks that registering wrote a result and that
-    // none of it failed.
     [Fact]
     public void Start_Logs_The_Registrations()
     {
