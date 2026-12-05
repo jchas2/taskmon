@@ -670,6 +670,83 @@ public sealed class ListViewTests
     }
 
     [Fact]
+    public void Scrolling_A_Borderless_Headerless_List_Never_Writes_Above_It()
+    {
+        ListViewControl listView = BuildOverflowingListView(terminal, itemCount: 12, showBorder: false);
+        listView.Y = 3;
+        listView.Draw();
+
+        terminal.Reset();
+        bool handled = false;
+
+        for (int i = 0; i < 11; i++) {
+            listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
+        }
+
+        Assert.Equal(2, listView.TopIndex);
+
+        IEnumerable<int> rows = MoveToEscape
+            .Matches(terminal.Output)
+            .Select(move => int.Parse(move.Value[2..move.Value.IndexOf(';')]) - 1);
+
+        Assert.All(rows, row => Assert.InRange(row, listView.Y, listView.Y + listView.Height - 1));
+    }
+
+    // The scroll fast path once painted the column header over the top border of a headerless list.
+    [Theory]
+    [InlineData(ConsoleKey.DownArrow, 0, 9)]
+    [InlineData(ConsoleKey.UpArrow,   9, 9)]
+    [InlineData(ConsoleKey.PageDown,  0, 1)]
+    [InlineData(ConsoleKey.PageUp,    9, 1)]
+    public void Scrolling_A_Headerless_List_Leaves_The_Top_Border_Alone(ConsoleKey key, int startIndex, int presses)
+    {
+        ListViewControl listView = BuildOverflowingListView(terminal);
+        listView.HeaderBackgroundColour = ConsolePalette.Green;
+        listView.SelectedIndex          = startIndex;
+        listView.ScrollSelectedIntoView();
+        listView.Draw();
+
+        AnsiScreen drawn = new(terminal.Output);
+        int        top   = listView.TopIndex;
+
+        bool handled = false;
+
+        for (int i = 0; i < presses; i++) {
+            listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(key), ref handled);
+        }
+
+        Assert.NotEqual(top, listView.TopIndex);
+
+        AnsiScreen scrolled = new(terminal.Output);
+
+        for (int x = 0; x < listView.Width; x++) {
+            Assert.Equal(drawn[x, 0], scrolled[x, 0]);
+        }
+    }
+
+    [Fact]
+    public void Scrolling_A_List_With_Headers_Keeps_The_Header_Row()
+    {
+        ListViewControl listView = BuildOverflowingListView(terminal);
+        listView.ShowColumnHeaders     = true;
+        listView.ColumnHeaders[0].Text = "NAME";
+        listView.Draw();
+
+        bool handled = false;
+
+        for (int i = 0; i < 9; i++) {
+            listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
+        }
+
+        Assert.Equal(3, listView.TopIndex);
+
+        AnsiScreen screen = new(terminal.Output);
+        string     header = string.Concat(Enumerable.Range(1, 4).Select(x => screen[x, 1].Glyph));
+
+        Assert.Equal("NAME", header);
+    }
+
+    [Fact]
     public void ScrollSelectedIntoView_Scrolls_Straight_After_The_Items_Are_Rebuilt()
     {
         ListViewControl listView = BuildOverflowingListView(terminal);

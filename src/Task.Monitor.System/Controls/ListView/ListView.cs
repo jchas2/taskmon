@@ -648,7 +648,6 @@ public class ListView : Control
 
                 if (redrawAllItems) {
                     frame.Clear();
-                    DrawHeader();
                     DrawItems();
                     DrawScrollIndicators();
                     frame.ResetColour();
