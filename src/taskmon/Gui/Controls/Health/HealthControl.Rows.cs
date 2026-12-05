@@ -114,6 +114,7 @@ public sealed partial class HealthControl
 
         Color background = appConfig.Theme.ListViewBackground;
         Color foreground = appConfig.Theme.ListViewForeground;
+        int   top        = causesView.TopIndex;
         int   selected   = causesView.SelectedIndex;
 
         causesView.Items.Clear();
@@ -129,7 +130,9 @@ public sealed partial class HealthControl
         }
 
         if (causesView.Items.Count > 0) {
+            causesView.TopIndex      = top;
             causesView.SelectedIndex = Math.Clamp(selected, 0, causesView.Items.Count - 1);
+            causesView.ScrollSelectedIntoView();
         }
 
         causesView.FooterText = info.Culprits.Count > 0
@@ -151,6 +154,7 @@ public sealed partial class HealthControl
 
         lastEventsSignature = signature;
 
+        int top      = eventsView.TopIndex;
         int selected = eventsView.SelectedIndex;
 
         eventsView.Items.Clear();
@@ -165,7 +169,9 @@ public sealed partial class HealthControl
         }
 
         if (eventsView.Items.Count > 0) {
+            eventsView.TopIndex      = top;
             eventsView.SelectedIndex = Math.Clamp(selected, 0, eventsView.Items.Count - 1);
+            eventsView.ScrollSelectedIntoView();
         }
     }
 

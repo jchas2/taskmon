@@ -344,6 +344,46 @@ public sealed class HealthControlTests
     }
 
     [Fact]
+    public void The_Selected_Cause_Stays_In_View_After_A_Refresh()
+    {
+        HealthControl ctrl = CreateControl();
+
+        HealthInfo info = new() {
+            Level     = HealthLevel.Warning,
+            Resources = [new HealthReading { Resource = HealthResource.Cpu, Level = HealthLevel.Warning }],
+            Culprits  = [.. Enumerable.Range(0, 30).Select(i => new HealthCulprit {
+                ProcessName = $"process{i}",
+                Pid         = i + 1,
+                Resources   = [HealthResource.Cpu],
+                CpuPercent  = 30.0 - i
+            })]
+        };
+
+        ctrl.Sample(Snapshot(info));
+
+        bool handled = false;
+
+        for (int i = 0; i < 20; i++) {
+            ctrl.CausesView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
+        }
+
+        int top = ctrl.CausesView.TopIndex;
+        Assert.True(top > 0);
+
+        // A live usage figure changes every sample, so the rows are rebuilt.
+        HealthInfo changed = new() {
+            Level     = info.Level,
+            Resources = info.Resources,
+            Culprits  = [info.Culprits[0] with { CpuPercent = 99.0 }, .. info.Culprits.Skip(1)]
+        };
+
+        ctrl.Sample(Snapshot(changed));
+
+        Assert.Equal(20, ctrl.CausesView.SelectedIndex);
+        Assert.Equal(top, ctrl.CausesView.TopIndex);
+    }
+
+    [Fact]
     public void The_Selected_Cause_Survives_A_Refresh()
     {
         HealthControl ctrl = CreateControl();
@@ -371,6 +411,46 @@ public sealed class HealthControlTests
         ctrl.Sample(Snapshot(changed));
 
         Assert.Equal(1, ctrl.CausesView.SelectedIndex);
+    }
+
+    [Fact]
+    public void The_Selected_Event_Stays_In_View_After_A_Refresh()
+    {
+        HealthControl ctrl = CreateControl();
+
+        HealthInfo info = new() {
+            Level     = HealthLevel.Warning,
+            Resources = [new HealthReading { Resource = HealthResource.Cpu, Level = HealthLevel.Warning }],
+            Events    = [.. Enumerable.Range(0, 30).Select(i => new HealthEvent {
+                Resource  = HealthResource.Cpu,
+                Level     = HealthLevel.Warning,
+                StartUtc  = Now.AddMinutes(-i),
+                PeakCause = new HealthCause(HealthCauseKind.CpuBusy, 90.0)
+            })]
+        };
+
+        ctrl.Sample(Snapshot(info));
+
+        bool handled = false;
+
+        for (int i = 0; i < 20; i++) {
+            ctrl.EventsView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
+        }
+
+        int top = ctrl.EventsView.TopIndex;
+        Assert.True(top > 0);
+
+        // A rising peak on the open event changes its row, so the rows are rebuilt.
+        HealthInfo risen = new() {
+            Level     = info.Level,
+            Resources = info.Resources,
+            Events    = [info.Events[0] with { PeakCause = new HealthCause(HealthCauseKind.CpuBusy, 99.0) }, .. info.Events.Skip(1)]
+        };
+
+        ctrl.Sample(Snapshot(risen));
+
+        Assert.Equal(20, ctrl.EventsView.SelectedIndex);
+        Assert.Equal(top, ctrl.EventsView.TopIndex);
     }
 
     [Fact]

@@ -86,6 +86,25 @@ public sealed class ListViewTests
             { ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), 4, 4 },
         };
 
+    [Theory]
+    [InlineData(ConsoleKey.DownArrow)]
+    [InlineData(ConsoleKey.UpArrow)]
+    public void Arrow_Keys_Bring_An_Out_Of_View_Selection_Back_Into_View(ConsoleKey key)
+    {
+        ListViewControl listView = BuildOverflowingListView(terminal);
+        listView.Draw();
+
+        // A caller that rebuilt the items and restored only the selection leaves it below the page.
+        listView.SelectedIndex = 9;
+
+        terminal.Reset();
+        bool handled = false;
+        listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(key), ref handled);
+
+        Assert.InRange(listView.SelectedIndex, listView.TopIndex, listView.TopIndex + 7);
+        Assert.All(WrittenRows(terminal.Output), row => Assert.InRange(row, listView.Y + 1, listView.Y + listView.Height - 2));
+    }
+
     [Fact]
     public void A_Headerless_List_Uses_Every_Row_Inside_The_Border()
     {
@@ -684,12 +703,7 @@ public sealed class ListViewTests
         }
 
         Assert.Equal(2, listView.TopIndex);
-
-        IEnumerable<int> rows = MoveToEscape
-            .Matches(terminal.Output)
-            .Select(move => int.Parse(move.Value[2..move.Value.IndexOf(';')]) - 1);
-
-        Assert.All(rows, row => Assert.InRange(row, listView.Y, listView.Y + listView.Height - 1));
+        Assert.All(WrittenRows(terminal.Output), row => Assert.InRange(row, listView.Y, listView.Y + listView.Height - 1));
     }
 
     // The scroll fast path once painted the column header over the top border of a headerless list.
@@ -1245,4 +1259,9 @@ public sealed class ListViewTests
         string row = Assert.Single(MoveToEscape.Split(terminal.Output), segment => segment.Contains('╰'));
         return AnsiEscape.Replace(row, string.Empty);
     }
+
+    private static IEnumerable<int> WrittenRows(string output) =>
+        MoveToEscape
+            .Matches(output)
+            .Select(move => int.Parse(move.Value[2..move.Value.IndexOf(';')]) - 1);
 }

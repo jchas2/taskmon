@@ -644,9 +644,12 @@ public class ListView : Control
                     return;
                 }
 
+                int top = TopIndex;
+
+                ScrollSelectedIntoView();
                 DoScroll(keyInfo.Key, out bool redrawAllItems);
 
-                if (redrawAllItems) {
+                if (redrawAllItems || TopIndex != top) {
                     frame.Clear();
                     DrawItems();
                     DrawScrollIndicators();
