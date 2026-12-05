@@ -22,10 +22,22 @@ public sealed class HalfBlockTests : IDisposable
             AnsiScreenBuffer frame = new();
 
             frame.MoveTo(0, 0);
-            AppendHalfBlock(frame, screen, strip, fallback: screen);
+
+            AppendHalfBlock(
+                frame,
+                screen,
+                strip,
+                fallback: screen);
+
             frame.SetColour(TextColour, strip);
             frame.Append(Title.PadOrTruncate(' ', StripWidth - 2));
-            AppendHalfBlock(frame, strip, screen, fallback: screen);
+
+            AppendHalfBlock(
+                frame,
+                strip,
+                screen,
+                fallback: screen);
+
             frame.ResetColour();
             Terminal.Write(frame.AsSpan());
         }

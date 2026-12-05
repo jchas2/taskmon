@@ -46,9 +46,17 @@ public static unsafe class NvApi
         uint* revisionId,
         uint* extDeviceId) =>
         ((delegate* unmanaged[Cdecl]<nint, uint*, uint*, uint*, uint*, int>)function)(
-            gpu, deviceId, subSystemId, revisionId, extDeviceId);
+            gpu,
+            deviceId,
+            subSystemId,
+            revisionId,
+            extDeviceId);
 
-    public static int NvAPI_GPU_GetThermalSettings(nint function, nint gpu, uint sensorIndex, void* settings) =>
+    public static int NvAPI_GPU_GetThermalSettings(
+        nint  function,
+        nint  gpu,
+        uint  sensorIndex,
+        void* settings) =>
         ((delegate* unmanaged[Cdecl]<nint, uint, void*, int>)function)(gpu, sensorIndex, settings);
 
     public static int NvAPI_Initialize(nint function) =>

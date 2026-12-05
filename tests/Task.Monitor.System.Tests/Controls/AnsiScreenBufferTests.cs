@@ -70,7 +70,7 @@ public sealed class AnsiScreenBufferTests
     public void Growth_Preserves_Content_Beyond_Initial_Capacity()
     {
         AnsiScreenBuffer buffer = new(capacity: 4);
-        string payload = new('x', 1000);
+        string payload          = new('x', 1000);
         buffer.Append(payload);
 
         Assert.Equal(payload, buffer.AsSpan().ToString());

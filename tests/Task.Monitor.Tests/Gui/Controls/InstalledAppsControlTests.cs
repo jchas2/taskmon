@@ -13,34 +13,34 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class InstalledAppsControlTests : IDisposable
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public InstalledAppsControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     private static InstalledApp App(
-        string name,
-        string? version = "1.0.0",
-        string? publisher = null,
-        InstalledAppScope scope = InstalledAppScope.Machine,
-        DateTime? installDate = null,
-        long? estimatedSizeKb = null,
-        string? installLocation = null,
-        bool sizePending = false) =>
+        string            name,
+        string?           version         = "1.0.0",
+        string?           publisher       = null,
+        InstalledAppScope scope           = InstalledAppScope.Machine,
+        DateTime?         installDate     = null,
+        long?             estimatedSizeKb = null,
+        string?           installLocation = null,
+        bool              sizePending     = false) =>
         new() {
-            Name = name,
-            Version = version,
-            Publisher = publisher,
-            Scope = scope,
-            InstallDate = installDate,
+            Name            = name,
+            Version         = version,
+            Publisher       = publisher,
+            Scope           = scope,
+            InstallDate     = installDate,
             EstimatedSizeKb = estimatedSizeKb,
             InstallLocation = installLocation,
-            SizePending = sizePending
+            SizePending     = sizePending
         };
 
     private string CapturedOutput() =>
@@ -65,7 +65,7 @@ public sealed class InstalledAppsControlTests : IDisposable
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -151,10 +151,15 @@ public sealed class InstalledAppsControlTests : IDisposable
             @"C:\Program Files\SomeVendor\SomeProduct\LongPathName\With\Several\Nested\Folders";
 
         ctrl.Sample(SnapshotWith(
-            App("Git", version: "2.44.0", publisher: "Git for Windows",
-                installDate: new DateTime(2026, 1, 15), estimatedSizeKb: 51200,
+            App(
+                "Git",
+                version: "2.44.0",
+                publisher: "Git for Windows",
+                installDate: new DateTime(2026, 1, 15),
+                estimatedSizeKb: 51200,
                 installLocation: longLocation),
             App("MyTool", version: "0.9", scope: InstalledAppScope.User)));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -175,10 +180,15 @@ public sealed class InstalledAppsControlTests : IDisposable
         InstalledAppsControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            App("Git", version: "2.44.0", publisher: "Git for Windows",
-                installDate: new DateTime(2026, 1, 15), estimatedSizeKb: 51200,
+            App(
+                "Git",
+                version: "2.44.0",
+                publisher: "Git for Windows",
+                installDate: new DateTime(2026, 1, 15),
+                estimatedSizeKb: 51200,
                 installLocation: @"C:\Program Files\Git"),
             App("MyTool", version: "0.9", scope: InstalledAppScope.User)));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -366,7 +376,13 @@ public sealed class InstalledAppsControlTests : IDisposable
         runContextHelper.terminal.Invocations.Clear();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Contains("Acme", CapturedOutput());
 

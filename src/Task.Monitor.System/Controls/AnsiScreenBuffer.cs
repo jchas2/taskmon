@@ -12,13 +12,13 @@ public sealed class AnsiScreenBuffer
     private const string ReverseOff = "[27m";
 
     private char[] buffer;
-    private int   length;
-    private Color foreground;
-    private Color background;
-    private bool  foregroundSet;
-    private bool  backgroundSet;
-    private bool  bold;
-    private bool  reverse;
+    private int    length;
+    private Color  foreground;
+    private Color  background;
+    private bool   foregroundSet;
+    private bool   backgroundSet;
+    private bool   bold;
+    private bool   reverse;
 
     public AnsiScreenBuffer(int capacity = 1024) =>
         buffer = new char[Math.Max(1, capacity)];
@@ -74,7 +74,7 @@ public sealed class AnsiScreenBuffer
 
         Append('m');
 
-        background = colour;
+        background    = colour;
         backgroundSet = true;
     }
 
@@ -101,7 +101,7 @@ public sealed class AnsiScreenBuffer
 
         Append('m');
 
-        foreground = colour;
+        foreground    = colour;
         foregroundSet = true;
     }
 
@@ -112,11 +112,11 @@ public sealed class AnsiScreenBuffer
         }
 
         Span<char> digits = stackalloc char[10];
-        int pos = digits.Length;
+        int pos           = digits.Length;
 
         do {
             digits[--pos] = (char)('0' + value % 10);
-            value /= 10;
+            value        /= 10;
         }
         while (value > 0);
 

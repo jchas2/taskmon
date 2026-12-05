@@ -262,7 +262,12 @@ public sealed class MascotControl : Control
         drawnState  = null;
 
         clock.Restart();
-        timer = new Timer(OnTick, null, Timeout.Infinite, Timeout.Infinite);
+
+        timer = new Timer(
+            OnTick,
+            null,
+            Timeout.Infinite,
+            Timeout.Infinite);
 
         Update();
     }

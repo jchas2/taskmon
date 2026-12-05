@@ -12,5 +12,6 @@ public sealed class NetworkMetrics
     public double ReceivePacketsPerSecond     { get; set; }
     public double ErrorsPerSecond             { get; set; }
     public double DiscardsPerSecond           { get; set; }
+
     public List<NetworkDeviceMetrics> Devices { get; set; } = new();
 }

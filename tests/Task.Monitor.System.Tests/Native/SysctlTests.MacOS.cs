@@ -12,8 +12,8 @@ public sealed class SysctlTests
     {
         // No such MIB: the caller must not be left holding a pointer Sysctl already freed.
         ReadOnlySpan<int> name = [(int)Sys.Selectors.CTL_VM, int.MaxValue];
-        byte* buffer = null;
-        int length = 0;
+        byte* buffer           = null;
+        int length             = 0;
 
         Assert.False(Sysctl.TryRead(name, ref buffer, ref length));
         Assert.True(buffer == null);
@@ -23,8 +23,8 @@ public sealed class SysctlTests
     public unsafe void A_Successful_Read_Hands_The_Caller_A_Buffer()
     {
         ReadOnlySpan<int> name = [(int)Sys.Selectors.CTL_VM, Sys.VM_SWAPUSAGE];
-        byte* buffer = null;
-        int length = 0;
+        byte* buffer           = null;
+        int length             = 0;
 
         Assert.True(Sysctl.TryRead(name, ref buffer, ref length));
         Assert.True(buffer != null);

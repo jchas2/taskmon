@@ -32,7 +32,7 @@ public sealed class CpuKernelUserMetreControlTests
     [Fact]
     public void Hiding_The_Control_Hides_Its_Metre()
     {
-        RecordingTerminal terminal = new();
+        RecordingTerminal terminal     = new();
         CpuKernelUserMetreControl ctrl = CreateControl(terminal);
 
         ctrl.Visible = false;
@@ -71,7 +71,7 @@ public sealed class CpuKernelUserMetreControlTests
     [Fact]
     public void Sample_Shows_Kernel_And_User_Time_In_Their_Colours_And_The_Legend()
     {
-        RecordingTerminal terminal = new();
+        RecordingTerminal terminal     = new();
         CpuKernelUserMetreControl ctrl = CreateControl(terminal);
 
         ctrl.Sample(new CpuMetrics { CpuPercentKernelTime = 0.05, CpuPercentUserTime = 0.085 });

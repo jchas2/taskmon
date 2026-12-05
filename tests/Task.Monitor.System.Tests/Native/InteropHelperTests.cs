@@ -13,7 +13,7 @@ public sealed class InteropHelperTests
         byte* second = stackalloc byte[32];
         const int nextOffset = 8;
 
-        *(nint*)(first + nextOffset) = (nint)second;
+        *(nint*)(first + nextOffset)  = (nint)second;
         *(nint*)(second + nextOffset) = nint.Zero;
 
         Assert.True(InteropHelper.ReadPointer(first, nextOffset) == second);

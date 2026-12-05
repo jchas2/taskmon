@@ -84,7 +84,11 @@ public sealed class EventLogReportParserTests
     [InlineData("Microsoft-Windows-Resource-Exhaustion-Detector", 2004, HealthReportCause.VirtualMemoryLow, HealthReportKind.LowMemory)]
     [InlineData("Microsoft-Windows-Kernel-Power", 41, HealthReportCause.UnexpectedRestart, HealthReportKind.UnexpectedRestart)]
     [InlineData("Microsoft-Windows-WHEA-Logger", 17, HealthReportCause.HardwareError, HealthReportKind.HardwareError)]
-    public void System_Events_Map_Across(string provider, int eventId, HealthReportCause cause, HealthReportKind kind)
+    public void System_Events_Map_Across(
+        string            provider,
+        int               eventId,
+        HealthReportCause cause,
+        HealthReportKind  kind)
     {
         HealthReport report = EventLogReportParser.Parse(Event(provider, eventId))!;
 
@@ -103,7 +107,16 @@ public sealed class EventLogReportParserTests
     {
         HealthReport report = EventLogReportParser.Parse(Event("disk", 7))!;
 
-        Assert.Equal(new DateTime(2026, 11, 1, 2, 34, 12, 500, DateTimeKind.Utc), report.TimeUtc);
+        Assert.Equal(new DateTime(
+            2026,
+            11,
+            1,
+            2,
+            34,
+            12,
+            500,
+            DateTimeKind.Utc), report.TimeUtc);
+
         Assert.Equal(DateTimeKind.Utc, report.TimeUtc.Kind);
     }
 }

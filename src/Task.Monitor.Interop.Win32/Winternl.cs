@@ -6,8 +6,8 @@ namespace Task.Monitor.Interop.Win32;
 public static class Winternl
 {
     public const uint SystemMemoryListInformation = 80;
-    public const int STATUS_SUCCESS = 0;
-    public const int STATUS_INFO_LENGTH_MISMATCH = unchecked((int)0xC0000004);
+    public const int  STATUS_SUCCESS              = 0;
+    public const int  STATUS_INFO_LENGTH_MISMATCH = unchecked((int)0xC0000004);
 
     [InlineArray(8)]
     public struct PriorityPageCounts
@@ -18,14 +18,14 @@ public static class Winternl
     [StructLayout(LayoutKind.Sequential)]
     public struct SYSTEM_MEMORY_LIST_INFORMATION
     {
-        public nuint ZeroedPageCount;
-        public nuint FreePageCount;
-        public nuint ModifiedPageCount;
-        public nuint ModifiedNoWritePageCount;
-        public nuint BadPageCount;
+        public nuint              ZeroedPageCount;
+        public nuint              FreePageCount;
+        public nuint              ModifiedPageCount;
+        public nuint              ModifiedNoWritePageCount;
+        public nuint              BadPageCount;
         public PriorityPageCounts PageCountByPriority;
         public PriorityPageCounts RepurposedPagesByPriority;
-        public nuint ModifiedPageCountPageFile;
+        public nuint              ModifiedPageCountPageFile;
     }
     
     [DllImport(Libraries.NtDll)]

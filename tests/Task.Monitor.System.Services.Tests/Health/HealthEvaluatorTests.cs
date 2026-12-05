@@ -6,7 +6,14 @@ namespace Task.Monitor.System.Services.Tests.Health;
 
 public sealed class HealthEvaluatorTests
 {
-    private static readonly DateTime Start = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Start = new(
+        2026,
+        1,
+        1,
+        12,
+        0,
+        0,
+        DateTimeKind.Utc);
 
     private readonly HealthEvaluator  evaluator  = new();
     private readonly HealthThresholds thresholds = new();
@@ -50,7 +57,11 @@ public sealed class HealthEvaluatorTests
     {
         HealthEvaluator slower = new();
 
-        Assert.Equal(HealthLevel.Warning, CpuLevel(Run(Busy(0.95), from: 0, to: 30, step: 1)));
+        Assert.Equal(HealthLevel.Warning, CpuLevel(Run(
+            Busy(0.95),
+            from: 0,
+            to: 30,
+            step: 1)));
 
         for (int seconds = 0; seconds <= 30; seconds += 10) {
             slower.Evaluate(Busy(0.95), thresholds, Start.AddSeconds(seconds));
@@ -125,7 +136,11 @@ public sealed class HealthEvaluatorTests
     {
         HealthSample sample = Busy(0.10, Processes(new ProcessEntry {
             Pid = 7, ProcessName = "writer", DiskBytesPerSecond = 500.0 * 1024 * 1024
-        })) with { Volumes = [new HealthVolume("E:\\", 8, 100, false)] };
+        })) with { Volumes = [new HealthVolume(
+            "E:\\",
+            8,
+            100,
+            false)] };
 
         HealthInfo info = evaluator.Evaluate(sample, thresholds, Start);
 
@@ -231,7 +246,12 @@ public sealed class HealthEvaluatorTests
     [Fact]
     public void A_Status_Raised_At_Once_Still_Takes_The_Clear_Period()
     {
-        HealthVolume plenty = new("D:\\", 50, 100, false);
+        HealthVolume plenty = new(
+            "D:\\",
+            50,
+            100,
+            false);
+
         HealthVolume full   = plenty with { FreeBytes = 8 };
 
         for (int seconds = 0; seconds <= 60; seconds += 5) {
@@ -422,8 +442,13 @@ public sealed class HealthEvaluatorTests
     [Fact]
     public void Overall_Level_Is_The_Worst_Resource()
     {
-        HealthSample sample = Busy(0.95) with { Volumes = [new HealthVolume("C:\\", 1, 100, false)] };
-        HealthInfo info = evaluator.Evaluate(sample, thresholds, Start);
+        HealthSample sample = Busy(0.95) with { Volumes = [new HealthVolume(
+            "C:\\",
+            1,
+            100,
+            false)] };
+
+        HealthInfo info     = evaluator.Evaluate(sample, thresholds, Start);
 
         Assert.Equal(HealthLevel.Critical, info.Level);
         Assert.Equal(HealthLevel.Ok, CpuLevel(info));
@@ -473,7 +498,11 @@ public sealed class HealthEvaluatorTests
         Assert.Equal([Start.AddMinutes(-10), Start.AddMinutes(-20)], info.Events.Select(healthEvent => healthEvent.StartUtc));
     }
 
-    private HealthInfo Run(HealthSample sample, int from, int to, int step = 5)
+    private HealthInfo Run(
+        HealthSample sample,
+        int          from,
+        int          to,
+        int          step = 5)
     {
         HealthInfo? info = null;
 
@@ -514,8 +543,13 @@ public sealed class HealthEvaluatorTests
     [Fact]
     public void Volumes_Skip_The_Sustain_Period()
     {
-        HealthSample sample = new() { Volumes = [new HealthVolume("D:\\", 8, 100, false)] };
-        HealthInfo info = evaluator.Evaluate(sample, thresholds, Start);
+        HealthSample sample = new() { Volumes = [new HealthVolume(
+            "D:\\",
+            8,
+            100,
+            false)] };
+
+        HealthInfo info     = evaluator.Evaluate(sample, thresholds, Start);
 
         Assert.Equal(HealthLevel.Warning, Level(info, HealthResource.Volumes));
     }

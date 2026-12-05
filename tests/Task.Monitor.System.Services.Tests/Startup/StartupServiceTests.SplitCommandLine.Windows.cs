@@ -37,7 +37,7 @@ public sealed partial class StartupServiceTests
     [Fact]
     public void SplitCommandLine_Probes_For_An_Existing_Prefix_When_An_Unquoted_Path_Contains_Spaces()
     {
-        string directory = Path.Combine(Path.GetTempPath(), "taskmon startup test");
+        string directory  = Path.Combine(Path.GetTempPath(), "taskmon startup test");
         string executable = Path.Combine(directory, "my agent.exe");
 
         Directory.CreateDirectory(directory);

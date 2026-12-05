@@ -20,7 +20,7 @@ public sealed class LayoutTreeTests
     public void AdjustRatio_Returns_False_For_A_Pane_Id()
     {
         LayoutTree<string> tree = Example();
-        bool adjusted = tree.AdjustRatio(3, 0.1f); // Node 3 is a pane, not a split.
+        bool adjusted           = tree.AdjustRatio(3, 0.1f); // Node 3 is a pane, not a split.
 
         Assert.False(adjusted);
     }
@@ -113,7 +113,7 @@ public sealed class LayoutTreeTests
     public void Remove_Refuses_A_Split_Node_Id()
     {
         LayoutTree<string> tree = Example();
-        bool removed = tree.Remove(1); // Node 1 is a split, not a pane.
+        bool removed            = tree.Remove(1); // Node 1 is a split, not a pane.
 
         Assert.False(removed);
         Assert.True(tree.Nodes.ContainsKey(1));
@@ -123,7 +123,7 @@ public sealed class LayoutTreeTests
     public void Remove_Refuses_To_Remove_The_Root()
     {
         LayoutTree<string> tree = Example();
-        bool removed = tree.Remove(tree.RootId);
+        bool removed            = tree.Remove(tree.RootId);
 
         Assert.False(removed);
         Assert.True(tree.Nodes.ContainsKey(tree.RootId));
@@ -156,7 +156,7 @@ public sealed class LayoutTreeTests
     [Fact]
     public void Split_Allocates_Fresh_Ids_Not_Already_In_The_Tree()
     {
-        LayoutTree<string> tree = Example();
+        LayoutTree<string> tree  = Example();
         HashSet<int> existingIds = tree.Nodes.Keys.ToHashSet();
 
         (int firstId, int secondId) = tree.Split(3, Orientation.Row, "New");

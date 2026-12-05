@@ -35,7 +35,11 @@ internal static class HealthRules
                 new HealthCause(HealthCauseKind.AppNotResponding, longest.Seconds, longest.Name))
             : HealthCondition.Clear;
 
-        return Reading(HealthResource.Apps, condition, new AppsHealthMeasures(sample.HungApps.Count, faults), isImmediate: true);
+        return Reading(
+            HealthResource.Apps,
+            condition,
+            new AppsHealthMeasures(sample.HungApps.Count, faults),
+            isImmediate: true);
     }
 
     private static double? CommitPercent(MemoryMetrics metrics) =>
@@ -203,7 +207,11 @@ internal static class HealthRules
 
         HealthCondition worst = metrics.Pressure is { } pressure
             ? MemoryPressureCondition(pressure, metrics, thresholds)
-            : MemoryNumericCondition(availablePercent, commitPercent, metrics, thresholds);
+            : MemoryNumericCondition(
+                availablePercent,
+                commitPercent,
+                metrics,
+                thresholds);
 
         return Reading(
             HealthResource.Memory,
@@ -335,7 +343,11 @@ internal static class HealthRules
                     critical - sensor.Celsius,
                     thresholds.SensorWarningMarginCelsius,
                     thresholds.SensorCriticalMarginCelsius,
-                    new HealthCause(HealthCauseKind.SensorNearLimit, sensor.Celsius, sensor.Component.ToString(), critical)));
+                    new HealthCause(
+                        HealthCauseKind.SensorNearLimit,
+                        sensor.Celsius,
+                        sensor.Component.ToString(),
+                        critical)));
             }
         }
 

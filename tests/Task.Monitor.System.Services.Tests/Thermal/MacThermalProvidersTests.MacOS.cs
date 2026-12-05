@@ -39,7 +39,10 @@ public sealed class MacThermalProvidersTests(ITestOutputHelper output)
     [InlineData("TG0P", false, ThermalComponent.Gpu,     "")]
     [InlineData("TA0P", false, ThermalComponent.Ambient, "")]
     public void Classify_Groups_Known_Temperature_Keys(
-        string key, bool appleSilicon, ThermalComponent component, string cluster)
+        string           key,
+        bool             appleSilicon,
+        ThermalComponent component,
+        string           cluster)
     {
         Assert.Equal(new SmcThermalKeys.Group(component, cluster), SmcThermalKeys.Classify(key, appleSilicon));
     }

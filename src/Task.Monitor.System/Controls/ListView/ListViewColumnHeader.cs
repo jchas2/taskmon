@@ -4,7 +4,7 @@ namespace Task.Monitor.System.Controls.ListView;
 
 public class ListViewColumnHeader
 {
-    private string text;
+    private string    text;
     private const int DefaultColumnWidth = 30;
     
     public ListViewColumnHeader(string text) =>
@@ -21,7 +21,7 @@ public class ListViewColumnHeader
 
     public Color? BackgroundColour { get; set; }
     public Color? ForegroundColour { get; set; }
-    public bool RightAligned { get; set; } = false;
+    public bool   RightAligned     { get; set; } = false;
     
     public string Text
     {

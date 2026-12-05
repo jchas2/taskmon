@@ -13,8 +13,8 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class ServicesControlTests : IDisposable
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     private sealed class RecordedRequests
     {
@@ -29,13 +29,18 @@ public sealed class ServicesControlTests : IDisposable
             All[index].Completed(new ServiceControlOutcome(result));
     }
 
-    private static readonly ConsoleKeyInfo Space = new(' ', ConsoleKey.Spacebar, false, false, false);
+    private static readonly ConsoleKeyInfo Space = new(
+        ' ',
+        ConsoleKey.Spacebar,
+        false,
+        false,
+        false);
 
     public ServicesControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     [Fact]
@@ -186,7 +191,7 @@ public sealed class ServicesControlTests : IDisposable
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -202,7 +207,7 @@ public sealed class ServicesControlTests : IDisposable
     private ServicesControl CreateFocusedControl(RecordedRequests requests, params WindowsServiceInfo[] services)
     {
         ServicesControl ctrl = CreateControl(canControl: true);
-        ctrl.RequestControl = requests.Add;
+        ctrl.RequestControl       = requests.Add;
         ctrl.ServicesView.Focused = true;
         ctrl.Sample(SnapshotWith(services));
         ctrl.Draw();
@@ -310,6 +315,7 @@ public sealed class ServicesControlTests : IDisposable
     public void Draws_A_Checkbox_Ticked_For_A_Service_Running_Or_On_Its_Way_Up()
     {
         ServicesControl ctrl = CreateControl(canControl: true);
+
         ctrl.Sample(SnapshotWith(
             Service("Running Service"),
             Service("Start Service",    status: WindowsServiceStatus.StartPending),
@@ -317,6 +323,7 @@ public sealed class ServicesControlTests : IDisposable
             Service("Continue Service", status: WindowsServiceStatus.ContinuePending),
             Service("Stop Service",     status: WindowsServiceStatus.StopPending),
             Service("Stopped Service",  status: WindowsServiceStatus.Stopped)));
+
         ctrl.Draw();
 
         string output = VisibleOutput();
@@ -363,12 +370,19 @@ public sealed class ServicesControlTests : IDisposable
         ServicesControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            Service("Windows Update", status: WindowsServiceStatus.Running,
-                startType: WindowsServiceStartType.AutomaticStart, delayedAutoStart: true,
-                logOnAs: "LocalSystem", description: "Enables detection of updates."),
-            Service("Fax", status: WindowsServiceStatus.Stopped,
+            Service(
+                "Windows Update",
+                status: WindowsServiceStatus.Running,
+                startType: WindowsServiceStartType.AutomaticStart,
+                delayedAutoStart: true,
+                logOnAs: "LocalSystem",
+                description: "Enables detection of updates."),
+            Service(
+                "Fax",
+                status: WindowsServiceStatus.Stopped,
                 startType: WindowsServiceStartType.ManualStart,
                 logOnAs: @"NT AUTHORITY\NetworkService")));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -516,21 +530,21 @@ public sealed class ServicesControlTests : IDisposable
     }
 
     private static WindowsServiceInfo Service(
-        string displayName,
-        string? serviceName = null,
-        WindowsServiceStatus status = WindowsServiceStatus.Running,
-        WindowsServiceStartType startType = WindowsServiceStartType.AutomaticStart,
-        bool delayedAutoStart = false,
-        string? logOnAs = "LocalSystem",
-        string? description = "A service.") =>
+        string                  displayName,
+        string?                 serviceName      = null,
+        WindowsServiceStatus    status           = WindowsServiceStatus.Running,
+        WindowsServiceStartType startType        = WindowsServiceStartType.AutomaticStart,
+        bool                    delayedAutoStart = false,
+        string?                 logOnAs          = "LocalSystem",
+        string?                 description      = "A service.") =>
         new() {
-            ServiceName = serviceName ?? displayName.Replace(" ", string.Empty),
-            DisplayName = displayName,
-            Status = status,
-            StartType = startType,
+            ServiceName      = serviceName ?? displayName.Replace(" ", string.Empty),
+            DisplayName      = displayName,
+            Status           = status,
+            StartType        = startType,
             DelayedAutoStart = delayedAutoStart,
-            LogOnAs = logOnAs,
-            Description = description
+            LogOnAs          = logOnAs,
+            Description      = description
         };
 
     [Fact]
@@ -631,6 +645,7 @@ public sealed class ServicesControlTests : IDisposable
     {
         RecordedRequests   requests = new();
         WindowsServiceInfo bravo    = Service("Bravo Service", description: "Bravo description.");
+
         ServicesControl    ctrl     = CreateFocusedControl(
             requests,
             Service("Alpha Service", description: "Alpha description."),
@@ -678,7 +693,12 @@ public sealed class ServicesControlTests : IDisposable
         ListKeys.Press(ctrl, ConsoleKey.F);
 
         foreach (char ch in "bravo service") {
-            ListKeys.Press(ctrl, ch == ' ' ? Space : new ConsoleKeyInfo(ch, 0, false, false, false));
+            ListKeys.Press(ctrl, ch == ' ' ? Space : new ConsoleKeyInfo(
+                ch,
+                0,
+                false,
+                false,
+                false));
         }
 
         ListKeys.Press(ctrl, ConsoleKey.Enter);
@@ -716,7 +736,11 @@ public sealed class ServicesControlTests : IDisposable
             ServiceControlResult.DependentsRunning, 1051, [new string('D', 80), "Fax"]);
 
         string[] lines = ServicesControl.BuildToggleFailureText(
-            new string('S', 80), start: false, outcome, isElevated: false, width: 30).Split('\n');
+            new string('S', 80),
+            start: false,
+            outcome,
+            isElevated: false,
+            width: 30).Split('\n');
 
         Assert.All(lines, line => Assert.True(line.Length <= 30, line));
         Assert.EndsWith("…", lines[0]);
@@ -727,7 +751,11 @@ public sealed class ServicesControlTests : IDisposable
     public void Toggle_Failure_Text_Gives_The_Windows_Error_It_Has_No_Words_For()
     {
         string text = ServicesControl.BuildToggleFailureText(
-            "Print Spooler", start: true, new ServiceControlOutcome(ServiceControlResult.Failed, 1072), isElevated: false, width: 56);
+            "Print Spooler",
+            start: true,
+            new ServiceControlOutcome(ServiceControlResult.Failed, 1072),
+            isElevated: false,
+            width: 56);
 
         Assert.EndsWith("Windows error 1072.", text);
     }
@@ -735,10 +763,17 @@ public sealed class ServicesControlTests : IDisposable
     [Theory]
     [MemberData(nameof(ToggleFailureData))]
     public void Toggle_Failure_Text_Names_The_Service_And_The_Reason(
-        ServiceControlResult result, bool start, bool isElevated, string reason)
+        ServiceControlResult result,
+        bool                 start,
+        bool                 isElevated,
+        string               reason)
     {
         string text = ServicesControl.BuildToggleFailureText(
-            "Print Spooler", start, new ServiceControlOutcome(result), isElevated, width: 56);
+            "Print Spooler",
+            start,
+            new ServiceControlOutcome(result),
+            isElevated,
+            width: 56);
 
         Assert.Equal($"Couldn't {(start ? "start" : "stop")} Print Spooler\n{reason}", text);
     }
@@ -749,7 +784,12 @@ public sealed class ServicesControlTests : IDisposable
         ServiceControlOutcome outcome = new(
             ServiceControlResult.DependentsRunning, 1051, ["Remote Desktop Services", "Fax", "Print Workflow"]);
 
-        string text = ServicesControl.BuildToggleFailureText("Print Spooler", start: false, outcome, isElevated: false, width: 56);
+        string text = ServicesControl.BuildToggleFailureText(
+            "Print Spooler",
+            start: false,
+            outcome,
+            isElevated: false,
+            width: 56);
 
         Assert.Equal(
             "Couldn't stop Print Spooler\nRunning services depend on it:\nRemote Desktop Services, Fax and 1 more",
@@ -770,7 +810,13 @@ public sealed class ServicesControlTests : IDisposable
         runContextHelper.terminal.Invocations.Clear();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Contains("Enables you to send and receive faxes.", CapturedOutput());
 

@@ -10,7 +10,7 @@ public partial class ProcessService
     private const int NanosecondsTo100NanosecondsFactor = 100;
 
     private static MachTime.mach_timebase_info_data_t cachedTimebase;
-    private static bool timebaseInitialized;
+    private static bool                               timebaseInitialized;
 
     private readonly ProcessNameResolver nameResolver = new();
 
@@ -24,7 +24,7 @@ public partial class ProcessService
                 timeBase.denom = 1;
             }
 
-            cachedTimebase = timeBase;
+            cachedTimebase      = timeBase;
             timebaseInitialized = true;
         }
 
@@ -46,7 +46,7 @@ public partial class ProcessService
         ProcessNameResolver   nameResolver,
         Dictionary<int, int>? readFailures = null)
     {
-        int size = sizeof(ProcInfo.proc_taskallinfo);
+        int size                               = sizeof(ProcInfo.proc_taskallinfo);
         ProcInfo.proc_taskallinfo procTaskInfo = default;
 
         int result = ProcInfo.proc_pidinfo(
@@ -70,8 +70,8 @@ public partial class ProcessService
         }
 
         ProcInfo.proc_bsdinfo procBsdInfo = procTaskInfo.pbsd;
-        IntPtr pbiCommPtr = new((void*)procBsdInfo.pbi_comm);
-        IntPtr pbiNamePtr = new((void*)procTaskInfo.pbsd.pbi_name);
+        IntPtr pbiCommPtr                 = new((void*)procBsdInfo.pbi_comm);
+        IntPtr pbiNamePtr                 = new((void*)procTaskInfo.pbsd.pbi_name);
 
         ProcessSample sample = new() {
             Pid = pid
@@ -86,7 +86,13 @@ public partial class ProcessService
             : Marshal.PtrToStringUTF8(pbiCommPtr) ?? string.Empty;
 
         sample.FileName        = GetProcPidPath(pid);
-        sample.ProcessName     = nameResolver.Resolve(pid, startTicks, sample.FileName, kernelName);
+
+        sample.ProcessName     = nameResolver.Resolve(
+            pid,
+            startTicks,
+            sample.FileName,
+            kernelName);
+
         sample.FileDescription = sample.ProcessName;
         sample.ModuleName      = Path.GetFileName(sample.FileName);
         sample.ParentPid       = (int)procBsdInfo.pbi_ppid;
@@ -145,7 +151,7 @@ public partial class ProcessService
 
     private List<ProcessSample> GetProcessSamples(Dictionary<int, int>? readFailures, out bool listed)
     {
-        int[] pids = GetPids(out listed);
+        int[] pids                  = GetPids(out listed);
         List<ProcessSample> samples = new(pids.Length);
 
         for (int i = 0; i < pids.Length; i++) {

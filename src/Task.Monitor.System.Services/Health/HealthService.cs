@@ -124,7 +124,11 @@ public sealed partial class HealthService : WorkerService
                 bool isSystem = IsSystemVolume(drive.Name);
 
                 if (IsTracked(isSystem, IsReadOnlyVolume(drive.Name))) {
-                    volumes.Add(new HealthVolume(drive.Name, drive.AvailableFreeSpace, drive.TotalSize, isSystem));
+                    volumes.Add(new HealthVolume(
+                        drive.Name,
+                        drive.AvailableFreeSpace,
+                        drive.TotalSize,
+                        isSystem));
                 }
             }
             catch (Exception ex) {

@@ -20,7 +20,11 @@ public static class IOHIDEventSystem
     public static extern nint IOHIDEventSystemClientCreate(nint allocator);
 
     [DllImport(Libraries.IOKit)]
-    public static extern nint IOHIDServiceClientCopyEvent(nint service, long type, int options, long timestamp);
+    public static extern nint IOHIDServiceClientCopyEvent(
+        nint service,
+        long type,
+        int  options,
+        long timestamp);
 
     [DllImport(Libraries.IOKit)]
     public static extern nint IOHIDServiceClientCopyProperty(nint service, nint key);

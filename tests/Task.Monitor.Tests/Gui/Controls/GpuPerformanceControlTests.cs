@@ -13,44 +13,44 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class GpuPerformanceControlTests
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public GpuPerformanceControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     private static GpuInfo BuildGpuInfoWithDevices() =>
         new() {
-            Specs = new GpuSpecs {
+            Specs   = new GpuSpecs {
                 Devices =
                 [
                     new GpuDevice {
-                        Index = 0,
-                        AdapterLuid = 111,
-                        Vendor = "NVIDIA",
-                        Description = "NVIDIA GeForce RTX 4080",
-                        AdapterType = "Discrete",
+                        Index         = 0,
+                        AdapterLuid   = 111,
+                        Vendor        = "NVIDIA",
+                        Description   = "NVIDIA GeForce RTX 4080",
+                        AdapterType   = "Discrete",
                         DriverVersion = "560.94",
-                        DriverDate = "2024-08-01",
+                        DriverDate    = "2024-08-01",
                     },
                     new GpuDevice {
-                        Index = 1,
-                        AdapterLuid = 222,
-                        Vendor = "Intel",
-                        Description = "Intel UHD Graphics 770",
-                        AdapterType = "Integrated",
+                        Index         = 1,
+                        AdapterLuid   = 222,
+                        Vendor        = "Intel",
+                        Description   = "Intel UHD Graphics 770",
+                        AdapterType   = "Integrated",
                         DriverVersion = "31.0.101.5333",
-                        DriverDate = "2024-03-15",
+                        DriverDate    = "2024-03-15",
                     },
                 ],
             },
             Metrics = new GpuMetrics {
                 GpuPercentTime = 0.5,
-                Devices =
+                Devices        =
                 [
                     new GpuDeviceMetrics { Index = 0, AdapterLuid = 111, GpuPercentTime = 0.5 },
                     new GpuDeviceMetrics { Index = 1, AdapterLuid = 222, GpuPercentTime = 0.1 },
@@ -74,7 +74,7 @@ public sealed class GpuPerformanceControlTests
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig,
             111) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -99,7 +99,7 @@ public sealed class GpuPerformanceControlTests
         GpuPerformanceControl ctrl = new(
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -127,14 +127,14 @@ public sealed class GpuPerformanceControlTests
         GpuPerformanceControl ctrl = new(
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
         ctrl.Load();
         ctrl.Resize();
         ctrl.Sample(new SystemSnapshot {
-            Gpu = BuildGpuInfoWithDevices(),
+            Gpu   = BuildGpuInfoWithDevices(),
             Power = new PowerInfo {
                 Metrics = new PowerMetrics {
                     Readings = [
@@ -163,7 +163,7 @@ public sealed class GpuPerformanceControlTests
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig,
             222) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 

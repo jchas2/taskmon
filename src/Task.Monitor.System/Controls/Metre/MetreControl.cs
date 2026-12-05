@@ -212,7 +212,7 @@ public sealed class MetreControl : Control
 
                 if (candidateSubCells > ownerSubCells) {
                     ownerSubCells = candidateSubCells;
-                    owner = candidate;
+                    owner         = candidate;
                 }
             }
 
@@ -257,7 +257,12 @@ public sealed class MetreControl : Control
         }
     }
 
-    private void DrawBorderEdge(int y, int innerWidth, char left, char right, bool withText)
+    private void DrawBorderEdge(
+        int  y,
+        int  innerWidth,
+        char left,
+        char right,
+        bool withText)
     {
         string labelPadded = withText && Text.Length > 0 
             ? $" {Text} " 
@@ -281,10 +286,20 @@ public sealed class MetreControl : Control
     }
 
     private void DrawBottomBorder(int y, int innerWidth) =>
-        DrawBorderEdge(y, innerWidth, '╰', '╯', withText: TextPosition == MetreTextPosition.BottomCentre);
+        DrawBorderEdge(
+            y,
+            innerWidth,
+            '╰',
+            '╯',
+            withText: TextPosition == MetreTextPosition.BottomCentre);
 
     private void DrawTopBorder(int y, int innerWidth) =>
-        DrawBorderEdge(y, innerWidth, '╭', '╮', withText: TextPosition != MetreTextPosition.BottomCentre);
+        DrawBorderEdge(
+            y,
+            innerWidth,
+            '╭',
+            '╮',
+            withText: TextPosition != MetreTextPosition.BottomCentre);
 
     public static string FormatLegendPercentage(double value) => $"{value:0.0%}";
 

@@ -11,7 +11,11 @@ public static class CoreFoundation
     public const long  kCFPropertyListXMLFormat_v1_0 = 100;
 
     [DllImport(Libraries.CoreFoundation)]
-    public static unsafe extern IntPtr CFArrayCreate(IntPtr allocator, IntPtr* values, long numValues, IntPtr callBacks);
+    public static unsafe extern IntPtr CFArrayCreate(
+        IntPtr  allocator,
+        IntPtr* values,
+        long    numValues,
+        IntPtr  callBacks);
 
     [DllImport(Libraries.CoreFoundation)]
     public static extern long CFArrayGetCount(IntPtr array);

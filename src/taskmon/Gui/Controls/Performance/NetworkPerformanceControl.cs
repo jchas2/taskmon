@@ -182,8 +182,8 @@ public sealed class NetworkPerformanceControl : Control, IPerformanceDetail
         int yTop        = Y;
         int specsHeight = SpecsRowCount + 3;
         int bottomY     = Y + Height - (MetricsHeight + specsHeight);
-        int chartsArea = Math.Max(0, bottomY - yTop);
-        int height     = chartsArea / 2;
+        int chartsArea  = Math.Max(0, bottomY - yTop);
+        int height      = chartsArea / 2;
 
         sendChart.X      = X + 1;
         sendChart.Y      = yTop;

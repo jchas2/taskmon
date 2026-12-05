@@ -9,8 +9,8 @@ public partial class NetworkService
 {
 #if __WIN32__
     // Native GetAdaptersAddresses recommends starting at 16KB.
-    private const uint InitialAdapterBufferSize = 16 * 1024;
-    private const int MaxAdapterBufferAttempts  = 4;
+    private const uint InitialAdapterBufferSize  = 16 * 1024;
+    private const int  MaxAdapterBufferAttempts  = 4;
 
     private const uint AdapterFlags =
         IpHlpApi.GAA_FLAG_SKIP_ANYCAST |

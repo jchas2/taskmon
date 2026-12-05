@@ -24,10 +24,14 @@ public sealed class MessageBox : Dialog
     public string CancelText { get; set; } = string.Empty;
 
     public Color DialogButtonBackgroundColour { get; set; } = ConsolePalette.DarkGray;
-    public Color DialogButtonFocusColour { get; set; } = ConsolePalette.Red;
+    public Color DialogButtonFocusColour      { get; set; } = ConsolePalette.Red;
     public Color DialogButtonForegroundColour { get; set; } = ConsolePalette.Black;
 
-    private void DrawButton(int x, int y, string text, bool selected) =>
+    private void DrawButton(
+        int    x,
+        int    y,
+        string text,
+        bool   selected) =>
         base.DrawButton(
             x,
             y,
@@ -39,7 +43,7 @@ public sealed class MessageBox : Dialog
             DialogButtonFocusColour);
 
     public string HelpText { get; set; } = string.Empty;
-    public string OkText { get; set; } = string.Empty;
+    public string OkText   { get; set; } = string.Empty;
 
     protected override void OnDraw()
     {
@@ -72,11 +76,19 @@ public sealed class MessageBox : Dialog
         DrawRow(buttonY, string.Empty);
 
         if (Buttons == MessageBoxButtons.Ok || Buttons == MessageBoxButtons.OkCancel) {
-            DrawButton(buttonX, buttonY, OkText, selected: okFocused);
+            DrawButton(
+                buttonX,
+                buttonY,
+                OkText,
+                selected: okFocused);
         }
 
         if (Buttons == MessageBoxButtons.OkCancel) {
-            DrawButton(buttonX + ButtonWidth + ButtonGap, buttonY, CancelText, selected: !okFocused);
+            DrawButton(
+                buttonX + ButtonWidth + ButtonGap,
+                buttonY,
+                CancelText,
+                selected: !okFocused);
         }
 
         DrawRow(++y, string.Empty);
@@ -86,7 +98,7 @@ public sealed class MessageBox : Dialog
 
     protected override void OnKeyPressed(ConsoleKeyInfo keyInfo, ref bool handled)
     {
-        Result = MessageBoxResult.None;
+        Result  = MessageBoxResult.None;
         handled = true;
         
         switch (keyInfo.Key) {

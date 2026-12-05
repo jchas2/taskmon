@@ -17,9 +17,9 @@ public class ListViewSubItem
 
     public ListViewSubItem(
         ListViewItem owner,
-        string      text,
-        Color       backgroundColor,
-        Color       foregroundColor)
+        string       text,
+        Color        backgroundColor,
+        Color        foregroundColor)
     {
         this.owner = owner;
         this.text  = text;

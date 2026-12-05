@@ -46,7 +46,7 @@ public static class MemoryDeviceParser
         0x11 => "CAMM",
         0x12 => "CUDIMM",
         0x13 => "CSODIMM",
-        _    => Unknown,
+           _ => Unknown,
     };
 
     // SMBIOS reference specification (DSP0134), Type 17 memory type.
@@ -86,7 +86,7 @@ public static class MemoryDeviceParser
         0x23 => "LPDDR5",
         0x24 => "HBM3",
         0x25 => "MRDIMM",
-        _    => Unknown,
+           _ => Unknown,
     };
 
     private static uint DecodeSize(ReadOnlySpan<byte> structure)
@@ -166,7 +166,7 @@ public static class MemoryDeviceParser
     public static List<MemoryDevice> ParseTable(ReadOnlySpan<byte> table)
     {
         List<MemoryDevice> devices = new();
-        int cursor = 0;
+        int cursor                 = 0;
 
         while (cursor + StructureHeaderLength <= table.Length) {
             byte type            = table[cursor];

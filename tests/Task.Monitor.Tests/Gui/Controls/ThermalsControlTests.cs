@@ -15,14 +15,14 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class ThermalsControlTests
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public ThermalsControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     private string CapturedOutput() =>
@@ -36,7 +36,12 @@ public sealed class ThermalsControlTests
     public void Charts_Pick_Up_Changed_Grid_And_Y_Axis_Settings_On_The_Next_Load()
     {
         ThermalsControl ctrl = CreateControl();
-        ctrl.Sample(SnapshotWith(Sensor(ThermalComponent.Gpu, "111", "GPU", 40)));
+
+        ctrl.Sample(SnapshotWith(Sensor(
+            ThermalComponent.Gpu,
+            "111",
+            "GPU",
+            40)));
 
         Chart chart = Assert.Single(ctrl.Charts.Values);
         Assert.Equal(runContext.AppConfig.ShowLargeMetreGrid, chart.ShowGrid);
@@ -59,8 +64,18 @@ public sealed class ThermalsControlTests
         ThermalsControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            Sensor(ThermalComponent.Disk, "0", "Composite", 35, ThermalSource.NvmeHealthLog),
-            Sensor(ThermalComponent.Disk, "0", "Sensor 2", 63, ThermalSource.NvmeHealthLog)));
+            Sensor(
+                ThermalComponent.Disk,
+                "0",
+                "Composite",
+                35,
+                ThermalSource.NvmeHealthLog),
+            Sensor(
+                ThermalComponent.Disk,
+                "0",
+                "Sensor 2",
+                63,
+                ThermalSource.NvmeHealthLog)));
 
         runContextHelper.terminal.Invocations.Clear();
         ctrl.Draw();
@@ -107,7 +122,7 @@ public sealed class ThermalsControlTests
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -140,8 +155,18 @@ public sealed class ThermalsControlTests
         ThermalsControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            Sensor(ThermalComponent.Gpu, "111", "GPU", 42),
-            Sensor(ThermalComponent.Disk, "0", "Composite", 35, ThermalSource.NvmeHealthLog)));
+            Sensor(
+                ThermalComponent.Gpu,
+                "111",
+                "GPU",
+                42),
+            Sensor(
+                ThermalComponent.Disk,
+                "0",
+                "Composite",
+                35,
+                ThermalSource.NvmeHealthLog)));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -182,7 +207,12 @@ public sealed class ThermalsControlTests
     {
         ThermalsControl ctrl = CreateChartsOnlyControl();
 
-        ctrl.Sample(SnapshotWith(Sensor(ThermalComponent.Gpu, "111", "GPU", 42)));
+        ctrl.Sample(SnapshotWith(Sensor(
+            ThermalComponent.Gpu,
+            "111",
+            "GPU",
+            42)));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -214,8 +244,19 @@ public sealed class ThermalsControlTests
         ThermalsControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            Sensor(ThermalComponent.Cpu, "P-Cores", "Hottest", 67, ThermalSource.Smc),
-            Sensor(ThermalComponent.Cpu, "E-Cores", "Hottest", 49, ThermalSource.Smc)));
+            Sensor(
+                ThermalComponent.Cpu,
+                "P-Cores",
+                "Hottest",
+                67,
+                ThermalSource.Smc),
+            Sensor(
+                ThermalComponent.Cpu,
+                "E-Cores",
+                "Hottest",
+                49,
+                ThermalSource.Smc)));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -310,7 +351,11 @@ public sealed class ThermalsControlTests
         ThermalsControl ctrl = CreateControl();
 
         for (int i = 0; i < 5; i++) {
-            ctrl.Sample(SnapshotWith(Sensor(ThermalComponent.Gpu, "111", "GPU", 40 + i)));
+            ctrl.Sample(SnapshotWith(Sensor(
+                ThermalComponent.Gpu,
+                "111",
+                "GPU",
+                40 + i)));
         }
 
         Chart chart = Assert.Single(ctrl.Charts.Values);
@@ -328,7 +373,12 @@ public sealed class ThermalsControlTests
         ctrl.Unload();
     }
 
-    private static ConsoleKeyInfo Key(ConsoleKey key) => new('\0', key, false, false, false);
+    private static ConsoleKeyInfo Key(ConsoleKey key) => new(
+        '\0',
+        key,
+        false,
+        false,
+        false);
 
     [Fact]
     public void Keys_Go_To_The_Focused_Side_Pane()
@@ -337,8 +387,17 @@ public sealed class ThermalsControlTests
         PowerControl    power = Assert.Single(ctrl.Controls.OfType<PowerControl>());
 
         ctrl.Sample(SnapshotWith(
-            Sensor(ThermalComponent.Gpu,  "111", "GPU",       40),
-            Sensor(ThermalComponent.Disk, "0",   "Composite", 35, ThermalSource.NvmeHealthLog)));
+            Sensor(
+                ThermalComponent.Gpu,
+                "111",
+                "GPU",
+                40),
+            Sensor(
+                ThermalComponent.Disk,
+                "0",
+                "Composite",
+                35,
+                ThermalSource.NvmeHealthLog)));
 
         power.Sample(new SystemSnapshot {
             Power = new PowerInfo {
@@ -428,12 +487,43 @@ public sealed class ThermalsControlTests
         ThermalsControl ctrl = CreateControl(height: 40);
 
         ctrl.Sample(SnapshotWith(
-            Sensor(ThermalComponent.Disk, "0", "Composite", 40, ThermalSource.NvmeHealthLog),
-            Sensor(ThermalComponent.Disk, "1", "Composite", 41, ThermalSource.NvmeHealthLog),
-            Sensor(ThermalComponent.Disk, "2", "Composite", 42, ThermalSource.NvmeHealthLog),
-            Sensor(ThermalComponent.Disk, "3", "Composite", 43, ThermalSource.NvmeHealthLog),
-            Sensor(ThermalComponent.Disk, "4", "Composite", 44, ThermalSource.NvmeHealthLog),
-            Sensor(ThermalComponent.Disk, "5", "Composite", 45, ThermalSource.NvmeHealthLog)));
+            Sensor(
+                ThermalComponent.Disk,
+                "0",
+                "Composite",
+                40,
+                ThermalSource.NvmeHealthLog),
+            Sensor(
+                ThermalComponent.Disk,
+                "1",
+                "Composite",
+                41,
+                ThermalSource.NvmeHealthLog),
+            Sensor(
+                ThermalComponent.Disk,
+                "2",
+                "Composite",
+                42,
+                ThermalSource.NvmeHealthLog),
+            Sensor(
+                ThermalComponent.Disk,
+                "3",
+                "Composite",
+                43,
+                ThermalSource.NvmeHealthLog),
+            Sensor(
+                ThermalComponent.Disk,
+                "4",
+                "Composite",
+                44,
+                ThermalSource.NvmeHealthLog),
+            Sensor(
+                ThermalComponent.Disk,
+                "5",
+                "Composite",
+                45,
+                ThermalSource.NvmeHealthLog)));
+
         ctrl.Draw();
 
         string atTop = CapturedOutput();
@@ -444,7 +534,13 @@ public sealed class ThermalsControlTests
         runContextHelper.terminal.Invocations.Clear();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.PageDown, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.PageDown,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
 
@@ -456,14 +552,17 @@ public sealed class ThermalsControlTests
     }
 
     private static ThermalSensor Sensor(
-        ThermalComponent component, string id, string name, double celsius,
-        ThermalSource source = ThermalSource.NvApi) =>
+        ThermalComponent component,
+        string           id,
+        string           name,
+        double           celsius,
+        ThermalSource    source = ThermalSource.NvApi) =>
         new() {
-            Component = component,
+            Component   = component,
             ComponentId = id,
-            SensorName = name,
-            Celsius = celsius,
-            Source = source
+            SensorName  = name,
+            Celsius     = celsius,
+            Source      = source
         };
 
     [Fact]
@@ -488,8 +587,18 @@ public sealed class ThermalsControlTests
             Thermal = new ThermalInfo {
                 Metrics = new ThermalMetrics {
                     Sensors  = [
-                        Sensor(ThermalComponent.Cpu, "P-Cores", "Hottest", 88, ThermalSource.Smc),
-                        Sensor(ThermalComponent.Gpu, "0", "Hottest", 61, ThermalSource.Smc),
+                        Sensor(
+                            ThermalComponent.Cpu,
+                            "P-Cores",
+                            "Hottest",
+                            88,
+                            ThermalSource.Smc),
+                        Sensor(
+                            ThermalComponent.Gpu,
+                            "0",
+                            "Hottest",
+                            61,
+                            ThermalSource.Smc),
                     ],
                     Pressure = ThermalPressure.Heavy
                 }

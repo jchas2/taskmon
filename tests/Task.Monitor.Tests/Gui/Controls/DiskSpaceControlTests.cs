@@ -16,14 +16,14 @@ public sealed class DiskSpaceControlTests : IDisposable
     private static readonly string Root = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "Root");
 
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public DiskSpaceControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     private static DiskSpaceSpecs BuildScanningSpecs()
@@ -65,17 +65,34 @@ public sealed class DiskSpaceControlTests : IDisposable
         ctrl.Draw();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('s', ConsoleKey.S, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            's',
+            ConsoleKey.S,
+            false,
+            false,
+            false), ref handled);
 
         // "Custom path..." always sits one row past the last real candidate.
         int realCandidateCount = Task.Monitor.System.Services.DiskSpace.ScanRootProvider.GetCandidates().Count;
 
         for (int i = 0; i < realCandidateCount; i++) {
-            ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+            ctrl.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                ConsoleKey.DownArrow,
+                false,
+                false,
+                false), ref handled);
         }
 
         runContextHelper.terminal.Invocations.Clear();
-        ctrl.KeyPressed(new ConsoleKeyInfo('\r', ConsoleKey.Enter, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\r',
+            ConsoleKey.Enter,
+            false,
+            false,
+            false), ref handled);
 
         string defaultRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
         Assert.Contains(defaultRoot, CapturedOutput());
@@ -98,7 +115,7 @@ public sealed class DiskSpaceControlTests : IDisposable
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -114,7 +131,13 @@ public sealed class DiskSpaceControlTests : IDisposable
         ctrl.Draw();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('c', ConsoleKey.C, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            'c',
+            ConsoleKey.C,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
 
@@ -161,8 +184,20 @@ public sealed class DiskSpaceControlTests : IDisposable
         ctrl.Draw();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('s', ConsoleKey.S, false, false, false), ref handled);
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.Escape, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            's',
+            ConsoleKey.S,
+            false,
+            false,
+            false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.Escape,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
 
@@ -176,16 +211,38 @@ public sealed class DiskSpaceControlTests : IDisposable
         ctrl.Draw();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('s', ConsoleKey.S, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            's',
+            ConsoleKey.S,
+            false,
+            false,
+            false), ref handled);
 
         int realCandidateCount = Task.Monitor.System.Services.DiskSpace.ScanRootProvider.GetCandidates().Count;
 
         for (int i = 0; i < realCandidateCount; i++) {
-            ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+            ctrl.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                ConsoleKey.DownArrow,
+                false,
+                false,
+                false), ref handled);
         }
 
-        ctrl.KeyPressed(new ConsoleKeyInfo('\r', ConsoleKey.Enter, false, false, false), ref handled);
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.Escape, false, false, false), ref handled);
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\r',
+            ConsoleKey.Enter,
+            false,
+            false,
+            false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.Escape,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
 
@@ -263,7 +320,7 @@ public sealed class DiskSpaceControlTests : IDisposable
     public void Sample_Redraws_When_The_Scan_Publishes_New_Specs()
     {
         DiskSpaceControl ctrl = CreateControl();
-        DiskSpaceSpecs specs = BuildScanningSpecs();
+        DiskSpaceSpecs specs  = BuildScanningSpecs();
 
         // Settle on one set of specs until an unchanged snapshot no longer draws.
         for (int i = 0; i < 10; i++) {
@@ -282,7 +339,7 @@ public sealed class DiskSpaceControlTests : IDisposable
     public void Sample_Stops_Redrawing_Unchanged_Specs_Once_The_Heat_Map_Has_Faded_In()
     {
         DiskSpaceControl ctrl = CreateControl();
-        DiskSpaceSpecs specs = BuildScanningSpecs();
+        DiskSpaceSpecs specs  = BuildScanningSpecs();
 
         ctrl.Sample(SnapshotWith(specs));
         Assert.NotEmpty(CapturedOutput());
@@ -476,7 +533,7 @@ public sealed class DiskSpaceControlTests : IDisposable
         };
 
         List<IInvocation> invocations = [.. runContextHelper.terminal.Invocations];
-        int statusWrite = invocations.FindIndex(invocation => invocation.Method.Name == "Write"
+        int statusWrite               = invocations.FindIndex(invocation => invocation.Method.Name == "Write"
             && invocation.Arguments[0] is string text
             && text.StartsWith(prefix, StringComparison.Ordinal));
 
@@ -499,12 +556,18 @@ public sealed class DiskSpaceControlTests : IDisposable
         runContextHelper.terminal.Invocations.Clear();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('s', ConsoleKey.S, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            's',
+            ConsoleKey.S,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
 
         string defaultRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
-        string output = CapturedOutput();
+        string output      = CapturedOutput();
 
         Assert.Contains("Select a drive", output);
         Assert.Contains(defaultRoot, output);
@@ -520,7 +583,13 @@ public sealed class DiskSpaceControlTests : IDisposable
         runContextHelper.terminal.Invocations.Clear();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('s', ConsoleKey.S, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            's',
+            ConsoleKey.S,
+            false,
+            false,
+            false), ref handled);
 
         // The buttons are written a character at a time, so single characters are kept too.
         string output = string.Concat(runContextHelper.terminal.Invocations
@@ -528,7 +597,7 @@ public sealed class DiskSpaceControlTests : IDisposable
             .Select(invocation => invocation.Arguments[0] switch {
                 string text => text,
                 char ch     => ch.ToString(),
-                _           => string.Empty
+                          _ => string.Empty
             }));
 
         Assert.Contains("OK", output);

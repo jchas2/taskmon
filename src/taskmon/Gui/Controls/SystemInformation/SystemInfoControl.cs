@@ -217,6 +217,7 @@ public sealed partial class SystemInfoControl : Control
         navView.Y      = Y;
         navView.Width  = NavWidth;
         navView.Height = Height;
+
         navView.ColumnHeaders[0].Width = NavWidth - 2;
 
         int contentX     = X + NavWidth;

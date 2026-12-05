@@ -18,7 +18,7 @@ public sealed class LayoutTree<T> where T : class
     private int AddNode(LayoutNode<T> node)
     {
         Nodes[node.Id] = node;
-        NextId = Math.Max(NextId, node.Id + 1);
+        NextId         = Math.Max(NextId, node.Id + 1);
         return node.Id;
     }
 

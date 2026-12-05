@@ -7,7 +7,14 @@ public sealed class HealthCulpritFinderTests
 {
     private const long Megabyte = 1024L * 1024L;
 
-    private static readonly DateTime Start = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Start = new(
+        2026,
+        1,
+        1,
+        12,
+        0,
+        0,
+        DateTimeKind.Utc);
 
     private readonly HealthCulpritFinder finder = new();
 
@@ -31,7 +38,11 @@ public sealed class HealthCulpritFinderTests
     [Fact]
     public void A_Process_Under_Several_Resources_Is_Listed_Once()
     {
-        finder.Update(Processes(Entry("miner", 1, cpu: 0.9, memory: 500 * Megabyte)), Start);
+        finder.Update(Processes(Entry(
+            "miner",
+            1,
+            cpu: 0.9,
+            memory: 500 * Megabyte)), Start);
 
         HealthCulprit culprit = Assert.Single(finder.Find([HealthResource.Cpu, HealthResource.Memory]));
 
@@ -57,7 +68,12 @@ public sealed class HealthCulpritFinderTests
         Assert.Null(culprit.MemoryBytes);
     }
 
-    private static ProcessEntry Entry(string name, int pid, double cpu = 0.0, long memory = 0, double disk = 0.0) =>
+    private static ProcessEntry Entry(
+        string name,
+        int    pid,
+        double cpu    = 0.0,
+        long   memory = 0,
+        double disk   = 0.0) =>
         new() {
             ProcessName        = name,
             Pid                = pid,
@@ -135,9 +151,21 @@ public sealed class HealthCulpritFinderTests
     public void Processes_With_The_Same_Name_Are_Grouped_Under_The_Busiest_Pid()
     {
         finder.Update(Processes(
-            Entry("chrome", 10, cpu: 0.1, memory: 100 * Megabyte),
-            Entry("chrome", 11, cpu: 0.4, memory: 200 * Megabyte),
-            Entry("chrome", 12, cpu: 0.2, memory: 300 * Megabyte)), Start);
+            Entry(
+                "chrome",
+                10,
+                cpu: 0.1,
+                memory: 100 * Megabyte),
+            Entry(
+                "chrome",
+                11,
+                cpu: 0.4,
+                memory: 200 * Megabyte),
+            Entry(
+                "chrome",
+                12,
+                cpu: 0.2,
+                memory: 300 * Megabyte)), Start);
 
         HealthCulprit culprit = Assert.Single(finder.Find([HealthResource.Cpu]));
 
@@ -171,7 +199,12 @@ public sealed class HealthCulpritFinderTests
     public void The_List_Is_Capped()
     {
         ProcessEntry[] entries = Enumerable.Range(1, 20)
-            .Select(pid => Entry($"process{pid}", pid, cpu: 0.5, memory: pid * Megabyte, disk: 5.0 * Megabyte))
+            .Select(pid => Entry(
+                $"process{pid}",
+                pid,
+                cpu: 0.5,
+                memory: pid * Megabyte,
+                disk: 5.0 * Megabyte))
             .ToArray();
 
         finder.Update(Processes(entries), Start);
@@ -185,7 +218,11 @@ public sealed class HealthCulpritFinderTests
         finder.Update(Processes(
             Entry("yes", 1, cpu: 9.0),
             Entry("dd", 2, disk: 100.0 * Megabyte),
-            Entry("browser", 3, cpu: 3.0, disk: 30.0 * Megabyte)), Start);
+            Entry(
+                "browser",
+                3,
+                cpu: 3.0,
+                disk: 30.0 * Megabyte)), Start);
 
         string[] names = finder.Find([HealthResource.Cpu, HealthResource.Disk])
             .Select(culprit => culprit.ProcessName)

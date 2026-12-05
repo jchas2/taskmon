@@ -20,8 +20,8 @@ public sealed class DriversControlTests : IDisposable
     public DriversControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     [Theory]
@@ -73,7 +73,7 @@ public sealed class DriversControlTests : IDisposable
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -191,12 +191,19 @@ public sealed class DriversControlTests : IDisposable
         DriversControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            Driver("Microsoft ACPI Driver", status: DriverStatus.Running,
+            Driver(
+                "Microsoft ACPI Driver",
+                status: DriverStatus.Running,
                 startType: DriverStartType.BootStart,
-                imagePath: @"C:\Windows\System32\drivers\ACPI.sys", version: "10.0.26100.9278"),
-            Driver("3ware", status: DriverStatus.Stopped,
+                imagePath: @"C:\Windows\System32\drivers\ACPI.sys",
+                version: "10.0.26100.9278"),
+            Driver(
+                "3ware",
+                status: DriverStatus.Stopped,
                 startType: DriverStartType.ManualStart,
-                imagePath: @"C:\Windows\System32\drivers\3ware.sys", version: "5.1.0.51")));
+                imagePath: @"C:\Windows\System32\drivers\3ware.sys",
+                version: "5.1.0.51")));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -230,12 +237,19 @@ public sealed class DriversControlTests : IDisposable
         DriversControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            Driver("IOKit USB host family", status: DriverStatus.Loaded,
+            Driver(
+                "IOKit USB host family",
+                status: DriverStatus.Loaded,
                 startType: DriverStartType.BootStart,
-                imagePath: "/System/Library/Extensions/IOUSBHostFamily.kext", version: "1.2"),
-            Driver("HighPointRR", status: DriverStatus.NotLoaded,
+                imagePath: "/System/Library/Extensions/IOUSBHostFamily.kext",
+                version: "1.2"),
+            Driver(
+                "HighPointRR",
+                status: DriverStatus.NotLoaded,
                 startType: DriverStartType.OnDemand,
-                imagePath: "/Library/Extensions/HighPointRR.kext", version: "1.1.12")));
+                imagePath: "/Library/Extensions/HighPointRR.kext",
+                version: "1.1.12")));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -248,23 +262,23 @@ public sealed class DriversControlTests : IDisposable
     }
 
     private static DriverInfo Driver(
-        string displayName,
-        string name = "Drv",
-        DriverStatus status = DriverStatus.Running,
-        DriverStartType startType = DriverStartType.BootStart,
-        bool delayedAutoStart = false,
-        string? imagePath = @"C:\Windows\System32\drivers\drv.sys",
-        string? version = "10.0.26100.1150",
-        string? publisher = null) =>
+        string          displayName,
+        string          name             = "Drv",
+        DriverStatus    status           = DriverStatus.Running,
+        DriverStartType startType        = DriverStartType.BootStart,
+        bool            delayedAutoStart = false,
+        string?         imagePath        = @"C:\Windows\System32\drivers\drv.sys",
+        string?         version          = "10.0.26100.1150",
+        string?         publisher        = null) =>
         new() {
-            Name = name,
-            DisplayName = displayName,
-            Status = status,
-            StartType = startType,
+            Name             = name,
+            DisplayName      = displayName,
+            Status           = status,
+            StartType        = startType,
             DelayedAutoStart = delayedAutoStart,
-            ImagePath = imagePath,
-            Version = version,
-            Publisher = publisher
+            ImagePath        = imagePath,
+            Version          = version,
+            Publisher        = publisher
         };
 
     [Fact]
@@ -322,11 +336,13 @@ public sealed class DriversControlTests : IDisposable
     public void Filter_And_Sort_Combine()
     {
         DriversControl ctrl = CreateControl();
+
         ctrl.Sample(SnapshotWith(
             Driver("Alpha Driver", version: "9.1"),
             Driver("Bravo Driver", version: "10.0"),
             Driver("Charlie Driver", version: "9.10"),
             Driver("Delta Filter", version: "11.0", imagePath: @"C:\Windows\System32\delta.sys")));
+
         ctrl.Draw();
 
         ListKeys.ApplyFilter(ctrl, "driver");
@@ -339,9 +355,9 @@ public sealed class DriversControlTests : IDisposable
         ctrl.Draw();
 
         string output = CapturedOutput();
-        int bravo   = output.IndexOf("Bravo Driver", StringComparison.Ordinal);
-        int charlie = output.IndexOf("Charlie Driver", StringComparison.Ordinal);
-        int alpha   = output.IndexOf("Alpha Driver", StringComparison.Ordinal);
+        int bravo     = output.IndexOf("Bravo Driver", StringComparison.Ordinal);
+        int charlie   = output.IndexOf("Charlie Driver", StringComparison.Ordinal);
+        int alpha     = output.IndexOf("Alpha Driver", StringComparison.Ordinal);
 
         Assert.Contains("Filter: driver (3 of 4)", output);
         Assert.Contains("VERSION\u2193", output);
@@ -419,10 +435,10 @@ public sealed class DriversControlTests : IDisposable
     public void HasFocus_Survives_The_OnGotFocus_Redirect()
     {
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 160, Height = 40 };
+        Screen screen               = new(terminal) { Width = 160, Height = 40 };
 
         DriversControl ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig) {
-            Width = 160,
+            Width  = 160,
             Height = 40
         };
 
@@ -475,7 +491,13 @@ public sealed class DriversControlTests : IDisposable
         ctrl.Draw();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('r', ConsoleKey.R, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            'r',
+            ConsoleKey.R,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
 
@@ -548,7 +570,13 @@ public sealed class DriversControlTests : IDisposable
         runContextHelper.terminal.Invocations.Clear();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Contains(@"C:\Windows\System32\drivers\3ware.sys", CapturedOutput());
 

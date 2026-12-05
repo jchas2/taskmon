@@ -35,11 +35,11 @@ internal static class SmcThermalKeys
     };
 
     private static Group? ClassifyIntel(string key) => key switch {
-        "TCXC"                                                  => Cpu,
+        "TCXC"                                                         => Cpu,
         ['T', 'C', >= '0' and <= '9', 'C' or 'D' or 'E' or 'F' or 'P'] => Cpu,
-        ['T', 'G', '0', 'D' or 'H' or 'P']                     => Gpu,
-        ['T', 'A', >= '0' and <= '9', 'P']                     => Ambient,
-                                                              _ => null
+        ['T', 'G', '0', 'D' or 'H' or 'P']                             => Gpu,
+        ['T', 'A', >= '0' and <= '9', 'P']                             => Ambient,
+                                                                     _ => null
     };
 
     public static IEnumerable<(Group Group, double Celsius)> Hottest(IEnumerable<(Group Group, double Celsius)> readings) =>

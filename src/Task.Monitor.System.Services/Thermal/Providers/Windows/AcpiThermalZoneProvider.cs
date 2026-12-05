@@ -59,29 +59,33 @@ internal sealed class AcpiThermalZoneProvider : IReadingProvider<ThermalSensor>
             });
         }
 
-        cached = sensors;
+        cached       = sensors;
         lastQueryUtc = DateTime.UtcNow;
         return sensors;
     }
 
     private static double ToDouble(object? value) => value switch {
-        double d  => d,
-        float  f  => f,
-        int    i  => i,
-        uint   u  => u,
-        long   l  => l,
-        ulong  ul => ul,
-        short  s  => s,
-        ushort us => us,
+        double d                                                => d,
+        float  f                                                => f,
+        int    i                                                => i,
+        uint   u                                                => u,
+        long   l                                                => l,
+        ulong  ul                                               => ul,
+        short  s                                                => s,
+        ushort us                                               => us,
         string str when double.TryParse(str, out double parsed) => parsed,
-        _ => 0
+                                                              _ => 0
     };
 
     public bool TryInitialise()
     {
         // Many machines have no ACPI thermal zones, and reading them may need elevation.
         try {
-            int zones = WmiClient.Query(Namespace, Wql, out ComFailure? failure, "InstanceName").Count;
+            int zones = WmiClient.Query(
+                Namespace,
+                Wql,
+                out ComFailure? failure,
+                "InstanceName").Count;
 
             available  = zones > 0;
             Diagnostic = failure is { } failed ? $"FAILED, {failed}"

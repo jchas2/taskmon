@@ -74,7 +74,12 @@ public sealed partial class LaunchdServicesControl : Control
             .Add(new ListViewColumnHeader(Strings.ListColumnValue));
 
         filter = new ListFilter(this, terminal, Strings.ServicesFilterTitle);
-        sorter = new ListSorter<LaunchdServiceInfo>(terminal, servicesView, SortColumns, defaultColumn: 1);
+
+        sorter = new ListSorter<LaunchdServiceInfo>(
+            terminal,
+            servicesView,
+            SortColumns,
+            defaultColumn: 1);
 
         Controls.Add(servicesView);
         Controls.Add(detailView);
@@ -220,7 +225,7 @@ public sealed partial class LaunchdServicesControl : Control
         int index = servicesView.SelectedIndex;
 
         IReadOnlyList<LaunchdServiceInfo> entries = visibleServices;
-        LaunchdServiceInfo? selected = index >= 0 && index < entries.Count ? entries[index] : null;
+        LaunchdServiceInfo? selected              = index >= 0 && index < entries.Count ? entries[index] : null;
 
         RebuildDetailRows(selected);
     }

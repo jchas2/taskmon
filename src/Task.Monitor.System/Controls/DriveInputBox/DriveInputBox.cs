@@ -8,10 +8,10 @@ namespace Task.Monitor.System.Controls.DriveInputBox;
 
 public sealed class DriveInputBox : Dialog
 {
-    private const int MinWidth     = 30;
-    private const int MinHeight    = 8;
+    private const int MinWidth       = 30;
+    private const int MinHeight      = 8;
     private const int MinButtonWidth = 10;
-    private const int ButtonGap    = 6;
+    private const int ButtonGap      = 6;
 
     private const int ChromeHeight = 7;
 
@@ -62,10 +62,14 @@ public sealed class DriveInputBox : Dialog
     public string CustomPathText { get; set; } = string.Empty;
 
     public Color DialogButtonBackgroundColour { get; set; } = ConsolePalette.DarkGray;
-    public Color DialogButtonFocusColour { get; set; } = ConsolePalette.Red;
+    public Color DialogButtonFocusColour      { get; set; } = ConsolePalette.Red;
     public Color DialogButtonForegroundColour { get; set; } = ConsolePalette.Black;
 
-    private void DrawButton(int x, int y, string text, bool selected) =>
+    private void DrawButton(
+        int    x,
+        int    y,
+        string text,
+        bool   selected) =>
         base.DrawButton(
             x,
             y,
@@ -87,8 +91,17 @@ public sealed class DriveInputBox : Dialog
 
         DrawRow(buttonY, string.Empty);
 
-        DrawButton(buttonX, buttonY, OkText, selected: okFocused);
-        DrawButton(buttonX + ButtonWidth + ButtonGap, buttonY, CancelText, selected: !okFocused);
+        DrawButton(
+            buttonX,
+            buttonY,
+            OkText,
+            selected: okFocused);
+
+        DrawButton(
+            buttonX + ButtonWidth + ButtonGap,
+            buttonY,
+            CancelText,
+            selected: !okFocused);
 
         DrawRow(++y, string.Empty);
         DrawRow(++y, HelpText);

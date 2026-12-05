@@ -6,10 +6,14 @@ namespace Task.Monitor.System.Native;
 public static unsafe class WmiClient
 {
     public static IReadOnlyList<Dictionary<string, object?>> Query(
-        string wmiNamespace,
-        string wql,
+        string          wmiNamespace,
+        string          wql,
         params string[] properties) =>
-        Query(wmiNamespace, wql, out _, properties);
+        Query(
+            wmiNamespace,
+            wql,
+            out _,
+            properties);
 
     public static IReadOnlyList<Dictionary<string, object?>> Query(
         string          wmiNamespace,
@@ -124,12 +128,18 @@ public static unsafe class WmiClient
         new Span<byte>(variant, Ole32.VariantSize).Clear();
 
         fixed (char* name = property) {
-            if (Wbem.IWbemClassObject_Get(classObject, name, 0, variant, nint.Zero, nint.Zero) < 0) {
+            if (Wbem.IWbemClassObject_Get(
+                classObject,
+                name,
+                0,
+                variant,
+                nint.Zero,
+                nint.Zero) < 0) {
                 return null;
             }
         }
 
-        ushort vt = *(ushort*)variant;
+        ushort vt   = *(ushort*)variant;
         byte* value = variant + 8;
 
         object? result = vt switch {
@@ -145,7 +155,7 @@ public static unsafe class WmiClient
             19 or 23 => *(uint*)value,               // VT_UI4 / VT_UINT
             20       => *(long*)value,               // VT_I8
             21       => *(ulong*)value,              // VT_UI8
-            _        => null                         // VT_EMPTY, VT_NULL, arrays, ...
+                   _ => null                         // VT_EMPTY, VT_NULL, arrays, ...
         };
 
         Ole32.VariantClear(variant);
@@ -153,15 +163,20 @@ public static unsafe class WmiClient
     }
 
     private static int ReadRows(
-        nint enumerator,
-        string[] properties,
+        nint                              enumerator,
+        string[]                          properties,
         List<Dictionary<string, object?>> rows)
     {
         while (true) {
             nint classObjectRef = nint.Zero;
             uint returned       = 0;
 
-            int hr = Wbem.IEnumWbemClassObject_Next(enumerator, Wbem.WBEM_INFINITE, 1, &classObjectRef, &returned);
+            int hr = Wbem.IEnumWbemClassObject_Next(
+                enumerator,
+                Wbem.WBEM_INFINITE,
+                1,
+                &classObjectRef,
+                &returned);
 
             using ComScope classObject = new(classObjectRef);
 

@@ -36,7 +36,15 @@ public partial class HealthService
     {
         uint flags = 0;
 
-        return FileApi.GetVolumeInformationW(name, null, 0, null, null, &flags, null, 0) &&
+        return FileApi.GetVolumeInformationW(
+            name,
+            null,
+            0,
+            null,
+            null,
+            &flags,
+            null,
+            0) &&
                (flags & FileApi.FILE_READ_ONLY_VOLUME) != 0;
     }
 
@@ -56,14 +64,23 @@ public partial class HealthService
                 NvmeHealthLog.PercentUsed(log) is { } percentUsed &&
                 NvmeHealthLog.MediaErrors(log) is { } mediaErrors) {
 
-                drives.Add(new DriveHealth(disk.Index, warning, percentUsed, mediaErrors));
+                drives.Add(new DriveHealth(
+                    disk.Index,
+                    warning,
+                    percentUsed,
+                    mediaErrors));
             }
         }
 
         return drives;
     }
 
-    private static unsafe void ReadEvents(string channel, string filter, int lookbackHours, int limit, List<HealthReport> reports)
+    private static unsafe void ReadEvents(
+        string             channel,
+        string             filter,
+        int                lookbackHours,
+        int                limit,
+        List<HealthReport> reports)
     {
         long   lookbackMillis = (long)lookbackHours * MillisPerHour;
         string query          = $"*[System[({filter}) and TimeCreated[timediff(@SystemTime) <= {lookbackMillis}]]]";
@@ -86,7 +103,13 @@ public partial class HealthService
             while (read < limit) {
                 uint returned = 0;
 
-                if (!WinEvt.EvtNext(results, EventBatchSize, records, WinEvt.Infinite, 0, &returned)) {
+                if (!WinEvt.EvtNext(
+                    results,
+                    EventBatchSize,
+                    records,
+                    WinEvt.Infinite,
+                    0,
+                    &returned)) {
                     break;
                 }
 

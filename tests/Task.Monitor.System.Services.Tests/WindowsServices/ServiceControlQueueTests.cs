@@ -4,7 +4,14 @@ namespace Task.Monitor.System.Services.Tests.WindowsServices;
 
 public sealed class ServiceControlQueueTests
 {
-    private static readonly DateTime Now = new(2026, 11, 5, 9, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Now = new(
+        2026,
+        11,
+        5,
+        9,
+        0,
+        0,
+        DateTimeKind.Utc);
 
     private static ServiceControlOutcome Accepted(string serviceName, bool start) =>
         new(ServiceControlResult.Succeeded);

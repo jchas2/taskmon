@@ -13,16 +13,16 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class ProcessInfoControlTests
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     private readonly ProcessOperationsFake processOperations = new();
 
     public ProcessInfoControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
         runContext.ServiceController.AddService(new ProcessService(processOperations));
     }
 
@@ -59,11 +59,11 @@ public sealed class ProcessInfoControlTests
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 128,
+            Width  = 128,
             Height = 32
         };
 
-        ctrl.AutoRefresh = refreshInterval != null;
+        ctrl.AutoRefresh           = refreshInterval != null;
         ctrl.ThreadRefreshInterval = refreshInterval ?? ctrl.ThreadRefreshInterval;
         ctrl.Load();
         ctrl.Resize();
@@ -126,7 +126,7 @@ public sealed class ProcessInfoControlTests
     public void LoadProcess_Shows_A_Load_Error_In_The_Theme_Error_Colour()
     {
         Color errorColour = ColorTranslator.FromHtml("#c0ffee");
-        runContext.AppConfig.Theme.Error = errorColour;
+        runContext.AppConfig.Theme.Error            = errorColour;
         processOperations.GetProcessSampleException = new InvalidOperationException("Sample unavailable");
 
         ProcessInfoControl ctrl = CreateLoadedControl();
@@ -193,7 +193,7 @@ public sealed class ProcessInfoControlTests
     public async WorkerTask Reloading_Starts_A_New_Worker_While_The_Old_One_Exits()
     {
         ProcessInfoControl ctrl = CreateLoadedControl(refreshInterval: TimeSpan.FromMilliseconds(10));
-        WorkerTask first = ctrl.WorkerTaskForTests!;
+        WorkerTask first        = ctrl.WorkerTaskForTests!;
 
         ctrl.Unload();
         ctrl.Load();
@@ -237,11 +237,11 @@ public sealed class ProcessInfoControlTests
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 128,
+            Width  = 128,
             Height = 32
         };
 
-        ctrl.AutoRefresh = false;
+        ctrl.AutoRefresh       = false;
         ctrl.SelectedProcessId = pid;
 
         ctrl.Load();
@@ -279,24 +279,24 @@ public sealed class ProcessInfoControlTests
         processOperations.Add(
             new ThreadInfo {
                 CpuKernelTime = new TimeSpan(hours: 0, minutes: 2, seconds: 7),
-                CpuUserTime = new TimeSpan(hours: 0, minutes: 9, seconds: 41),
-                CpuTotalTime = new TimeSpan(hours: 0, minutes: 11, seconds: 48),
-                Priority = 8,
-                Reason = string.Empty,
-                StartAddress = 0x0,
-                ThreadId = 1868067040,
-                ThreadState = "Running"
+                CpuUserTime   = new TimeSpan(hours: 0, minutes: 9, seconds: 41),
+                CpuTotalTime  = new TimeSpan(hours: 0, minutes: 11, seconds: 48),
+                Priority      = 8,
+                Reason        = string.Empty,
+                StartAddress  = 0x0,
+                ThreadId      = 1868067040,
+                ThreadState   = "Running"
             });
 
         ProcessInfoControl ctrl = new(
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 160,
+            Width  = 160,
             Height = 32
         };
 
-        ctrl.AutoRefresh = false;
+        ctrl.AutoRefresh       = false;
         ctrl.SelectedProcessId = pid;
 
         // THREADS menu is item 1.
@@ -352,7 +352,7 @@ public sealed class ProcessInfoControlTests
     public async WorkerTask Unload_Does_Not_Wait_Out_The_Refresh_Interval()
     {
         ProcessInfoControl ctrl = CreateLoadedControl(refreshInterval: TimeSpan.FromSeconds(30));
-        WorkerTask worker = ctrl.WorkerTaskForTests!;
+        WorkerTask worker       = ctrl.WorkerTaskForTests!;
 
         SysDiag::Stopwatch stopwatch = SysDiag::Stopwatch.StartNew();
         ctrl.Unload();

@@ -8,7 +8,14 @@ public sealed class HealthEventStoreTests : IDisposable
 {
     private const int Limit = 100;
 
-    private static readonly DateTime Start = new(2026, 11, 1, 6, 3, 33, DateTimeKind.Utc);
+    private static readonly DateTime Start = new(
+        2026,
+        11,
+        1,
+        6,
+        3,
+        33,
+        DateTimeKind.Utc);
 
     private readonly string           folder = Directory.CreateTempSubdirectory("taskmon-events").FullName;
     private readonly HealthEventStore store;
@@ -106,7 +113,11 @@ public sealed class HealthEventStoreTests : IDisposable
             Level      = HealthLevel.Critical,
             StartUtc   = startUtc,
             EndUtc     = startUtc.AddMinutes(3),
-            PeakCause  = new HealthCause(HealthCauseKind.SensorNearLimit, 94.25, "Cpu", 100.0),
+            PeakCause  = new HealthCause(
+                HealthCauseKind.SensorNearLimit,
+                94.25,
+                "Cpu",
+                100.0),
             PeakValue  = 1.1111111111111112,
             Culprits   = ["yes", "Brave Browser H"]
         };

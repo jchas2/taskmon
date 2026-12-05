@@ -12,7 +12,7 @@ public class RunContext(
     AppConfig         appConfig)
 {
     public ServiceController ServiceController => serviceController;
-    public IFileSystem       FileSystem { get; } = fileSystem;
-    public ISystemTerminal   Terminal   { get; } = terminal;
-    public AppConfig         AppConfig  { get; } = appConfig;
+    public IFileSystem       FileSystem        { get; } = fileSystem;
+    public ISystemTerminal   Terminal          { get; } = terminal;
+    public AppConfig         AppConfig         { get; } = appConfig;
 }

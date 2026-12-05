@@ -26,9 +26,9 @@ public sealed class  CpuCoresControl : Control
     private readonly AnsiScreenBuffer   frame  = new();
     private readonly List<MetreControl> metres = [];
 
-    private string metreSignature = string.Empty;
-    private string[] coreNames    = [];
-    private double[] coreValues   = [];
+    private string   metreSignature = string.Empty;
+    private string[] coreNames      = [];
+    private double[] coreValues     = [];
 
     private bool needsClear = true;
     
@@ -51,14 +51,24 @@ public sealed class  CpuCoresControl : Control
     internal static CoreGrid CalculateGrid(int coreCount, int innerWidth, int innerHeight)
     {
         if (coreCount <= 0 || innerWidth <= 0 || innerHeight <= 0) {
-            return new CoreGrid(0, 0, 0, 0, 0);
+            return new CoreGrid(
+                0,
+                0,
+                0,
+                0,
+                0);
         }
 
         int labelWidth     = 1 + Math.Max(1, coreCount - 1).ToString().Length;
         int minColumnWidth = labelWidth + 1 + MinBarWidth + PercentWidth;
 
         if (innerWidth < minColumnWidth) {
-            return new CoreGrid(0, 0, 0, 0, 0);
+            return new CoreGrid(
+                0,
+                0,
+                0,
+                0,
+                0);
         }
 
         int rows        = Math.Min(innerHeight, coreCount);
@@ -122,7 +132,7 @@ public sealed class  CpuCoresControl : Control
         int    height, 
         string message)
     {
-        string shown = message.Length > width ? message[..width] : message;
+        string shown    = message.Length > width ? message[..width] : message;
         int messageLeft = left + (width - shown.Length) / 2;
 
         frame.Clear();
@@ -151,10 +161,10 @@ public sealed class  CpuCoresControl : Control
         frame.ResetColour();
         Terminal.Write(frame.AsSpan());
 
-        metre.X          = left + grid.LabelWidth + 1;
-        metre.Y          = top;
-        metre.Width      = grid.BarWidth;
-        metre.MetreStyle = appConfig.MetreStyle;
+        metre.X                = left + grid.LabelWidth + 1;
+        metre.Y                = top;
+        metre.Width            = grid.BarWidth;
+        metre.MetreStyle       = appConfig.MetreStyle;
         metre.Series[0].Colour = LoadColour(value);
         metre.SetValue(0, value);
 

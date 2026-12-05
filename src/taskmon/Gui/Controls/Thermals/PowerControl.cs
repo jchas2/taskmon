@@ -106,7 +106,7 @@ public sealed class PowerControl : Control
             Width,
             ColumnSpacing + 1 + Math.Max(componentWidth, Strings.PowerColumnComponent.TerminalWidth()),
             ColumnSpacing + 1 + Math.Max(railWidth,      Strings.PowerColumnRail.TerminalWidth()),
-                            1 + Math.Max(powerWidth,     Strings.PowerColumnPower.TerminalWidth()));
+            1 + Math.Max(powerWidth,     Strings.PowerColumnPower.TerminalWidth()));
 
         powerView.ColumnHeaders[0].Width = component;
         powerView.ColumnHeaders[1].Width = name;

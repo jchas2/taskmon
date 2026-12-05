@@ -33,8 +33,16 @@ public sealed class FormattedTextWriterTraceListenerTests : IDisposable
 
         using TraceCapture capture = new();
 
-        using (new FileStream(logs[0], FileMode.Open, FileAccess.Read, FileShare.Read)) {
-            FormattedTextWriterTraceListener.Initialise(directory, maxBytes: 1024, maxFiles: 1, Prefix);
+        using (new FileStream(
+            logs[0],
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.Read)) {
+            FormattedTextWriterTraceListener.Initialise(
+                directory,
+                maxBytes: 1024,
+                maxFiles: 1,
+                Prefix);
         }
 
         Assert.True(File.Exists(logs[0]));

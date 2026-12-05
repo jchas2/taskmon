@@ -37,7 +37,7 @@ public sealed class DriveInputBoxTests
     public void DownArrow_Does_Not_Repaint_The_Frame_Title_Or_Buttons()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        DriveInputBoxControl control = CreateBox(terminal);
+        DriveInputBoxControl control   = CreateBox(terminal);
         control.ShowDriveInputBox();
 
         terminal.Invocations.Clear();
@@ -113,7 +113,7 @@ public sealed class DriveInputBoxTests
     public void LeftRightArrow_Only_Repaints_The_Button_Row()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        DriveInputBoxControl control = CreateBox(terminal);
+        DriveInputBoxControl control   = CreateBox(terminal);
         control.ShowDriveInputBox();
 
         terminal.Invocations.Clear();
@@ -204,7 +204,7 @@ public sealed class DriveInputBoxTests
     public void Should_Construct_Default()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        DriveInputBoxControl control = new(new ForwardingTerminal(terminal.Object));
+        DriveInputBoxControl control   = new(new ForwardingTerminal(terminal.Object));
 
         Assert.Equal(ConsolePalette.Gray, control.DialogBackgroundColour);
         Assert.Equal(ConsolePalette.Black, control.DialogBorderColour);
@@ -232,7 +232,7 @@ public sealed class DriveInputBoxTests
         const string title = "Select a drive";
 
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        DriveInputBoxControl control = CreateBox(terminal);
+        DriveInputBoxControl control   = CreateBox(terminal);
 
         control.ShowDriveInputBox();
 

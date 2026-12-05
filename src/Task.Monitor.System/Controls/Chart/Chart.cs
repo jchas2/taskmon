@@ -26,8 +26,8 @@ public sealed class Chart : Control
     private double   dataMax        = 0.0;
     private bool     showYAxisScale = true;
     
-    private readonly object dataLock        = new();
-    private readonly AnsiScreenBuffer frame = new();
+    private readonly object           dataLock        = new();
+    private readonly AnsiScreenBuffer frame           = new();
 
     private Color? borderBackgroundColour;
     private Color? titleColour;
@@ -267,7 +267,7 @@ public sealed class Chart : Control
                 char ch = MetreStyle switch {
                     MetreControlStyle.Bars   => BarChar,
                     MetreControlStyle.Blocks => BlockChar,
-                    _                        => BrailleChars[4]
+                                           _ => BrailleChars[4]
                 };
 
                 if (rowFromBottom < fullRows) {

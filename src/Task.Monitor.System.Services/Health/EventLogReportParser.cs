@@ -17,7 +17,11 @@ internal static class EventLogReportParser
 
     private const string Unknown = "unknown";
 
-    private static HealthReport? Build(string provider, int eventId, DateTime timeUtc, IReadOnlyList<XElement> data)
+    private static HealthReport? Build(
+        string                  provider,
+        int                     eventId,
+        DateTime                timeUtc,
+        IReadOnlyList<XElement> data)
     {
         switch (provider) {
             case ApplicationError when eventId == 1000: {
@@ -61,7 +65,7 @@ internal static class EventLogReportParser
             51  => HealthReportCause.PagingError,
             129 => HealthReportCause.DeviceReset,
             153 => HealthReportCause.RequestRetried,
-            _   => null
+              _ => null
         };
 
         return cause is { } found
@@ -88,14 +92,22 @@ internal static class EventLogReportParser
 
             if (provider == null ||
                 !int.TryParse(eventId, CultureInfo.InvariantCulture, out int id) ||
-                !DateTime.TryParse(time, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out DateTime timeUtc)) {
+                !DateTime.TryParse(
+                    time,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
+                    out DateTime timeUtc)) {
 
                 return null;
             }
 
             List<XElement> data = root.Element(space + "EventData")?.Elements(space + "Data").ToList() ?? [];
 
-            return Build(provider, id, timeUtc, data);
+            return Build(
+                provider,
+                id,
+                timeUtc,
+                data);
         }
         catch (XmlException ex) {
             ExceptionHelper.LogException(ex);

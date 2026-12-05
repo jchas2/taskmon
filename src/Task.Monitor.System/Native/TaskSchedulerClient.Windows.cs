@@ -24,7 +24,12 @@ public static unsafe class TaskSchedulerClient
         new Span<byte>(domain,   Ole32.VariantSize).Clear();
         new Span<byte>(password, Ole32.VariantSize).Clear();
 
-        return ScheduledTasks.ITaskService_Connect(taskService, (nint)server, (nint)user, (nint)domain, (nint)password);
+        return ScheduledTasks.ITaskService_Connect(
+            taskService,
+            (nint)server,
+            (nint)user,
+            (nint)domain,
+            (nint)password);
     }
 
     private static int ConnectService(out nint taskService, out string call)
@@ -63,7 +68,11 @@ public static unsafe class TaskSchedulerClient
             return records;
         }
 
-        int folderHr = GetByPath(taskService, &ScheduledTasks.ITaskService_GetFolder, "\\", out nint rootFolderRef);
+        int folderHr = GetByPath(
+            taskService,
+            &ScheduledTasks.ITaskService_GetFolder,
+            "\\",
+            out nint rootFolderRef);
 
         using ComScope rootFolder = new(rootFolderRef);
 
@@ -89,7 +98,11 @@ public static unsafe class TaskSchedulerClient
         return InteropHelper.TryMarshalPtrToStringBSTR(bstr);
     }
 
-    private static int GetByPath(nint obj, delegate*<nint, nint, nint*, int> get, string path, out nint result)
+    private static int GetByPath(
+        nint                              obj,
+        delegate*<nint, nint, nint*, int> get,
+        string                            path,
+        out nint                          result)
     {
         using BstrScope pathBstr = BstrScope.Allocate(path);
 
@@ -155,7 +168,11 @@ public static unsafe class TaskSchedulerClient
             return hr;
         }
 
-        hr = GetByPath(taskService, &ScheduledTasks.ITaskService_GetFolder, folderPath, out nint folderRef);
+        hr = GetByPath(
+            taskService,
+            &ScheduledTasks.ITaskService_GetFolder,
+            folderPath,
+            out nint folderRef);
 
         using ComScope folder = new(folderRef);
 
@@ -163,7 +180,11 @@ public static unsafe class TaskSchedulerClient
             return hr;
         }
 
-        hr = GetByPath(folder, &ScheduledTasks.ITaskFolder_GetTask, name, out nint taskRef);
+        hr = GetByPath(
+            folder,
+            &ScheduledTasks.ITaskFolder_GetTask,
+            name,
+            out nint taskRef);
 
         using ComScope task = new(taskRef);
 

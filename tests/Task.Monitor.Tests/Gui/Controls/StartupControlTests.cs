@@ -13,16 +13,21 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class StartupControlTests : IDisposable
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
-    private static readonly ConsoleKeyInfo Space = new(' ', ConsoleKey.Spacebar, false, false, false);
+    private static readonly ConsoleKeyInfo Space = new(
+        ' ',
+        ConsoleKey.Spacebar,
+        false,
+        false,
+        false);
 
     public StartupControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     [Fact]
@@ -41,7 +46,7 @@ public sealed class StartupControlTests : IDisposable
     [Fact]
     public void A_Failed_Toggle_Keeps_The_Checkbox_And_Says_Why_Until_Dismissed()
     {
-        StartupControl ctrl = CreateControl(canSetEnabled: true);
+        StartupControl ctrl                    = CreateControl(canSetEnabled: true);
         List<(string Name, bool Enable)> calls = [];
         ctrl.SetEntryEnabled = RecordingToggle(calls, StartupToggleResult.AccessDenied);
         ctrl.Sample(SnapshotWith(Entry("Alpha App", scope: StartupEntryScope.Machine)));
@@ -73,7 +78,7 @@ public sealed class StartupControlTests : IDisposable
     [Fact]
     public void A_Toggle_Keeps_The_List_Scrolled_Where_It_Was()
     {
-        StartupControl ctrl = CreateControl(canSetEnabled: true);
+        StartupControl ctrl                    = CreateControl(canSetEnabled: true);
         List<(string Name, bool Enable)> calls = [];
         ctrl.SetEntryEnabled = RecordingToggle(calls);
         ctrl.Sample(SnapshotWith(Enumerable.Range(0, 60).Select(i => Entry($"App {i:00}")).ToArray()));
@@ -122,7 +127,7 @@ public sealed class StartupControlTests : IDisposable
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -281,8 +286,13 @@ public sealed class StartupControlTests : IDisposable
 
         ctrl.Sample(SnapshotWith(
             Entry("OneDrive", publisher: "Microsoft Corporation", command: @"C:\Users\me\OneDrive.exe /background"),
-            Entry("Steam", scope: StartupEntryScope.Machine, publisher: "Valve", command: @"C:\Program Files\Steam\steam.exe -silent"),
+            Entry(
+                "Steam",
+                scope: StartupEntryScope.Machine,
+                publisher: "Valve",
+                command: @"C:\Program Files\Steam\steam.exe -silent"),
             Entry("OldTool", state: StartupEntryState.Disabled, source: StartupTestSources.Secondary)));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -312,19 +322,19 @@ public sealed class StartupControlTests : IDisposable
     }
 
     private static StartupEntry Entry(
-        string name,
-        StartupEntrySource source = StartupTestSources.Primary,
-        StartupEntryScope scope = StartupEntryScope.User,
-        StartupEntryState state = StartupEntryState.Enabled,
-        string? publisher = null,
-        string command = "app.exe") =>
+        string             name,
+        StartupEntrySource source    = StartupTestSources.Primary,
+        StartupEntryScope  scope     = StartupEntryScope.User,
+        StartupEntryState  state     = StartupEntryState.Enabled,
+        string?            publisher = null,
+        string             command   = "app.exe") =>
         new() {
-            Name = name,
-            Source = source,
-            Scope = scope,
-            State = state,
+            Name      = name,
+            Source    = source,
+            Scope     = scope,
+            State     = state,
             Publisher = publisher,
-            Command = command
+            Command   = command
         };
 
     [Fact]
@@ -546,7 +556,7 @@ public sealed class StartupControlTests : IDisposable
     [Fact]
     public void Space_Disables_The_Selected_Entry_At_Once_And_Keeps_It_Selected()
     {
-        StartupControl ctrl = CreateControl(canSetEnabled: true);
+        StartupControl ctrl                    = CreateControl(canSetEnabled: true);
         List<(string Name, bool Enable)> calls = [];
         ctrl.SetEntryEnabled = RecordingToggle(calls);
         
@@ -579,7 +589,7 @@ public sealed class StartupControlTests : IDisposable
     [Fact]
     public void Space_Does_Nothing_While_The_Sort_Picker_Is_Open()
     {
-        StartupControl ctrl = CreateControl(canSetEnabled: true);
+        StartupControl ctrl                    = CreateControl(canSetEnabled: true);
         List<(string Name, bool Enable)> calls = [];
         ctrl.SetEntryEnabled = RecordingToggle(calls);
         ctrl.Sample(SnapshotWith(Entry("Alpha App")));
@@ -601,7 +611,7 @@ public sealed class StartupControlTests : IDisposable
     [Fact]
     public void Space_Enables_A_Disabled_Entry()
     {
-        StartupControl ctrl = CreateControl(canSetEnabled: true);
+        StartupControl ctrl                    = CreateControl(canSetEnabled: true);
         List<(string Name, bool Enable)> calls = [];
         ctrl.SetEntryEnabled = RecordingToggle(calls);
         ctrl.Sample(SnapshotWith(Entry("Alpha App", state: StartupEntryState.Disabled)));
@@ -620,7 +630,7 @@ public sealed class StartupControlTests : IDisposable
     [Fact]
     public void Space_Is_Left_Alone_Where_Entries_Cannot_Be_Changed()
     {
-        StartupControl ctrl = CreateControl(canSetEnabled: false);
+        StartupControl ctrl                    = CreateControl(canSetEnabled: false);
         List<(string Name, bool Enable)> calls = [];
         ctrl.SetEntryEnabled = RecordingToggle(calls);
         ctrl.Sample(SnapshotWith(Entry("Alpha App")));
@@ -635,7 +645,7 @@ public sealed class StartupControlTests : IDisposable
     [Fact]
     public void Space_Typed_Into_The_Filter_Is_Part_Of_The_Filter_Not_A_Toggle()
     {
-        StartupControl ctrl = CreateControl(canSetEnabled: true);
+        StartupControl ctrl                    = CreateControl(canSetEnabled: true);
         List<(string Name, bool Enable)> calls = [];
         ctrl.SetEntryEnabled = RecordingToggle(calls);
         
@@ -648,7 +658,12 @@ public sealed class StartupControlTests : IDisposable
         ListKeys.Press(ctrl, ConsoleKey.F);
 
         foreach (char ch in "bravo app") {
-            ListKeys.Press(ctrl, ch == ' ' ? Space : new ConsoleKeyInfo(ch, 0, false, false, false));
+            ListKeys.Press(ctrl, ch == ' ' ? Space : new ConsoleKeyInfo(
+                ch,
+                0,
+                false,
+                false,
+                false));
         }
 
         ListKeys.Press(ctrl, ConsoleKey.Enter);
@@ -681,7 +696,11 @@ public sealed class StartupControlTests : IDisposable
     public void Toggle_Failure_Text_Cuts_A_Long_Name_To_The_Dialog_Width()
     {
         string text = StartupControl.BuildToggleFailureText(
-            Entry(new string('A', 80)), enable: true, StartupToggleResult.NotFound, isElevated: false, width: 30);
+            Entry(new string('A', 80)),
+            enable: true,
+            StartupToggleResult.NotFound,
+            isElevated: false,
+            width: 30);
 
         string heading = text.Split('\n')[0];
 
@@ -694,7 +713,12 @@ public sealed class StartupControlTests : IDisposable
     [MemberData(nameof(ToggleFailureData))]
     public void Toggle_Failure_Text_Names_The_Entry_And_The_Reason(StartupToggleResult result, bool isElevated, string reason)
     {
-        string text = StartupControl.BuildToggleFailureText(Entry("Alpha App"), enable: false, result, isElevated, width: 56);
+        string text = StartupControl.BuildToggleFailureText(
+            Entry("Alpha App"),
+            enable: false,
+            result,
+            isElevated,
+            width: 56);
 
         Assert.Equal($"Couldn't disable Alpha App\n{reason}", text);
     }
@@ -703,7 +727,11 @@ public sealed class StartupControlTests : IDisposable
     public void Toggle_Failure_Text_Says_An_Entry_In_An_Unknown_State_Cannot_Be_Read()
     {
         string text = StartupControl.BuildToggleFailureText(
-            Entry("Alpha App", state: StartupEntryState.Unknown), enable: true, StartupToggleResult.NotSupported, isElevated: false, width: 56);
+            Entry("Alpha App", state: StartupEntryState.Unknown),
+            enable: true,
+            StartupToggleResult.NotSupported,
+            isElevated: false,
+            width: 56);
 
         Assert.Equal("Couldn't enable Alpha App\nIts current state can't be read.", text);
     }
@@ -713,7 +741,11 @@ public sealed class StartupControlTests : IDisposable
     public void Toggle_Failure_Text_Sends_Open_At_Login_Items_To_System_Settings()
     {
         string text = StartupControl.BuildToggleFailureText(
-            Entry("Alpha App", StartupEntrySource.OpenAtLogin), enable: false, StartupToggleResult.NotSupported, isElevated: false, width: 56);
+            Entry("Alpha App", StartupEntrySource.OpenAtLogin),
+            enable: false,
+            StartupToggleResult.NotSupported,
+            isElevated: false,
+            width: 56);
 
         Assert.Equal("Couldn't disable Alpha App\nOpen at Login items can't be disabled.\nUse System Settings > Login Items.", text);
     }
@@ -731,7 +763,13 @@ public sealed class StartupControlTests : IDisposable
         ctrl.Draw();
         runContextHelper.terminal.Invocations.Clear();
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Contains("Valve", CapturedOutput());
 

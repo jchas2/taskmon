@@ -7,7 +7,14 @@ public sealed class HealthServiceEventsTests : IDisposable
 {
     private const int MinimumDelay = 500;
 
-    private static readonly DateTime Start = new(2026, 11, 1, 6, 3, 33, DateTimeKind.Utc);
+    private static readonly DateTime Start = new(
+        2026,
+        11,
+        1,
+        6,
+        3,
+        33,
+        DateTimeKind.Utc);
 
     private readonly string           folder = Directory.CreateTempSubdirectory("taskmon-events").FullName;
     private readonly HealthEventStore store;

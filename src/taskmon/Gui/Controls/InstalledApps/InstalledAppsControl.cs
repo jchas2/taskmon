@@ -75,7 +75,12 @@ public sealed partial class InstalledAppsControl : Control
             .Add(new ListViewColumnHeader(Strings.ListColumnValue));
 
         filter = new ListFilter(this, terminal, Strings.AppsFilterTitle);
-        sorter = new ListSorter<InstalledApp>(terminal, installedAppsView, SortColumns, defaultColumn: 0);
+
+        sorter = new ListSorter<InstalledApp>(
+            terminal,
+            installedAppsView,
+            SortColumns,
+            defaultColumn: 0);
 
         Controls.Add(installedAppsView);
         Controls.Add(detailView);

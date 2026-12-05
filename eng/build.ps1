@@ -47,6 +47,18 @@ function Test-Style {
         Write-Host "Checking member ordering (eng/tools/reorder-members.cs)..."
         & "dotnet" run eng/tools/reorder-members.cs '--' --check src tests eng/tools
         if ($LASTEXITCODE -ne 0) { $failed = $true }
+
+        Write-Host "Checking parameter wrapping (eng/tools/wrap-parameters.cs)..."
+        & "dotnet" run eng/tools/wrap-parameters.cs '--' --check src tests eng/tools
+        if ($LASTEXITCODE -ne 0) { $failed = $true }
+
+        Write-Host "Checking call wrapping (eng/tools/wrap-calls.cs)..."
+        & "dotnet" run eng/tools/wrap-calls.cs '--' --check src tests eng/tools
+        if ($LASTEXITCODE -ne 0) { $failed = $true }
+
+        Write-Host "Checking column alignment (eng/tools/align-columns.cs)..."
+        & "dotnet" run eng/tools/align-columns.cs '--' --check src tests eng/tools
+        if ($LASTEXITCODE -ne 0) { $failed = $true }
     }
     finally {
         Pop-Location

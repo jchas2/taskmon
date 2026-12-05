@@ -30,7 +30,7 @@ public sealed partial class GpuService
             return false;
         }
 
-        bool found = false;
+        bool found                     = false;
         Dictionary<string, nint> props = CFConvert.ToDictionary(properties);
 
         if (props.TryGetValue("PerformanceStatistics", out nint perfStatsRef)) {
@@ -38,12 +38,12 @@ public sealed partial class GpuService
 
             if (perfStats.TryGetValue("Alloc system memory", out nint allocRef)) {
                 allocMemory = CFConvert.GetInt64(allocRef);
-                found = true;
+                found       = true;
             }
 
             if (perfStats.TryGetValue("In use system memory", out nint inUseRef)) {
                 inUseMemory = CFConvert.GetInt64(inUseRef);
-                found = true;
+                found       = true;
             }
         }
 

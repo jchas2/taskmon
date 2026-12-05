@@ -3,9 +3,9 @@ namespace Task.Monitor.System.Services.Process;
 // Turns a process's activity into a Task-Manager-style power score. 
 public static class ProcessPowerScore
 {
-    private const double CpuWeight  = 100.0;
-    private const double GpuWeight  = 120.0;
-    private const double DiskWeight = 10.0;
+    private const double CpuWeight                    = 100.0;
+    private const double GpuWeight                    = 120.0;
+    private const double DiskWeight                   = 10.0;
     private const double DiskSaturationBytesPerSecond = 5_000_000.0;
 
     private const double LowEdge      = 0.5;

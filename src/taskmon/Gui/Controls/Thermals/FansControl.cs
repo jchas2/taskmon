@@ -50,7 +50,7 @@ public sealed class FansControl : Control
 
     internal static int[] ComputeColumnWidths(int width)
     {
-        int available = Math.Max(0, width - BorderAndGutters);
+        int available  = Math.Max(0, width - BorderAndGutters);
         int fixedWidth = ColumnWidth * (ColumnCount - 1);
 
         if (available > fixedWidth) {

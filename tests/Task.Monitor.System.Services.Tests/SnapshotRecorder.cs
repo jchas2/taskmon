@@ -12,7 +12,7 @@ internal sealed class SnapshotRecorder : IDisposable
 
     public SnapshotRecorder(ServiceController controller)
     {
-        this.controller = controller;
+        this.controller                   = controller;
         controller.SystemSnapshotUpdated += OnSystemSnapshotUpdated;
     }
 

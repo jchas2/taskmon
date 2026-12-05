@@ -56,7 +56,7 @@ public sealed class AppConfig
     public AppConfig(IFileSystem fileSystem)
     {
         this.fileSystem = fileSystem;
-        iniConfig = new();
+        iniConfig       = new();
         LoadSections();
         LoadThemes();
         LoadLayouts();
@@ -107,8 +107,11 @@ public sealed class AppConfig
                 string userPath = string.Empty;
 
                 if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX)) {
-                    userPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config",
-                        Constants.AppName, Constants.ConfigVersionDirectory);
+                    userPath = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                        ".config",
+                        Constants.AppName,
+                        Constants.ConfigVersionDirectory);
                 }
                 else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
                     userPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -131,8 +134,12 @@ public sealed class AppConfig
                 string eventsPath = string.Empty;
 
                 if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX)) {
-                    eventsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library",
-                        "Logs", Constants.AppName, Constants.EventsFolder);
+                    eventsPath = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                        "Library",
+                        "Logs",
+                        Constants.AppName,
+                        Constants.EventsFolder);
                 }
                 else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
                     eventsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -270,8 +277,11 @@ public sealed class AppConfig
             string logPath = string.Empty;
 
             if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX)) {
-                logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library",
-                    "Logs", Constants.AppName);
+                logPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                    "Library",
+                    "Logs",
+                    Constants.AppName);
             }
             else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
                 logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -357,7 +367,11 @@ public sealed class AppConfig
     {
         string version = section.GetString(Constants.Keys.Version);
 
-        if (int.TryParse(version, NumberStyles.None, CultureInfo.InvariantCulture, out int found) &&
+        if (int.TryParse(
+            version,
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out int found) &&
             found == currentVersion) {
 
             return true;
@@ -938,7 +952,12 @@ public sealed class AppConfig
                 Trace.WriteLine($"Creating {path} from the built-in template");
             }
 
-            string merged = ConfigFileMerger.Merge(fileText, fileExists ? savedConfig : fileConfig, iniConfig, template);
+            string merged = ConfigFileMerger.Merge(
+                fileText,
+                fileExists ? savedConfig : fileConfig,
+                iniConfig,
+                template);
+
             _ = Config.FromString(merged);
 
             if (!fileExists || merged != fileText) {
@@ -949,7 +968,12 @@ public sealed class AppConfig
             return true;
         }
         catch (ConfigParseException ex) {
-            LastSaveError = string.Format(CultureInfo.CurrentCulture, Strings.ConfigSaveParseError, ConfigFile, ex.Message);
+            LastSaveError = string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.ConfigSaveParseError,
+                ConfigFile,
+                ex.Message);
+
             ExceptionHelper.LogException(ex, $"{ConfigFile} has an error and was not saved.\n{ex.Message}");
             return false;
         }

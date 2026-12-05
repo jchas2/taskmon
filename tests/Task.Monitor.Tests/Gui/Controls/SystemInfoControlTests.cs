@@ -24,38 +24,38 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class SystemInfoControlTests
 {
     // Note: Index into navMenu.MenuItems - keep in sync with SystemInfoControl's nav.
-    private const int Cpu = 0;
+    private const int Cpu    = 0;
     private const int Memory = 1;
-    private const int Gpu = 2;
+    private const int Gpu    = 2;
 #if __APPLE__
-    private const int Npu = 3;
-    private const int Disk = 4;
+    private const int Npu     = 3;
+    private const int Disk    = 4;
     private const int Network = 5;
 
     private static readonly int[] AllSections = [Cpu, Memory, Gpu, Npu, Disk, Network];
 #else
-    private const int Disk = 3;
+    private const int Disk    = 3;
     private const int Network = 4;
 
     private static readonly int[] AllSections = [Cpu, Memory, Gpu, Disk, Network];
 #endif
 
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public SystemInfoControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     private static void AssertPropertyColours(
         ListViewItemCollection items,
-        Color background,
-        Color keyColour,
-        Color valueColour)
+        Color                  background,
+        Color                  keyColour,
+        Color                  valueColour)
     {
         List<ListViewItem> rows = items
             .Where(item => item.SubItems[1].Text.Length > 0)
@@ -85,14 +85,14 @@ public sealed class SystemInfoControlTests
 
     private static SystemSnapshot BuildSnapshot() =>
         new() {
-            Cpu = new CpuInfo {
+            Cpu     = new CpuInfo {
                 Specs = new CpuSpecs {
-                    CpuName = "AMD Ryzen 9 7950X",
-                    CpuCores = 32,
+                    CpuName      = "AMD Ryzen 9 7950X",
+                    CpuCores     = 32,
                     CpuFrequency = 4500,
                 },
             },
-            Memory = new MemoryInfo {
+            Memory  = new MemoryInfo {
                 Specs = new MemorySpecs {
                     Devices = [
                         new MemoryDevice {
@@ -112,11 +112,11 @@ public sealed class SystemInfoControlTests
                     ],
                 },
             },
-            Gpu = new GpuInfo {
+            Gpu     = new GpuInfo {
                 Specs = new GpuSpecs {
-                    GpuCores = 18,
+                    GpuCores       = 18,
                     TotalGpuMemory = 16L * 1024 * 1024 * 1024,
-                    Devices = [
+                    Devices        = [
                         new GpuDevice {
                             Index = 0, Vendor = "NVIDIA", Description = "NVIDIA GeForce RTX 4080",
                             AdapterType = "Discrete", DedicatedVideoMemory = 16L * 1024 * 1024 * 1024,
@@ -131,7 +131,7 @@ public sealed class SystemInfoControlTests
                     ],
                 },
             },
-            Npu = new NpuInfo {
+            Npu     = new NpuInfo {
                 Specs = new NpuSpecs {
                     Devices = [
                         new NpuDevice {
@@ -141,9 +141,9 @@ public sealed class SystemInfoControlTests
                     ],
                 },
             },
-            Disk = new DiskInfo {
+            Disk    = new DiskInfo {
                 Specs = new DiskSpecs {
-                    Devices = [
+                    Devices           = [
                         new DiskDevice {
                             Index = 0, Model = "Samsung SSD 990 PRO 2TB", Manufacturer = "Samsung",
                             FirmwareRevision = "4B2QJXD7", SerialNumber = "S1A2B3C4",
@@ -161,7 +161,7 @@ public sealed class SystemInfoControlTests
                         new DiskVolume {
                             VolumeName = @"\\?\Volume{net-mount}\", Label = "media",
                             FileSystem = "SMB", IsReady = true,
-                            FormattedCapacity = 8L * 1024 * 1024 * 1024 * 1024,
+                            FormattedCapacity  = 8L * 1024 * 1024 * 1024 * 1024,
                             AvailableFreeSpace = 2L * 1024 * 1024 * 1024 * 1024,
                         },
                     ],
@@ -183,7 +183,7 @@ public sealed class SystemInfoControlTests
                             InterfaceLuid = 222, Name = "{GUID-WIFI}", FriendlyName = "Wi-Fi",
                             Description = "Intel Wi-Fi 6E AX211 160MHz",
                             ConnectionType = "Wi-Fi", PhysicalMedium = "Native 802.11",
-                            MacAddress = "AA-BB-CC-DD-EE-02",
+                            MacAddress    = "AA-BB-CC-DD-EE-02",
                             IPv4Addresses = ["192.168.1.20", "192.168.1.21"],
                             IPv6Addresses = ["fe80::2"],
                             TransmitLinkSpeed = 1_200_000_000, ReceiveLinkSpeed = 1_200_000_000,
@@ -216,7 +216,7 @@ public sealed class SystemInfoControlTests
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -228,13 +228,13 @@ public sealed class SystemInfoControlTests
     private SystemInfoControl CreateFocusableControl(int width = 120, int height = 240)
     {
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = width, Height = height };
+        Screen screen               = new(terminal) { Width = width, Height = height };
 
         SystemInfoControl ctrl = new(
             runContext.ServiceController,
             terminal,
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -252,11 +252,37 @@ public sealed class SystemInfoControlTests
         SystemInfoControl ctrl = CreateControl();
         ctrl.Sample(BuildSnapshot());
 
-        AssertSectionContains(ctrl, Cpu, "Processor:", "AMD Ryzen 9 7950X");
-        AssertSectionContains(ctrl, Memory, "Part Number:", "F5-6000J3038F16G");
-        AssertSectionContains(ctrl, Gpu, "Driver Version:", "560.94");
-        AssertSectionContains(ctrl, Disk, "Model:", "Samsung SSD 990 PRO 2TB", "UNATTACHED VOLUMES");
-        AssertSectionContains(ctrl, Network, "MAC Address:", "192.168.1.20, 192.168.1.21", "2.5 Gbps");
+        AssertSectionContains(
+            ctrl,
+            Cpu,
+            "Processor:",
+            "AMD Ryzen 9 7950X");
+
+        AssertSectionContains(
+            ctrl,
+            Memory,
+            "Part Number:",
+            "F5-6000J3038F16G");
+
+        AssertSectionContains(
+            ctrl,
+            Gpu,
+            "Driver Version:",
+            "560.94");
+
+        AssertSectionContains(
+            ctrl,
+            Disk,
+            "Model:",
+            "Samsung SSD 990 PRO 2TB",
+            "UNATTACHED VOLUMES");
+
+        AssertSectionContains(
+            ctrl,
+            Network,
+            "MAC Address:",
+            "192.168.1.20, 192.168.1.21",
+            "2.5 Gbps");
 
         ctrl.Unload();
         MockInvocationsHelper.WriteInvocations(runContextHelper.terminal.Invocations, outputHelper);
@@ -311,7 +337,7 @@ public sealed class SystemInfoControlTests
     [Fact]
     public void Gpu_Section_Shows_NA_When_The_Core_Count_Is_Unknown()
     {
-        SystemInfoControl ctrl = CreateControl();
+        SystemInfoControl ctrl  = CreateControl();
         SystemSnapshot snapshot = BuildSnapshot();
         snapshot.Gpu!.Specs.GpuCores = 0;
         ctrl.Sample(snapshot);
@@ -372,10 +398,18 @@ public sealed class SystemInfoControlTests
             ctrl.SelectSectionForTests(navIndex);
             ctrl.Draw();
 
-            AssertPropertyColours(ctrl.SectionItemsForTests, background, keyColour, valueColour);
+            AssertPropertyColours(
+                ctrl.SectionItemsForTests,
+                background,
+                keyColour,
+                valueColour);
         }
 
-        AssertPropertyColours(ctrl.SummaryItemsForTests, background, keyColour, valueColour);
+        AssertPropertyColours(
+            ctrl.SummaryItemsForTests,
+            background,
+            keyColour,
+            valueColour);
 
         ctrl.Unload();
     }
@@ -414,7 +448,7 @@ public sealed class SystemInfoControlTests
     [Fact]
     public void Memory_Section_Counts_Only_The_Slots_With_A_Module_Installed()
     {
-        SystemInfoControl ctrl = CreateControl();
+        SystemInfoControl ctrl  = CreateControl();
         SystemSnapshot snapshot = BuildSnapshot();
         snapshot.Memory!.Specs.Devices.Add(new MemoryDevice { Slot = 3, DeviceLocator = "DIMM 2", SizeInMegabytes = 0 });
         ctrl.Sample(snapshot);

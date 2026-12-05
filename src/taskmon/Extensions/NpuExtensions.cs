@@ -8,7 +8,11 @@ public static class NpuExtensions
 {
     public static string ToDisplayName(this NpuDevice device) =>
         device.Description is { Length: > 0 }
-            ? string.Format(CultureInfo.CurrentCulture, Strings.NpuDisplayName, device.Index, device.Description)
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.NpuDisplayName,
+                device.Index,
+                device.Description)
             : string.Format(CultureInfo.CurrentCulture, Strings.NpuDisplayNameShort, device.Index);
 
     public static string ToNpuCoresText(this NpuDevice device) =>

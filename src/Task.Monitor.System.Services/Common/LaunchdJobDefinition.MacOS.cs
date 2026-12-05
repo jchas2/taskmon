@@ -7,8 +7,8 @@ namespace Task.Monitor.System.Services.Common;
 public sealed class LaunchdJobDefinition
 {
     public string? Arguments { get; private set; }
-    public string Command { get; private set; } = string.Empty;
-    public bool? Disabled { get; private set; }
+    public string  Command   { get; private set; } = string.Empty;
+    public bool?   Disabled  { get; private set; }
 
     public static string[] EnumeratePlists(string folderPath)
     {
@@ -30,7 +30,7 @@ public sealed class LaunchdJobDefinition
     private static bool IsKeptAliveFromLoad(object? keepAlive) => keepAlive switch {
         bool alive                                    => alive,
         IReadOnlyDictionary<string, object?> criteria => criteria.ContainsKey("SuccessfulExit"),
-        _                                             => false
+                                                    _ => false
     };
 
     public bool KeepAlive { get; private set; }

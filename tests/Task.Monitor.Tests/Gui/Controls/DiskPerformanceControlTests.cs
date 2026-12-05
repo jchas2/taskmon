@@ -24,18 +24,18 @@ public sealed class DiskPerformanceControlTests
 
     private static DiskInfo BuildDiskInfo() =>
         new() {
-            Specs = new DiskSpecs {
+            Specs   = new DiskSpecs {
                 Devices = [
                     new DiskDevice { Index = 0, Capacity = 2L * 1024 * 1024 * 1024 * 1024 },
                     new DiskDevice { Index = 1, Capacity = 1L * 1024 * 1024 * 1024 * 1024 },
                 ],
             },
             Metrics = new DiskMetrics {
-                PercentActiveTime = 42.5,
-                ReadBytesPerSecond = 12.0 * 1024 * 1024,
+                PercentActiveTime   = 42.5,
+                ReadBytesPerSecond  = 12.0 * 1024 * 1024,
                 WriteBytesPerSecond = 3.5 * 1024 * 1024,
-                TotalBytesRead = 98324528934,
-                TotalBytesWritten = 21983484324,
+                TotalBytesRead      = 98324528934,
+                TotalBytesWritten   = 21983484324,
             },
         };
 
@@ -46,35 +46,35 @@ public sealed class DiskPerformanceControlTests
         info.Metrics.Devices =
         [
             new DiskDeviceMetrics {
-                Index = 0,
-                InstanceName = "0 C:",
-                PercentActiveTime = 90.0,
-                ReadBytesPerSecond = 40.0 * 1024 * 1024,
+                Index               = 0,
+                InstanceName        = "0 C:",
+                PercentActiveTime   = 90.0,
+                ReadBytesPerSecond  = 40.0 * 1024 * 1024,
                 WriteBytesPerSecond = 0.0,
-                TotalBytesRead = 1_000_000,
-                TotalBytesWritten = 2_000_000,
+                TotalBytesRead      = 1_000_000,
+                TotalBytesWritten   = 2_000_000,
             },
             new DiskDeviceMetrics {
-                Index = 1,
-                InstanceName = "1 D:",
-                PercentActiveTime = 5.0,
-                ReadBytesPerSecond = 0.0,
+                Index               = 1,
+                InstanceName        = "1 D:",
+                PercentActiveTime   = 5.0,
+                ReadBytesPerSecond  = 0.0,
                 WriteBytesPerSecond = 7.0 * 1024 * 1024,
-                TotalBytesRead = 3_000_000,
-                TotalBytesWritten = 4_000_000,
+                TotalBytesRead      = 3_000_000,
+                TotalBytesWritten   = 4_000_000,
             },
         ];
 
         info.Specs.Devices[0].Model = "Samsung SSD 990";
 
-        info.Specs.Devices[1].Model = "WD Blue";
-        info.Specs.Devices[1].Manufacturer = "Western Digital";
+        info.Specs.Devices[1].Model            = "WD Blue";
+        info.Specs.Devices[1].Manufacturer     = "Western Digital";
         info.Specs.Devices[1].FirmwareRevision = "01.01A01";
-        info.Specs.Devices[1].SerialNumber = "WD-WCC7K1234567";
-        info.Specs.Devices[1].BusType = "SATA";
-        info.Specs.Devices[1].MediaType = "HDD";
-        info.Specs.Devices[1].IsRemovable = false;
-        info.Specs.Devices[1].Capacity = 1L * 1024 * 1024 * 1024 * 1024;
+        info.Specs.Devices[1].SerialNumber     = "WD-WCC7K1234567";
+        info.Specs.Devices[1].BusType          = "SATA";
+        info.Specs.Devices[1].MediaType        = "HDD";
+        info.Specs.Devices[1].IsRemovable      = false;
+        info.Specs.Devices[1].Capacity         = 1L * 1024 * 1024 * 1024 * 1024;
 
         return info;
     }
@@ -94,14 +94,14 @@ public sealed class DiskPerformanceControlTests
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig,
             0) {
-            Width = 120,
+            Width  = 120,
             Height = 36
         };
 
         ctrl.Load();
         ctrl.Resize();
         ctrl.Sample(new SystemSnapshot {
-            Disk = BuildDiskInfoWithDevices(),
+            Disk  = BuildDiskInfoWithDevices(),
             Power = new PowerInfo {
                 Metrics = new PowerMetrics {
                     Readings = [
@@ -130,7 +130,7 @@ public sealed class DiskPerformanceControlTests
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig,
             1) {
-            Width = 120,
+            Width  = 120,
             Height = 36
         };
 
@@ -176,7 +176,7 @@ public sealed class DiskPerformanceControlTests
         DiskPerformanceControl ctrl = new(
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 36
         };
 
@@ -211,7 +211,7 @@ public sealed class DiskPerformanceControlTests
         DiskPerformanceControl ctrl = new(
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 36
         };
 
@@ -250,7 +250,7 @@ public sealed class DiskPerformanceControlTests
         DiskPerformanceControl ctrl = new(
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 36
         };
 

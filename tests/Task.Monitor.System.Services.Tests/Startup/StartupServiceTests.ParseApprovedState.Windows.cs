@@ -37,7 +37,14 @@ public sealed partial class StartupServiceTests
     [Fact]
     public void ParseApprovedState_Parses_An_Odd_Flag_As_Disabled_With_Its_Timestamp()
     {
-        DateTime disabledAt = new(2025, 3, 14, 9, 30, 0, DateTimeKind.Utc);
+        DateTime disabledAt = new(
+            2025,
+            3,
+            14,
+            9,
+            30,
+            0,
+            DateTimeKind.Utc);
 
         (StartupEntryState state, DateTime? disabledOn) =
             StartupService.ParseApprovedState(Blob(0x03, disabledAt.ToFileTimeUtc()));

@@ -78,7 +78,11 @@ public sealed class SummaryControlLayout
                 Id          = id,
                 IsSplit     = true,
                 Orientation = Enum.TryParse(parts[1], ignoreCase: true, out Orientation orientation) ? orientation : Orientation.Row,
-                Ratio       = float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float ratio) ? ratio : 0.5f,
+                Ratio       = float.TryParse(
+                    parts[2],
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out float ratio) ? ratio : 0.5f,
                 FirstId     = int.TryParse(parts[3], out int firstId) ? firstId : 0,
                 SecondId    = int.TryParse(parts[4], out int secondId) ? secondId : 0,
             };
@@ -110,8 +114,13 @@ public sealed class SummaryControlLayout
 
     private static string SerializeNode(LayoutNode<SummaryPane> node) =>
         node.IsSplit
-            ? string.Join(FieldSeparator, "split", node.Orientation.ToString(),
-                node.Ratio.ToString(CultureInfo.InvariantCulture), node.FirstId, node.SecondId)
+            ? string.Join(
+                FieldSeparator,
+                "split",
+                node.Orientation.ToString(),
+                node.Ratio.ToString(CultureInfo.InvariantCulture),
+                node.FirstId,
+                node.SecondId)
             : SerializePane(node.Pane!);
 
     private static string SerializePane(SummaryPane pane)

@@ -40,13 +40,13 @@ public static class GpuDeviceParser
         0x80EE => "VirtualBox",
         0x1234 => "QEMU",
         0x1D0F => "Amazon",
-        _      => Constants.NotAvailable,
+             _ => Constants.NotAvailable,
     };
 
     private static bool IsVirtualVendor(uint vendorId) => vendorId switch
     {
         0x1414 or 0x15AD or 0x1AF4 or 0x80EE or 0x1234 or 0x1D0F => true,
-        _ => false,
+                                                               _ => false,
     };
 
     public static string? ParseEngineFromInstance(string instanceName)
@@ -150,7 +150,7 @@ public static class GpuDeviceParser
         }
 
         int start = tokenIndex + token.Length;
-        int end = start;
+        int end   = start;
 
         while (end < text.Length && Uri.IsHexDigit(text[end])) {
             end++;
@@ -173,7 +173,7 @@ public static class GpuDeviceParser
         }
 
         ReadOnlySpan<char> digits = span[2..];
-        int end = 0;
+        int end                   = 0;
 
         while (end < digits.Length && Uri.IsHexDigit(digits[end])) {
             end++;

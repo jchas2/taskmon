@@ -9,7 +9,7 @@ public class WorkerService : ISystemService
     public const int DefaultDelayInMilliseconds = 1500;
     public const int MinimumDelayInMilliseconds = 500;
 
-    private WorkerTask? workerTask;
+    private WorkerTask?              workerTask;
     private CancellationTokenSource? cancellationTokenSource;
 
     private readonly ManualResetEventSlim wakeSignal = new(initialState: false);

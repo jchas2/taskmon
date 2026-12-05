@@ -34,7 +34,11 @@ public sealed partial class InstalledAppsControl
     };
 
     private bool MatchesFilter(InstalledApp app) =>
-        filter.Matches(app.Name, app.Publisher, app.Version, app.InstallLocation);
+        filter.Matches(
+            app.Name,
+            app.Publisher,
+            app.Version,
+            app.InstallLocation);
 
     private static string NotAvailable => Strings.CommonNotAvailable;
 
@@ -68,13 +72,41 @@ public sealed partial class InstalledAppsControl
 
         foreach (InstalledApp app in visibleApps) {
             ListViewItem row = new(new[] {
-                new ListViewSubItem(null!, Cell(app.Name),                       background, foreground),
-                new ListViewSubItem(null!, Cell(app.Version),                    background, foreground),
-                new ListViewSubItem(null!, Cell(app.Publisher),                  background, foreground),
-                new ListViewSubItem(null!, DescribeScope(app.Scope),             background, foreground),
-                new ListViewSubItem(null!, DescribeInstallDate(app.InstallDate), background, foreground),
-                new ListViewSubItem(null!, DescribeSize(app),                    background, foreground),
-                new ListViewSubItem(null!, Cell(app.InstallLocation),            background, foreground)
+                new ListViewSubItem(
+                    null!,
+                    Cell(app.Name),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    Cell(app.Version),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    Cell(app.Publisher),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeScope(app.Scope),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeInstallDate(app.InstallDate),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeSize(app),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    Cell(app.InstallLocation),
+                    background,
+                    foreground)
             });
 
             installedAppsView.Items.Add(row);

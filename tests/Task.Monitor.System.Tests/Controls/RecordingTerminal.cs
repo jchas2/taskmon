@@ -21,8 +21,8 @@ public sealed class RecordingTerminal : ISystemTerminal
 
     public void Clear() { }
 
-    public int CursorLeft { get; set; }
-    public int CursorTop { get; set; }
+    public int  CursorLeft    { get; set; }
+    public int  CursorTop     { get; set; }
     public bool CursorVisible { get; set; }
 
     public void EnableAnsiTerminalCodes() { }
@@ -46,12 +46,12 @@ public sealed class RecordingTerminal : ISystemTerminal
     public void Reset()
     {
         output.Clear();
-        WriteSpanCalls = 0;
-        WriteCharCalls = 0;
-        WriteStringCalls = 0;
+        WriteSpanCalls         = 0;
+        WriteCharCalls         = 0;
+        WriteStringCalls       = 0;
         SetCursorPositionCalls = 0;
-        ForegroundColorSets = 0;
-        BackgroundColorSets = 0;
+        ForegroundColorSets    = 0;
+        BackgroundColorSets    = 0;
     }
 
     public void SetCursorPosition(int left, int top) => SetCursorPositionCalls++;
@@ -59,8 +59,8 @@ public sealed class RecordingTerminal : ISystemTerminal
     public int SetCursorPositionCalls { get; private set; }
 
     public TextWriter StdError => TextWriter.Null;
-    public TextReader StdIn => TextReader.Null;
-    public TextWriter StdOut => TextWriter.Null;
+    public TextReader StdIn    => TextReader.Null;
+    public TextWriter StdOut   => TextWriter.Null;
 
     public int WindowHeight => 24;
 

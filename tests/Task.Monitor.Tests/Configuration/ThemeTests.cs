@@ -499,76 +499,76 @@ public sealed class ThemeTests
     public void Setters_ReadBack_All_Colour_Properties_Successfully()
     {
         ConfigSection section = new("Read-Back Theme");
-        Theme theme = new(section);
+        Theme theme           = new(section);
 
-        theme.Background                  = ColorTranslator.FromHtml("#010101");
-        theme.BackgroundHighlight         = ColorTranslator.FromHtml("#020202");
-        theme.BackgroundHighlightInactive = ColorTranslator.FromHtml("#1e1e1e");
-        theme.ChartBackground             = ColorTranslator.FromHtml("#373737");
-        theme.ChartBorderForeground       = ColorTranslator.FromHtml("#1c1c1c");
-        theme.ChartBorderBackground       = ColorTranslator.FromHtml("#383838");
-        theme.ChartYAxis                  = ColorTranslator.FromHtml("#1d1d1d");
-        theme.ChartTitle                  = ColorTranslator.FromHtml("#1f1f1f");
-        theme.ChartGrid                   = ColorTranslator.FromHtml("#202020");
-        theme.ControlBorder               = ColorTranslator.FromHtml("#212121");
-        theme.FocusSelectionColour        = ColorTranslator.FromHtml("#363636");
-        theme.ColumnCommandNormalUserSpace = ColorTranslator.FromHtml("#030303");
-        theme.ColumnCommandLowPriority    = ColorTranslator.FromHtml("#040404");
-        theme.ColumnCommandHighCpu        = ColorTranslator.FromHtml("#050505");
-        theme.ColumnCommandIoBound        = ColorTranslator.FromHtml("#060606");
-        theme.ColumnCommandScript         = ColorTranslator.FromHtml("#070707");
-        theme.ColumnUserCurrentNonRoot    = ColorTranslator.FromHtml("#080808");
-        theme.ColumnUserOtherNonRoot      = ColorTranslator.FromHtml("#090909");
-        theme.ColumnUserSystem            = ColorTranslator.FromHtml("#0a0a0a");
-        theme.ColumnUserRoot              = ColorTranslator.FromHtml("#0b0b0b");
-        theme.CommandBackground           = ColorTranslator.FromHtml("#0c0c0c");
-        theme.CommandForeground           = ColorTranslator.FromHtml("#0d0d0d");
-        theme.DeltaHighlightColour        = ColorTranslator.FromHtml("#0e0e0e");
-        theme.DialogBackground            = ColorTranslator.FromHtml("#505050");
-        theme.DialogBorder                = ColorTranslator.FromHtml("#515151");
-        theme.DialogButtonBackground      = ColorTranslator.FromHtml("#525252");
-        theme.DialogButtonForeground      = ColorTranslator.FromHtml("#535353");
-        theme.DialogForeground            = ColorTranslator.FromHtml("#545454");
-        theme.Error                       = ColorTranslator.FromHtml("#0f0f0f");
-        theme.Foreground                  = ColorTranslator.FromHtml("#101010");
-        theme.ForegroundHighlight         = ColorTranslator.FromHtml("#111111");
-        theme.ForegroundHighlightInactive = ColorTranslator.FromHtml("#222222");
-        theme.HeaderBackground            = ColorTranslator.FromHtml("#121212");
-        theme.HeaderForeground            = ColorTranslator.FromHtml("#131313");
-        theme.HeatmapStateScanning        = ColorTranslator.FromHtml("#333333");
-        theme.HeatmapStateCompleted       = ColorTranslator.FromHtml("#343434");
-        theme.HeatmapStateFaulted         = ColorTranslator.FromHtml("#353535");
-        theme.HotKey                      = ColorTranslator.FromHtml("#474747");
-        theme.HotKeyName                  = ColorTranslator.FromHtml("#484848");
-        theme.TipGlyph                    = ColorTranslator.FromHtml("#4a4a4a");
-        theme.ListViewBorderForeground    = ColorTranslator.FromHtml("#232323");
-        theme.ListViewBorderBackground    = ColorTranslator.FromHtml("#393939");
-        theme.ListViewBackground          = ColorTranslator.FromHtml("#242424");
-        theme.ListViewForeground          = ColorTranslator.FromHtml("#252525");
-        theme.MetreBackground             = ColorTranslator.FromHtml("#3c3c3c");
-        theme.MetreForeground             = ColorTranslator.FromHtml("#3f3f3f");
-        theme.MetreBorderForeground       = ColorTranslator.FromHtml("#3d3d3d");
-        theme.MetreBorderBackground       = ColorTranslator.FromHtml("#3e3e3e");
-        theme.MenubarBackground           = ColorTranslator.FromHtml("#141414");
-        theme.MenubarForeground           = ColorTranslator.FromHtml("#151515");
+        theme.Background                         = ColorTranslator.FromHtml("#010101");
+        theme.BackgroundHighlight                = ColorTranslator.FromHtml("#020202");
+        theme.BackgroundHighlightInactive        = ColorTranslator.FromHtml("#1e1e1e");
+        theme.ChartBackground                    = ColorTranslator.FromHtml("#373737");
+        theme.ChartBorderForeground              = ColorTranslator.FromHtml("#1c1c1c");
+        theme.ChartBorderBackground              = ColorTranslator.FromHtml("#383838");
+        theme.ChartYAxis                         = ColorTranslator.FromHtml("#1d1d1d");
+        theme.ChartTitle                         = ColorTranslator.FromHtml("#1f1f1f");
+        theme.ChartGrid                          = ColorTranslator.FromHtml("#202020");
+        theme.ControlBorder                      = ColorTranslator.FromHtml("#212121");
+        theme.FocusSelectionColour               = ColorTranslator.FromHtml("#363636");
+        theme.ColumnCommandNormalUserSpace       = ColorTranslator.FromHtml("#030303");
+        theme.ColumnCommandLowPriority           = ColorTranslator.FromHtml("#040404");
+        theme.ColumnCommandHighCpu               = ColorTranslator.FromHtml("#050505");
+        theme.ColumnCommandIoBound               = ColorTranslator.FromHtml("#060606");
+        theme.ColumnCommandScript                = ColorTranslator.FromHtml("#070707");
+        theme.ColumnUserCurrentNonRoot           = ColorTranslator.FromHtml("#080808");
+        theme.ColumnUserOtherNonRoot             = ColorTranslator.FromHtml("#090909");
+        theme.ColumnUserSystem                   = ColorTranslator.FromHtml("#0a0a0a");
+        theme.ColumnUserRoot                     = ColorTranslator.FromHtml("#0b0b0b");
+        theme.CommandBackground                  = ColorTranslator.FromHtml("#0c0c0c");
+        theme.CommandForeground                  = ColorTranslator.FromHtml("#0d0d0d");
+        theme.DeltaHighlightColour               = ColorTranslator.FromHtml("#0e0e0e");
+        theme.DialogBackground                   = ColorTranslator.FromHtml("#505050");
+        theme.DialogBorder                       = ColorTranslator.FromHtml("#515151");
+        theme.DialogButtonBackground             = ColorTranslator.FromHtml("#525252");
+        theme.DialogButtonForeground             = ColorTranslator.FromHtml("#535353");
+        theme.DialogForeground                   = ColorTranslator.FromHtml("#545454");
+        theme.Error                              = ColorTranslator.FromHtml("#0f0f0f");
+        theme.Foreground                         = ColorTranslator.FromHtml("#101010");
+        theme.ForegroundHighlight                = ColorTranslator.FromHtml("#111111");
+        theme.ForegroundHighlightInactive        = ColorTranslator.FromHtml("#222222");
+        theme.HeaderBackground                   = ColorTranslator.FromHtml("#121212");
+        theme.HeaderForeground                   = ColorTranslator.FromHtml("#131313");
+        theme.HeatmapStateScanning               = ColorTranslator.FromHtml("#333333");
+        theme.HeatmapStateCompleted              = ColorTranslator.FromHtml("#343434");
+        theme.HeatmapStateFaulted                = ColorTranslator.FromHtml("#353535");
+        theme.HotKey                             = ColorTranslator.FromHtml("#474747");
+        theme.HotKeyName                         = ColorTranslator.FromHtml("#484848");
+        theme.TipGlyph                           = ColorTranslator.FromHtml("#4a4a4a");
+        theme.ListViewBorderForeground           = ColorTranslator.FromHtml("#232323");
+        theme.ListViewBorderBackground           = ColorTranslator.FromHtml("#393939");
+        theme.ListViewBackground                 = ColorTranslator.FromHtml("#242424");
+        theme.ListViewForeground                 = ColorTranslator.FromHtml("#252525");
+        theme.MetreBackground                    = ColorTranslator.FromHtml("#3c3c3c");
+        theme.MetreForeground                    = ColorTranslator.FromHtml("#3f3f3f");
+        theme.MetreBorderForeground              = ColorTranslator.FromHtml("#3d3d3d");
+        theme.MetreBorderBackground              = ColorTranslator.FromHtml("#3e3e3e");
+        theme.MenubarBackground                  = ColorTranslator.FromHtml("#141414");
+        theme.MenubarForeground                  = ColorTranslator.FromHtml("#151515");
         theme.PerformancePanelBackground         = ColorTranslator.FromHtml("#262626");
         theme.PerformancePanelForeground         = ColorTranslator.FromHtml("#272727");
         theme.PerformancePanelTitlebarBackground = ColorTranslator.FromHtml("#282828");
         theme.PerformancePanelTitlebarForeground = ColorTranslator.FromHtml("#292929");
-        theme.PerformanceCpuKernel         = ColorTranslator.FromHtml("#2a2a2a");
-        theme.PerformanceCpuUser           = ColorTranslator.FromHtml("#2b2b2b");
-        theme.PerformanceMemoryInUse       = ColorTranslator.FromHtml("#2c2c2c");
-        theme.PerformanceMemoryModified    = ColorTranslator.FromHtml("#2d2d2d");
-        theme.PerformanceMemoryStandby     = ColorTranslator.FromHtml("#2e2e2e");
-        theme.PerformanceMemoryFree        = ColorTranslator.FromHtml("#2f2f2f");
-        theme.PropertyKey                 = ColorTranslator.FromHtml("#434343");
-        theme.PropertyValue               = ColorTranslator.FromHtml("#444444");
-        theme.RangeHighBackground         = ColorTranslator.FromHtml("#161616");
-        theme.RangeLowBackground          = ColorTranslator.FromHtml("#171717");
-        theme.RangeMidBackground          = ColorTranslator.FromHtml("#181818");
-        theme.RangeHighForeground         = ColorTranslator.FromHtml("#191919");
-        theme.RangeLowForeground          = ColorTranslator.FromHtml("#1a1a1a");
-        theme.RangeMidForeground          = ColorTranslator.FromHtml("#1b1b1b");
+        theme.PerformanceCpuKernel               = ColorTranslator.FromHtml("#2a2a2a");
+        theme.PerformanceCpuUser                 = ColorTranslator.FromHtml("#2b2b2b");
+        theme.PerformanceMemoryInUse             = ColorTranslator.FromHtml("#2c2c2c");
+        theme.PerformanceMemoryModified          = ColorTranslator.FromHtml("#2d2d2d");
+        theme.PerformanceMemoryStandby           = ColorTranslator.FromHtml("#2e2e2e");
+        theme.PerformanceMemoryFree              = ColorTranslator.FromHtml("#2f2f2f");
+        theme.PropertyKey                        = ColorTranslator.FromHtml("#434343");
+        theme.PropertyValue                      = ColorTranslator.FromHtml("#444444");
+        theme.RangeHighBackground                = ColorTranslator.FromHtml("#161616");
+        theme.RangeLowBackground                 = ColorTranslator.FromHtml("#171717");
+        theme.RangeMidBackground                 = ColorTranslator.FromHtml("#181818");
+        theme.RangeHighForeground                = ColorTranslator.FromHtml("#191919");
+        theme.RangeLowForeground                 = ColorTranslator.FromHtml("#1a1a1a");
+        theme.RangeMidForeground                 = ColorTranslator.FromHtml("#1b1b1b");
 
         Assert.Equal(ColorTranslator.FromHtml("#010101"), theme.Background);
         Assert.Equal(ColorTranslator.FromHtml("#020202"), theme.BackgroundHighlight);
@@ -642,7 +642,7 @@ public sealed class ThemeTests
 
     private static IEnumerable<(string Name, ConfigSection Section)> ShippedThemes()
     {
-        Assembly asm = typeof(Theme).Assembly;
+        Assembly asm        = typeof(Theme).Assembly;
         string[] themeNames = asm.GetManifestResourceNames()
             .Where(n => n.EndsWith(Constants.ThemeExtension))
             .ToArray();
@@ -661,7 +661,7 @@ public sealed class ThemeTests
     [Fact]
     public void Shipped_Themes_Are_At_The_Current_Version()
     {
-        Assembly asm = typeof(Theme).Assembly;
+        Assembly asm        = typeof(Theme).Assembly;
         string[] themeNames = asm.GetManifestResourceNames()
             .Where(n => n.EndsWith(Constants.ThemeExtension))
             .ToArray();
@@ -681,7 +681,7 @@ public sealed class ThemeTests
     [Fact]
     public void Shipped_Themes_Define_Dialog_Colours()
     {
-        Assembly asm = typeof(Theme).Assembly;
+        Assembly asm        = typeof(Theme).Assembly;
         string[] themeNames = asm.GetManifestResourceNames()
             .Where(n => n.EndsWith(Constants.ThemeExtension))
             .ToArray();
@@ -715,7 +715,7 @@ public sealed class ThemeTests
     [Fact]
     public void Shipped_Themes_Define_Property_HotKey_And_Tip_Colours()
     {
-        Assembly asm = typeof(Theme).Assembly;
+        Assembly asm        = typeof(Theme).Assembly;
         string[] themeNames = asm.GetManifestResourceNames()
             .Where(n => n.EndsWith(Constants.ThemeExtension))
             .ToArray();
@@ -804,7 +804,7 @@ public sealed class ThemeTests
     {
         const double minContrast = 3.0;
 
-        Assembly asm = typeof(Theme).Assembly;
+        Assembly asm        = typeof(Theme).Assembly;
         string[] themeNames = asm.GetManifestResourceNames()
             .Where(n => n.EndsWith(Constants.ThemeExtension))
             .ToArray();

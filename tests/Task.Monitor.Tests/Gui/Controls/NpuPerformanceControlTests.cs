@@ -10,12 +10,12 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class NpuPerformanceControlTests
 {
     private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContext       runContext;
 
     public NpuPerformanceControlTests()
     {
         runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContext       = runContextHelper.GetRunContext();
     }
 
     private string CapturedOutput() =>

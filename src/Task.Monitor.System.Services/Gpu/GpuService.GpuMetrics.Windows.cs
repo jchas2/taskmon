@@ -21,13 +21,13 @@ public partial class GpuService
     private readonly Dictionary<long, double> engineUtilisationByLuid = new();
 
     private const uint MaxAdapterSegments = 64;
-    private int segmentIdOffset = -1;
+    private int        segmentIdOffset    = -1;
 
     private static unsafe void InitQueryStatistics(byte* buffer, uint type, long adapterLuid)
     {
         new Span<byte>(buffer, D3DKmt.QueryStatisticsBufferSize).Clear();
 
-        *(uint*)(buffer + D3DKmt.OffsetType) = type;
+        *(uint*)(buffer + D3DKmt.OffsetType)        = type;
         *(long*)(buffer + D3DKmt.OffsetAdapterLuid) = adapterLuid;
     }
 
@@ -163,7 +163,11 @@ public partial class GpuService
 
         try {
             foreach (GpuDevice device in gpuInfo.Specs.Devices) {
-                if (!TryGetBytesResident(buffer, device.AdapterLuid, out long dedicatedResident, out long sharedResident)) {
+                if (!TryGetBytesResident(
+                    buffer,
+                    device.AdapterLuid,
+                    out long dedicatedResident,
+                    out long sharedResident)) {
                     continue;
                 }
 
@@ -286,10 +290,10 @@ public partial class GpuService
 
         for (uint segment = 0; segment < segmentCount; segment++) {
             if (QuerySegmentStatistics(
-                    buffer, 
-                    adapterLuid, 
-                    offset, 
-                    segment) != D3DKmt.STATUS_SUCCESS) {
+                buffer,
+                adapterLuid,
+                offset,
+                segment) != D3DKmt.STATUS_SUCCESS) {
                 
                 continue;
             }

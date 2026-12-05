@@ -56,7 +56,11 @@ public sealed class NetworkStackControlTests
     [InlineData(71,  33, 0,  0)]
     [InlineData(60,  22, 0,  0)]
     [InlineData(0,   0,  0,  0)]
-    public void ComputeColumnWidths_Drops_The_Packets_Then_The_Metres_Before_The_Speeds(int width, int name, int metre, int packets)
+    public void ComputeColumnWidths_Drops_The_Packets_Then_The_Metres_Before_The_Speeds(
+        int width,
+        int name,
+        int metre,
+        int packets)
     {
         // The name gives way first. Then both packet columns go, then both bars, and the speeds stay.
         Assert.Equal([name, 11, metre, 12, metre, 12, packets, packets], NetworkStackControl.ComputeColumnWidths(width));
@@ -94,8 +98,18 @@ public sealed class NetworkStackControlTests
             ],
             [
                 // Bluetooth adapter down, no metrics.
-                Metrics(1, sendKb: 512, receiveKb: 2048, sentPackets: 412, receivedPackets: 1530.4),
-                Metrics(3, sendKb: 1,   receiveKb: 1024, sentPackets: 2,   receivedPackets: 760),
+                Metrics(
+                    1,
+                    sendKb: 512,
+                    receiveKb: 2048,
+                    sentPackets: 412,
+                    receivedPackets: 1530.4),
+                Metrics(
+                    3,
+                    sendKb: 1,
+                    receiveKb: 1024,
+                    sentPackets: 2,
+                    receivedPackets: 760),
             ]);
 
     [Fact]
@@ -110,8 +124,20 @@ public sealed class NetworkStackControlTests
         ctrl.Sample(snapshot);
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Equal(2, ctrl.NetworkView.SelectedIndex);
@@ -199,7 +225,13 @@ public sealed class NetworkStackControlTests
         ctrl.Sample(DesktopSnapshot());
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            key,
+            false,
+            false,
+            false), ref handled);
 
         Assert.False(handled);
 
@@ -223,7 +255,12 @@ public sealed class NetworkStackControlTests
         ctrl.Unload();
     }
 
-    private static NetworkDeviceMetrics Metrics(ulong luid, double sendKb, double receiveKb, double sentPackets = 0, double receivedPackets = 0) =>
+    private static NetworkDeviceMetrics Metrics(
+        ulong  luid,
+        double sendKb,
+        double receiveKb,
+        double sentPackets     = 0,
+        double receivedPackets = 0) =>
         new() {
             InterfaceIndex          = (uint)luid,
             InterfaceLuid           = luid,

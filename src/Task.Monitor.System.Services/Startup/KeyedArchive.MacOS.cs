@@ -10,7 +10,14 @@ public static class KeyedArchive
 
     private const int MaxDepth = 32;
 
-    private static readonly DateTime ReferenceDate = new(2001, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime ReferenceDate = new(
+        2001,
+        1,
+        1,
+        0,
+        0,
+        0,
+        DateTimeKind.Utc);
 
     private const string Archiver   = "NSKeyedArchiver";
     private const string NullObject = "$null";
@@ -29,7 +36,7 @@ public static class KeyedArchive
                 return value switch {
                     List<object?> list                          => list.Select(item => Resolve(item, depth + 1)).ToList(),
                     IReadOnlyDictionary<string, object?> fields => ResolveObject(fields, depth),
-                    _                                           => value
+                                                              _ => value
                 };
             }
 

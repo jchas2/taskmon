@@ -90,8 +90,8 @@ public partial class SystemTerminal : ISystemTerminal
     }
 
     public TextWriter StdError => Console.Error;
-    public TextReader StdIn => Console.In;
-    public TextWriter StdOut => Console.Out;
+    public TextReader StdIn    => Console.In;
+    public TextWriter StdOut   => Console.Out;
 
     public int WindowHeight => Console.WindowHeight;
 

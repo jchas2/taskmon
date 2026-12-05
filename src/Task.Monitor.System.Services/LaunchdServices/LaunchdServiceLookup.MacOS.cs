@@ -41,9 +41,9 @@ internal static class LaunchdServiceLookup
         };
 
         service.Status = (jobsKnown, job, service.Pid) switch {
-            (false, _, _) => LaunchdServiceStatus.Unknown,
-            (_, null, _)        => LaunchdServiceStatus.NotLoaded,
-            (_, _, not null)    => LaunchdServiceStatus.Running,
+            (false, _, _)          => LaunchdServiceStatus.Unknown,
+            (_, null, _)           => LaunchdServiceStatus.NotLoaded,
+            (_, _, not null)       => LaunchdServiceStatus.Running,
                                  _ => LaunchdServiceStatus.Waiting
         };
 

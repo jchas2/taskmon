@@ -37,8 +37,18 @@ public sealed class ThermalListControlTests
         ThermalListControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            Sensor(ThermalComponent.Disk, "0", "Composite", 35, ThermalSource.NvmeHealthLog),
-            Sensor(ThermalComponent.Disk, "0", "Sensor 2",  63, ThermalSource.NvmeHealthLog)));
+            Sensor(
+                ThermalComponent.Disk,
+                "0",
+                "Composite",
+                35,
+                ThermalSource.NvmeHealthLog),
+            Sensor(
+                ThermalComponent.Disk,
+                "0",
+                "Sensor 2",
+                63,
+                ThermalSource.NvmeHealthLog)));
 
         Assert.Equal([("Disk 0", "KINGSTON SKC3000D2048G", "35°C")], Rows(ctrl));
 
@@ -51,7 +61,11 @@ public sealed class ThermalListControlTests
     [InlineData(15, 5,  0,  7)]
     [InlineData(8,  0,  0,  5)]
     [InlineData(2,  0,  0,  0)]
-    public void ComputeColumnWidths_Gives_Up_The_Name_Before_The_Temperature(int width, int component, int name, int temperature)
+    public void ComputeColumnWidths_Gives_Up_The_Name_Before_The_Temperature(
+        int width,
+        int component,
+        int name,
+        int temperature)
     {
         (int Component, int Name, int Temperature) widths = ThermalListControl.ComputeColumnWidths(width);
 
@@ -87,13 +101,30 @@ public sealed class ThermalListControlTests
         ThermalListControl ctrl = CreateControl(height: 5);
 
         SystemSnapshot snapshot = SnapshotWith(
-            [.. Enumerable.Range(0, 10).Select(i => Sensor(ThermalComponent.Disk, $"{i}", "Composite", 30 + i, ThermalSource.NvmeHealthLog))]);
+            [.. Enumerable.Range(0, 10).Select(i => Sensor(
+                ThermalComponent.Disk,
+                $"{i}",
+                "Composite",
+                30 + i,
+                ThermalSource.NvmeHealthLog))]);
 
         ctrl.Sample(snapshot);
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Equal(2, ctrl.ThermalView.SelectedIndex);
@@ -113,9 +144,23 @@ public sealed class ThermalListControlTests
         ThermalListControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            Sensor(ThermalComponent.Other, "",           "ACPI TZ00", 28, ThermalSource.AcpiThermalZone),
-            Sensor(ThermalComponent.Disk,  "0",          "Composite", 38, ThermalSource.NvmeHealthLog),
-            Sensor(ThermalComponent.Gpu,   $"{GpuLuid}", "GPU",       45)));
+            Sensor(
+                ThermalComponent.Other,
+                "",
+                "ACPI TZ00",
+                28,
+                ThermalSource.AcpiThermalZone),
+            Sensor(
+                ThermalComponent.Disk,
+                "0",
+                "Composite",
+                38,
+                ThermalSource.NvmeHealthLog),
+            Sensor(
+                ThermalComponent.Gpu,
+                $"{GpuLuid}",
+                "GPU",
+                45)));
 
         string output = CapturedOutput();
 
@@ -162,7 +207,12 @@ public sealed class ThermalListControlTests
     {
         ThermalListControl ctrl = CreateControl();
 
-        ctrl.Sample(SnapshotWith(Sensor(ThermalComponent.Gpu, $"{GpuLuid}", "GPU", 45)));
+        ctrl.Sample(SnapshotWith(Sensor(
+            ThermalComponent.Gpu,
+            $"{GpuLuid}",
+            "GPU",
+            45)));
+
         ctrl.Sample(new SystemSnapshot());
 
         Assert.Equal([("GPU", "NVIDIA GeForce RTX 4070 SUPER", "45°C")], Rows(ctrl));
@@ -176,10 +226,21 @@ public sealed class ThermalListControlTests
     public void Leaves_Left_And_Right_To_The_Host(ConsoleKey key)
     {
         ThermalListControl ctrl = CreateControl();
-        ctrl.Sample(SnapshotWith(Sensor(ThermalComponent.Gpu, $"{GpuLuid}", "GPU", 45)));
+
+        ctrl.Sample(SnapshotWith(Sensor(
+            ThermalComponent.Gpu,
+            $"{GpuLuid}",
+            "GPU",
+            45)));
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            key,
+            false,
+            false,
+            false), ref handled);
 
         Assert.False(handled);
 
@@ -195,9 +256,23 @@ public sealed class ThermalListControlTests
             Thermal = new ThermalInfo {
                 Metrics = new ThermalMetrics {
                     Sensors = [
-                        Sensor(ThermalComponent.Gpu,     "nvml0", "GPU",     50),
-                        Sensor(ThermalComponent.Disk,    "3",     "Drive",   41, ThermalSource.AtaSmart),
-                        Sensor(ThermalComponent.Battery, "",      "Battery", 30, ThermalSource.Smc),
+                        Sensor(
+                            ThermalComponent.Gpu,
+                            "nvml0",
+                            "GPU",
+                            50),
+                        Sensor(
+                            ThermalComponent.Disk,
+                            "3",
+                            "Drive",
+                            41,
+                            ThermalSource.AtaSmart),
+                        Sensor(
+                            ThermalComponent.Battery,
+                            "",
+                            "Battery",
+                            30,
+                            ThermalSource.Smc),
                     ]
                 }
             }
@@ -220,10 +295,29 @@ public sealed class ThermalListControlTests
         ThermalListControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            Sensor(ThermalComponent.Other, "",           "ACPI TZ00", 28, ThermalSource.AcpiThermalZone),
-            Sensor(ThermalComponent.Disk,  "0",          "Composite", 38, ThermalSource.NvmeHealthLog),
-            Sensor(ThermalComponent.Gpu,   $"{GpuLuid}", "GPU",       45),
-            Sensor(ThermalComponent.Cpu,   "",           "ACPI CPU0", 55, ThermalSource.AcpiThermalZone)));
+            Sensor(
+                ThermalComponent.Other,
+                "",
+                "ACPI TZ00",
+                28,
+                ThermalSource.AcpiThermalZone),
+            Sensor(
+                ThermalComponent.Disk,
+                "0",
+                "Composite",
+                38,
+                ThermalSource.NvmeHealthLog),
+            Sensor(
+                ThermalComponent.Gpu,
+                $"{GpuLuid}",
+                "GPU",
+                45),
+            Sensor(
+                ThermalComponent.Cpu,
+                "",
+                "ACPI CPU0",
+                55,
+                ThermalSource.AcpiThermalZone)));
 
         Assert.Equal(
             [
@@ -244,8 +338,11 @@ public sealed class ThermalListControlTests
             .ToArray();
 
     private static ThermalSensor Sensor(
-        ThermalComponent component, string id, string name, double celsius,
-        ThermalSource source = ThermalSource.NvApi) =>
+        ThermalComponent component,
+        string           id,
+        string           name,
+        double           celsius,
+        ThermalSource    source = ThermalSource.NvApi) =>
         new() {
             Component   = component,
             ComponentId = id,

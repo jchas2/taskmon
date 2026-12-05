@@ -12,10 +12,15 @@ public abstract class Dialog : Control
     protected Dialog(ISystemTerminal terminal) : base(terminal) { }
 
     public Color DialogBackgroundColour { get; set; } = ConsolePalette.Gray;
-    public Color DialogBorderColour { get; set; } = ConsolePalette.Black;
+    public Color DialogBorderColour     { get; set; } = ConsolePalette.Black;
     public Color DialogForegroundColour { get; set; } = ConsolePalette.Black;
 
-    protected void DrawBackground() => DrawRectangle(X, Y, Width, Height, DialogBackgroundColour);
+    protected void DrawBackground() => DrawRectangle(
+        X,
+        Y,
+        Width,
+        Height,
+        DialogBackgroundColour);
 
     protected void DrawBottomLine(int y)
     {
@@ -48,7 +53,7 @@ public abstract class Dialog : Control
                 Terminal.ForegroundColor = focus;
                 Terminal.Write(ch);
                 Terminal.ForegroundColor = foreground;
-                marked = true;
+                marked                   = true;
                 continue;
             }
 

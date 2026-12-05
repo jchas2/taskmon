@@ -47,8 +47,19 @@ public partial class DiskService
         long   operationsDelta = operations - state.PreviousOperations;
 
         state.Index               = index;
-        state.ReadBytesPerSecond  = CounterRate.Accumulate(readBytes, ref state.PreviousReadBytes, ref state.TotalBytesRead, elapsedSeconds);
-        state.WriteBytesPerSecond = CounterRate.Accumulate(writeBytes, ref state.PreviousWriteBytes, ref state.TotalBytesWritten, elapsedSeconds);
+
+        state.ReadBytesPerSecond  = CounterRate.Accumulate(
+            readBytes,
+            ref state.PreviousReadBytes,
+            ref state.TotalBytesRead,
+            elapsedSeconds);
+
+        state.WriteBytesPerSecond = CounterRate.Accumulate(
+            writeBytes,
+            ref state.PreviousWriteBytes,
+            ref state.TotalBytesWritten,
+            elapsedSeconds);
+
         state.PercentActiveTime   = Math.Clamp(100.0 * busy / (elapsedSeconds * NanosecondsPerSecond), 0.0, 100.0);
         state.LatencyMs           = operationsDelta > 0 ? busy / operationsDelta / NanosecondsPerMillisecond : 0.0;
         state.PreviousTime        = busyNanos;
@@ -65,7 +76,7 @@ public partial class DiskService
         seenEntries.Add(entryId);
 
         if (!virtualDiskEntries.TryGetValue(entryId, out bool isVirtual)) {
-            isVirtual = IsVirtualInterconnect(ReadPhysicalInterconnect(entry));
+            isVirtual                   = IsVirtualInterconnect(ReadPhysicalInterconnect(entry));
             virtualDiskEntries[entryId] = isVirtual;
         }
 
@@ -83,13 +94,18 @@ public partial class DiskService
     private void ReadDriverStatistics(uint entry, HashSet<string> live)
     {
         string? bsdName = ReadBsdName(entry);
-        int index = ParseDiskIndex(bsdName);
+        int index       = ParseDiskIndex(bsdName);
 
         if (index < 0 || bsdName == null) {
             return;
         }
 
-        int result = IOKit.IORegistryEntryCreateCFProperties(entry, out IntPtr propertiesRef, IntPtr.Zero, 0);
+        int result = IOKit.IORegistryEntryCreateCFProperties(
+            entry,
+            out IntPtr propertiesRef,
+            IntPtr.Zero,
+            0);
+
         using CFScope properties = new(propertiesRef);
 
         if (result != 0 || properties.IsNull) {

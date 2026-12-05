@@ -52,7 +52,11 @@ public class HelpScreen : Screen
     }
 
     private static ListViewSubItem Cell(string text, Color foreground, Color background) =>
-        new(null!, text, background, foreground);
+        new(
+            null!,
+            text,
+            background,
+            foreground);
 
     private static int FitWidth(int minimum, params string[] texts) =>
         Math.Max(minimum, texts.Max(text => text.Length) + 1);
@@ -142,10 +146,29 @@ public class HelpScreen : Screen
             Cell("",     listFg,                    listBg)
         ]));
 
-        processView.Items.Add(ProcessRow(Strings.HelpNormalProcess,      theme.ColumnCommandNormalUserSpace, Strings.HelpUserCurrent, theme.ColumnUserCurrentNonRoot));
-        processView.Items.Add(ProcessRow(Strings.HelpLowPriorityProcess, theme.ColumnCommandLowPriority,     Strings.HelpUserOther,   theme.ColumnUserOtherNonRoot));
-        processView.Items.Add(ProcessRow(Strings.HelpHighCpuProcess,     theme.ColumnCommandHighCpu,         Strings.HelpUserSystem,  theme.ColumnUserSystem));
-        processView.Items.Add(ProcessRow(Strings.HelpIoBoundProcess,     theme.ColumnCommandIoBound,         Strings.HelpUserRoot,    theme.ColumnUserRoot));
+        processView.Items.Add(ProcessRow(
+            Strings.HelpNormalProcess,
+            theme.ColumnCommandNormalUserSpace,
+            Strings.HelpUserCurrent,
+            theme.ColumnUserCurrentNonRoot));
+
+        processView.Items.Add(ProcessRow(
+            Strings.HelpLowPriorityProcess,
+            theme.ColumnCommandLowPriority,
+            Strings.HelpUserOther,
+            theme.ColumnUserOtherNonRoot));
+
+        processView.Items.Add(ProcessRow(
+            Strings.HelpHighCpuProcess,
+            theme.ColumnCommandHighCpu,
+            Strings.HelpUserSystem,
+            theme.ColumnUserSystem));
+
+        processView.Items.Add(ProcessRow(
+            Strings.HelpIoBoundProcess,
+            theme.ColumnCommandIoBound,
+            Strings.HelpUserRoot,
+            theme.ColumnUserRoot));
 
         processView.Items.Add(new ListViewItem([
             Cell(Strings.HelpMetric,      listFg,                    listBg),
@@ -167,7 +190,11 @@ public class HelpScreen : Screen
             Cell("",                        listFg,              listBg)
         ]));
 
-        ListViewItem ProcessRow(string label, Color labelColour, string user, Color userColour) =>
+        ListViewItem ProcessRow(
+            string label,
+            Color  labelColour,
+            string user,
+            Color  userColour) =>
             new([
                 Cell(label, labelColour, listBg),
                 Cell("",    listFg,      listBg),
@@ -177,17 +204,82 @@ public class HelpScreen : Screen
                 Cell("",    listFg,      listBg)
             ]);
 
-        keysView.Items.Add(KeyRow(theme, "←:",        Strings.HelpKeyMoveLeft,   "↑:",       Strings.HelpKeyScrollUp));
-        keysView.Items.Add(KeyRow(theme, "→:",        Strings.HelpKeyMoveRight,  "↓:",       Strings.HelpKeyScrollDown));
-        keysView.Items.Add(KeyRow(theme, "Pg Up:",    Strings.HelpKeyPageUp,     "↵:",       Strings.HelpKeyEnter));
-        keysView.Items.Add(KeyRow(theme, "Pg Down:",  Strings.HelpKeyPageDown,   "ESC:",     Strings.HelpKeyEscape));
-        keysView.Items.Add(KeyRow(theme, "a:",        Strings.HelpKeySortAscending, "d:",    Strings.HelpKeySortDescending));
-        keysView.Items.Add(KeyRow(theme, "s:",        Strings.HelpKeySortColumn, "p g m:",   Strings.HelpKeySortProcesses));
-        keysView.Items.Add(KeyRow(theme, "f:",        Strings.HelpKeyFilter,     "x:",       Strings.HelpKeyMultiSelect));
-        keysView.Items.Add(KeyRow(theme, "u:",        Strings.HelpKeyUncheckAll, "␣:",       SpaceHelpText));
-        keysView.Items.Add(KeyRow(theme, "k:",        Strings.HelpKeyEndTask,    "r F5:",    Strings.HelpKeyRefresh));
-        keysView.Items.Add(KeyRow(theme, "z:",        Strings.HelpKeyFreeze,     "i:",       Strings.HelpKeyIrix));
-        keysView.Items.Add(KeyRow(theme, "t:",        Strings.HelpKeyNextTip,    "",         ""));
+        keysView.Items.Add(KeyRow(
+            theme,
+            "←:",
+            Strings.HelpKeyMoveLeft,
+            "↑:",
+            Strings.HelpKeyScrollUp));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "→:",
+            Strings.HelpKeyMoveRight,
+            "↓:",
+            Strings.HelpKeyScrollDown));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "Pg Up:",
+            Strings.HelpKeyPageUp,
+            "↵:",
+            Strings.HelpKeyEnter));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "Pg Down:",
+            Strings.HelpKeyPageDown,
+            "ESC:",
+            Strings.HelpKeyEscape));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "a:",
+            Strings.HelpKeySortAscending,
+            "d:",
+            Strings.HelpKeySortDescending));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "s:",
+            Strings.HelpKeySortColumn,
+            "p g m:",
+            Strings.HelpKeySortProcesses));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "f:",
+            Strings.HelpKeyFilter,
+            "x:",
+            Strings.HelpKeyMultiSelect));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "u:",
+            Strings.HelpKeyUncheckAll,
+            "␣:",
+            SpaceHelpText));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "k:",
+            Strings.HelpKeyEndTask,
+            "r F5:",
+            Strings.HelpKeyRefresh));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "z:",
+            Strings.HelpKeyFreeze,
+            "i:",
+            Strings.HelpKeyIrix));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "t:",
+            Strings.HelpKeyNextTip,
+            "",
+            ""));
 
         functionKeysView.Items.Add(KeyRow(theme, "F1:",  Strings.HelpF1Description));
         functionKeysView.Items.Add(KeyRow(theme, "F2:",  Strings.HelpF2Description));
@@ -256,9 +348,26 @@ public class HelpScreen : Screen
             Strings.HelpKeyFreeze,
             Strings.HelpKeyNextTip);
 
-        SetColumnWidths(chartView,        lowWidth,       midWidth,         highWidth                           );
-        SetColumnWidths(processView,      labelWidth,     lowWidth,         midWidth,       highWidth, userWidth);
-        SetColumnWidths(keysView,         KeyColumnWidth, descriptionWidth, KeyColumnWidth                      );
+        SetColumnWidths(
+            chartView,
+            lowWidth,
+            midWidth,
+            highWidth);
+
+        SetColumnWidths(
+            processView,
+            labelWidth,
+            lowWidth,
+            midWidth,
+            highWidth,
+            userWidth);
+
+        SetColumnWidths(
+            keysView,
+            KeyColumnWidth,
+            descriptionWidth,
+            KeyColumnWidth);
+
         SetColumnWidths(functionKeysView, KeyColumnWidth                                                        );
         SetColumnWidths(otherKeysView,    KeyColumnWidth                                                        );
 

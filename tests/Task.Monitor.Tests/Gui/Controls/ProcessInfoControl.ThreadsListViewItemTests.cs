@@ -9,7 +9,7 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class ThreadsListViewItemTests
 {
-    private readonly AppConfig appConfig;                                                                                                                                                  
+    private readonly AppConfig         appConfig;                                                                                                                                                  
     private readonly Mock<IFileSystem> fileSystem = new();                                                                                                                                 
                                                                                                                                                                                              
     public ThreadsListViewItemTests() =>                                                                                                                                                    
@@ -19,14 +19,14 @@ public sealed class ThreadsListViewItemTests
     public void Constructor_Creates_Correct_Number_Of_SubItems()                                                                                                                           
     {                                                                                                                                                                                      
         ThreadInfo threadInfo = new() {                                                                                                                                                    
-            ThreadId = 12345,                                                                                                                                                              
-            ThreadState = "Running",                                                                                                                                                       
-            Reason = "Test",                                                                                                                                                               
-            Priority = 8,                                                                                                                                                                  
-            StartAddress = 0x1000000,                                                                                                                                                      
+            ThreadId      = 12345,                                                                                                                                                              
+            ThreadState   = "Running",                                                                                                                                                       
+            Reason        = "Test",                                                                                                                                                               
+            Priority      = 8,                                                                                                                                                                  
+            StartAddress  = 0x1000000,                                                                                                                                                      
             CpuKernelTime = TimeSpan.Zero,                                                                                                                                                 
-            CpuUserTime = TimeSpan.Zero,                                                                                                                                                   
-            CpuTotalTime = TimeSpan.Zero                                                                                                                                                   
+            CpuUserTime   = TimeSpan.Zero,                                                                                                                                                   
+            CpuTotalTime  = TimeSpan.Zero                                                                                                                                                   
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ThreadListViewItem item = new(threadInfo, appConfig);                                                                                                           
@@ -41,14 +41,14 @@ public sealed class ThreadsListViewItemTests
     public void Constructor_Formats_StartAddress_As_Hexadecimal(long startAddress)                                                                                                         
     {                                                                                                                                                                                      
         ThreadInfo threadInfo = new() {                                                                                                                                                    
-            ThreadId = 1234,                                                                                                                                                               
-            ThreadState = "Running",                                                                                                                                                       
-            Reason = "Test",                                                                                                                                                               
-            Priority = 8,                                                                                                                                                                  
-            StartAddress = startAddress,                                                                                                                                                   
+            ThreadId      = 1234,                                                                                                                                                               
+            ThreadState   = "Running",                                                                                                                                                       
+            Reason        = "Test",                                                                                                                                                               
+            Priority      = 8,                                                                                                                                                                  
+            StartAddress  = startAddress,                                                                                                                                                   
             CpuKernelTime = TimeSpan.Zero,                                                                                                                                                 
-            CpuUserTime = TimeSpan.Zero,                                                                                                                                                   
-            CpuTotalTime = TimeSpan.Zero                                                                                                                                                   
+            CpuUserTime   = TimeSpan.Zero,                                                                                                                                                   
+            CpuTotalTime  = TimeSpan.Zero                                                                                                                                                   
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ThreadListViewItem item = new(threadInfo, appConfig);                                                                                                           
@@ -62,14 +62,14 @@ public sealed class ThreadsListViewItemTests
     public void Constructor_Sets_Background_Color_For_All_SubItems()                                                                                                                       
     {                                                                                                                                                                                      
         ThreadInfo threadInfo = new() {                                                                                                                                                    
-            ThreadId = 12345,                                                                                                                                                              
-            ThreadState = "Running",                                                                                                                                                       
-            Reason = "Test",                                                                                                                                                               
-            Priority = 8,                                                                                                                                                                  
-            StartAddress = 0x1000000,                                                                                                                                                      
+            ThreadId      = 12345,                                                                                                                                                              
+            ThreadState   = "Running",                                                                                                                                                       
+            Reason        = "Test",                                                                                                                                                               
+            Priority      = 8,                                                                                                                                                                  
+            StartAddress  = 0x1000000,                                                                                                                                                      
             CpuKernelTime = new TimeSpan(hours: 0, minutes: 2, seconds: 32),                                                                                                                                                 
-            CpuUserTime = new TimeSpan(hours: 0, minutes: 3, seconds: 12),                                                                                                               
-            CpuTotalTime = new TimeSpan(hours: 0, minutes: 5, seconds: 44),                                                                                                                                                   
+            CpuUserTime   = new TimeSpan(hours: 0, minutes: 3, seconds: 12),                                                                                                               
+            CpuTotalTime  = new TimeSpan(hours: 0, minutes: 5, seconds: 44),                                                                                                                                                   
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ThreadListViewItem item = new(threadInfo, appConfig);                                                                                                           
@@ -84,18 +84,18 @@ public sealed class ThreadsListViewItemTests
     [Theory]                                                                                                                                                                               
     [MemberData(nameof(ThreadColourData))]                                                                                                                                                   
     public void Constructor_Sets_Foreground_Color_Changed_For_All_SubItems(
-        int column, 
+        int   column, 
         Color foregroundColour)                                                                                                                       
     {                                                                                                                                                                                      
         ThreadInfo threadInfo = new() {                                                                                                                                                    
-            ThreadId = 12345,                                                                                                                                                              
-            ThreadState = "Running",                                                                                                                                                       
-            Reason = "Test",                                                                                                                                                               
-            Priority = 8,                                                                                                                                                                  
-            StartAddress = 0x1000000,                                                                                                                                                      
+            ThreadId      = 12345,                                                                                                                                                              
+            ThreadState   = "Running",                                                                                                                                                       
+            Reason        = "Test",                                                                                                                                                               
+            Priority      = 8,                                                                                                                                                                  
+            StartAddress  = 0x1000000,                                                                                                                                                      
             CpuKernelTime = new TimeSpan(hours: 0, minutes: 2, seconds: 32),                                                                                                                                                 
-            CpuUserTime = new TimeSpan(hours: 0, minutes: 3, seconds: 12),                                                                                                               
-            CpuTotalTime = new TimeSpan(hours: 0, minutes: 5, seconds: 44),                                                                                                                                                   
+            CpuUserTime   = new TimeSpan(hours: 0, minutes: 3, seconds: 12),                                                                                                               
+            CpuTotalTime  = new TimeSpan(hours: 0, minutes: 5, seconds: 44),                                                                                                                                                   
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ThreadListViewItem item = new(threadInfo, appConfig);                                                                                                           
@@ -107,14 +107,14 @@ public sealed class ThreadsListViewItemTests
     public void Constructor_With_Valid_Args_Initialises_SubItems_Successfully()                                                                                                            
     {                                                                                                                                                                                      
         ThreadInfo threadInfo = new() {                                                                                                                                                    
-            ThreadId = 1868067040,                                                                                                                                                         
-            ThreadState = "Running",                                                                                                                                                       
-            Reason = "",                                                                                                                                                                   
-            Priority = 8,                                                                                                                                                                  
-            StartAddress = 0x0000000000000000,                                                                                                                                             
+            ThreadId      = 1868067040,                                                                                                                                                         
+            ThreadState   = "Running",                                                                                                                                                       
+            Reason        = "",                                                                                                                                                                   
+            Priority      = 8,                                                                                                                                                                  
+            StartAddress  = 0x0000000000000000,                                                                                                                                             
             CpuKernelTime = TimeSpan.FromSeconds(127),                                                                                                                                     
-            CpuUserTime = TimeSpan.FromSeconds(581),                                                                                                                                       
-            CpuTotalTime = TimeSpan.FromSeconds(708)                                                                                                                                       
+            CpuUserTime   = TimeSpan.FromSeconds(581),                                                                                                                                       
+            CpuTotalTime  = TimeSpan.FromSeconds(708)                                                                                                                                       
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ThreadListViewItem item = new(threadInfo, appConfig);                                                                                                           
@@ -147,27 +147,27 @@ public sealed class ThreadsListViewItemTests
     public void UpdateItem_Updates_Text_Values()                                                                                                                                           
     {                                                                                                                                                                                      
         ThreadInfo initialInfo = new() {                                                                                                                                                   
-            ThreadId = 1234,                                                                                                                                                               
-            ThreadState = "Running",                                                                                                                                                       
-            Reason = "UserRequest",                                                                                                                                                        
-            Priority = 8,                                                                                                                                                                  
-            StartAddress = 0x1000000,                                                                                                                                                      
+            ThreadId      = 1234,                                                                                                                                                               
+            ThreadState   = "Running",                                                                                                                                                       
+            Reason        = "UserRequest",                                                                                                                                                        
+            Priority      = 8,                                                                                                                                                                  
+            StartAddress  = 0x1000000,                                                                                                                                                      
             CpuKernelTime = TimeSpan.FromSeconds(10),                                                                                                                                      
-            CpuUserTime = TimeSpan.FromSeconds(20),                                                                                                                                        
-            CpuTotalTime = TimeSpan.FromSeconds(30)                                                                                                                                        
+            CpuUserTime   = TimeSpan.FromSeconds(20),                                                                                                                                        
+            CpuTotalTime  = TimeSpan.FromSeconds(30)                                                                                                                                        
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ThreadListViewItem item = new(initialInfo, appConfig);                                                                                                          
                                                                                                                                                                                          
         ThreadInfo updatedInfo = new() {                                                                                                                                                   
-            ThreadId = 1234,                                                                                                                                                               
-            ThreadState = "Waiting",                                                                                                                                                       
-            Reason = "Lock",                                                                                                                                                               
-            Priority = 16,                                                                                                                                                                 
-            StartAddress = 0x1000000,                                                                                                                                                      
+            ThreadId      = 1234,                                                                                                                                                               
+            ThreadState   = "Waiting",                                                                                                                                                       
+            Reason        = "Lock",                                                                                                                                                               
+            Priority      = 16,                                                                                                                                                                 
+            StartAddress  = 0x1000000,                                                                                                                                                      
             CpuKernelTime = TimeSpan.FromSeconds(15),                                                                                                                                      
-            CpuUserTime = TimeSpan.FromSeconds(25),                                                                                                                                        
-            CpuTotalTime = TimeSpan.FromSeconds(40)                                                                                                                                        
+            CpuUserTime   = TimeSpan.FromSeconds(25),                                                                                                                                        
+            CpuTotalTime  = TimeSpan.FromSeconds(40)                                                                                                                                        
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         item.UpdateItem(updatedInfo);                                                                                                                                                      

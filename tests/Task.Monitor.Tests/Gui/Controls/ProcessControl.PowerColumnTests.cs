@@ -19,7 +19,7 @@ public sealed class ProcessControlPowerColumnTests
     public void Keeps_Its_Load_Colour_On_A_Selected_Row()
     {
         ProcessControl.ProcessListViewItem item = new(Entry(ProcessPowerBucket.VeryHigh), TotalPhysicalMemory, AppConfig);
-        ListViewSubItem power = item.SubItems[(int)ProcessControl.Columns.Power];
+        ListViewSubItem power                   = item.SubItems[(int)ProcessControl.Columns.Power];
 
         Assert.Equal(AppConfig.Theme.StatusError, power.ForegroundColor);
         Assert.True(power.KeepColourOnSelection);

@@ -55,7 +55,7 @@ public sealed class ScreenTests
     public void Should_Construct_Default()
     {
         Mock<ISystemTerminal> terminalMock = TerminalMock.Setup();
-        TestScreen1 testScreen = new(terminalMock.Object);
+        TestScreen1 testScreen             = new(terminalMock.Object);
 
         Assert.Equal(ConsolePalette.Black, testScreen.BackgroundColour);
         Assert.Empty(testScreen.Controls);

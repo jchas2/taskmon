@@ -19,7 +19,7 @@ public sealed class CpuTopologyParserTests
     private static byte[] Concat(params byte[][] records)
     {
         byte[] result = new byte[records.Sum(record => record.Length)];
-        int offset = 0;
+        int offset    = 0;
 
         foreach (byte[] record in records) {
             record.CopyTo(result, offset);

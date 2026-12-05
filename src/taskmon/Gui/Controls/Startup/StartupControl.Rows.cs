@@ -44,7 +44,12 @@ public sealed partial class StartupControl
 
     private bool MatchesFilter(StartupEntry entry) =>
         filter.Matches(
-            entry.Name, entry.Publisher, entry.Command, entry.Origin, DescribeType(entry.Source), DescribeScope(entry.Scope));
+            entry.Name,
+            entry.Publisher,
+            entry.Command,
+            entry.Origin,
+            DescribeType(entry.Source),
+            DescribeScope(entry.Scope));
 
     private static string NotAvailable => Strings.CommonNotAvailable;
 
@@ -66,7 +71,13 @@ public sealed partial class StartupControl
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailPublisher, Cell(entry.Publisher),      theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailType,      DescribeType(entry.Source), theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailScope,     DescribeScope(entry.Scope), theme));
-        detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailStatus,    DescribeState(entry.State), theme, statusForeground));
+
+        detailView.Items.Add(CommonControl.PropertyRow(
+            Strings.DetailStatus,
+            DescribeState(entry.State),
+            theme,
+            statusForeground));
+
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailCommand,   Cell(entry.Command),        theme));
     }
 
@@ -93,12 +104,36 @@ public sealed partial class StartupControl
                 entry.State == StartupEntryState.Disabled ? disabledForeground : foreground;
 
             ListViewItem row = new(new[] {
-                new ListViewSubItem(null!, Cell(entry.Name),           background, foreground),
-                new ListViewSubItem(null!, Cell(entry.Publisher),      background, foreground),
-                new ListViewSubItem(null!, DescribeType(entry.Source), background, foreground),
-                new ListViewSubItem(null!, DescribeScope(entry.Scope), background, foreground),
-                new ListViewSubItem(null!, DescribeState(entry.State), background, statusForeground),
-                new ListViewSubItem(null!, Cell(entry.Command),        background, foreground)
+                new ListViewSubItem(
+                    null!,
+                    Cell(entry.Name),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    Cell(entry.Publisher),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeType(entry.Source),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeScope(entry.Scope),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeState(entry.State),
+                    background,
+                    statusForeground),
+                new ListViewSubItem(
+                    null!,
+                    Cell(entry.Command),
+                    background,
+                    foreground)
             }) {
                 Checked = entry.State == StartupEntryState.Enabled
             };
@@ -112,7 +147,13 @@ public sealed partial class StartupControl
 
         startupView.EmptyListViewText   = filter.IsActive ? ListFilter.NoMatchesText : GatheringText;
         startupView.HeaderHighlightText = filter.BuildHeaderText(visibleEntries.Count, entries.Count);
-        startupView.HeaderText          = string.Format(CultureInfo.CurrentCulture, Strings.StartupHeader, enabled, entries.Count) + headerNotes;
+
+        startupView.HeaderText          = string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.StartupHeader,
+            enabled,
+            entries.Count) + headerNotes;
+
         startupView.FooterText          = CommonControl.FooterText(
             appConfig.Theme,
             [

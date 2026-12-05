@@ -13,11 +13,19 @@ public sealed class UiLanguageTests
         string display,
         string region,
         string expected) =>
-        Assert.Equal(expected, Resolve(null, null, display, region)?.Name);
+        Assert.Equal(expected, Resolve(
+            null,
+            null,
+            display,
+            region)?.Name);
 
     [Fact]
     public void An_Invariant_Display_Language_Is_Kept() =>
-        Assert.Null(UiLanguage.Resolve(Env(null), null, CultureInfo.InvariantCulture, CultureInfo.GetCultureInfo("en-AU")));
+        Assert.Null(UiLanguage.Resolve(
+            Env(null),
+            null,
+            CultureInfo.InvariantCulture,
+            CultureInfo.GetCultureInfo("en-AU")));
 
     [Theory]
     [InlineData("de",      "de")]
@@ -49,7 +57,11 @@ public sealed class UiLanguageTests
     [InlineData("   ")]
     [InlineData("not a culture")]
     public void A_Missing_Or_Unknown_Config_Language_Is_Ignored(string? configured) =>
-        Assert.Equal("en-AU", Resolve(null, configured, "en-US", "en-AU")?.Name);
+        Assert.Equal("en-AU", Resolve(
+            null,
+            configured,
+            "en-US",
+            "en-AU")?.Name);
 
     [Theory]
     [InlineData(null)]
@@ -57,7 +69,11 @@ public sealed class UiLanguageTests
     [InlineData("   ")]
     [InlineData("not a culture")]
     public void A_Missing_Or_Unknown_Environment_Variable_Is_Ignored(string? uiLanguage) =>
-        Assert.Null(Resolve(uiLanguage, null, "de-DE", "de-DE"));
+        Assert.Null(Resolve(
+            uiLanguage,
+            null,
+            "de-DE",
+            "de-DE"));
 
     [Fact]
     public void Each_Choice_Is_Its_Own_Language_Listed_By_Name()
@@ -96,8 +112,16 @@ public sealed class UiLanguageTests
     public void Only_A_Valid_Environment_Variable_Overrides_The_Choice(string? uiLanguage, bool expected) =>
         Assert.Equal(expected ? UiLanguage.UiLanguageEnvVar : null, UiLanguage.OverriddenBy(null, Env(uiLanguage)));
 
-    private static CultureInfo? Resolve(string? uiLanguage, string? configured, string display, string region) =>
-        UiLanguage.Resolve(Env(uiLanguage), configured, CultureInfo.GetCultureInfo(display), CultureInfo.GetCultureInfo(region));
+    private static CultureInfo? Resolve(
+        string? uiLanguage,
+        string? configured,
+        string  display,
+        string  region) =>
+        UiLanguage.Resolve(
+            Env(uiLanguage),
+            configured,
+            CultureInfo.GetCultureInfo(display),
+            CultureInfo.GetCultureInfo(region));
 
     // --lang is checked before it is applied, so any code it records names the option.
     [Theory]
@@ -117,7 +141,11 @@ public sealed class UiLanguageTests
         string configured,
         string display,
         string region) =>
-        Assert.Equal(configured.Trim(), Resolve(null, configured, display, region)?.Name);
+        Assert.Equal(configured.Trim(), Resolve(
+            null,
+            configured,
+            display,
+            region)?.Name);
 
     [Theory]
     [InlineData("en-US", "en-US")]
@@ -126,7 +154,11 @@ public sealed class UiLanguageTests
     [InlineData("de-DE", "en-AU")]
     [InlineData("fr-FR", "fr-FR")]
     public void The_Display_Language_Is_Kept_Otherwise(string display, string region) =>
-        Assert.Null(Resolve(null, null, display, region));
+        Assert.Null(Resolve(
+            null,
+            null,
+            display,
+            region));
 
     // TASKMON_UI_LANGUAGE is a one-off override, so it wins over the config file too.
     [Theory]
@@ -140,7 +172,11 @@ public sealed class UiLanguageTests
         string? configured,
         string  display,
         string  region) =>
-        Assert.Equal(uiLanguage.Trim(), Resolve(uiLanguage, configured, display, region)?.Name);
+        Assert.Equal(uiLanguage.Trim(), Resolve(
+            uiLanguage,
+            configured,
+            display,
+            region)?.Name);
 
     [Fact]
     public void The_System_Choice_For_An_Invariant_Display_Language_Is_British() =>

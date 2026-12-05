@@ -44,7 +44,11 @@ public static unsafe class VersionResource
         byte[] block = new byte[size];
 
         fixed (byte* pBlock = block) {
-            if (!WinVer.GetFileVersionInfo(filePath, 0, size, pBlock)) {
+            if (!WinVer.GetFileVersionInfo(
+                filePath,
+                0,
+                size,
+                pBlock)) {
                 return null;
             }
 
@@ -84,7 +88,11 @@ public static unsafe class VersionResource
         byte[] block = new byte[size];
 
         fixed (byte* pBlock = block) {
-            if (!WinVer.GetFileVersionInfo(filePath, 0, size, pBlock)) {
+            if (!WinVer.GetFileVersionInfo(
+                filePath,
+                0,
+                size,
+                pBlock)) {
                 return null;
             }
 

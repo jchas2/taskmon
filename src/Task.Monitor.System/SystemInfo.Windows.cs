@@ -20,7 +20,7 @@ public static partial class SystemInfo
     private static string GetOsVersionInternal()
     {
         // Windows product/display name determination is a real mess.
-        const string RegPath = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+        const string RegPath     = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
         const string WINDOWS_10  = "Windows 10";
         const string WINDOWS_11  = "Windows 11";
         using RegistryKey? key = Registry.LocalMachine.OpenSubKey(RegPath);
@@ -29,8 +29,8 @@ public static partial class SystemInfo
             return Environment.OSVersion.VersionString;
         }
 
-        string productName = key.GetValue("ProductName") as string ?? string.Empty;
-        string displayVersion = key.GetValue("DisplayVersion") as string ?? string.Empty;
+        string productName     = key.GetValue("ProductName") as string ?? string.Empty;
+        string displayVersion  = key.GetValue("DisplayVersion") as string ?? string.Empty;
         string currBuildNumber = key.GetValue("CurrentBuildNumber") as string ?? string.Empty;
 
         if (!string.IsNullOrEmpty(productName)) {

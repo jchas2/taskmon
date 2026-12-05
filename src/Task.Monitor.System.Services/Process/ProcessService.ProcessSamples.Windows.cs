@@ -80,14 +80,14 @@ public partial class ProcessService
             out long userTime);
 
         sample.KernelTime = kernelTime;
-        sample.UserTime = userTime;
+        sample.UserTime   = userTime;
 
         GetProcessIoOperations(
             hProcess,
             out ulong diskReadBytes,
             out ulong diskWriteBytes);
 
-        sample.DiskReadBytes = diskReadBytes;
+        sample.DiskReadBytes  = diskReadBytes;
         sample.DiskWriteBytes = diskWriteBytes;
 
         return sample;
@@ -125,11 +125,11 @@ public partial class ProcessService
     }
 
     private static unsafe void GetProcessIoOperations(
-        nint hProcess,
+        nint      hProcess,
         out ulong readBytes,
         out ulong writeBytes)
     {
-        readBytes = 0;
+        readBytes  = 0;
         writeBytes = 0;
 
         WinNt.IO_COUNTERS counters = new();
@@ -139,7 +139,7 @@ public partial class ProcessService
             return;
         }
 
-        readBytes = counters.ReadTransferCount;
+        readBytes  = counters.ReadTransferCount;
         writeBytes = counters.WriteTransferCount;
     }
 
@@ -157,7 +157,7 @@ public partial class ProcessService
     }
 
     private static unsafe void GetProcessorTimes(
-        nint hProcess,
+        nint     hProcess,
         out long kernelTime,
         out long userTime)
     {
@@ -169,7 +169,8 @@ public partial class ProcessService
         kernelTime = 0;
         userTime   = 0;
 
-        if (!Kernel32.GetProcessTimes(hProcess,
+        if (!Kernel32.GetProcessTimes(
+            hProcess,
             &creationFileTime,
             &exitFileTime,
             &kernelFileTime,
@@ -185,7 +186,7 @@ public partial class ProcessService
 
     private static unsafe string GetProcessPath(nint hProcess, uint flags = Kernel32.PROCESS_NAME_WIN32)
     {
-        uint size = 1024;
+        uint size         = 1024;
         Span<char> buffer = stackalloc char[(int)size];
 
         fixed (char* pBuffer = &MemoryMarshal.GetReference(buffer)) {
@@ -262,7 +263,7 @@ public partial class ProcessService
     {
         bool result = false;
         const int BufferLength = 256;
-        const int TokenUser = 1;
+        const int TokenUser    = 1;
 
         sid = new SecurityIdentifier(WellKnownSidType.NullSid, null);
 

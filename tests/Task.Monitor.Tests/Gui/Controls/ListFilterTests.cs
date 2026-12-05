@@ -39,7 +39,13 @@ public sealed class ListFilterTests : IDisposable
     [Fact]
     public void Enter_In_The_Dialog_Applies_The_Trimmed_Text()
     {
-        Press(new ConsoleKeyInfo('f', ConsoleKey.F, false, false, false));
+        Press(new ConsoleKeyInfo(
+            'f',
+            ConsoleKey.F,
+            false,
+            false,
+            false));
+
         Type("  abc ");
 
         bool redraw = Press(ControlHelper.GetConsoleKeyInfo(ConsoleKey.Enter));
@@ -67,7 +73,14 @@ public sealed class ListFilterTests : IDisposable
     public void Escape_In_The_Dialog_Keeps_The_Previous_Text()
     {
         filter.Text = "abc";
-        Press(new ConsoleKeyInfo('f', ConsoleKey.F, false, false, false));
+
+        Press(new ConsoleKeyInfo(
+            'f',
+            ConsoleKey.F,
+            false,
+            false,
+            false));
+
         Type("xyz");
 
         bool redraw = Press(ControlHelper.GetConsoleKeyInfo(ConsoleKey.Escape));
@@ -91,7 +104,12 @@ public sealed class ListFilterTests : IDisposable
     [Fact]
     public void Every_Key_Is_Handled_While_The_Dialog_Is_Open()
     {
-        Press(new ConsoleKeyInfo('f', ConsoleKey.F, false, false, false));
+        Press(new ConsoleKeyInfo(
+            'f',
+            ConsoleKey.F,
+            false,
+            false,
+            false));
 
         foreach (ConsoleKey key in new[] { ConsoleKey.Tab, ConsoleKey.F2, ConsoleKey.LeftArrow, ConsoleKey.R }) {
             bool handled = false;
@@ -116,7 +134,13 @@ public sealed class ListFilterTests : IDisposable
     public void F_Opens_The_Dialog_And_Turns_Redraws_Off()
     {
         bool handled = false;
-        bool redraw  = filter.KeyPressed(new ConsoleKeyInfo('f', ConsoleKey.F, false, false, false), ref handled);
+
+        bool redraw  = filter.KeyPressed(new ConsoleKeyInfo(
+            'f',
+            ConsoleKey.F,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.False(redraw);
@@ -149,7 +173,12 @@ public sealed class ListFilterTests : IDisposable
     private void Type(string text)
     {
         foreach (char ch in text) {
-            Press(new ConsoleKeyInfo(ch, 0, false, false, false));
+            Press(new ConsoleKeyInfo(
+                ch,
+                0,
+                false,
+                false,
+                false));
         }
     }
 }

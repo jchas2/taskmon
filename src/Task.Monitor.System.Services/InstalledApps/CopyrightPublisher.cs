@@ -16,9 +16,27 @@ public static partial class CopyrightPublisher
         string cleaned = CopyrightMarker().Replace(text, " ");
         cleaned = Years().Replace(cleaned, " ");
         cleaned = Whitespace().Replace(cleaned, " ");
-        cleaned = cleaned.TrimStart(' ', ',', '.', ';', ':', '-', '–', '—');
+
+        cleaned = cleaned.TrimStart(
+            ' ',
+            ',',
+            '.',
+            ';',
+            ':',
+            '-',
+            '–',
+            '—');
+
         cleaned = LeadingBy().Replace(cleaned, string.Empty);
-        cleaned = cleaned.TrimEnd(' ', ',', ';', ':', '-', '–', '—');
+
+        cleaned = cleaned.TrimEnd(
+            ' ',
+            ',',
+            ';',
+            ':',
+            '-',
+            '–',
+            '—');
 
         if (cleaned.EndsWith('.') && !EndsWithAbbreviation(cleaned)) {
             cleaned = cleaned[..^1].TrimEnd();

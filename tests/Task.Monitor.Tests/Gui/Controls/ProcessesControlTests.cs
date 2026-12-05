@@ -19,14 +19,14 @@ public sealed class ProcessesControlTests : IDisposable
     private const string FilteredFooterText = "s Sort   k End Task   f Filter   esc Clear Filter   ↑ ↓ pgup pgdn Scroll";
 
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public ProcessesControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class ProcessesControlTests : IDisposable
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 160,
+            Width  = 160,
             Height = 40
         };
 
@@ -58,11 +58,22 @@ public sealed class ProcessesControlTests : IDisposable
     public void A_And_D_Save_The_Sort_Direction_To_The_Settings()
     {
         ProcessesControl ctrl = CreateFocusableControl();
-        Press(ctrl, new ConsoleKeyInfo('a', ConsoleKey.A, false, false, false));
+
+        Press(ctrl, new ConsoleKeyInfo(
+            'a',
+            ConsoleKey.A,
+            false,
+            false,
+            false));
 
         Assert.True(runContext.AppConfig.SortAscending);
 
-        Press(ctrl, new ConsoleKeyInfo('d', ConsoleKey.D, false, false, false));
+        Press(ctrl, new ConsoleKeyInfo(
+            'd',
+            ConsoleKey.D,
+            false,
+            false,
+            false));
         
         Assert.False(runContext.AppConfig.SortAscending);
 
@@ -93,10 +104,10 @@ public sealed class ProcessesControlTests : IDisposable
             Processes = new ProcessInfo {
                 Metrics = new ProcessMetrics {
                     Entries = entries.Select(e => new ProcessEntry {
-                        Pid = e.pid,
-                        ProcessName = $"proc{e.pid}",
+                        Pid             = e.pid,
+                        ProcessName     = $"proc{e.pid}",
                         FileDescription = $"Process {e.pid}",
-                        CpuTimePercent = e.cpu,
+                        CpuTimePercent  = e.cpu,
                     }).ToList(),
                 },
             },
@@ -131,13 +142,13 @@ public sealed class ProcessesControlTests : IDisposable
     private ProcessesControl CreateFocusableControl(int width = 120, int height = 40)
     {
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = width, Height = height };
+        Screen screen               = new(terminal) { Width = width, Height = height };
 
         ProcessesControl ctrl = new(
             runContext.ServiceController,
             terminal,
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -158,7 +169,7 @@ public sealed class ProcessesControlTests : IDisposable
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 160,
+            Width  = 160,
             Height = 40
         };
 
@@ -182,7 +193,12 @@ public sealed class ProcessesControlTests : IDisposable
         MockInvocationsHelper.WriteInvocations(runContextHelper.terminal.Invocations, outputHelper);
     }
 
-    private static ConsoleKeyInfo EndTaskKey => new('k', ConsoleKey.K, false, false, false);
+    private static ConsoleKeyInfo EndTaskKey => new(
+        'k',
+        ConsoleKey.K,
+        false,
+        false,
+        false);
 
     [Fact]
     public void Enter_In_The_Filter_Dialog_Applies_The_Filter()
@@ -278,7 +294,12 @@ public sealed class ProcessesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    private static ConsoleKeyInfo FilterKey => new('f', ConsoleKey.F, false, false, false);
+    private static ConsoleKeyInfo FilterKey => new(
+        'f',
+        ConsoleKey.F,
+        false,
+        false,
+        false);
 
     [Fact]
     public void Filter_Matches_A_Process_Id()
@@ -369,7 +390,7 @@ public sealed class ProcessesControlTests : IDisposable
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 160,
+            Width  = 160,
             Height = 40
         };
 
@@ -487,14 +508,14 @@ public sealed class ProcessesControlTests : IDisposable
     [Fact]
     public void Resize_Splits_Sixty_Forty_Top_To_Bottom_At_Full_Width()
     {
-        const int width = 120;
+        const int width  = 120;
         const int height = 40;
 
         ProcessesControl ctrl = new(
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -669,7 +690,12 @@ public sealed class ProcessesControlTests : IDisposable
         ctrl.Unload();
     }
 
-    private static ConsoleKeyInfo SortKey => new('s', ConsoleKey.S, false, false, false);
+    private static ConsoleKeyInfo SortKey => new(
+        's',
+        ConsoleKey.S,
+        false,
+        false,
+        false);
 
     [Fact]
     public void Starts_With_The_Sort_From_The_Settings()
@@ -747,7 +773,12 @@ public sealed class ProcessesControlTests : IDisposable
     private static void Type(ProcessesControl ctrl, string text)
     {
         foreach (char ch in text) {
-            Press(ctrl, new ConsoleKeyInfo(ch, 0, false, false, false));
+            Press(ctrl, new ConsoleKeyInfo(
+                ch,
+                0,
+                false,
+                false,
+                false));
         }
     }
 
@@ -761,7 +792,12 @@ public sealed class ProcessesControlTests : IDisposable
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(1111, 2222));
         runContextHelper.terminal.Invocations.Clear();
 
-        Press(ctrl, new ConsoleKeyInfo('z', ConsoleKey.Z, false, false, false));
+        Press(ctrl, new ConsoleKeyInfo(
+            'z',
+            ConsoleKey.Z,
+            false,
+            false,
+            false));
 
         Assert.Contains(" Frozen · Filter: proc (2 of 2) ", CapturedOutput());
 

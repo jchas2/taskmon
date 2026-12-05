@@ -12,7 +12,7 @@ namespace Task.Monitor.System.Services.Tests.Health;
 
 public sealed class HealthRulesTests
 {
-    private const ulong Gigabyte = 1024UL * 1024UL * 1024UL;
+    private const ulong  Gigabyte = 1024UL * 1024UL * 1024UL;
     private const double Megabyte = 1024.0 * 1024.0;
 
     private readonly HealthThresholds thresholds = new();
@@ -139,7 +139,11 @@ public sealed class HealthRulesTests
     [Fact]
     public void Disk_Drive_Critical_Warning_Is_Critical_And_Named()
     {
-        HealthSample sample = Disk(new DiskMetrics()) with { Drives = [new DriveHealth(0, 0x05, 10, 0)] };
+        HealthSample sample = Disk(new DiskMetrics()) with { Drives = [new DriveHealth(
+            0,
+            0x05,
+            10,
+            0)] };
 
         HealthReading reading = HealthRules.Disk(sample, thresholds);
 
@@ -150,8 +154,17 @@ public sealed class HealthRulesTests
     [Fact]
     public void Disk_Drive_Wear_Raises_A_Warning_At_Its_Setting()
     {
-        HealthSample worn = Disk(new DiskMetrics()) with { Drives = [new DriveHealth(1, 0, 91, 0)] };
-        HealthSample fine = Disk(new DiskMetrics()) with { Drives = [new DriveHealth(1, 0, 40, 0)] };
+        HealthSample worn = Disk(new DiskMetrics()) with { Drives = [new DriveHealth(
+            1,
+            0,
+            91,
+            0)] };
+
+        HealthSample fine = Disk(new DiskMetrics()) with { Drives = [new DriveHealth(
+            1,
+            0,
+            40,
+            0)] };
 
         HealthReading reading = HealthRules.Disk(worn, thresholds);
 
@@ -164,14 +177,29 @@ public sealed class HealthRulesTests
     public void Disk_Errors_Are_Listed_But_Never_Change_The_Status()
     {
         HealthSample sample = Disk(new DiskMetrics()) with {
-            Drives  = [new DriveHealth(0, 0, 3, 12), new DriveHealth(1, 0, 7, 0)],
+            Drives  = [new DriveHealth(
+                0,
+                0,
+                3,
+                12), new DriveHealth(
+                    1,
+                    0,
+                    7,
+                    0)],
             Reports = [new HealthReport { TimeUtc = DateTime.UtcNow, Cause = HealthReportCause.BadBlock, Driver = "disk" }]
         };
 
         HealthReading reading = HealthRules.Disk(sample, thresholds);
 
         Assert.Equal(HealthLevel.Ok, reading.Level);
-        Assert.Equal(new DiskHealthMeasures(0.0, null, null, 7, 12, 1), reading.Measures);
+
+        Assert.Equal(new DiskHealthMeasures(
+            0.0,
+            null,
+            null,
+            7,
+            12,
+            1), reading.Measures);
     }
 
     [Fact]
@@ -187,7 +215,13 @@ public sealed class HealthRulesTests
     {
         HealthSample sample = Disk(new DiskMetrics { PercentActiveTime = 12.0, LatencyMs = 4.5, QueueLength = 2.0 });
 
-        Assert.Equal(new DiskHealthMeasures(12.0, 4.5, 2.0, null, 0, 0), HealthRules.Disk(sample, thresholds).Measures);
+        Assert.Equal(new DiskHealthMeasures(
+            12.0,
+            4.5,
+            2.0,
+            null,
+            0,
+            0), HealthRules.Disk(sample, thresholds).Measures);
     }
 
     [Theory]
@@ -211,7 +245,12 @@ public sealed class HealthRulesTests
         return new HealthSample { Gpu = info };
     }
 
-    private static GpuDeviceMetrics GpuCard(long luid, ulong vramTotal, ulong vramFree, ulong sharedTotal, ulong sharedFree) =>
+    private static GpuDeviceMetrics GpuCard(
+        long  luid,
+        ulong vramTotal,
+        ulong vramFree,
+        ulong sharedTotal,
+        ulong sharedFree) =>
         new() {
             AdapterLuid                = luid,
             TotalGpuMemory             = (long)vramTotal,
@@ -225,7 +264,12 @@ public sealed class HealthRulesTests
     {
         HealthSample sample = Gpu(
             [new GpuDevice { AdapterLuid = 1, AdapterType = "Integrated" }],
-            GpuCard(1, Gigabyte / 8, 0, 8 * Gigabyte, 6 * Gigabyte));
+            GpuCard(
+                1,
+                Gigabyte / 8,
+                0,
+                8 * Gigabyte,
+                6 * Gigabyte));
 
         HealthReading     reading  = HealthRules.Gpu(sample, thresholds);
         GpuHealthMeasures measures = Assert.IsType<GpuHealthMeasures>(reading.Measures);
@@ -240,7 +284,12 @@ public sealed class HealthRulesTests
     {
         HealthSample sample = Gpu(
             [new GpuDevice { AdapterLuid = 1, AdapterType = GpuDeviceParser.DiscreteAdapterType }],
-            GpuCard(1, 12 * Gigabyte, Gigabyte / 2, 16 * Gigabyte, 16 * Gigabyte));
+            GpuCard(
+                1,
+                12 * Gigabyte,
+                Gigabyte / 2,
+                16 * Gigabyte,
+                16 * Gigabyte));
 
         HealthReading     reading  = HealthRules.Gpu(sample, thresholds);
         GpuHealthMeasures measures = Assert.IsType<GpuHealthMeasures>(reading.Measures);
@@ -274,8 +323,18 @@ public sealed class HealthRulesTests
         HealthSample sample = Gpu(
             [new GpuDevice { AdapterLuid = 1, AdapterType = "Integrated" },
              new GpuDevice { AdapterLuid = 2, AdapterType = GpuDeviceParser.DiscreteAdapterType }],
-            GpuCard(1, Gigabyte / 8, Gigabyte / 8, 8 * Gigabyte, 8 * Gigabyte),
-            GpuCard(2, 12 * Gigabyte, Gigabyte / 2, 16 * Gigabyte, 16 * Gigabyte));
+            GpuCard(
+                1,
+                Gigabyte / 8,
+                Gigabyte / 8,
+                8 * Gigabyte,
+                8 * Gigabyte),
+            GpuCard(
+                2,
+                12 * Gigabyte,
+                Gigabyte / 2,
+                16 * Gigabyte,
+                16 * Gigabyte));
 
         HealthReading     reading  = HealthRules.Gpu(sample, thresholds);
         GpuHealthMeasures measures = Assert.IsType<GpuHealthMeasures>(reading.Measures);
@@ -288,7 +347,12 @@ public sealed class HealthRulesTests
     [Fact]
     public void Gpu_With_Low_Memory_Is_A_Warning()
     {
-        HealthSample sample = Gpu([], GpuCard(0, 0, 0, 100, 5));
+        HealthSample sample = Gpu([], GpuCard(
+            0,
+            0,
+            0,
+            100,
+            5));
 
         Assert.Equal(HealthLevel.Warning, HealthRules.Gpu(sample, thresholds).Level);
     }
@@ -390,7 +454,12 @@ public sealed class HealthRulesTests
 
         Assert.Equal(HealthLevel.Warning, reading.Level);
         Assert.Equal(new HealthCause(HealthCauseKind.PagesIn, 600.0), reading.Cause);
-        Assert.Equal(new MemoryHealthMeasures(80.0, 31.0, 600.0, null), reading.Measures);
+
+        Assert.Equal(new MemoryHealthMeasures(
+            80.0,
+            31.0,
+            600.0,
+            null), reading.Measures);
     }
 
     [Fact]
@@ -428,7 +497,11 @@ public sealed class HealthRulesTests
             PagesInPerSecond  = 0.0
         });
 
-        Assert.Equal(new MemoryHealthMeasures(50.0, null, 0.0, null), HealthRules.Memory(sample, thresholds).Measures);
+        Assert.Equal(new MemoryHealthMeasures(
+            50.0,
+            null,
+            0.0,
+            null), HealthRules.Memory(sample, thresholds).Measures);
     }
 
     [Fact]
@@ -460,7 +533,12 @@ public sealed class HealthRulesTests
 
         Assert.Equal(HealthLevel.Warning, reading.Level);
         Assert.Equal(new HealthCause(HealthCauseKind.NetworkDiscards, 2.5), reading.Cause);
-        Assert.Equal(new NetworkHealthMeasures(0.0, 0.0, 2.5, 0.0), reading.Measures);
+
+        Assert.Equal(new NetworkHealthMeasures(
+            0.0,
+            0.0,
+            2.5,
+            0.0), reading.Measures);
     }
 
     [Fact]
@@ -485,7 +563,11 @@ public sealed class HealthRulesTests
 
         HealthReading reading = HealthRules.Network(sample, thresholds);
 
-        Assert.Equal(new NetworkHealthMeasures(20_480.0, 3_072.0, 0.0, 0.0), reading.Measures);
+        Assert.Equal(new NetworkHealthMeasures(
+            20_480.0,
+            3_072.0,
+            0.0,
+            0.0), reading.Measures);
     }
 
     [Fact]
@@ -532,7 +614,12 @@ public sealed class HealthRulesTests
         HealthReading reading = HealthRules.Thermal(Thermal(metrics), thresholds);
 
         Assert.Equal(HealthLevel.Ok, reading.Level);
-        Assert.Equal(new ThermalHealthMeasures(ThermalComponent.Disk, 99.0, null, null), reading.Measures);
+
+        Assert.Equal(new ThermalHealthMeasures(
+            ThermalComponent.Disk,
+            99.0,
+            null,
+            null), reading.Measures);
     }
 
     [Theory]
@@ -555,7 +642,12 @@ public sealed class HealthRulesTests
         HealthReading reading = HealthRules.Thermal(Cpu(new CpuMetrics { PerformanceLimitPercent = limit }), thresholds);
 
         Assert.Equal(expected, reading.Level);
-        Assert.Equal(new ThermalHealthMeasures(ThermalComponent.Other, null, null, limit), reading.Measures);
+
+        Assert.Equal(new ThermalHealthMeasures(
+            ThermalComponent.Other,
+            null,
+            null,
+            limit), reading.Measures);
     }
 
     [Theory]
@@ -577,16 +669,28 @@ public sealed class HealthRulesTests
         metrics.Sensors.Add(new ThermalSensor { Component = ThermalComponent.Gpu, Celsius = 94.0, CriticalCelsius = 100.0 });
         HealthReading reading = HealthRules.Thermal(Thermal(metrics), thresholds);
 
-        Assert.Equal(new HealthCause(HealthCauseKind.SensorNearLimit, 94.0, "Gpu", 100.0), reading.Cause);
+        Assert.Equal(new HealthCause(
+            HealthCauseKind.SensorNearLimit,
+            94.0,
+            "Gpu",
+            100.0), reading.Cause);
     }
 
     [Theory]
     [InlineData(50L, 100L, false, HealthLevel.Ok)]
     [InlineData(9L, 100L, false, HealthLevel.Warning)]
     [InlineData(4L, 100L, false, HealthLevel.Critical)]
-    public void Volumes_Are_Judged_On_Free_Percent(long free, long total, bool isSystem, HealthLevel expected)
+    public void Volumes_Are_Judged_On_Free_Percent(
+        long        free,
+        long        total,
+        bool        isSystem,
+        HealthLevel expected)
     {
-        HealthSample sample = new() { Volumes = [new HealthVolume("D:\\", free, total, isSystem)] };
+        HealthSample sample = new() { Volumes = [new HealthVolume(
+            "D:\\",
+            free,
+            total,
+            isSystem)] };
 
         Assert.Equal(expected, HealthRules.Volumes(sample, thresholds).Level);
     }
@@ -594,7 +698,12 @@ public sealed class HealthRulesTests
     [Fact]
     public void Volumes_A_Completely_Full_Volume_Is_Critical()
     {
-        HealthSample sample = new() { Volumes = [new HealthVolume("D:\\", 0, 100, false)] };
+        HealthSample sample   = new() { Volumes = [new HealthVolume(
+            "D:\\",
+            0,
+            100,
+            false)] };
+
         HealthReading reading = HealthRules.Volumes(sample, thresholds);
 
         Assert.Equal(HealthLevel.Critical, reading.Level);
@@ -604,7 +713,11 @@ public sealed class HealthRulesTests
     [Fact]
     public void Volumes_Have_No_Trend_Until_There_Is_Enough_History()
     {
-        HealthSample sample = new() { Volumes = [new HealthVolume("E:\\", 50, 100, false)] };
+        HealthSample sample = new() { Volumes = [new HealthVolume(
+            "E:\\",
+            50,
+            100,
+            false)] };
 
         Assert.Null(Assert.IsType<VolumesHealthMeasures>(HealthRules.Volumes(sample, thresholds).Measures).FillBytesPerMinute);
     }
@@ -613,13 +726,22 @@ public sealed class HealthRulesTests
     public void Volumes_Pass_On_The_Trend_And_Space_Left()
     {
         HealthSample sample = new() {
-            Volumes = [new HealthVolume("E:\\", 43200L * (long)Megabyte, 100 * (long)Gigabyte, false, 120.0 * Megabyte)]
+            Volumes = [new HealthVolume(
+                "E:\\",
+                43200L * (long)Megabyte,
+                100 * (long)Gigabyte,
+                false,
+                120.0 * Megabyte)]
         };
 
         HealthReading reading = HealthRules.Volumes(sample, thresholds);
 
         Assert.Equal(
-            new VolumesHealthMeasures("E:\\", 57.8125, 43200L * (long)Megabyte, 120.0 * Megabyte),
+            new VolumesHealthMeasures(
+                "E:\\",
+                57.8125,
+                43200L * (long)Megabyte,
+                120.0 * Megabyte),
             reading.Measures);
     }
 
@@ -628,8 +750,16 @@ public sealed class HealthRulesTests
     {
         HealthSample sample = new() {
             Volumes = [
-                new HealthVolume("C:\\", 500 * (long)Gigabyte, 1000 * (long)Gigabyte, true),
-                new HealthVolume("D:\\", 200 * (long)Gigabyte, 1000 * (long)Gigabyte, false)
+                new HealthVolume(
+                    "C:\\",
+                    500 * (long)Gigabyte,
+                    1000 * (long)Gigabyte,
+                    true),
+                new HealthVolume(
+                    "D:\\",
+                    200 * (long)Gigabyte,
+                    1000 * (long)Gigabyte,
+                    false)
             ]
         };
 
@@ -646,8 +776,18 @@ public sealed class HealthRulesTests
 
         HealthSample sample = new() {
             Volumes = [
-                new HealthVolume("C:\\", 1 * (long)Gigabyte, total, true, 0.0),
-                new HealthVolume("D:\\", 5, 100, false, 500.0 * Megabyte)
+                new HealthVolume(
+                    "C:\\",
+                    1 * (long)Gigabyte,
+                    total,
+                    true,
+                    0.0),
+                new HealthVolume(
+                    "D:\\",
+                    5,
+                    100,
+                    false,
+                    500.0 * Megabyte)
             ]
         };
 
@@ -667,7 +807,12 @@ public sealed class HealthRulesTests
         long total = 1024L * (long)Gigabyte;
         long free  = 1L * (long)Gigabyte;
 
-        HealthVolume system = new("C:\\", free * 1, total / 1000, true);
+        HealthVolume system = new(
+            "C:\\",
+            free * 1,
+            total / 1000,
+            true);
+
         HealthVolume other  = system with { IsSystem = false };
 
         Assert.Equal(HealthLevel.Critical, HealthRules.Volumes(new HealthSample { Volumes = [system] }, thresholds).Level);

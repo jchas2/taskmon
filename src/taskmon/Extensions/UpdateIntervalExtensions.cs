@@ -16,5 +16,9 @@ public static class UpdateIntervalExtensions
 
     // EnumText's name for the interval; calling it as an extension here would recurse.
     public static string ToDisplayText(this UpdateInterval interval) =>
-        string.Format(CultureInfo.CurrentCulture, Strings.UpdateIntervalDisplay, EnumText.ToDisplayText(interval), (int)interval);
+        string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.UpdateIntervalDisplay,
+            EnumText.ToDisplayText(interval),
+            (int)interval);
 }

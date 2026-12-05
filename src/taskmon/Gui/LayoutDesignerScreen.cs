@@ -79,8 +79,8 @@ public sealed class LayoutDesignerScreen : Screen
         sortPicker        = new PickerBoxControl(runContext.Terminal) { Visible = false };
 
         saveDialog = new TextInputDialogControl(runContext.Terminal) {
-            Visible = false,
-            Title = Strings.LayoutDesignerSaveTitle,
+            Visible         = false,
+            Title           = Strings.LayoutDesignerSaveTitle,
             CharacterFilter = ch => char.IsLetterOrDigit(ch) || ch is '-' or ' '
         };
 
@@ -96,7 +96,12 @@ public sealed class LayoutDesignerScreen : Screen
         CommonControl.Text(saveDialog);
         CommonControl.Text(messageBox);
 
-        summary = new SummaryControl2(runContext.ServiceController, runContext.Terminal, runContext.AppConfig, tree);
+        summary = new SummaryControl2(
+            runContext.ServiceController,
+            runContext.Terminal,
+            runContext.AppConfig,
+            tree);
+
         Controls.Add(summary);
 
         selectedNodeId = tree.Panes().First().Id;
@@ -127,7 +132,7 @@ public sealed class LayoutDesignerScreen : Screen
         Terminal.ForegroundColor = runContext.AppConfig.Theme.MenubarForeground;
 
         string title = string.Format(CultureInfo.CurrentCulture, Strings.LayoutDesignerTitle, layoutName ?? Strings.LayoutDesignerUntitled);
-        int offsetX = Math.Max(0, Width / 2 - title.Length / 2);
+        int offsetX  = Math.Max(0, Width / 2 - title.Length / 2);
 
         Terminal.WriteEmptyLineTo(offsetX);
         Terminal.Write(title);
@@ -194,7 +199,7 @@ public sealed class LayoutDesignerScreen : Screen
     private void HighlightSubtree(Control control)
     {
         highlightedBorders[control] = control.BorderColour;
-        control.BorderColour = Control.FocusSelectionColour;
+        control.BorderColour        = Control.FocusSelectionColour;
 
         foreach (Control child in control.Controls) {
             HighlightSubtree(child);
@@ -255,7 +260,7 @@ public sealed class LayoutDesignerScreen : Screen
         }
 
         PickerBoxResult result = controlTypePicker.Result;
-        int selectedIndex = controlTypePicker.SelectedIndex;
+        int selectedIndex      = controlTypePicker.SelectedIndex;
 
         controlTypePicker.Visible = false;
         Control.RedrawEnabled     = true;
@@ -449,7 +454,7 @@ public sealed class LayoutDesignerScreen : Screen
         }
 
         TextInputDialogResult result = saveDialog.Result;
-        string name = saveDialog.Text.Trim();
+        string name                  = saveDialog.Text.Trim();
 
         saveDialog.Visible    = false;
         Control.RedrawEnabled = true;
@@ -509,7 +514,7 @@ public sealed class LayoutDesignerScreen : Screen
         saveDialog.Unload();
         messageBox.Unload();
 
-        isLoaded = false;
+        isLoaded               = false;
         Terminal.CursorVisible = true;
 
         base.OnUnload();
@@ -533,8 +538,8 @@ public sealed class LayoutDesignerScreen : Screen
 
         Control.RedrawEnabled = false;
 
-        Statistics current = SummaryControl2.ShownProcessColumns(SelectedPane);
-        List<string> labels = ToggleableColumns.Select(c => c.ToDisplayText()).ToList();
+        Statistics current          = SummaryControl2.ShownProcessColumns(SelectedPane);
+        List<string> labels         = ToggleableColumns.Select(c => c.ToDisplayText()).ToList();
         List<bool> initiallyChecked = ToggleableColumns.Select(c => (current & c) != 0).ToList();
 
         columnPicker.Width  = PickerWidth(columnPicker);

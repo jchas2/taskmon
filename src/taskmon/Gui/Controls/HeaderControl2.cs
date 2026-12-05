@@ -43,7 +43,7 @@ public sealed class HeaderControl2 : Control
         : base(terminal)
     {
         this.serviceController = serviceController;
-        this.appConfig = appConfig;
+        this.appConfig         = appConfig;
     }
 
     private void AppendPadding(int count, Color bgColour)
@@ -105,7 +105,7 @@ public sealed class HeaderControl2 : Control
         Terminal.ForegroundColor = appConfig.Theme.MenubarForeground;
 
         string menubar = Strings.HeaderTitle;
-        int offsetX = Terminal.WindowWidth / 2 - menubar.Length / 2;
+        int offsetX    = Terminal.WindowWidth / 2 - menubar.Length / 2;
 
         Terminal.WriteEmptyLineTo(offsetX);
         Terminal.Write(menubar);
@@ -138,24 +138,58 @@ public sealed class HeaderControl2 : Control
         BeginRow(Y + 2, borderColour, bgColour);
         int remaining = innerWidth;
 
-        AppendSegment(MachineLabel, lbColor,  bgColour, ref remaining);
-        AppendSegment(machineName,  fgColour, bgColour, ref remaining);
-        AppendSegment(OSLabel,      lbColor,  bgColour, ref remaining);
-        AppendSegment(osVersion,    fgColour, bgColour, ref remaining);
-        AppendSegment(IpLabel,      lbColor,  bgColour, ref remaining);
-        AppendSegment(ipAddress,    fgColour, bgColour, ref remaining);
+        AppendSegment(
+            MachineLabel,
+            lbColor,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            machineName,
+            fgColour,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            OSLabel,
+            lbColor,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            osVersion,
+            fgColour,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            IpLabel,
+            lbColor,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            ipAddress,
+            fgColour,
+            bgColour,
+            ref remaining);
 
         string themeText = $"{appConfig.Theme.Name} ";
 
         if (themeText.Length <= remaining) {
             AppendPadding(remaining - themeText.Length, bgColour);
             remaining = themeText.Length;
-            AppendSegment(themeText, fgColour, bgColour, ref remaining);
+
+            AppendSegment(
+                themeText,
+                fgColour,
+                bgColour,
+                ref remaining);
         }
 
         EndRow(remaining, borderColour, bgColour);
         
-        CpuSpecs cpuSpecs = cpuInfo?.Specs ?? default;
+        CpuSpecs cpuSpecs    = cpuInfo?.Specs ?? default;
         string coreBreakdown = string.Format(CultureInfo.CurrentCulture, Strings.HeaderCores, cpuSpecs.CpuCores);
         
 #if __APPLE__
@@ -203,14 +237,53 @@ public sealed class HeaderControl2 : Control
         BeginRow(Y + 3, borderColour, bgColour);
         remaining = innerWidth;
 
-        AppendSegment(CpuLabel,           lbColor,  bgColour, ref remaining);
-        AppendSegment(cpuInfoText,        fgColour, bgColour, ref remaining);
-        AppendSegment(TasksLabel,         lbColor,  bgColour, ref remaining);
-        AppendSegment(processCount,       fgColour, bgColour, ref remaining);
-        AppendSegment(ThreadsLabel,       lbColor,  bgColour, ref remaining);
-        AppendSegment(threadCount + ", ", fgColour, bgColour, ref remaining);
-        AppendSegment(runningCount,       fgColour, bgColour, ref remaining);
-        AppendSegment(RunningLabel,       lbColor,  bgColour, ref remaining);
+        AppendSegment(
+            CpuLabel,
+            lbColor,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            cpuInfoText,
+            fgColour,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            TasksLabel,
+            lbColor,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            processCount,
+            fgColour,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            ThreadsLabel,
+            lbColor,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            threadCount + ", ",
+            fgColour,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            runningCount,
+            fgColour,
+            bgColour,
+            ref remaining);
+
+        AppendSegment(
+            RunningLabel,
+            lbColor,
+            bgColour,
+            ref remaining);
 
         EndRow(remaining, borderColour, bgColour);
 

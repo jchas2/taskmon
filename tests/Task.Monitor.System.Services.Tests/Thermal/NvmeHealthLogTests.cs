@@ -29,7 +29,11 @@ public sealed class NvmeHealthLogTests
     public void Reads_Only_The_Implemented_Sensors()
     {
         IReadOnlyList<(int Index, double Celsius)> sensors =
-            NvmeHealthLog.Sensors(Page(313, 315, 0, 350));
+            NvmeHealthLog.Sensors(Page(
+                313,
+                315,
+                0,
+                350));
 
         // Slot 0 -> "Sensor 1", slot 1 is zero and skipped, slot 2 -> "Sensor 3".
         Assert.Equal(2, sensors.Count);

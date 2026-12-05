@@ -12,13 +12,13 @@ public sealed class InstalledAppsServiceTests
     private static List<InstalledApp>? RunUntil(Func<List<InstalledApp>, bool> condition, TimeSpan timeout)
     {
         ServiceController controller = new() { Delay = MinimumDelay };
-        SystemSnapshot? latest = null;
+        SystemSnapshot? latest       = null;
 
         controller.SystemSnapshotUpdated += (_, e) => latest = e.Snapshot;
         controller.AddService(new InstalledAppsService { Delay = MinimumDelay });
         controller.Start();
 
-        Stopwatch elapsed = Stopwatch.StartNew();
+        Stopwatch elapsed        = Stopwatch.StartNew();
         List<InstalledApp>? apps = null;
 
         while (elapsed.Elapsed < timeout) {

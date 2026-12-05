@@ -14,7 +14,11 @@ public static unsafe class Sysctl
         int  value  = 0;
         nint length = sizeof(int);
 
-        return Sys.Sysctl(name, 2, &value, &length) == 0 && value > 0 ? value : null;
+        return Sys.Sysctl(
+            name,
+            2,
+            &value,
+            &length) == 0 && value > 0 ? value : null;
     }
 
     public static string? GetProcessExecPath(int pid, byte[] buffer)
@@ -23,7 +27,11 @@ public static unsafe class Sysctl
         nint length = buffer.Length;
 
         fixed (byte* value = buffer) {
-            if (Sys.Sysctl(name, 3, value, &length) != 0) {
+            if (Sys.Sysctl(
+                name,
+                3,
+                value,
+                &length) != 0) {
                 return null;
             }
         }
@@ -35,7 +43,12 @@ public static unsafe class Sysctl
     {
         nint len = nint.Zero;
 
-        if (Sys.SysctlByName(name, null, &len, null, nint.Zero) != 0) {
+        if (Sys.SysctlByName(
+            name,
+            null,
+            &len,
+            null,
+            nint.Zero) != 0) {
             Trace.WriteLine($"Failed SysctlByName() &len: {name}");
             return null;
         }
@@ -51,7 +64,12 @@ public static unsafe class Sysctl
 
         nint outLen = byteLen;
 
-        if (Sys.SysctlByName(name, buffer, &outLen, null, nint.Zero) != 0) {
+        if (Sys.SysctlByName(
+            name,
+            buffer,
+            &outLen,
+            null,
+            nint.Zero) != 0) {
             Trace.WriteLine($"Failed SysctlByName() buffer: {name}");
             return null;
         }
@@ -85,7 +103,12 @@ public static unsafe class Sysctl
         int    result = 0;
         nint   len    = sizeof(int);
 
-        if (Sys.SysctlByName(name, &result, &len, null, nint.Zero) != 0) {
+        if (Sys.SysctlByName(
+            name,
+            &result,
+            &len,
+            null,
+            nint.Zero) != 0) {
             Trace.WriteLine($"Failed SysctlByName() &result: {name}");
             return false;
         }
@@ -100,7 +123,12 @@ public static unsafe class Sysctl
         long   result = 0;
         nint   len    = sizeof(long);
 
-        if (Sys.SysctlByName(name, &result, &len, null, nint.Zero) != 0) {
+        if (Sys.SysctlByName(
+            name,
+            &result,
+            &len,
+            null,
+            nint.Zero) != 0) {
             Trace.WriteLine($"Failed SysctlByName() &result: {name}");
             return false;
         }
@@ -112,18 +140,30 @@ public static unsafe class Sysctl
     public static bool TryRead(ReadOnlySpan<int> name, ref byte* value, ref int len)
     {
         fixed (int* ptr = &MemoryMarshal.GetReference(name)) {
-            return TryRead(ptr, name.Length, ref value, ref len);
+            return TryRead(
+                ptr,
+                name.Length,
+                ref value,
+                ref len);
         }
     }
 
-    private static bool TryRead(int* name, int nameLength, ref byte* value, ref int len)
+    private static bool TryRead(
+        int*      name,
+        int       nameLength,
+        ref byte* value,
+        ref int   len)
     {
         nint bytesLength = len;
         bool autoSize    = value == null && len == 0;
         int  ret;
 
         if (autoSize) {
-            ret = Sys.Sysctl(name, nameLength, value, &bytesLength);
+            ret = Sys.Sysctl(
+                name,
+                nameLength,
+                value,
+                &bytesLength);
 
             if (ret != 0) {
                 Trace.WriteLine($"Failed Sysctl() &bytesLength: {*name}");
@@ -133,7 +173,11 @@ public static unsafe class Sysctl
             value = (byte*)Marshal.AllocHGlobal((int)bytesLength);
         }
 
-        ret = Sys.Sysctl(name, nameLength, value, &bytesLength);
+        ret = Sys.Sysctl(
+            name,
+            nameLength,
+            value,
+            &bytesLength);
 
         while (autoSize && ret != 0 && Marshal.GetLastPInvokeError() == Sys.ENOMEM) {
             Marshal.FreeHGlobal((nint)value);
@@ -150,7 +194,11 @@ public static unsafe class Sysctl
 
             value = (byte*)Marshal.AllocHGlobal(bytesLength);
 
-            ret = Sys.Sysctl(name, nameLength, value, &bytesLength);
+            ret = Sys.Sysctl(
+                name,
+                nameLength,
+                value,
+                &bytesLength);
         }
 
         if (ret != 0) {

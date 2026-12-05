@@ -20,20 +20,20 @@ public static unsafe class CfgMgr32
     [StructLayout(LayoutKind.Sequential)]
     public struct CM_NOTIFY_FILTER
     {
-        public uint cbSize;
-        public uint Flags;
-        public int  FilterType;
-        public uint Reserved;
-        public Guid ClassGuid;
+        public uint        cbSize;
+        public uint        Flags;
+        public int         FilterType;
+        public uint        Reserved;
+        public Guid        ClassGuid;
         private fixed byte UnionPadding[384];
     }
 
     [DllImport(Libraries.CfgMgr32, EntryPoint = "CM_Register_Notification")]
     public static extern int CM_Register_Notification(
-        CM_NOTIFY_FILTER* pFilter,
-        nint              pContext,
-        delegate*         unmanaged<nint, nint, int, nint, uint, uint> pCallback,
-        nint*             pNotifyContext);
+        CM_NOTIFY_FILTER*                                      pFilter,
+        nint                                                   pContext,
+        delegate* unmanaged<nint, nint, int, nint, uint, uint> pCallback,
+        nint*                                                  pNotifyContext);
 
     [DllImport(Libraries.CfgMgr32, EntryPoint = "CM_Unregister_Notification")]
     public static extern int CM_Unregister_Notification(nint NotifyContext);

@@ -36,7 +36,7 @@ public sealed partial class DriversControl : Control
         : base(terminal)
     {
         this.serviceController = serviceController;
-        this.appConfig = appConfig;
+        this.appConfig         = appConfig;
 
         driversView = new ListView(terminal) {
             EnableScroll      = true,
@@ -71,7 +71,12 @@ public sealed partial class DriversControl : Control
             .Add(new ListViewColumnHeader(Strings.ListColumnValue));
 
         filter = new ListFilter(this, terminal, Strings.DriversFilterTitle);
-        sorter = new ListSorter<DriverInfo>(terminal, driversView, SortColumns, defaultColumn: 0);
+
+        sorter = new ListSorter<DriverInfo>(
+            terminal,
+            driversView,
+            SortColumns,
+            defaultColumn: 0);
 
         Controls.Add(driversView);
         Controls.Add(detailView);
@@ -216,7 +221,7 @@ public sealed partial class DriversControl : Control
         int index = driversView.SelectedIndex;
 
         IReadOnlyList<DriverInfo> entries = visibleDrivers;
-        DriverInfo? selected = index >= 0 && index < entries.Count ? entries[index] : null;
+        DriverInfo? selected              = index >= 0 && index < entries.Count ? entries[index] : null;
         
         RebuildDetailRows(selected);
     }

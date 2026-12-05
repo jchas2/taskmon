@@ -21,7 +21,7 @@ public sealed partial class SystemTerminalTests
     [SupportedOSPlatform("macos")]
     public void Should_Set_Colours()
     {
-        var terminal = new SystemTerminal();
+        var terminal   = new SystemTerminal();
         var background = terminal.BackgroundColor;
         var foreground = terminal.ForegroundColor;
         

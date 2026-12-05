@@ -54,7 +54,11 @@ public sealed partial class ServicesControl
     };
 
     private bool MatchesFilter(WindowsServiceInfo service) =>
-        filter.Matches(service.ServiceName, service.DisplayName, service.Description, service.LogOnAs);
+        filter.Matches(
+            service.ServiceName,
+            service.DisplayName,
+            service.Description,
+            service.LogOnAs);
 
     private static string NotAvailable => Strings.CommonNotAvailable;
 
@@ -73,7 +77,13 @@ public sealed partial class ServicesControl
             : theme.StatusWarning;
 
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailName,         Cell(service.DisplayName),        theme));
-        detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailStatus,       StatusText(service),              theme, statusForeground));
+
+        detailView.Items.Add(CommonControl.PropertyRow(
+            Strings.DetailStatus,
+            StatusText(service),
+            theme,
+            statusForeground));
+
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailStartupType, DescribeStartType(service),       theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailLogOnAs,    DescribeLogOnAs(service.LogOnAs), theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailDescription,  Cell(service.Description),        theme));
@@ -103,11 +113,31 @@ public sealed partial class ServicesControl
                 service.Status == WindowsServiceStatus.Running ? runningForeground : stoppedForeground;
 
             ListViewItem row = new(new[] {
-                new ListViewSubItem(null!, Cell(service.DisplayName),        background, foreground),
-                new ListViewSubItem(null!, StatusText(service),              background, statusForeground),
-                new ListViewSubItem(null!, DescribeStartType(service),       background, foreground),
-                new ListViewSubItem(null!, DescribeLogOnAs(service.LogOnAs), background, foreground),
-                new ListViewSubItem(null!, Cell(service.Description),        background, foreground)
+                new ListViewSubItem(
+                    null!,
+                    Cell(service.DisplayName),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    StatusText(service),
+                    background,
+                    statusForeground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeStartType(service),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeLogOnAs(service.LogOnAs),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    Cell(service.Description),
+                    background,
+                    foreground)
             }) {
                 Checked = inFlight.TryGetValue(service.ServiceName, out bool start)
                     ? start
@@ -121,7 +151,13 @@ public sealed partial class ServicesControl
 
         servicesView.EmptyListViewText   = filter.IsActive ? ListFilter.NoMatchesText : GatheringText;
         servicesView.HeaderHighlightText = filter.BuildHeaderText(visibleServices.Count, services.Count);
-        servicesView.HeaderText          = string.Format(CultureInfo.CurrentCulture, Strings.ListHeaderRunningTotal, running, services.Count);
+
+        servicesView.HeaderText          = string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.ListHeaderRunningTotal,
+            running,
+            services.Count);
+
         servicesView.FooterText          = CommonControl.FooterText(
             appConfig.Theme,
             [

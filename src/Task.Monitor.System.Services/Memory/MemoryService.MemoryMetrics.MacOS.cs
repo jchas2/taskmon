@@ -119,7 +119,11 @@ public partial class MemoryService
         }
     }
 
-    internal static double? PagesPerSecondInBytes(ulong previous, ulong current, double seconds, long pageSize) =>
+    internal static double? PagesPerSecondInBytes(
+        ulong  previous,
+        ulong  current,
+        double seconds,
+        long   pageSize) =>
         seconds > 0 && current >= previous
             ? (current - previous) * (double)pageSize / seconds
             : null;
@@ -131,9 +135,23 @@ public partial class MemoryService
         if (previousSwapTimestamp != 0) {
             double seconds = Stopwatch.GetElapsedTime(previousSwapTimestamp, timestamp).TotalSeconds;
 
-            memoryInfo.Metrics.SwapInBytesPerSecond  = PagesPerSecondInBytes(previousSwapIns,  vmStats.swapins,  seconds, pageSize);
-            memoryInfo.Metrics.SwapOutBytesPerSecond = PagesPerSecondInBytes(previousSwapOuts, vmStats.swapouts, seconds, pageSize);
-            memoryInfo.Metrics.PageFaultsPerSecond   = PagesPerSecondInBytes(previousFaults, vmStats.faults, seconds, 1) ?? 0.0;
+            memoryInfo.Metrics.SwapInBytesPerSecond  = PagesPerSecondInBytes(
+                previousSwapIns,
+                vmStats.swapins,
+                seconds,
+                pageSize);
+
+            memoryInfo.Metrics.SwapOutBytesPerSecond = PagesPerSecondInBytes(
+                previousSwapOuts,
+                vmStats.swapouts,
+                seconds,
+                pageSize);
+
+            memoryInfo.Metrics.PageFaultsPerSecond   = PagesPerSecondInBytes(
+                previousFaults,
+                vmStats.faults,
+                seconds,
+                1) ?? 0.0;
         }
 
         previousFaults        = vmStats.faults;
@@ -179,7 +197,11 @@ public partial class MemoryService
         
         using HGlobalScope buffer = HGlobalScope.Allocate(Marshal.SizeOf<MachHost.VmStatistics64>());
 
-        result = MachHost.host_statistics64(host, MachHost.HOST_VM_INFO64, buffer, ref count);
+        result = MachHost.host_statistics64(
+            host,
+            MachHost.HOST_VM_INFO64,
+            buffer,
+            ref count);
 
         if (result != 0) {
             return false;

@@ -38,8 +38,17 @@ internal sealed class ListFilter
         }
 
         return showTotal
-            ? string.Format(CultureInfo.CurrentCulture, Strings.FilterHeaderWithTotal, Text, matched, total)
-            : string.Format(CultureInfo.CurrentCulture, Strings.FilterHeader, Text, matched);
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.FilterHeaderWithTotal,
+                Text,
+                matched,
+                total)
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.FilterHeader,
+                Text,
+                matched);
     }
 
     public void Close()

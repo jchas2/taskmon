@@ -15,7 +15,12 @@ public static class IOKitProperties
             }
 
             fixed (nint* keysPtr = keys) {
-                using CFScope keyArray = new(CoreFoundation.CFArrayCreate(nint.Zero, keysPtr, keys.Length, nint.Zero));
+                using CFScope keyArray = new(CoreFoundation.CFArrayCreate(
+                    nint.Zero,
+                    keysPtr,
+                    keys.Length,
+                    nint.Zero));
+
                 using CFScope info     = new(IOKit.KextManagerCopyLoadedKextInfo(nint.Zero, keyArray));
 
                 return PropertyList.ToManaged(info) as Dictionary<string, object?>;
@@ -33,7 +38,13 @@ public static class IOKitProperties
     public static object? SearchProperty(uint entry, string key, uint options = 0)
     {
         using CFScope name  = new(CFConvert.CreateString(key));
-        using CFScope value = new(IOKit.IORegistryEntrySearchCFProperty(entry, IOKit.IOServicePlane, name, nint.Zero, options));
+
+        using CFScope value = new(IOKit.IORegistryEntrySearchCFProperty(
+            entry,
+            IOKit.IOServicePlane,
+            name,
+            nint.Zero,
+            options));
 
         return PropertyList.ToManaged(value);
     }

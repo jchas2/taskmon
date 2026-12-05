@@ -30,7 +30,7 @@ public static class NetworkDeviceParser
         NetIoApi.IF_TYPE_WWANPP             => "Mobile Broadband (GSM)",
         NetIoApi.IF_TYPE_WWANPP2            => "Mobile Broadband (CDMA)",
         NetIoApi.IF_TYPE_OTHER              => "Other",
-        _                                   => Constants.NotAvailable,
+                                          _ => Constants.NotAvailable,
     };
 
     public static ulong DecodeLinkSpeed(ulong linkSpeed) =>
@@ -45,7 +45,7 @@ public static class NetworkDeviceParser
         NetIoApi.IfOperStatusNotPresent     => "Not Present",
         NetIoApi.IfOperStatusLowerLayerDown => "Lower Layer Down",
         NetIoApi.IfOperStatusUnknown        => "Unknown",
-        _                                   => Constants.NotAvailable,
+                                          _ => Constants.NotAvailable,
     };
 
     public static string DecodePhysicalMedium(uint physicalMediumType) => physicalMediumType switch
@@ -69,7 +69,7 @@ public static class NetworkDeviceParser
         NetIoApi.NdisPhysicalMediumWiredWAN     => "Wired WAN",
         NetIoApi.NdisPhysicalMediumWiredCoWan   => "Wired CoWAN",
         NetIoApi.NdisPhysicalMediumOther        => "Other",
-        _                                       => Constants.NotAvailable,
+                                              _ => Constants.NotAvailable,
     };
 
     public static string FormatIPv4Address(ReadOnlySpan<byte> addressBytes) =>

@@ -117,9 +117,9 @@ public sealed partial class ProcessControl : Control
     private ListView? GetTargetControl()
     {
         ListView? targetControl = mode switch {
-            ControlMode.None => processView,
+            ControlMode.None          => processView,
             ControlMode.SortSelection => sortView,
-            _ => null
+                                    _ => null
         };
 
         return targetControl;
@@ -230,7 +230,9 @@ public sealed partial class ProcessControl : Control
                 return;
             case ConsoleKey.I:
                 appConfig.UseIrixReporting = !appConfig.UseIrixReporting;
+
                 serviceController.GetService<ProcessService>().IrixMode = appConfig.UseIrixReporting;
+
                 handled = true;
                 return;
             case ConsoleKey.M:
@@ -247,7 +249,7 @@ public sealed partial class ProcessControl : Control
                 return;
             case ConsoleKey.X:
                 appConfig.MultiSelectProcesses = !appConfig.MultiSelectProcesses;
-                processView.ShowCheckboxes = appConfig.MultiSelectProcesses;
+                processView.ShowCheckboxes     = appConfig.MultiSelectProcesses;
                 Draw();
                 handled = true;
                 return;
@@ -292,9 +294,10 @@ public sealed partial class ProcessControl : Control
         sortView.Y      = Y;
         sortView.Width  = SortControlWidth;
         sortView.Height = Height;
+
         sortView.ColumnHeaders[0].Width = SortControlWidth - 2;
 
-        int pX = X;
+        int pX     = X;
         int pWidth = Width;
 
         if (mode == ControlMode.SortSelection) {
@@ -302,9 +305,9 @@ public sealed partial class ProcessControl : Control
             pWidth = Width - (sortView.Width + ControlGutter);
         }
 
-        processView.X     = pX;
-        processView.Y     = Y;
-        processView.Width = pWidth;
+        processView.X      = pX;
+        processView.Y      = Y;
+        processView.Width  = pWidth;
         processView.Height = Height;
         
         int SetWidth(Columns column, int width, bool rightAligned = false)
@@ -453,7 +456,7 @@ public sealed partial class ProcessControl : Control
             return;
         }
 
-        this.mode = mode;
+        this.mode        = mode;
         sortView.Visible = this.mode == ControlMode.SortSelection;
 
         if (sortView.Visible) {
@@ -546,7 +549,7 @@ public sealed partial class ProcessControl : Control
         Columns.MaxDisk     => Statistics.MaxDisk,
         Columns.Power       => Statistics.Power,
         Columns.CommandLine => Statistics.Path,
-        _ => default
+                          _ => default
     };
 
     private void UncheckAllProcesses()
@@ -608,7 +611,11 @@ public sealed partial class ProcessControl : Control
 
                 filteredProcesses = filteredProcesses
                     .Where(p => p.Pid == filterPid ||
-                                filter.Matches(p.ProcessName, p.FileDescription, p.CmdLine, p.UserName));
+                                filter.Matches(
+                                    p.ProcessName,
+                                    p.FileDescription,
+                                    p.CmdLine,
+                                    p.UserName));
             }
 
             IOrderedEnumerable<ProcessEntry> Sort<TKey>(Func<ProcessEntry, TKey> key) =>

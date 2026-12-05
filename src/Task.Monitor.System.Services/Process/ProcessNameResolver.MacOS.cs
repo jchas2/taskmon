@@ -10,7 +10,7 @@ internal sealed class ProcessNameResolver
 
     private static readonly IReadOnlyList<string> BundleInfoKeys = ["CFBundleExecutable"];
 
-    private readonly Dictionary<string, string?>                                            bundleNames = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string?>                                                  bundleNames = new(StringComparer.Ordinal);
     private readonly Dictionary<(int Pid, long StartTicks), (string ExecutablePath, string Name)> names       = new();
 
     private byte[]? argumentsBuffer;
@@ -29,7 +29,11 @@ internal sealed class ProcessNameResolver
             : null;
     }
 
-    internal static string ChooseName(string executablePath, string? bundleName, string? launchPath, string kernelName)
+    internal static string ChooseName(
+        string  executablePath,
+        string? bundleName,
+        string? launchPath,
+        string  kernelName)
     {
         if (bundleName is not null) {
             return bundleName;
@@ -75,7 +79,11 @@ internal sealed class ProcessNameResolver
         return name;
     }
 
-    public string Resolve(int pid, long startTicks, string executablePath, string kernelName)
+    public string Resolve(
+        int    pid,
+        long   startTicks,
+        string executablePath,
+        string kernelName)
     {
         if (names.TryGetValue((pid, startTicks), out (string ExecutablePath, string Name) cached) &&
             cached.ExecutablePath == executablePath) {
@@ -91,7 +99,11 @@ internal sealed class ProcessNameResolver
             ? Sysctl.GetProcessExecPath(pid, argumentsBuffer ??= new byte[Sysctl.GetArgMax() ?? DefaultArgMax])
             : null;
 
-        string name = ChooseName(executablePath, FindBundleName(executablePath), launchPath, kernelName);
+        string name = ChooseName(
+            executablePath,
+            FindBundleName(executablePath),
+            launchPath,
+            kernelName);
 
         names[(pid, startTicks)] = (executablePath, name);
 

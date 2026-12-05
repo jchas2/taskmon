@@ -19,13 +19,21 @@ public sealed partial class StartupServiceTests
     [Fact]
     public void CheckCanSetEnabled_Allows_A_User_Job_Without_Root()
     {
-        Assert.Null(StartupService.CheckCanSetEnabled(LaunchdEntry(), enabled: false, isRoot: false, static _ => true));
+        Assert.Null(StartupService.CheckCanSetEnabled(
+            LaunchdEntry(),
+            enabled: false,
+            isRoot: false,
+            static _ => true));
     }
 
     [Fact]
     public void CheckCanSetEnabled_Allows_Disabling_A_Job_Background_Items_Blocks()
     {
-        Assert.Null(StartupService.CheckCanSetEnabled(LaunchdEntry(blocked: true), enabled: false, isRoot: false, static _ => true));
+        Assert.Null(StartupService.CheckCanSetEnabled(
+            LaunchdEntry(blocked: true),
+            enabled: false,
+            isRoot: false,
+            static _ => true));
     }
 
     [Theory]
@@ -35,7 +43,11 @@ public sealed partial class StartupServiceTests
     {
         StartupEntry entry = LaunchdEntry(StartupEntrySource.LaunchDaemon);
 
-        Assert.Equal(expected, StartupService.CheckCanSetEnabled(entry, enabled: false, isRoot, static _ => true));
+        Assert.Equal(expected, StartupService.CheckCanSetEnabled(
+            entry,
+            enabled: false,
+            isRoot,
+            static _ => true));
     }
 
     [Fact]
@@ -43,7 +55,11 @@ public sealed partial class StartupServiceTests
     {
         StartupEntry entry = new() { Name = "Alpha", Source = StartupEntrySource.OpenAtLogin, State = StartupEntryState.Enabled };
 
-        Assert.Equal(StartupToggleResult.NotSupported, StartupService.CheckCanSetEnabled(entry, enabled: false, isRoot: true, static _ => true));
+        Assert.Equal(StartupToggleResult.NotSupported, StartupService.CheckCanSetEnabled(
+            entry,
+            enabled: false,
+            isRoot: true,
+            static _ => true));
     }
 
     [Fact]
@@ -51,7 +67,11 @@ public sealed partial class StartupServiceTests
     {
         Assert.Equal(
             StartupToggleResult.NotFound,
-            StartupService.CheckCanSetEnabled(LaunchdEntry(), enabled: false, isRoot: true, static _ => false));
+            StartupService.CheckCanSetEnabled(
+                LaunchdEntry(),
+                enabled: false,
+                isRoot: true,
+                static _ => false));
     }
 
     [Fact]
@@ -59,7 +79,11 @@ public sealed partial class StartupServiceTests
     {
         Assert.Equal(
             StartupToggleResult.RequiresApproval,
-            StartupService.CheckCanSetEnabled(LaunchdEntry(blocked: true), enabled: true, isRoot: true, static _ => true));
+            StartupService.CheckCanSetEnabled(
+                LaunchdEntry(blocked: true),
+                enabled: true,
+                isRoot: true,
+                static _ => true));
     }
 
     [Theory]
@@ -111,7 +135,11 @@ public sealed partial class StartupServiceTests
             Scope   = StartupEntryScope.User,
             State   = StartupEntryState.Enabled,
             Origin  = origin,
-            Launchd = StartupService.ToLaunchdTarget(StartupEntrySource.LaunchAgent, uid, ProbeLabel, approved: null)
+            Launchd = StartupService.ToLaunchdTarget(
+                StartupEntrySource.LaunchAgent,
+                uid,
+                ProbeLabel,
+                approved: null)
         };
 
         StartupService service = new();
@@ -136,14 +164,22 @@ public sealed partial class StartupServiceTests
     [InlineData(true,  false)]
     [InlineData(false, true)]
     public void ToLaunchdTarget_Is_Blocked_Only_When_Background_Items_Disallows_It(bool? approved, bool blocked) =>
-        Assert.Equal(blocked, StartupService.ToLaunchdTarget(StartupEntrySource.LaunchAgent, 501, "com.example.job", approved).BlockedByBackgroundItems);
+        Assert.Equal(blocked, StartupService.ToLaunchdTarget(
+            StartupEntrySource.LaunchAgent,
+            501,
+            "com.example.job",
+            approved).BlockedByBackgroundItems);
 
     [Theory]
     [InlineData(StartupEntrySource.LaunchAgent,  "user/501/com.example.job")]
     [InlineData(StartupEntrySource.LoginHelper,  "user/501/com.example.job")]
     [InlineData(StartupEntrySource.LaunchDaemon, "system/com.example.job")]
     public void ToLaunchdTarget_Puts_Daemons_In_The_System_Domain_And_The_Rest_In_The_Users(StartupEntrySource source, string expected) =>
-        Assert.Equal(expected, StartupService.ToLaunchdTarget(source, 501, "com.example.job", approved: null).ServiceTarget);
+        Assert.Equal(expected, StartupService.ToLaunchdTarget(
+            source,
+            501,
+            "com.example.job",
+            approved: null).ServiceTarget);
 
     [Theory]
     [InlineData(0,                StartupToggleResult.Succeeded)]

@@ -119,7 +119,7 @@ public partial class MemoryService
     private static unsafe bool QueryMemoryList(out Winternl.SYSTEM_MEMORY_LIST_INFORMATION info, out int status)
     {
         info = new();
-        int size = sizeof(Winternl.SYSTEM_MEMORY_LIST_INFORMATION);
+        int size          = sizeof(Winternl.SYSTEM_MEMORY_LIST_INFORMATION);
         uint returnLength = 0;
 
         fixed (Winternl.SYSTEM_MEMORY_LIST_INFORMATION* p = &info) {
@@ -180,7 +180,7 @@ public partial class MemoryService
     private static unsafe void ReadPerformanceInfo(MemoryInfo memoryInfo)
     {
         PsApi.PERFORMANCE_INFORMATION info = new();
-        uint size = (uint)sizeof(PsApi.PERFORMANCE_INFORMATION);
+        uint size                          = (uint)sizeof(PsApi.PERFORMANCE_INFORMATION);
 
         info.cb = size;
 

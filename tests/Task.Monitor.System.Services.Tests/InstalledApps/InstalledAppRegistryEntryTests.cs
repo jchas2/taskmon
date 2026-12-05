@@ -32,23 +32,33 @@ public sealed class InstalledAppRegistryEntryTests
     }
 
     private static InstalledApp? Parse(
-        string? displayName = "My App",
-        string? displayVersion = "1.2.3",
-        string? publisher = "Acme",
-        string? installDate = "20260115",
-        string? installLocation = @"C:\Program Files\My App",
-        string? uninstallString = @"C:\Program Files\My App\uninstall.exe",
-        string? quietUninstallString = null,
-        int? estimatedSizeKb = 51200,
-        int? systemComponent = null,
-        string? parentKeyName = null,
-        string? releaseType = null,
-        InstalledAppScope scope = InstalledAppScope.Machine,
-        string origin = "HKLM\\...\\Uninstall\\MyApp") =>
+        string?           displayName          = "My App",
+        string?           displayVersion       = "1.2.3",
+        string?           publisher            = "Acme",
+        string?           installDate          = "20260115",
+        string?           installLocation      = @"C:\Program Files\My App",
+        string?           uninstallString      = @"C:\Program Files\My App\uninstall.exe",
+        string?           quietUninstallString = null,
+        int?              estimatedSizeKb      = 51200,
+        int?              systemComponent      = null,
+        string?           parentKeyName        = null,
+        string?           releaseType          = null,
+        InstalledAppScope scope                = InstalledAppScope.Machine,
+        string            origin               = "HKLM\\...\\Uninstall\\MyApp") =>
         InstalledAppRegistryEntry.Parse(
-            displayName, displayVersion, publisher, installDate, installLocation,
-            uninstallString, quietUninstallString, estimatedSizeKb, systemComponent,
-            parentKeyName, releaseType, scope, origin);
+            displayName,
+            displayVersion,
+            publisher,
+            installDate,
+            installLocation,
+            uninstallString,
+            quietUninstallString,
+            estimatedSizeKb,
+            systemComponent,
+            parentKeyName,
+            releaseType,
+            scope,
+            origin);
 
     [Fact]
     public void Parses_A_Well_Formed_Entry()

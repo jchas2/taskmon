@@ -86,13 +86,13 @@ public sealed class MessageBoxTests
     {
         MessageBoxControl control = new(new ForwardingTerminal(TerminalMock.Setup().Object)) {
             Buttons = MessageBoxButtons.OkCancel,
-            Height = 12,
-            Text = "Text",
-            Title = "Title",
+            Height  = 12,
+            Text    = "Text",
+            Title   = "Title",
             Visible =  true,
-            Width = 40,
-            X = 5,
-            Y = 10
+            Width   = 40,
+            X       = 5,
+            Y       = 10
         };
 
         bool handled = false;
@@ -109,7 +109,7 @@ public sealed class MessageBoxTests
     public void Should_Construct_Default()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        MessageBoxControl control = new(new ForwardingTerminal(terminal.Object));
+        MessageBoxControl control      = new(new ForwardingTerminal(terminal.Object));
 
         Assert.Equal(ConsolePalette.Black, control.BackgroundColour);
         Assert.Equal(MessageBoxButtons.OkCancel, control.Buttons);
@@ -139,24 +139,24 @@ public sealed class MessageBoxTests
     [Fact]
     public void Should_Draw()
     {
-        const string text = "Are you sure?";
+        const string text  = "Are you sure?";
         const string title = "End Task";
-        const string help = "Use \u2190 \u2192 and \u21B5 to select";
+        const string help  = "Use \u2190 \u2192 and \u21B5 to select";
         
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
         
         MessageBoxControl control = new(new ForwardingTerminal(terminal.Object)) {
-            Buttons = MessageBoxButtons.OkCancel,
+            Buttons    = MessageBoxButtons.OkCancel,
             CancelText = "Cancel",
-            Height = 12,
-            HelpText = help,
-            OkText = "OK",
-            Text = text,
-            Title = title,
-            Visible =  true,
-            Width = 40,
-            X = 5,
-            Y = 10
+            Height     = 12,
+            HelpText   = help,
+            OkText     = "OK",
+            Text       = text,
+            Title      = title,
+            Visible    =  true,
+            Width      = 40,
+            X          = 5,
+            Y          = 10
         };
 
         control.ShowMessageBox();
@@ -169,27 +169,27 @@ public sealed class MessageBoxTests
     [Fact]
     public void Should_Set_Initial_Properties()
     {
-        const string text = "Are you sure you want to continue?";
+        const string text  = "Are you sure you want to continue?";
         const string title = "Confirm Delete";
         
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
         
         MessageBoxControl control = new(new ForwardingTerminal(terminal.Object)) {
-            BackgroundColour = ConsolePalette.Gray,
-            DialogBackgroundColour = ConsolePalette.Green,
-            DialogBorderColour = ConsolePalette.Yellow,
+            BackgroundColour             = ConsolePalette.Gray,
+            DialogBackgroundColour       = ConsolePalette.Green,
+            DialogBorderColour           = ConsolePalette.Yellow,
             DialogButtonBackgroundColour = ConsolePalette.Magenta,
             DialogButtonForegroundColour = ConsolePalette.Red,
-            DialogForegroundColour = ConsolePalette.DarkBlue,
-            ForegroundColour = ConsolePalette.Black,
-            Buttons = MessageBoxButtons.OkCancel,
-            Height = 12,
-            Text = text,
-            Title = title,
-            Visible =  true,
-            Width = 40,
-            X = 5,
-            Y = 10
+            DialogForegroundColour       = ConsolePalette.DarkBlue,
+            ForegroundColour             = ConsolePalette.Black,
+            Buttons                      = MessageBoxButtons.OkCancel,
+            Height                       = 12,
+            Text                         = text,
+            Title                        = title,
+            Visible                      =  true,
+            Width                        = 40,
+            X                            = 5,
+            Y                            = 10
         };
 
         Assert.Equal(ConsolePalette.Gray,     control.BackgroundColour);

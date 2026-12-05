@@ -118,11 +118,11 @@ public sealed class ProcInfo
 
     [DllImport(Libraries.LibProc, SetLastError = true)]
     public static extern unsafe int proc_pidinfo(
-        int pid,
-        int flavor,
-        ulong arg,
+        int                      pid,
+        int                      flavor,
+        ulong                    arg,
         proc_regionwithpathinfo* buffer,
-        int bufferSize);
+        int                      bufferSize);
 
     [DllImport(Libraries.LibProc, SetLastError = true)]
     public static extern unsafe int proc_pidinfo(

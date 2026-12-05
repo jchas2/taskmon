@@ -22,7 +22,7 @@ public partial class ProcessService
     private static bool GetCurrentProcessModules(List<ModuleInfo> moduleInfos)
     {
         HashSet<string> seen = new(StringComparer.Ordinal);
-        uint count = DyLib._dyld_image_count();
+        uint count           = DyLib._dyld_image_count();
 
         for (uint i = 0; i < count; i++) {
             IntPtr namePtr = DyLib._dyld_get_image_name(i);
@@ -35,7 +35,7 @@ public partial class ProcessService
 
             if (path.Length > 0 && seen.Add(path)) {
                 moduleInfos.Add(new ModuleInfo {
-                    FileName = path,
+                    FileName   = path,
                     ModuleName = Path.GetFileName(path)
                 });
             }
@@ -50,7 +50,7 @@ public partial class ProcessService
         // file path. Match on name or VM_MEMORY_DYLIB tag.
         HashSet<string> seen = new(StringComparer.Ordinal);
 
-        int size = sizeof(ProcInfo.proc_regionwithpathinfo);
+        int size      = sizeof(ProcInfo.proc_regionwithpathinfo);
         ulong address = 0;
 
         while (true) {
@@ -71,7 +71,7 @@ public partial class ProcessService
 
             if (path.Length > 0 && IsLoadedImage(path, info.prp_prinfo.pri_user_tag) && seen.Add(path)) {
                 moduleInfos.Add(new ModuleInfo {
-                    FileName = path,
+                    FileName   = path,
                     ModuleName = Path.GetFileName(path)
                 });
             }
@@ -96,11 +96,11 @@ public partial class ProcessService
         try {
             using SysDiag::Process proc = new() {
                 StartInfo = new SysDiag::ProcessStartInfo {
-                FileName = VmmapPath,
+                FileName               = VmmapPath,
                 RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true }
+                RedirectStandardError  = true,
+                UseShellExecute        = false,
+                CreateNoWindow         = true }
             };
 
             proc.StartInfo.ArgumentList.Add(pid.ToString());
@@ -125,7 +125,7 @@ public partial class ProcessService
 
                 if (!string.IsNullOrEmpty(path) && seen.Add(path)) {
                     moduleInfos.Add(new ModuleInfo {
-                        FileName = path,
+                        FileName   = path,
                         ModuleName = Path.GetFileName(path)
                     });
                 }
@@ -176,7 +176,11 @@ public partial class ProcessService
         path.EndsWith(".dylib", StringComparison.Ordinal) ||
         userTag == ProcInfo.VM_MEMORY_DYLIB;
 
-    private static unsafe bool ReadTaskMemory(uint task, ulong address, void* buffer, ulong size)
+    private static unsafe bool ReadTaskMemory(
+        uint  task,
+        ulong address,
+        void* buffer,
+        ulong size)
     {
         ulong outSize;
 
@@ -194,15 +198,19 @@ public partial class ProcessService
     // page so the read can't run off into an unmapped page.
     private static unsafe string ReadTaskString(uint task, ulong address)
     {
-        int pageSize = Environment.SystemPageSize;
+        int pageSize    = Environment.SystemPageSize;
         ulong toPageEnd = (ulong)pageSize - (address & (ulong)(pageSize - 1));
-        int length = (int)Math.Min((ulong)ProcInfo.MAXPATHLEN, toPageEnd);
+        int length      = (int)Math.Min((ulong)ProcInfo.MAXPATHLEN, toPageEnd);
 
         Span<byte> buffer = stackalloc byte[ProcInfo.MAXPATHLEN];
-        Span<byte> slice = buffer[..length];
+        Span<byte> slice  = buffer[..length];
 
         fixed (byte* p = slice) {
-            if (!ReadTaskMemory(task, address, p, (ulong)length)) {
+            if (!ReadTaskMemory(
+                task,
+                address,
+                p,
+                (ulong)length)) {
                 return string.Empty;
             }
         }
@@ -223,7 +231,7 @@ public partial class ProcessService
 
         try {
             MachTask.task_dyld_info dyldInfo = default;
-            uint count = (uint)(sizeof(MachTask.task_dyld_info) / sizeof(uint));
+            uint count                       = (uint)(sizeof(MachTask.task_dyld_info) / sizeof(uint));
 
             if (MachTask.task_info(
                 task,
@@ -271,7 +279,7 @@ public partial class ProcessService
 
                 if (path.Length > 0 && seen.Add(path)) {
                     moduleInfos.Add(new ModuleInfo {
-                        FileName = path,
+                        FileName   = path,
                         ModuleName = Path.GetFileName(path)
                     });
                 }

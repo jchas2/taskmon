@@ -23,8 +23,18 @@ public sealed class SummaryOutlineTests
     {
         LayoutTree<SummaryPane> tree = new(new SummaryPane(type));
 
-        SummaryControl2 real    = new(runContext.ServiceController, Terminal(), runContext.AppConfig, tree);
-        SummaryControl2 outline = new(runContext.ServiceController, Terminal(), runContext.AppConfig, tree, showOutlines: true);
+        SummaryControl2 real    = new(
+            runContext.ServiceController,
+            Terminal(),
+            runContext.AppConfig,
+            tree);
+
+        SummaryControl2 outline = new(
+            runContext.ServiceController,
+            Terminal(),
+            runContext.AppConfig,
+            tree,
+            showOutlines: true);
 
         Assert.Equal(real.FixedHeight(tree.RootId), outline.FixedHeight(tree.RootId));
     }
@@ -97,8 +107,16 @@ public sealed class SummaryOutlineTests
     [InlineData(Statistics.Process | Statistics.Pid | Statistics.Cpu | Statistics.Mem, null, false, "CPU % ↓, Memory")]
     [InlineData(null, null, false, "CPU % ↓, Memory")]
     [InlineData(Statistics.Process | Statistics.Pid | Statistics.Mem, Statistics.Gpu, true, "GPU % ↑, Memory")]
-    public void A_Process_Outline_Lists_Its_Own_Columns_And_Sort(Statistics? columns, Statistics? sort, bool ascending, string detail) =>
-        Assert.Equal(detail, Outline(new SummaryPane(PaneControlType.Process, columns, sort, ascending)).Detail);
+    public void A_Process_Outline_Lists_Its_Own_Columns_And_Sort(
+        Statistics? columns,
+        Statistics? sort,
+        bool        ascending,
+        string      detail) =>
+        Assert.Equal(detail, Outline(new SummaryPane(
+            PaneControlType.Process,
+            columns,
+            sort,
+            ascending)).Detail);
 
     private EmptyPaneControl Outline(SummaryPane pane) =>
         Assert.IsType<EmptyPaneControl>(Summary(new LayoutTree<SummaryPane>(pane)).PaneControls.Values.Single());
@@ -176,7 +194,12 @@ public sealed class SummaryOutlineTests
 
     private SummaryControl2 Summary(LayoutTree<SummaryPane> tree, int width = 60, int height = 20)
     {
-        SummaryControl2 summary = new(runContext.ServiceController, Terminal(), runContext.AppConfig, tree, showOutlines: true) {
+        SummaryControl2 summary = new(
+            runContext.ServiceController,
+            Terminal(),
+            runContext.AppConfig,
+            tree,
+            showOutlines: true) {
             Width  = width,
             Height = height
         };

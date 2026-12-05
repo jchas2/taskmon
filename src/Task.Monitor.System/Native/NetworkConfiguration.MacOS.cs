@@ -40,7 +40,12 @@ public static class NetworkConfiguration
     public static string? GetPrimaryInterface()
     {
         using CFScope storeName = new(CFConvert.CreateString(DynamicStoreName));
-        using CFScope store     = new(SystemConfiguration.SCDynamicStoreCreate(nint.Zero, storeName, nint.Zero, nint.Zero));
+
+        using CFScope store     = new(SystemConfiguration.SCDynamicStoreCreate(
+            nint.Zero,
+            storeName,
+            nint.Zero,
+            nint.Zero));
 
         if (store.IsNull) {
             return null;

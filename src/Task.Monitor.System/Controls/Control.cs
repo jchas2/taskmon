@@ -14,9 +14,9 @@ public class Control
     private readonly ControlCollection controlCollection;
 
     // The container holding the List<T> for rendering. We don't expose it via a public api.
-    private List<Control> controls = [];
-    private string? name           = null;
-    private AnsiScreenBuffer frame = new();
+    private List<Control>    controls       = [];
+    private string?          name           = null;
+    private AnsiScreenBuffer frame          = new();
 
     private const int MaxStackAllocChars = 512;
 
@@ -26,11 +26,15 @@ public class Control
 
     public Control(ISystemTerminal terminal)
     {
-        this.terminal = terminal ?? throw new ArgumentNullException(nameof(terminal));
+        this.terminal     = terminal ?? throw new ArgumentNullException(nameof(terminal));
         controlCollection = new ControlCollection(this);
     }
 
-    protected static void AppendHalfBlock(AnsiScreenBuffer frame, Color left, Color right, Color fallback)
+    protected static void AppendHalfBlock(
+        AnsiScreenBuffer frame,
+        Color            left,
+        Color            right,
+        Color            fallback)
     {
         if (!DrawingCapabilities.HasFlag(DrawingCapabilities.SeamlessBlockGlyphs)) {
             frame.SetColour(fallback, fallback);
@@ -123,7 +127,13 @@ public class Control
         Color colour)
     {
         if (width < 3 || height < 3) {
-            DrawRectangle(x, y, width, height, colour);
+            DrawRectangle(
+                x,
+                y,
+                width,
+                height,
+                colour);
+
             return;
         }
 
@@ -191,7 +201,13 @@ public class Control
         if (width < 1 || height < 1) return;
 
         if (!DrawingCapabilities.HasFlag(DrawingCapabilities.QuadrantGlyphs)) {
-            DrawInsetRectangle(x, y, width, height, colour);
+            DrawInsetRectangle(
+                x,
+                y,
+                width,
+                height,
+                colour);
+
             return;
         }
 
@@ -412,9 +428,9 @@ public class Control
     protected virtual void OnKeyPressed(ConsoleKeyInfo keyInfo, ref bool handled)
     {
         handled = keyInfo.Key switch {
-            ConsoleKey.Tab when keyInfo.Modifiers == ConsoleModifiers.None => ProcessTabKey(lookForward: true),
+            ConsoleKey.Tab when keyInfo.Modifiers == ConsoleModifiers.None  => ProcessTabKey(lookForward: true),
             ConsoleKey.Tab when keyInfo.Modifiers == ConsoleModifiers.Shift => ProcessTabKey(lookForward: false),
-            _ => false
+                                                                          _ => false
         };
 
         // if (handled && focusedControl != null) {
@@ -522,9 +538,9 @@ public class Control
     }
 
     private Control? SelectNextControlInContainer(
-        Control container, 
+        Control  container, 
         Control? currentControl, 
-        bool lookForward)
+        bool     lookForward)
     {
         List<Control> orderedControls = GetOrderedTabControls(container.Controls, lookForward).ToList();
         

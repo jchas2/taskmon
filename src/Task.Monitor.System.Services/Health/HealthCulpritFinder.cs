@@ -58,7 +58,7 @@ internal sealed class HealthCulpritFinder
     public IReadOnlyList<HealthCulprit> Find(IEnumerable<HealthResource> underPressure)
     {
         Dictionary<string, List<HealthResource>> found = new();
-        Dictionary<string, double> shares = new();
+        Dictionary<string, double> shares              = new();
 
         foreach (HealthResource resource in underPressure) {
             List<(string Name, double Usage)> top = trends
@@ -155,7 +155,14 @@ internal sealed class HealthCulpritFinder
         }
 
         foreach ((string name, (double cpu, double gpu, double disk, long memory)) in totals) {
-            UpdateTrend(trends[name], cpu, gpu, disk, memory, weight, utcNow);
+            UpdateTrend(
+                trends[name],
+                cpu,
+                gpu,
+                disk,
+                memory,
+                weight,
+                utcNow);
         }
 
         foreach (string gone in trends.Where(entry => !entry.Value.IsLive).Select(entry => entry.Key).ToList()) {

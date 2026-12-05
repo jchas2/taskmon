@@ -84,14 +84,14 @@ internal sealed unsafe class AtaDiskThermalProvider(Func<IReadOnlyList<DiskDevic
         // The following inBuffer values must be populated when using SMART_RCV_DRIVE_DATA
         // with DeviceIoControl.
         *(uint*)inBuffer = SmartDataSize;
-        inBuffer[4] = 0xD0;                                           // Features  = SMART READ DATA
-        inBuffer[5] = 0x01;                                           // SectorCount
-        inBuffer[6] = 0x01;                                           // SectorNumber
-        inBuffer[7] = 0x4F;                                           // CylLow
-        inBuffer[8] = 0xC2;                                           // CylHigh
-        inBuffer[9] = (byte)(0xA0 | ((physicalDriveIndex & 1) << 4)); // DriveHead
-        inBuffer[10] = 0xB0;                                          // Command   = SMART
-        inBuffer[12] = (byte)physicalDriveIndex;
+        inBuffer[4]      = 0xD0;                                           // Features  = SMART READ DATA
+        inBuffer[5]      = 0x01;                                           // SectorCount
+        inBuffer[6]      = 0x01;                                           // SectorNumber
+        inBuffer[7]      = 0x4F;                                           // CylLow
+        inBuffer[8]      = 0xC2;                                           // CylHigh
+        inBuffer[9]      = (byte)(0xA0 | ((physicalDriveIndex & 1) << 4)); // DriveHead
+        inBuffer[10]     = 0xB0;                                          // Command   = SMART
+        inBuffer[12]     = (byte)physicalDriveIndex;
 
         uint returned = 0;
 

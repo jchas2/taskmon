@@ -31,14 +31,14 @@ namespace Task.Monitor.Tests.Gui.Controls.Summary2;
 public sealed class SummaryControl2Tests
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public SummaryControl2Tests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class SummaryControl2Tests
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -126,9 +126,17 @@ public sealed class SummaryControl2Tests
         runContext.AppConfig.VisibleColumns = Statistics.User;
 
         LayoutTree<SummaryPane> tree = new(new SummaryPane(
-            PaneControlType.Process, Statistics.Process | Statistics.Pid | Statistics.Mem, Statistics.Gpu, SortAscending: true));
+            PaneControlType.Process,
+            Statistics.Process | Statistics.Pid | Statistics.Mem,
+            Statistics.Gpu,
+            SortAscending: true));
 
-        SummaryControl2 ctrl = new(runContext.ServiceController, runContext.Terminal, runContext.AppConfig, tree);
+        SummaryControl2 ctrl     = new(
+            runContext.ServiceController,
+            runContext.Terminal,
+            runContext.AppConfig,
+            tree);
+
         ProcessControl processes = Assert.IsType<ProcessControl>(ctrl.PaneControls.Values.Single());
 
         Assert.Equal(Statistics.Gpu, processes.SortColumn);
@@ -146,8 +154,14 @@ public sealed class SummaryControl2Tests
         runContext.AppConfig.VisibleColumns = Statistics.User;
 
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Process));
-        SummaryControl2 ctrl = new(runContext.ServiceController, runContext.Terminal, runContext.AppConfig, tree);
-        ProcessControl processes = Assert.IsType<ProcessControl>(ctrl.PaneControls.Values.Single());
+
+        SummaryControl2 ctrl         = new(
+            runContext.ServiceController,
+            runContext.Terminal,
+            runContext.AppConfig,
+            tree);
+
+        ProcessControl processes     = Assert.IsType<ProcessControl>(ctrl.PaneControls.Values.Single());
 
         Assert.Equal(SummaryControl2.DefaultProcessSort, processes.SortColumn);
         Assert.False(processes.SortAscending);
@@ -263,7 +277,7 @@ public sealed class SummaryControl2Tests
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -311,7 +325,7 @@ public sealed class SummaryControl2Tests
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -342,7 +356,7 @@ public sealed class SummaryControl2Tests
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -368,7 +382,7 @@ public sealed class SummaryControl2Tests
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -395,7 +409,7 @@ public sealed class SummaryControl2Tests
         runContext.AppConfig.DefaultLayout = null;
 
         SummaryControl2 ctrl = new(runContext.ServiceController, runContext.Terminal, runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -419,7 +433,7 @@ public sealed class SummaryControl2Tests
             runContext.Terminal,
             runContext.AppConfig,
             new LayoutTree<SummaryPane>(new SummaryPane(PaneControlType.Cpu))) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -432,7 +446,7 @@ public sealed class SummaryControl2Tests
             Cpu = new CpuInfo {
                 Metrics = new CpuMetrics {
                     CpuPercentKernelTime = 0.1,
-                    CpuPercentUserTime = 0.2,
+                    CpuPercentUserTime   = 0.2,
                 }
             }
         });
@@ -447,9 +461,13 @@ public sealed class SummaryControl2Tests
     private SummaryControl2 FocusedSummary(LayoutTree<SummaryPane> tree)
     {
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 120, Height = 40 };
+        Screen screen               = new(terminal) { Width = 120, Height = 40 };
 
-        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, tree) {
+        SummaryControl2 ctrl = new(
+            runContext.ServiceController,
+            terminal,
+            runContext.AppConfig,
+            tree) {
             Width  = 120,
             Height = 40
         };
@@ -466,10 +484,10 @@ public sealed class SummaryControl2Tests
     public void Focus_Redirects_To_The_First_Pane_In_Tree_Order()
     {
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 120, Height = 40 };
+        Screen screen               = new(terminal) { Width = 120, Height = 40 };
 
         SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -481,7 +499,13 @@ public sealed class SummaryControl2Tests
         Assert.False(ctrl.Focused);
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.RightArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.RightArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
 
@@ -500,7 +524,13 @@ public sealed class SummaryControl2Tests
         Assert.IsType<ProcessControl>(GetFocusedPane(ctrl));
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.LeftArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.LeftArrow,
+            false,
+            false,
+            false), ref handled);
 
         // Nothing to its left takes focus, so Left is left for the main screen to return to the menu.
         Assert.False(handled);
@@ -529,13 +559,24 @@ public sealed class SummaryControl2Tests
         SummaryControl2 ctrl    = FocusedSummary(tree);
         bool            handled = false;
 
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.RightArrow, false, false, false), ref handled);
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.RightArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Same(ctrl.PaneControls[memoryId], GetFocusedPane(ctrl));
 
         handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.LeftArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.LeftArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Same(ctrl.PaneControls[cpuId], GetFocusedPane(ctrl));
@@ -556,7 +597,12 @@ public sealed class SummaryControl2Tests
         // What resizing does to a pane given less height than its content needs.
         ctrl.PaneControls[gpuId].Visible = false;
 
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.RightArrow, false, false, false), ref handled);
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.RightArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Same(ctrl.PaneControls[memoryId], GetFocusedPane(ctrl));
@@ -575,7 +621,7 @@ public sealed class SummaryControl2Tests
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -587,10 +633,10 @@ public sealed class SummaryControl2Tests
                 Metrics = new ProcessMetrics {
                     Entries = [
                         new ProcessEntry {
-                            Pid = 4242,
-                            ProcessName = "proc4242",
+                            Pid             = 4242,
+                            ProcessName     = "proc4242",
                             FileDescription = "Distinctive Test Process",
-                            CpuTimePercent = 0.5,
+                            CpuTimePercent  = 0.5,
                         },
                     ],
                 },
@@ -619,10 +665,10 @@ public sealed class SummaryControl2Tests
         runContext.AppConfig.DefaultLayout = null;
 
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 120, Height = 40 };
+        Screen screen               = new(terminal) { Width = 120, Height = 40 };
 
         SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -639,8 +685,20 @@ public sealed class SummaryControl2Tests
         }
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.RightArrow, false, false, false), ref handled);
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.LeftArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.RightArrow,
+            false,
+            false,
+            false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.LeftArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Equal(1, ChartSampleCount(ctrl));
 
@@ -693,10 +751,10 @@ public sealed class SummaryControl2Tests
         runContext.AppConfig.DefaultLayout = null;
 
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 120, Height = 40 };
+        Screen screen               = new(terminal) { Width = 120, Height = 40 };
 
         SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -705,7 +763,13 @@ public sealed class SummaryControl2Tests
         ctrl.Resize();
         ctrl.SetFocus();
 
-        ConsoleKeyInfo right = new('\0', ConsoleKey.RightArrow, false, false, false);
+        ConsoleKeyInfo right = new(
+            '\0',
+            ConsoleKey.RightArrow,
+            false,
+            false,
+            false);
+
         bool handled;
 
         // Cpu -> Memory -> Gpu -> Process: three Right presses reach the Process pane, the fourth
@@ -733,9 +797,13 @@ public sealed class SummaryControl2Tests
         tree.Split(tree.RootId, Orientation.Row, new SummaryPane(PaneControlType.DiskStack));
 
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 160, Height = 6 };
+        Screen screen               = new(terminal) { Width = 160, Height = 6 };
 
-        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, tree) {
+        SummaryControl2 ctrl = new(
+            runContext.ServiceController,
+            terminal,
+            runContext.AppConfig,
+            tree) {
             Width  = 160,
             Height = 6
         };
@@ -758,7 +826,14 @@ public sealed class SummaryControl2Tests
         bool Press(ConsoleKey key)
         {
             bool handled = false;
-            ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
+
+            ctrl.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                key,
+                false,
+                false,
+                false), ref handled);
+
             return handled;
         }
 
@@ -784,9 +859,13 @@ public sealed class SummaryControl2Tests
         tree.Split(tree.RootId, Orientation.Row, new SummaryPane(PaneControlType.GpuStack));
 
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 160, Height = 6 };
+        Screen screen               = new(terminal) { Width = 160, Height = 6 };
 
-        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, tree) {
+        SummaryControl2 ctrl = new(
+            runContext.ServiceController,
+            terminal,
+            runContext.AppConfig,
+            tree) {
             Width  = 160,
             Height = 6
         };
@@ -809,7 +888,14 @@ public sealed class SummaryControl2Tests
         bool Press(ConsoleKey key)
         {
             bool handled = false;
-            ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
+
+            ctrl.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                key,
+                false,
+                false,
+                false), ref handled);
+
             return handled;
         }
 
@@ -835,9 +921,13 @@ public sealed class SummaryControl2Tests
         tree.Split(tree.RootId, Orientation.Row, new SummaryPane(PaneControlType.NetworkStack));
 
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 160, Height = 6 };
+        Screen screen               = new(terminal) { Width = 160, Height = 6 };
 
-        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, tree) {
+        SummaryControl2 ctrl = new(
+            runContext.ServiceController,
+            terminal,
+            runContext.AppConfig,
+            tree) {
             Width  = 160,
             Height = 6
         };
@@ -860,7 +950,14 @@ public sealed class SummaryControl2Tests
         bool Press(ConsoleKey key)
         {
             bool handled = false;
-            ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
+
+            ctrl.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                key,
+                false,
+                false,
+                false), ref handled);
+
             return handled;
         }
 
@@ -886,9 +983,13 @@ public sealed class SummaryControl2Tests
         tree.Split(tree.RootId, Orientation.Row, new SummaryPane(PaneControlType.Power));
 
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 120, Height = 8 };
+        Screen screen               = new(terminal) { Width = 120, Height = 8 };
 
-        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, tree) {
+        SummaryControl2 ctrl = new(
+            runContext.ServiceController,
+            terminal,
+            runContext.AppConfig,
+            tree) {
             Width  = 120,
             Height = 8
         };
@@ -913,7 +1014,14 @@ public sealed class SummaryControl2Tests
         bool Press(ConsoleKey key)
         {
             bool handled = false;
-            ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
+
+            ctrl.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                key,
+                false,
+                false,
+                false), ref handled);
+
             return handled;
         }
 
@@ -936,9 +1044,13 @@ public sealed class SummaryControl2Tests
         twoPanes.Split(twoPanes.RootId, Orientation.Row, new SummaryPane(PaneControlType.Memory));
 
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 120, Height = 40 };
+        Screen screen               = new(terminal) { Width = 120, Height = 40 };
 
-        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, twoPanes) {
+        SummaryControl2 ctrl = new(
+            runContext.ServiceController,
+            terminal,
+            runContext.AppConfig,
+            twoPanes) {
             Width  = 120,
             Height = 40
         };
@@ -949,7 +1061,14 @@ public sealed class SummaryControl2Tests
         ctrl.SetFocus();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.RightArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.RightArrow,
+            false,
+            false,
+            false), ref handled);
+
         Assert.True(handled);
 
         ctrl.Show(new LayoutTree<SummaryPane>(new SummaryPane(PaneControlType.Gpu)));
@@ -970,9 +1089,13 @@ public sealed class SummaryControl2Tests
         LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Process));
 
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 120, Height = 40 };
+        Screen screen               = new(terminal) { Width = 120, Height = 40 };
 
-        SummaryControl2 ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig, tree) {
+        SummaryControl2 ctrl = new(
+            runContext.ServiceController,
+            terminal,
+            runContext.AppConfig,
+            tree) {
             Width  = 120,
             Height = 40
         };
@@ -983,9 +1106,23 @@ public sealed class SummaryControl2Tests
         ctrl.SetFocus();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('m', ConsoleKey.M, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            'm',
+            ConsoleKey.M,
+            false,
+            false,
+            false), ref handled);
+
         handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('a', ConsoleKey.A, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            'a',
+            ConsoleKey.A,
+            false,
+            false,
+            false), ref handled);
+
         ctrl.Draw();
 
         ProcessControl processes = Assert.IsType<ProcessControl>(ctrl.PaneControls.Values.Single());
@@ -1007,8 +1144,15 @@ public sealed class SummaryControl2Tests
 
         // Move onto the Process pane, which does have its own internal use for Down (scrolling),
         // so it is the best case for confirming Down never bubbles into pane-switching.
-        bool handled = false;
-        ConsoleKeyInfo right = new('\0', ConsoleKey.RightArrow, false, false, false);
+        bool handled         = false;
+
+        ConsoleKeyInfo right = new(
+            '\0',
+            ConsoleKey.RightArrow,
+            false,
+            false,
+            false);
+
         ctrl.KeyPressed(right, ref handled);
         ctrl.KeyPressed(right, ref handled);
         ctrl.KeyPressed(right, ref handled);
@@ -1017,12 +1161,24 @@ public sealed class SummaryControl2Tests
         Assert.IsType<ProcessControl>(focusedPaneBefore);
 
         handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Same(focusedPaneBefore, GetFocusedPane(ctrl));
 
         handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.UpArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.UpArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Same(focusedPaneBefore, GetFocusedPane(ctrl));
 

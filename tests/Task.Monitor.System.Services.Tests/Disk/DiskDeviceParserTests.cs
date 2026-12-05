@@ -96,7 +96,7 @@ public sealed class DiskDeviceParserTests
             removableMedia: false);
 
         // Drop the NUL that terminates the vendor id so it runs to the end of the buffer.
-        byte[] truncated = descriptor[..^1];
+        byte[] truncated  = descriptor[..^1];
         DiskDevice device = DiskDeviceParser.Parse(truncated);
 
         Assert.Equal("Seagate", device.Manufacturer);
@@ -143,7 +143,13 @@ public sealed class DiskDeviceParserTests
     [Fact]
     public void Should_Report_An_Unknown_Bus_Type_As_Not_Available()
     {
-        byte[] descriptor = BuildDescriptor(null, null, null, null, 0x7F, removableMedia: false);
+        byte[] descriptor = BuildDescriptor(
+            null,
+            null,
+            null,
+            null,
+            0x7F,
+            removableMedia: false);
 
         DiskDevice device = DiskDeviceParser.Parse(descriptor);
 

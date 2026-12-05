@@ -38,7 +38,7 @@ public sealed class SmcConnection : IDisposable
         "ui8 " when bytes.Length >= 1 => bytes[0],
         "ui16" when bytes.Length >= 2 => BinaryPrimitives.ReadUInt16BigEndian(bytes),
         "ui32" when bytes.Length >= 4 => BinaryPrimitives.ReadUInt32BigEndian(bytes),
-        _ => null
+                                    _ => null
     };
 
     public static string DecodeKey(uint key) =>
@@ -87,7 +87,11 @@ public sealed class SmcConnection : IDisposable
             return null;
         }
 
-        int result = IOKit.IOServiceOpen(service, MachTask.task_self_trap(), 0, out uint connection);
+        int result = IOKit.IOServiceOpen(
+            service,
+            MachTask.task_self_trap(),
+            0,
+            out uint connection);
 
         if (result != 0) {
             diagnostic = $"FAILED, IOServiceOpen {Smc.ServiceName} {ErrorCodes.DescribeKernReturn(result)}";

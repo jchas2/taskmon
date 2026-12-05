@@ -13,6 +13,10 @@ public static class TimeSpanExtensions
 
         return duration.TotalHours < 1.0
             ? string.Format(CultureInfo.CurrentCulture, Strings.HealthDurationMinutes, (int)duration.TotalMinutes)
-            : string.Format(CultureInfo.CurrentCulture, Strings.HealthDurationHoursMinutes, (int)duration.TotalHours, duration.Minutes);
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.HealthDurationHoursMinutes,
+                (int)duration.TotalHours,
+                duration.Minutes);
     }
 }

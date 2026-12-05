@@ -15,7 +15,7 @@ public sealed class FansControlTests
     public FansControlTests()
     {
         runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContext       = runContextHelper.GetRunContext();
     }
 
     [Fact]
@@ -53,8 +53,20 @@ public sealed class FansControlTests
         ctrl.Sample(snapshot);
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Equal(2, ctrl.FansView.SelectedIndex);
@@ -66,7 +78,13 @@ public sealed class FansControlTests
         Assert.Equal(1, ctrl.FansView.TopIndex);
 
         handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.RightArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.RightArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.False(handled);
 

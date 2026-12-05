@@ -39,7 +39,11 @@ public sealed partial class DriversControl
         status is DriverStatus.Running or DriverStatus.Loaded;
 
     private bool MatchesFilter(DriverInfo driver) =>
-        filter.Matches(driver.Name, driver.DisplayName, driver.Publisher, driver.ImagePath);
+        filter.Matches(
+            driver.Name,
+            driver.DisplayName,
+            driver.Publisher,
+            driver.ImagePath);
 
     private static string NotAvailable => Strings.CommonNotAvailable;
 
@@ -58,7 +62,13 @@ public sealed partial class DriversControl
             : theme.StatusWarning;
 
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailName,         Cell(driver.DisplayName),      theme));
-        detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailStatus,       DescribeStatus(driver.Status), theme, statusForeground));
+
+        detailView.Items.Add(CommonControl.PropertyRow(
+            Strings.DetailStatus,
+            DescribeStatus(driver.Status),
+            theme,
+            statusForeground));
+
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailStartupType, DescribeStartType(driver),     theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailVersion,      Cell(driver.Version),          theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailPublisher,    Cell(driver.Publisher),        theme));
@@ -83,11 +93,31 @@ public sealed partial class DriversControl
                 IsActive(driver.Status) ? runningForeground : stoppedForeground;
 
             ListViewItem row = new(new[] {
-                new ListViewSubItem(null!, Cell(driver.DisplayName),      background, foreground),
-                new ListViewSubItem(null!, Cell(driver.Version),          background, foreground),
-                new ListViewSubItem(null!, DescribeStatus(driver.Status), background, statusForeground),
-                new ListViewSubItem(null!, DescribeStartType(driver),     background, foreground),
-                new ListViewSubItem(null!, Cell(driver.ImagePath),        background, foreground)
+                new ListViewSubItem(
+                    null!,
+                    Cell(driver.DisplayName),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    Cell(driver.Version),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeStatus(driver.Status),
+                    background,
+                    statusForeground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeStartType(driver),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    Cell(driver.ImagePath),
+                    background,
+                    foreground)
             });
 
             driversView.Items.Add(row);
@@ -95,7 +125,13 @@ public sealed partial class DriversControl
 
         driversView.EmptyListViewText   = filter.IsActive ? ListFilter.NoMatchesText : GatheringText;
         driversView.HeaderHighlightText = filter.BuildHeaderText(visibleDrivers.Count, drivers.Count);
-        driversView.HeaderText          = string.Format(CultureInfo.CurrentCulture, Strings.ListHeaderRunningTotal, running, drivers.Count);
+
+        driversView.HeaderText          = string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.ListHeaderRunningTotal,
+            running,
+            drivers.Count);
+
         driversView.FooterText          = CommonControl.FooterText(
             appConfig.Theme,
             [CommonControl.RefreshHotKey, CommonControl.SortHotKey, .. filter.FooterHotKeys, CommonControl.ScrollHotKey]);

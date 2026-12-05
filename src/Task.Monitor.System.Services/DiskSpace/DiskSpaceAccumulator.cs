@@ -13,11 +13,11 @@ public sealed class DiskSpaceAccumulator
 
     private string? currentRootLevelFolder;
 
-    private long  rootTotalBytes;
-    private long  filesScanned;
-    private long  foldersScanned;
-    private long  foldersSkipped;
-    private long  totalBytesScanned;
+    private long   rootTotalBytes;
+    private long   filesScanned;
+    private long   foldersScanned;
+    private long   foldersSkipped;
+    private long   totalBytesScanned;
     private string currentPath;
 
     public DiskSpaceAccumulator(string rootPath)

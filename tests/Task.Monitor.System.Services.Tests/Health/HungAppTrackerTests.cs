@@ -4,7 +4,14 @@ namespace Task.Monitor.System.Services.Tests.Health;
 
 public sealed class HungAppTrackerTests
 {
-    private static readonly DateTime Start = new(2026, 11, 1, 2, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Start = new(
+        2026,
+        11,
+        1,
+        2,
+        0,
+        0,
+        DateTimeKind.Utc);
 
     private readonly HungAppTracker tracker = new();
 

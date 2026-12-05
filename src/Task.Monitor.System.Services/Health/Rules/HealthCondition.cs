@@ -6,7 +6,11 @@ internal readonly record struct HealthCondition(HealthLevel Level, HealthCause? 
 
     public static HealthCondition Clear => new(HealthLevel.Ok, null, 0.0);
 
-    public static HealthCondition Falling(double value, double warning, double critical, HealthCause cause)
+    public static HealthCondition Falling(
+        double      value,
+        double      warning,
+        double      critical,
+        HealthCause cause)
     {
         HealthLevel level = value <= critical ? HealthLevel.Critical
                           : value <= warning  ? HealthLevel.Warning
@@ -18,7 +22,11 @@ internal readonly record struct HealthCondition(HealthLevel Level, HealthCause? 
     private static HealthCondition From(HealthLevel level, HealthCause cause, double severity) =>
         level >= HealthLevel.Warning ? new HealthCondition(level, cause, severity) : Clear;
 
-    public static HealthCondition Rising(double value, double warning, double critical, HealthCause cause)
+    public static HealthCondition Rising(
+        double      value,
+        double      warning,
+        double      critical,
+        HealthCause cause)
     {
         HealthLevel level = value >= critical ? HealthLevel.Critical
                           : value >= warning  ? HealthLevel.Warning

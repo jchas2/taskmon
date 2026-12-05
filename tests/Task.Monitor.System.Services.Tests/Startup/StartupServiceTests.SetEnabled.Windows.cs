@@ -10,7 +10,14 @@ public sealed partial class StartupServiceTests
 {
     private const string WindowsRunKeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
 
-    private static readonly DateTime DisabledAt = new(2026, 11, 4, 9, 30, 0, DateTimeKind.Utc);
+    private static readonly DateTime DisabledAt = new(
+        2026,
+        11,
+        4,
+        9,
+        30,
+        0,
+        DateTimeKind.Utc);
 
     [Fact]
     public void ApprovedRunPathFor_Has_No_Approval_For_RunOnce()

@@ -26,14 +26,22 @@ public sealed class ProcessNameResolverTests : IDisposable
 
     [Fact]
     public void ChooseName_Falls_Back_To_The_Kernel_Name_Without_A_Path() =>
-        Assert.Equal("kernel_task", ProcessNameResolver.ChooseName("", null, null, "kernel_task"));
+        Assert.Equal("kernel_task", ProcessNameResolver.ChooseName(
+            "",
+            null,
+            null,
+            "kernel_task"));
 
     [Fact]
     public void ChooseName_Prefers_The_Bundle_Name()
     {
         const string executablePath = "/Applications/Warp.app/Contents/MacOS/stable";
 
-        Assert.Equal("Warp", ProcessNameResolver.ChooseName(executablePath, "Warp", executablePath, "stable"));
+        Assert.Equal("Warp", ProcessNameResolver.ChooseName(
+            executablePath,
+            "Warp",
+            executablePath,
+            "stable"));
     }
 
     [Theory]
@@ -45,7 +53,11 @@ public sealed class ProcessNameResolverTests : IDisposable
 
         Assert.Equal(
             "AccessibilitySettingsExtension",
-            ProcessNameResolver.ChooseName(executablePath, null, launchPath, "AccessibilitySet"));
+            ProcessNameResolver.ChooseName(
+                executablePath,
+                null,
+                launchPath,
+                "AccessibilitySet"));
     }
 
     [Fact]
@@ -53,7 +65,10 @@ public sealed class ProcessNameResolverTests : IDisposable
         Assert.Equal(
             "code",
             ProcessNameResolver.ChooseName(
-                "/Users/someone/.local/share/code/versions/2.1.311", null, "/Users/someone/.local/bin/code", "2.1.311"));
+                "/Users/someone/.local/share/code/versions/2.1.311",
+                null,
+                "/Users/someone/.local/bin/code",
+                "2.1.311"));
 
     private string CreateBundle(string folderName, string? mainExecutable)
     {
@@ -84,7 +99,11 @@ public sealed class ProcessNameResolverTests : IDisposable
     {
         string bundlePath = CreateBundle("Warp.app", mainExecutable: null);
 
-        Assert.Null(new ProcessNameResolver().FindBundleName(Path.Combine(bundlePath, "Contents", "MacOS", "stable")));
+        Assert.Null(new ProcessNameResolver().FindBundleName(Path.Combine(
+            bundlePath,
+            "Contents",
+            "MacOS",
+            "stable")));
     }
 
     [Fact]
@@ -92,7 +111,11 @@ public sealed class ProcessNameResolverTests : IDisposable
     {
         string bundlePath = CreateBundle("Warp.app", "stable");
 
-        Assert.Null(new ProcessNameResolver().FindBundleName(Path.Combine(bundlePath, "Contents", "MacOS", "crashpad_handler")));
+        Assert.Null(new ProcessNameResolver().FindBundleName(Path.Combine(
+            bundlePath,
+            "Contents",
+            "MacOS",
+            "crashpad_handler")));
     }
 
     [Fact]
@@ -100,7 +123,11 @@ public sealed class ProcessNameResolverTests : IDisposable
     {
         string bundlePath = CreateBundle("Warp.app", "stable");
 
-        Assert.Equal("Warp", new ProcessNameResolver().FindBundleName(Path.Combine(bundlePath, "Contents", "MacOS", "stable")));
+        Assert.Equal("Warp", new ProcessNameResolver().FindBundleName(Path.Combine(
+            bundlePath,
+            "Contents",
+            "MacOS",
+            "stable")));
     }
 
     [Fact]
@@ -112,7 +139,11 @@ public sealed class ProcessNameResolverTests : IDisposable
         using SysDiag::Process child = SysDiag::Process.Start(link, "30");
 
         try {
-            Assert.Equal("taskmon-launch-name", new ProcessNameResolver().Resolve(child.Id, 0, "/bin/sleep", "sleep"));
+            Assert.Equal("taskmon-launch-name", new ProcessNameResolver().Resolve(
+                child.Id,
+                0,
+                "/bin/sleep",
+                "sleep"));
         }
         finally {
             child.Kill();
@@ -126,8 +157,17 @@ public sealed class ProcessNameResolverTests : IDisposable
     {
         ProcessNameResolver resolver = new();
 
-        Assert.Equal("true", resolver.Resolve(int.MaxValue, 0, "/usr/bin/true", "true"));
-        Assert.Equal("false", resolver.Resolve(int.MaxValue, 0, "/usr/bin/false", "false"));
+        Assert.Equal("true", resolver.Resolve(
+            int.MaxValue,
+            0,
+            "/usr/bin/true",
+            "true"));
+
+        Assert.Equal("false", resolver.Resolve(
+            int.MaxValue,
+            0,
+            "/usr/bin/false",
+            "false"));
     }
 }
 #endif

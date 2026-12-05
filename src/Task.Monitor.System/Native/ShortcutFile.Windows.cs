@@ -23,7 +23,12 @@ public static unsafe class ShortcutFile
         byte* findData = stackalloc byte[ShellLink.Win32FindDataSize];
         new Span<char>(buffer, Kernel32.MAX_PATH).Clear();
 
-        hr = ShellLink.IShellLinkW_GetPath(shellLink, buffer, Kernel32.MAX_PATH, findData, ShellLink.SLGP_RAWPATH);
+        hr = ShellLink.IShellLinkW_GetPath(
+            shellLink,
+            buffer,
+            Kernel32.MAX_PATH,
+            findData,
+            ShellLink.SLGP_RAWPATH);
 
         return hr == 0
             ? new string(buffer)

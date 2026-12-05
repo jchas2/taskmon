@@ -9,7 +9,12 @@ public sealed class CounterRateTests
     {
         long   previous = 1000;
         ulong  total    = 50;
-        double rate     = CounterRate.Accumulate(current: 3000L, ref previous, ref total, elapsedSeconds: 2.0);
+
+        double rate     = CounterRate.Accumulate(
+            current: 3000L,
+            ref previous,
+            ref total,
+            elapsedSeconds: 2.0);
 
         Assert.Equal(1000.0, rate);
         Assert.Equal(2050UL, total);
@@ -21,7 +26,12 @@ public sealed class CounterRateTests
     {
         long   previous = 5000;
         ulong  total    = 50;
-        double rate     = CounterRate.Accumulate(current: 100L, ref previous, ref total, elapsedSeconds: 1.0);
+
+        double rate     = CounterRate.Accumulate(
+            current: 100L,
+            ref previous,
+            ref total,
+            elapsedSeconds: 1.0);
 
         Assert.Equal(0.0, rate);
         Assert.Equal(50UL, total);

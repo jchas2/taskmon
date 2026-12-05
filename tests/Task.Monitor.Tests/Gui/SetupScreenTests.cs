@@ -24,15 +24,15 @@ public sealed class SetupScreenTests
     private static readonly string[] TabNames =
         ["generalView", "columnsView", "themeView", "layoutView", "metreView", "delayView", "languageView"];
 
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
     private readonly ScreenApplication screenApp;
 
     public SetupScreenTests()
     {
         runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
-        screenApp = new ScreenApplication(runContext.Terminal);
+        runContext       = runContextHelper.GetRunContext();
+        screenApp        = new ScreenApplication(runContext.Terminal);
     }
 
     [Fact]
@@ -209,7 +209,13 @@ public sealed class SetupScreenTests
         Assert.Equal("Custom (2000 ms)", delayView.SelectedItem?.Text);
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.F10, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.F10,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Equal(2000, runContext.AppConfig.DelayInMilliseconds);
 
@@ -236,7 +242,7 @@ public sealed class SetupScreenTests
     public void Draw_After_Resize_Shows_Menu_And_Tab_Row_Text()
     {
         SetupScreen setupScreen = new(runContext, screenApp) {
-            Width = 100,
+            Width  = 100,
             Height = 30
         };
 
@@ -263,8 +269,8 @@ public sealed class SetupScreenTests
         SetupScreen setupScreen = new(runContext, screenApp)
         {
             Visible = true,
-            Width = 80,
-            Height = 25
+            Width   = 80,
+            Height  = 25
         };
 
         List<Color> capturedBgColors = [];
@@ -288,7 +294,7 @@ public sealed class SetupScreenTests
     public void Enter_On_A_Layout_Opens_It_In_The_Designer()
     {
         ScreenApplication localScreenApp = new(runContext.Terminal);
-        LayoutDesignerScreen designer = new(runContext);
+        LayoutDesignerScreen designer    = new(runContext);
         localScreenApp.RegisterScreen(designer);
 
         SetupScreen setupScreen = new(runContext, localScreenApp) { Width = 100, Height = 30 };
@@ -299,7 +305,13 @@ public sealed class SetupScreenTests
         SelectRow(layoutView, "Classic Monitoring 1");
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\r', ConsoleKey.Enter, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\r',
+            ConsoleKey.Enter,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Equal("Classic Monitoring 1", designer.LayoutName);
@@ -312,7 +324,7 @@ public sealed class SetupScreenTests
     public void Enter_On_New_Layout_Opens_An_Unnamed_Empty_Pane_In_The_Designer()
     {
         ScreenApplication localScreenApp = new(runContext.Terminal);
-        LayoutDesignerScreen designer = new(runContext);
+        LayoutDesignerScreen designer    = new(runContext);
         designer.Open(TestLayouts.Example(), "Leftover From Before");
         localScreenApp.RegisterScreen(designer);
 
@@ -323,7 +335,13 @@ public sealed class SetupScreenTests
         SelectRow(layoutView, "+ New Layout");
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\r', ConsoleKey.Enter, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\r',
+            ConsoleKey.Enter,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Null(designer.LayoutName);
@@ -335,7 +353,7 @@ public sealed class SetupScreenTests
     public void Enter_While_The_Category_Menu_Has_Focus_Does_Not_Open_The_Designer()
     {
         ScreenApplication localScreenApp = new(runContext.Terminal);
-        LayoutDesignerScreen designer = new(runContext);
+        LayoutDesignerScreen designer    = new(runContext);
         localScreenApp.RegisterScreen(designer);
 
         SetupScreen setupScreen = new(runContext, localScreenApp) { Width = 100, Height = 30 };
@@ -345,7 +363,13 @@ public sealed class SetupScreenTests
         TabView(setupScreen, "menuView").SetFocus();
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\r', ConsoleKey.Enter, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\r',
+            ConsoleKey.Enter,
+            false,
+            false,
+            false), ref handled);
 
         Assert.False(handled);
 
@@ -400,7 +424,13 @@ public sealed class SetupScreenTests
         SelectRow(TabView(setupScreen, "layoutView"), "Disk Essentials");
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.F10, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.F10,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Equal("Disk Essentials", runContext.AppConfig.DefaultLayout?.Name);
 
@@ -419,7 +449,13 @@ public sealed class SetupScreenTests
         SelectRow(TabView(setupScreen, "delayView"), "Fast (500 ms)");
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.F10, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.F10,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Equal(500, runContext.AppConfig.DelayInMilliseconds);
         Assert.Equal(500, runContext.ServiceController.Delay);
@@ -463,7 +499,13 @@ public sealed class SetupScreenTests
             runContextHelper.terminal.Invocations.Clear();
 
             bool handled = false;
-            setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.F10, false, false, false), ref handled);
+
+            setupScreen.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                ConsoleKey.F10,
+                false,
+                false,
+                false), ref handled);
 
             Assert.True(handled);
             Assert.False(Control.RedrawEnabled);
@@ -471,7 +513,13 @@ public sealed class SetupScreenTests
             Assert.Contains("An error occurred saving config.", CapturedOutput());
 
             handled = false;
-            setupScreen.KeyPressed(new ConsoleKeyInfo('\r', ConsoleKey.Enter, false, false, false), ref handled);
+
+            setupScreen.KeyPressed(new ConsoleKeyInfo(
+                '\r',
+                ConsoleKey.Enter,
+                false,
+                false,
+                false), ref handled);
 
             Assert.True(handled);
             Assert.True(Control.RedrawEnabled);
@@ -497,7 +545,13 @@ public sealed class SetupScreenTests
         SelectRow(TabView(setupScreen, "layoutView"), "+ New Layout");
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.F10, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.F10,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Equal("Taskmon Essentials 1", runContext.AppConfig.DefaultLayout?.Name);
 
@@ -532,8 +586,20 @@ public sealed class SetupScreenTests
         layoutView.SetFocus();
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.UpArrow, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.UpArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Equal(
             new[] { "Cpu Cores", "Memory Metre", "Process", "Virtual Memory Metre" },
@@ -555,8 +621,20 @@ public sealed class SetupScreenTests
         metreView.SetFocus();
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.UpArrow, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.UpArrow,
+            false,
+            false,
+            false), ref handled);
 
         Chart chart = setupScreen.Preview!.PaneControls.Values.OfType<Chart>().First();
 
@@ -582,8 +660,20 @@ public sealed class SetupScreenTests
             themeView.SetFocus();
 
             bool handled = false;
-            setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
-            setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.UpArrow, false, false, false), ref handled);
+
+            setupScreen.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                ConsoleKey.DownArrow,
+                false,
+                false,
+                false), ref handled);
+
+            setupScreen.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                ConsoleKey.UpArrow,
+                false,
+                false,
+                false), ref handled);
 
             Chart chart = setupScreen.Preview!.PaneControls.Values.OfType<Chart>().First();
 
@@ -711,7 +801,7 @@ public sealed class SetupScreenTests
         setupScreen.Load();
 
         ListView layoutView = TabView(setupScreen, "layoutView");
-        List<string> rows = Enumerable.Range(0, layoutView.Items.Count).Select(i => layoutView.Items[i].Text).ToList();
+        List<string> rows   = Enumerable.Range(0, layoutView.Items.Count).Select(i => layoutView.Items[i].Text).ToList();
 
         Assert.Equal("+ New Layout", rows[0]);
         Assert.Equal(
@@ -740,7 +830,13 @@ public sealed class SetupScreenTests
         SetupScreen setupScreen = ShowThemesTab(width: 130);
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.UpArrow, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.UpArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Null(setupScreen.Preview);
         Assert.True(TabView(setupScreen, "columnsView").Visible);
@@ -787,8 +883,8 @@ public sealed class SetupScreenTests
     {
         runContextHelper.fileSystem.Setup(fs => fs.DirectoryExists(It.IsAny<string>())).Returns(true);
 
-        string configFile = runContext.AppConfig.DefaultConfigFilePath!;
-        string header     = $"Config file: {configFile}";
+        string configFile       = runContext.AppConfig.DefaultConfigFilePath!;
+        string header           = $"Config file: {configFile}";
         SetupScreen setupScreen = new(runContext, screenApp);
 
         Assert.True(Path.IsPathRooted(configFile));
@@ -838,14 +934,20 @@ public sealed class SetupScreenTests
         // N key is used to add new layouts when LAYOUTS is focused.
         // GENERAL is the active tab by default, not LAYOUTS.
         ScreenApplication localScreenApp = new(runContext.Terminal);
-        LayoutDesignerScreen designer = new(runContext);
+        LayoutDesignerScreen designer    = new(runContext);
         localScreenApp.RegisterScreen(designer);
 
         SetupScreen setupScreen = new(runContext, localScreenApp);
         setupScreen.Load(); 
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('n', ConsoleKey.N, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            'n',
+            ConsoleKey.N,
+            false,
+            false,
+            false), ref handled);
 
         Assert.False(handled);
 
@@ -856,7 +958,7 @@ public sealed class SetupScreenTests
     public void N_Key_On_The_Layouts_Tab_Opens_The_Layout_Designer_On_A_Fresh_Tree()
     {
         ScreenApplication localScreenApp = new(runContext.Terminal);
-        LayoutDesignerScreen designer = new(runContext);
+        LayoutDesignerScreen designer    = new(runContext);
         localScreenApp.RegisterScreen(designer);
 
         SetupScreen setupScreen = new(runContext, localScreenApp);
@@ -867,7 +969,13 @@ public sealed class SetupScreenTests
         }
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('n', ConsoleKey.N, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            'n',
+            ConsoleKey.N,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Null(designer.LayoutName);
@@ -879,7 +987,13 @@ public sealed class SetupScreenTests
     private static void PressF10(SetupScreen setupScreen)
     {
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.F10, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.F10,
+            false,
+            false,
+            false), ref handled);
     }
 
     [Theory]
@@ -893,7 +1007,7 @@ public sealed class SetupScreenTests
     public void Returning_From_The_Designer_Reopens_The_Layouts_Tab()
     {
         ScreenApplication localScreenApp = new(runContext.Terminal);
-        LayoutDesignerScreen designer = new(runContext);
+        LayoutDesignerScreen designer    = new(runContext);
         localScreenApp.RegisterScreen(designer);
 
         SetupScreen setupScreen = new(runContext, localScreenApp) { Width = 100, Height = 30 };
@@ -902,7 +1016,13 @@ public sealed class SetupScreenTests
         ActivateLayoutsTab(setupScreen);
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('n', ConsoleKey.N, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            'n',
+            ConsoleKey.N,
+            false,
+            false,
+            false), ref handled);
 
         setupScreen.Unload();
         setupScreen.Show();
@@ -942,7 +1062,12 @@ public sealed class SetupScreenTests
         bool handled = false;
 
         while (!TabView(setupScreen, tabName).Visible) {
-            setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+            setupScreen.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                ConsoleKey.DownArrow,
+                false,
+                false,
+                false), ref handled);
         }
 
         return setupScreen;
@@ -989,7 +1114,13 @@ public sealed class SetupScreenTests
         layoutView.SetFocus();
 
         bool handled = false;
-        setupScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.UpArrow, false, false, false), ref handled);
+
+        setupScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.UpArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Equal("+ New Layout", layoutView.SelectedItem?.Text);
         Assert.Equal("empty", Assert.IsType<EmptyPaneControl>(Assert.Single(setupScreen.Preview!.PaneControls.Values)).Label);

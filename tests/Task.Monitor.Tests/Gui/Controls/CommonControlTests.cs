@@ -74,7 +74,7 @@ public sealed class CommonControlTests
     [Fact]
     public void Dialogs_Take_Their_Colours_From_The_Dialog_Theme_Keys()
     {
-        Theme theme = CreateDialogTheme();
+        Theme theme                = CreateDialogTheme();
         RecordingTerminal terminal = new();
 
         MessageBoxControl messageBox = new(terminal);
@@ -166,7 +166,16 @@ public sealed class CommonControlTests
 
         terminal.SetupSet(t => t.ForegroundColor = It.IsAny<Color>()).Callback<Color>(written.Add);
         Theme theme = new(new ConfigSection("theme-test")) { CommandForegroundDisabled = Color.FromArgb(1, 2, 3) };
-        CommonControl.DrawKeyBind("F5", "Refresh", x: 0, y: 0, width: 10, theme, enabled: false, terminal.Object);
+
+        CommonControl.DrawKeyBind(
+            "F5",
+            "Refresh",
+            x: 0,
+            y: 0,
+            width: 10,
+            theme,
+            enabled: false,
+            terminal.Object);
 
         Assert.Equal([Color.FromArgb(1, 2, 3), Color.FromArgb(1, 2, 3)], written.Take(2));
     }
@@ -175,7 +184,17 @@ public sealed class CommonControlTests
     public void DrawKeyBind_Draws_The_Key_And_Its_Label()
     {
         Mock<ISystemTerminal> terminal = new();
-        int columns = CommonControl.DrawKeyBind("F10", "Exit", x: 0, y: 23, width: 10, new Theme(), enabled: true, terminal.Object);
+
+        int columns                    = CommonControl.DrawKeyBind(
+            "F10",
+            "Exit",
+            x: 0,
+            y: 23,
+            width: 10,
+            new Theme(),
+            enabled: true,
+            terminal.Object);
+
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("F10"))), Times.Once);
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("Exit"))), Times.Once);
 
@@ -185,7 +204,15 @@ public sealed class CommonControlTests
     [Fact]
     public void DrawKeyBind_Widens_For_A_Long_Label() =>
         Assert.Equal("F1 ".Length + "Configuration".Length + 2,
-            CommonControl.DrawKeyBind("F1", "Configuration", x: 0, y: 0, width: 6, new Theme(), enabled: true, new Mock<ISystemTerminal>().Object));
+            CommonControl.DrawKeyBind(
+                "F1",
+                "Configuration",
+                x: 0,
+                y: 0,
+                width: 6,
+                new Theme(),
+                enabled: true,
+                new Mock<ISystemTerminal>().Object));
 
     [Fact]
     public void FooterText_Colours_Keys_And_Labels_From_The_Theme()

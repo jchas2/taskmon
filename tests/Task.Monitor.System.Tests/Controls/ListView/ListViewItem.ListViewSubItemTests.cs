@@ -26,7 +26,7 @@ public sealed class ListViewSubItemTests
     [Fact]
     public void Constructor_With_Text_Initialises_Correctly()
     {
-        ListViewItem item = new("Item");
+        ListViewItem item       = new("Item");
         ListViewSubItem subItem = new(item, "Sub Item");
         
         Assert.Equal("Sub Item", subItem.Text);

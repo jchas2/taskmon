@@ -69,7 +69,8 @@ public sealed class AboutScreenTests
     {
         AboutScreen screen = new(runContext);
 
-        Assert.Collection(screen.Controls,
+        Assert.Collection(
+            screen.Controls,
             control => Assert.IsType<MascotControl>(control),
             control => Assert.IsType<ListView>(control),
             control => Assert.IsType<ListView>(control));
@@ -131,7 +132,7 @@ public sealed class AboutScreenTests
     public void Draw_Shows_The_Banner_And_The_Exit_Key()
     {
         AboutScreen screen = Shown();
-        string output = CapturedOutput();
+        string output      = CapturedOutput();
         screen.Close();
 
         Assert.Contains("ABOUT TASK MONITOR", output);
@@ -151,7 +152,7 @@ public sealed class AboutScreenTests
         runContext.ServiceController.AddService(service);
 
         AboutScreen screen = Shown();
-        string notStarted = CapturedOutput();
+        string notStarted  = CapturedOutput();
 
         service.SetStatus(ServiceStatus.Running);
         ClearOutput();
@@ -167,7 +168,12 @@ public sealed class AboutScreenTests
         Assert.DoesNotContain($"{Strings.ServiceNameCpu}: ", running);
     }
 
-    private static ConsoleKeyInfo Key(ConsoleKey key) => new('\0', key, false, false, false);
+    private static ConsoleKeyInfo Key(ConsoleKey key) => new(
+        '\0',
+        key,
+        false,
+        false,
+        false);
 
     [Fact]
     public void Load_Hides_The_Cursor_And_Unload_Shows_It()
@@ -189,7 +195,7 @@ public sealed class AboutScreenTests
         // The exit keys must still close the screen while the mascot is mid-intro, so the screen leaves them unhandled
         // for the app event loop to pop the screen.
         AboutScreen screen = Shown();
-        bool handled = false;
+        bool handled       = false;
         screen.KeyPressed(Key(key), ref handled);
         screen.Close();
 
@@ -202,7 +208,7 @@ public sealed class AboutScreenTests
     public void OnKeyPressed_Skips_The_Intro_Only_While_The_Robot_Plays(int height, bool skipped)
     {
         AboutScreen screen = Shown(height: height);
-        bool handled = false;
+        bool handled       = false;
         screen.KeyPressed(Key(ConsoleKey.Spacebar), ref handled);
 
         bool handledAfter = false;
@@ -232,7 +238,11 @@ public sealed class AboutScreenTests
     [InlineData(26, false, true,  false)]
     [InlineData(24, false, false, false)]
     [InlineData(18, true,  false, false)]
-    public void Sections_Show_Only_When_They_Fit_Whole(int height, bool captionOnly, bool figures, bool list)
+    public void Sections_Show_Only_When_They_Fit_Whole(
+        int  height,
+        bool captionOnly,
+        bool figures,
+        bool list)
     {
         runContext.ServiceController.AddService(new CpuService());
 
@@ -286,6 +296,7 @@ public sealed class AboutScreenTests
 
         AboutScreen screen = Shown(height: 40);
         (MascotControl mascot, ListView _, ListView samplers) = Parts(screen);
+
         (int top, int bottom) = (mascot.Y, samplers.Y + samplers.Height);
 
         screen.Close();

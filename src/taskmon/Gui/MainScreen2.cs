@@ -216,10 +216,22 @@ public sealed class MainScreen2 : Screen
 
         frame.Clear();
         frame.MoveTo(x, ActiveControlTop);
-        AppendHalfBlock(frame, BackgroundColour, background, fallback: BackgroundColour);
+
+        AppendHalfBlock(
+            frame,
+            BackgroundColour,
+            background,
+            fallback: BackgroundColour);
+
         frame.SetColour(runContext.AppConfig.Theme.MenubarForeground, background);
         frame.Append(text.PadOrTruncate(' ', width - 2));
-        AppendHalfBlock(frame, background, BackgroundColour, fallback: BackgroundColour);
+
+        AppendHalfBlock(
+            frame,
+            background,
+            BackgroundColour,
+            fallback: BackgroundColour);
+
         frame.ResetColour();
         Terminal.Write(frame.AsSpan());
     }
@@ -381,13 +393,14 @@ public sealed class MainScreen2 : Screen
         headerControl.X      = 0;
         headerControl.Y      = 0;
         headerControl.Height = headerHeight;
-        headerControl.Width = Width;
+        headerControl.Width  = Width;
         headerControl.Resize();
 
         menuView.X      = 0;
         menuView.Y      = ActiveControlTop + BannerHeight;
         menuView.Width  = MenuWidth;
         menuView.Height = Height - ActiveControlTop - FooterHeight - BannerHeight;
+
         menuView.ColumnHeaders[0].Width = MenuWidth - 2;
         menuView.Resize();
 
@@ -406,7 +419,7 @@ public sealed class MainScreen2 : Screen
     {
         base.OnUnload();
         healthControl.ProcessRequested -= OnHealthProcessRequested;
-        Terminal.CursorVisible = true;
+        Terminal.CursorVisible          = true;
     }
 
     internal MenuListViewItem SelectMenuItem(Control control)

@@ -10,8 +10,16 @@ public sealed class PowerMetricsExtensionsTests
     {
         PowerMetrics metrics = new() {
             Readings = [
-                Reading(PowerComponent.Cpu, "", 0.4, rail: PowerRails.EfficiencyCores),
-                Reading(PowerComponent.Cpu, "", 2.5, rail: PowerRails.Cpu),
+                Reading(
+                    PowerComponent.Cpu,
+                    "",
+                    0.4,
+                    rail: PowerRails.EfficiencyCores),
+                Reading(
+                    PowerComponent.Cpu,
+                    "",
+                    2.5,
+                    rail: PowerRails.Cpu),
             ]
         };
 
@@ -23,7 +31,11 @@ public sealed class PowerMetricsExtensionsTests
     public void DiskPower_Returns_The_Reading_With_Its_Rated_Flag()
     {
         PowerMetrics metrics = new() {
-            Readings = [Reading(PowerComponent.Disk, "0", 5.5, rated: true)]
+            Readings = [Reading(
+                PowerComponent.Disk,
+                "0",
+                5.5,
+                rated: true)]
         };
 
         PowerReading? reading = metrics.DiskPower(0);
@@ -57,14 +69,18 @@ public sealed class PowerMetricsExtensionsTests
     }
 
     private static PowerReading Reading(
-        PowerComponent component, string id, double watts, bool rated = false, string rail = "test") =>
+        PowerComponent component,
+        string         id,
+        double         watts,
+        bool           rated = false,
+        string         rail  = "test") =>
         new() {
-            Component = component,
+            Component   = component,
             ComponentId = id,
-            Rail = rail,
-            Watts = watts,
-            IsRated = rated,
-            Source = PowerSource.Nvml
+            Rail        = rail,
+            Watts       = watts,
+            IsRated     = rated,
+            Source      = PowerSource.Nvml
         };
 
     [Fact]

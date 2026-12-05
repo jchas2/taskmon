@@ -11,7 +11,7 @@ public sealed class ChartTests
     public void AddData_Accumulates_Without_Writing_To_The_Terminal()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 12, height: 6);
+        ChartControl chart         = CreateChart(terminal, width: 12, height: 6);
         chart.AutoScale = false;
 
         terminal.Reset();
@@ -37,7 +37,7 @@ public sealed class ChartTests
         Assert.Equal(ConsolePalette.DarkGreen, chart.BorderBackgroundColour);
 
         chart.BorderBackgroundColour = ConsolePalette.DarkBlue;
-        chart.BackgroundColour = ConsolePalette.DarkRed;
+        chart.BackgroundColour       = ConsolePalette.DarkRed;
         Assert.Equal(ConsolePalette.DarkBlue, chart.BorderBackgroundColour);
     }
 
@@ -57,7 +57,7 @@ public sealed class ChartTests
     public void ClearData_Drops_The_Plotted_History()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 12, height: 6);
+        ChartControl chart         = CreateChart(terminal, width: 12, height: 6);
         chart.AutoScale = false;
 
         for (int i = 0; i < 12; i++) {
@@ -78,7 +78,7 @@ public sealed class ChartTests
     public void ClearData_Resets_The_AutoScale_Peak()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 20, height: 9);
+        ChartControl chart         = CreateChart(terminal, width: 20, height: 9);
         chart.CustomYAxisScaleFormatter = val => $"{val:F0}v";
 
         chart.Add(100.0);
@@ -97,9 +97,9 @@ public sealed class ChartTests
     {
         ChartControl chart = new(terminal)
         {
-            X = 0,
-            Y = 0,
-            Width = width,
+            X      = 0,
+            Y      = 0,
+            Width  = width,
             Height = height,
         };
 
@@ -129,7 +129,7 @@ public sealed class ChartTests
     public void OnDraw_Blits_The_Frame_With_A_Single_Span_Write()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 10, height: 6);
+        ChartControl chart         = CreateChart(terminal, width: 10, height: 6);
         
         for (int i = 0; i < 8; i++) {
             chart.Add(0.5);
@@ -147,7 +147,7 @@ public sealed class ChartTests
     public void OnDraw_Does_Not_Draw_YAxisScale_When_Chart_Height_Is_6_Or_Less()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 20, height: 6);
+        ChartControl chart         = CreateChart(terminal, width: 20, height: 6);
         chart.ShowYAxisScale = true;
         chart.Add(0.5);
 
@@ -161,7 +161,7 @@ public sealed class ChartTests
     public void OnDraw_Does_Not_Use_The_Console_Colour_Or_Cursor_Apis()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 10, height: 6);
+        ChartControl chart         = CreateChart(terminal, width: 10, height: 6);
 
         for (int i = 0; i < 8; i++) {
             chart.Add(0.5);
@@ -179,8 +179,8 @@ public sealed class ChartTests
     public void OnDraw_Draws_The_Grid_In_GridColour()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 10, height: 6);
-        Color grid = Color.FromArgb(10, 20, 30);
+        ChartControl chart         = CreateChart(terminal, width: 10, height: 6);
+        Color grid                 = Color.FromArgb(10, 20, 30);
 
         chart.BackgroundColour       = ConsolePalette.Black;
         chart.BorderBackgroundColour = ConsolePalette.DarkBlue;
@@ -204,8 +204,8 @@ public sealed class ChartTests
     public void OnDraw_Draws_The_Title_In_TitleColour()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 16, height: 6);
-        Color title = Color.FromArgb(10, 20, 30);
+        ChartControl chart         = CreateChart(terminal, width: 16, height: 6);
+        Color title                = Color.FromArgb(10, 20, 30);
 
         chart.Text                   = "CPU";
         chart.LabelSeries            = "42%";
@@ -225,8 +225,8 @@ public sealed class ChartTests
     public void OnDraw_Draws_YAxisScale_When_Chart_Height_Is_Greater_Than_6()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 20, height: 9);
-        chart.ShowYAxisScale = true;
+        ChartControl chart         = CreateChart(terminal, width: 20, height: 9);
+        chart.ShowYAxisScale            = true;
         chart.CustomYAxisScaleFormatter = ChartControl.FormatYScalePercentage;
         chart.Add(1.0);
 
@@ -243,7 +243,7 @@ public sealed class ChartTests
     public void OnDraw_Emits_Border_Cursor_Moves_Colour_And_Reset()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 10, height: 6);
+        ChartControl chart         = CreateChart(terminal, width: 10, height: 6);
         chart.Add(0.5);
 
         terminal.Reset();
@@ -268,7 +268,7 @@ public sealed class ChartTests
     public void OnDraw_Emits_The_Low_Bar_Colour_For_Small_Values()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 10, height: 6);
+        ChartControl chart         = CreateChart(terminal, width: 10, height: 6);
         
         chart.AutoScale = false;
         chart.Add(0.1);
@@ -285,7 +285,7 @@ public sealed class ChartTests
     public void OnDraw_Hides_YAxisScale_When_ShowYAxisScale_Is_False()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 20, height: 9);
+        ChartControl chart         = CreateChart(terminal, width: 20, height: 9);
         chart.ShowYAxisScale = false;
         chart.Add(1.0);
 
@@ -299,10 +299,10 @@ public sealed class ChartTests
     public void OnDraw_Paints_The_Border_With_The_Border_Colours_And_The_Plot_With_The_Chart_Colours()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 10, height: 6);
-        chart.Text = "CPU";
-        chart.BackgroundColour = ConsolePalette.Black;
-        chart.ForegroundColour = ConsolePalette.White;
+        ChartControl chart         = CreateChart(terminal, width: 10, height: 6);
+        chart.Text                   = "CPU";
+        chart.BackgroundColour       = ConsolePalette.Black;
+        chart.ForegroundColour       = ConsolePalette.White;
         chart.BorderForegroundColour = ConsolePalette.Magenta;
         chart.BorderBackgroundColour = ConsolePalette.DarkBlue;
         chart.Add(0.5);
@@ -327,7 +327,7 @@ public sealed class ChartTests
     public void OnDraw_Uses_CustomYAxisScaleFormatter_When_Provided()
     {
         RecordingTerminal terminal = new();
-        ChartControl chart = CreateChart(terminal, width: 20, height: 9);
+        ChartControl chart         = CreateChart(terminal, width: 20, height: 9);
         chart.CustomYAxisScaleFormatter = val => $"{val:F0}v";
         chart.Add(10.0);
 

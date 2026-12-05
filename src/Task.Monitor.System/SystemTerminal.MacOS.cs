@@ -51,9 +51,14 @@ public partial class SystemTerminal : ISystemTerminal
     private static unsafe int GetParentPid(int pid)
     {
         ProcInfo.proc_bsdinfo info = default;
-        int size = sizeof(ProcInfo.proc_bsdinfo);
+        int size                   = sizeof(ProcInfo.proc_bsdinfo);
 
-        return ProcInfo.proc_pidinfo(pid, ProcInfo.PROC_PIDTBSDINFO, 0, &info, size) == size
+        return ProcInfo.proc_pidinfo(
+            pid,
+            ProcInfo.PROC_PIDTBSDINFO,
+            0,
+            &info,
+            size) == size
             ? (int)info.pbi_ppid
             : 0;
     }

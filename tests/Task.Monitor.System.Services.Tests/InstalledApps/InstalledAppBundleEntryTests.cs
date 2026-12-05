@@ -17,16 +17,39 @@ public sealed class InstalledAppBundleEntryTests
         string bundle = Directory.CreateTempSubdirectory("taskmon-stamp-").FullName;
 
         try {
-            string contents = Directory.CreateDirectory(Path.Combine(bundle, "Contents")).FullName;
+            string contents  = Directory.CreateDirectory(Path.Combine(bundle, "Contents")).FullName;
             string infoPlist = Path.Combine(contents, "Info.plist");
             File.WriteAllText(infoPlist, "<plist/>");
 
-            Directory.SetLastWriteTimeUtc(bundle, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
-            File.SetLastWriteTimeUtc(infoPlist, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            Directory.SetLastWriteTimeUtc(bundle, new DateTime(
+                2026,
+                1,
+                1,
+                0,
+                0,
+                0,
+                DateTimeKind.Utc));
+
+            File.SetLastWriteTimeUtc(infoPlist, new DateTime(
+                2026,
+                1,
+                1,
+                0,
+                0,
+                0,
+                DateTimeKind.Utc));
+
             DateTime before = InstalledAppBundleEntry.GetStamp(bundle);
 
             // An in-place update rewrites the Info.plist without touching the bundle folder itself.
-            File.SetLastWriteTimeUtc(infoPlist, new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc));
+            File.SetLastWriteTimeUtc(infoPlist, new DateTime(
+                2026,
+                6,
+                1,
+                0,
+                0,
+                0,
+                DateTimeKind.Utc));
 
             Assert.NotEqual(before, InstalledAppBundleEntry.GetStamp(bundle));
         }
@@ -39,14 +62,14 @@ public sealed class InstalledAppBundleEntryTests
         values.ToDictionary(pair => pair.Key, pair => pair.Value);
 
     private static InstalledApp? Parse(
-        Dictionary<string, object?>? info = null,
-        Dictionary<string, object?>? localizedInfo = null,
-        string bundlePath = BundlePath,
-        InstalledAppScope scope = InstalledAppScope.Machine,
-        string? signingPublisher = "Microsoft Corporation",
-        DateTime? installDate = null,
-        long? estimatedSizeKb = null,
-        bool sizePending = true) =>
+        Dictionary<string, object?>? info             = null,
+        Dictionary<string, object?>? localizedInfo    = null,
+        string                       bundlePath       = BundlePath,
+        InstalledAppScope            scope            = InstalledAppScope.Machine,
+        string?                      signingPublisher = "Microsoft Corporation",
+        DateTime?                    installDate      = null,
+        long?                        estimatedSizeKb  = null,
+        bool                         sizePending      = true) =>
         InstalledAppBundleEntry.Parse(
             info ?? Info(("CFBundleShortVersionString", "1.109.5")),
             localizedInfo,

@@ -137,7 +137,11 @@ internal static class ServiceControlManager
 
         using HGlobalScope buffer = HGlobalScope.Allocate((int)bytesNeeded);
 
-        if (!WinService.QueryServiceConfig(hService, buffer, bytesNeeded, out _)) {
+        if (!WinService.QueryServiceConfig(
+            hService,
+            buffer,
+            bytesNeeded,
+            out _)) {
             PInvokeErrorHelpers.TraceOnceOnLastError($"{nameof(WinService.QueryServiceConfig)}_{serviceName}");
             return null;
         }
@@ -277,7 +281,11 @@ internal static class ServiceControlManager
                 : Marshal.GetLastPInvokeError(),
             error => error);
 
-    private static T UseService<T>(string serviceName, int access, Func<nint, T> use, Func<int, T> failed)
+    private static T UseService<T>(
+        string        serviceName,
+        int           access,
+        Func<nint, T> use,
+        Func<int, T>  failed)
     {
         using ServiceHandleScope scm = new(WinService.OpenSCManager(
             lpMachineName:   null!,

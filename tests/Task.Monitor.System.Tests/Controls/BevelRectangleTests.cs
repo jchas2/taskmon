@@ -22,7 +22,12 @@ public sealed class BevelRectangleTests : IDisposable
     private sealed class BevelControl(ISystemTerminal terminal) : Control(terminal)
     {
         public void DrawBevel(int width, int height) =>
-            DrawRectangleWithBevel(0, 0, width, height, Fill);
+            DrawRectangleWithBevel(
+                0,
+                0,
+                width,
+                height,
+                Fill);
     }
 
     [Fact]

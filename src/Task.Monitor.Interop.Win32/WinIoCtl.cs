@@ -35,8 +35,8 @@ public static class WinIoCtl
     //   +28 ProtocolDataRequestSubValue2
     //   +32 ProtocolDataRequestSubValue3
     //   +36 ProtocolDataRequestSubValue4
-    public const int StoragePropertyQueryHeaderSize   = 8;
-    public const int StorageProtocolSpecificDataSize  = 40;
+    public const int StoragePropertyQueryHeaderSize          = 8;
+    public const int StorageProtocolSpecificDataSize         = 40;
     public const int StorageProtocolDataDescriptorHeaderSize = 8;
 
     public const int ProtocolSpecificProtocolTypeOffset  = 0;
@@ -52,8 +52,8 @@ public static class WinIoCtl
     public const int NVMeHealthTemperatureSensorCount     = 8;
 
     // NVMe Identify Controller data (CNS 0x01), 4096 bytes.
-    public const int  NVMeIdentifyControllerSize         = 4096;
-    public const uint NVMeIdentifyCnsController          = 0x01;
+    public const int  NVMeIdentifyControllerSize             = 4096;
+    public const uint NVMeIdentifyCnsController              = 0x01;
     public const int  NVMeIdentifyPowerStateDescriptorOffset = 2048;
 
     public const uint BusTypeUnknown           = 0x00;

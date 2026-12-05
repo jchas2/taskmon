@@ -34,16 +34,16 @@ public static class Adl
 
     [DllImport(AtiAdlxx, CallingConvention = CallingConvention.Cdecl)]
     public static extern int ADL2_Overdrive5_Temperature_Get(
-        nint context,
-        int adapterIndex,
-        int thermalControllerIndex,
+        nint    context,
+        int     adapterIndex,
+        int     thermalControllerIndex,
         out int temperatureMilliC);
 
     [DllImport(AtiAdlxx, CallingConvention = CallingConvention.Cdecl)]
     public static extern int ADL2_Overdrive6_CurrentPower_Get(
-        nint context,
-        int adapterIndex,
-        int powerType,
+        nint    context,
+        int     adapterIndex,
+        int     powerType,
         out int currentValueQ8);
 
     [DllImport(AtiAdlxx, CallingConvention = CallingConvention.Cdecl)]

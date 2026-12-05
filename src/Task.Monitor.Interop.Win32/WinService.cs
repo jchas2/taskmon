@@ -4,16 +4,16 @@ namespace Task.Monitor.Interop.Win32;
 
 public static class WinService
 {
-    public const int  SC_MANAGER_CONNECT    = 0x0001;
-    public const uint SC_MANAGER_ALL_ACCESS = 0xF003F;
+    public const int  SC_MANAGER_CONNECT           = 0x0001;
+    public const uint SC_MANAGER_ALL_ACCESS        = 0xF003F;
     public const int  SC_MANAGER_ENUMERATE_SERVICE = 0x0004;
 
-    public const uint SERVICE_TYPE_ALL = 0x00000030;
+    public const uint SERVICE_TYPE_ALL  = 0x00000030;
     public const uint SERVICE_STATE_ALL = 0x00000003;
 
     public const uint SERVICE_KERNEL_DRIVER      = 0x00000001;
     public const uint SERVICE_FILE_SYSTEM_DRIVER = 0x00000002;
-    public const uint SERVICE_DRIVER = SERVICE_KERNEL_DRIVER | SERVICE_FILE_SYSTEM_DRIVER;
+    public const uint SERVICE_DRIVER             = SERVICE_KERNEL_DRIVER | SERVICE_FILE_SYSTEM_DRIVER;
 
     public const int  SC_ENUM_PROCESS_INFO = 0;
     public const uint INFO_LEVEL_STANDARD  = 0;
@@ -27,10 +27,10 @@ public static class WinService
     public const int  SERVICE_START                = 0x0010;
     public const uint SERVICE_ACTIVE               = 0x00000001;
     public const uint SERVICE_CONTROL_STOP         = 0x00000001;
-    public const uint SERVICE_WIN32_OWN_PROCESS = 0x00000010;
-    public const uint SERVICE_STOP              = 0x00000020;
-    public const uint SERVICE_WIN32             = 0x00000030;
-    public const uint SERVICE_ALL_ACCESS        = 0xF01FF;
+    public const uint SERVICE_WIN32_OWN_PROCESS    = 0x00000010;
+    public const uint SERVICE_STOP                 = 0x00000020;
+    public const uint SERVICE_WIN32                = 0x00000030;
+    public const uint SERVICE_ALL_ACCESS           = 0xF01FF;
 
     public const uint SERVICE_CONFIG_DESCRIPTION             = 1;
     public const uint SERVICE_CONFIG_DELAYED_AUTO_START_INFO = 3;
@@ -110,12 +110,12 @@ public static class WinService
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct QUERY_SERVICE_CONFIGW
     {
-        public int dwServiceType;
-        public int dwStartType;
-        public int dwErrorControl;
+        public int    dwServiceType;
+        public int    dwStartType;
+        public int    dwErrorControl;
         public string lpBinaryPathName;
         public string lpLoadOrderGroup;
-        public int dwTagId;
+        public int    dwTagId;
         public string lpDependencies;
         public string lpServiceStartName;
         public string lpDisplayName;
@@ -158,22 +158,22 @@ public static class WinService
     [DllImport(Libraries.Advapi32, EntryPoint = "EnumServicesStatusExW", SetLastError = true, CharSet = CharSet.Unicode)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern unsafe bool EnumServicesStatusEx(
-        nint hSCManager,
-        uint InfoLevel,
-        uint dwServiceType,
-        uint dwServiceState,
-        nint lpServices,
-        uint cbBufSize,
-        uint* pcbBytesNeeded,
-        uint* lpServicesReturned,
-        uint* lpResumeHandle,
+        nint   hSCManager,
+        uint   InfoLevel,
+        uint   dwServiceType,
+        uint   dwServiceState,
+        nint   lpServices,
+        uint   cbBufSize,
+        uint*  pcbBytesNeeded,
+        uint*  lpServicesReturned,
+        uint*  lpResumeHandle,
         string pszGroupName);
     
     [DllImport(Libraries.Advapi32, SetLastError = true)]
     public static extern nint OpenSCManager(
         string lpMachineName,
         string lpDatabaseName,
-        int dwDesiredAccess);
+        int    dwDesiredAccess);
 
     [DllImport(Libraries.Advapi32, SetLastError = true)]
     public static extern nint OpenService(
@@ -184,18 +184,18 @@ public static class WinService
     [DllImport(Libraries.Advapi32, EntryPoint = "QueryServiceConfigW", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool QueryServiceConfig(
-        nint hService,
-        nint lpServiceConfig,
-        uint cbBufSize,
+        nint     hService,
+        nint     lpServiceConfig,
+        uint     cbBufSize,
         out uint pcbBytesNeeded);
 
     [DllImport(Libraries.Advapi32, EntryPoint = "QueryServiceConfig2W", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool QueryServiceConfig2(
-        nint hService,
-        uint dwInfoLevel,
-        nint lpBuffer,
-        uint cbBufSize,
+        nint     hService,
+        uint     dwInfoLevel,
+        nint     lpBuffer,
+        uint     cbBufSize,
         out uint pcbBytesNeeded);
 
     [DllImport(Libraries.Advapi32, SetLastError = true)]

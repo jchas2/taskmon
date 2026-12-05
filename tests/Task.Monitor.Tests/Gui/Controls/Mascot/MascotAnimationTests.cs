@@ -44,7 +44,13 @@ public sealed class MascotAnimationTests
 
         Assert.Equal(24, animation.Width);
         Assert.Equal(15, animation.Height);
-        Assert.Equal(new MascotIdle("blink", 140, 3500, 2500), animation.Idle);
+
+        Assert.Equal(new MascotIdle(
+            "blink",
+            140,
+            3500,
+            2500), animation.Idle);
+
         Assert.Superset(
             new HashSet<string> { "walk-a", "walk-b", "turn", "off", "hello", "wave-a", "wave-b", "busy", "blink" },
             animation.FrameNames.ToHashSet());
@@ -59,7 +65,12 @@ public sealed class MascotAnimationTests
         Assert.Equal(2, animation.Width);
         Assert.Equal(1, animation.Height);
         Assert.Equal(new[] { new MascotStep("one", 100, -2), new MascotStep("two", 0, 0) }, animation.GetTimeline("intro"));
-        Assert.Equal(new MascotIdle("two", 50, 1000, 0), animation.Idle);
+
+        Assert.Equal(new MascotIdle(
+            "two",
+            50,
+            1000,
+            0), animation.Idle);
     }
 
     [Theory]
@@ -81,7 +92,7 @@ public sealed class MascotAnimationTests
     [InlineData("; a comment",        "stray",              "line 1: text outside a section")]
     public void Parse_Rejects_A_Malformed_File_Naming_The_Line(string line, string replacement, string message)
     {
-        string text = Valid.Replace(line, replacement);
+        string text           = Valid.Replace(line, replacement);
         FormatException error = Assert.Throws<FormatException>(() => MascotAnimation.Parse(text));
 
         Assert.StartsWith($"Mascot.anim {message}", error.Message);

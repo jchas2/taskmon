@@ -78,7 +78,12 @@ public sealed partial class ServicesControl : Control
             .Add(new ListViewColumnHeader(Strings.ListColumnValue));
 
         filter = new ListFilter(this, terminal, Strings.ServicesFilterTitle);
-        sorter = new ListSorter<WindowsServiceInfo>(terminal, servicesView, SortColumns, defaultColumn: 0);
+
+        sorter = new ListSorter<WindowsServiceInfo>(
+            terminal,
+            servicesView,
+            SortColumns,
+            defaultColumn: 0);
 
         toggleDialog = new MessageBox(terminal) {
             Visible = false,

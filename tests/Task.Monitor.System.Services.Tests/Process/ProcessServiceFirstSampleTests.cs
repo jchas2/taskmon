@@ -6,7 +6,14 @@ public sealed class ProcessServiceFirstSampleTests
 {
     private const ulong Megabyte = 1024UL * 1024UL;
 
-    private static readonly DateTime PreviousSample = new(2026, 11, 1, 16, 10, 0, DateTimeKind.Utc);
+    private static readonly DateTime PreviousSample = new(
+        2026,
+        11,
+        1,
+        16,
+        10,
+        0,
+        DateTimeKind.Utc);
 
     [Fact]
     public void A_Process_Already_Running_Counts_Nothing_On_Its_First_Sample()

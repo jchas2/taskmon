@@ -21,7 +21,7 @@ public partial class NetworkService
         }
 
         NetworkInterfaceType type = nic.NetworkInterfaceType;
-        bool isUp = nic.OperationalStatus == OperationalStatus.Up;
+        bool isUp                 = nic.OperationalStatus == OperationalStatus.Up;
 
         bool isPhysicalType =
             type is NetworkInterfaceType.Ethernet
@@ -95,7 +95,7 @@ public partial class NetworkService
         NetworkInterfaceType.Loopback         => "Loopback",
         NetworkInterfaceType.Tunnel           => "Tunnel",
         NetworkInterfaceType.Ppp              => "PPP",
-        _                                     => Constants.NotAvailable,
+                                            _ => Constants.NotAvailable,
     };
 
     private static uint GetInterfaceIndex(NetworkInterface nic)

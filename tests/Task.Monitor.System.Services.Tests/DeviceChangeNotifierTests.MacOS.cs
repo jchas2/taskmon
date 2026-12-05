@@ -33,7 +33,16 @@ public sealed partial class DeviceChangeNotifierTests
         string? device = null;
 
         try {
-            (int created, _) = RunHdiUtil("create", "-size", "4m", "-fs", "HFS+", "-volname", "taskmon-test", image);
+            (int created, _) = RunHdiUtil(
+                "create",
+                "-size",
+                "4m",
+                "-fs",
+                "HFS+",
+                "-volname",
+                "taskmon-test",
+                image);
+
             Skip.If(created != 0, "hdiutil could not create a disk image here");
 
             notifier.Start();

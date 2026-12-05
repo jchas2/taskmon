@@ -54,7 +54,11 @@ internal sealed class SmartBatteryPowerProvider : IReadingProvider<PowerReading>
         }
     }
 
-    internal static double? SystemWatts(object? telemetry, object? voltage, object? instantAmperage, bool onAdapter)
+    internal static double? SystemWatts(
+        object? telemetry,
+        object? voltage,
+        object? instantAmperage,
+        bool    onAdapter)
     {
         if (telemetry is IReadOnlyDictionary<string, object?> values &&
             values.GetValueOrDefault("SystemLoad") is long milliwatts &&

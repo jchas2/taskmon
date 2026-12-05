@@ -17,7 +17,7 @@ public static unsafe class ShellLink
     public const int Win32FindDataSize = 592;
 
     // IShellLinkW Vtable slots.
-    private const int SlotGetPath = 3;
+    private const int SlotGetPath      = 3;
     private const int SlotGetArguments = 10;
 
     // IPersistFile Vtable slots.
@@ -30,7 +30,17 @@ public static unsafe class ShellLink
         ((delegate* unmanaged[Stdcall]<nint, char*, int, int>)
             Ole32.Vtbl(shellLink)[SlotGetArguments])(shellLink, arguments, capacity);
 
-    public static int IShellLinkW_GetPath(nint shellLink, char* file, int capacity, byte* findData, uint flags) =>
+    public static int IShellLinkW_GetPath(
+        nint  shellLink,
+        char* file,
+        int   capacity,
+        byte* findData,
+        uint  flags) =>
         ((delegate* unmanaged[Stdcall]<nint, char*, int, byte*, uint, int>)
-            Ole32.Vtbl(shellLink)[SlotGetPath])(shellLink, file, capacity, findData, flags);
+            Ole32.Vtbl(shellLink)[SlotGetPath])(
+                shellLink,
+                file,
+                capacity,
+                findData,
+                flags);
 }

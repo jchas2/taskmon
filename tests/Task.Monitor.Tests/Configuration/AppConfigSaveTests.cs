@@ -33,7 +33,7 @@ public sealed class AppConfigSaveTests
         AppConfig appConfig = Load("[stats]\ndelay=1000\n");
         Assert.True(appConfig.TrySave(ConfigPath));
 
-        fileText = fileText.Replace("delay=1000", "delay=500 ; faster");
+        fileText           = fileText.Replace("delay=1000", "delay=500 ; faster");
         appConfig.ShowTips = false;
 
         Assert.True(appConfig.TrySave(ConfigPath));
@@ -70,7 +70,7 @@ public sealed class AppConfigSaveTests
     {
         AppConfig appConfig = Load(CommentedIni);
 
-        fileText = "[ux]\nshow-tips\n";
+        fileText           = "[ux]\nshow-tips\n";
         appConfig.ShowTips = true;
 
         Assert.False(appConfig.TrySave(ConfigPath));
@@ -86,7 +86,7 @@ public sealed class AppConfigSaveTests
         AppConfig appConfig = new(fileSystem.Object);
         Assert.False(appConfig.TryLoad(ConfigPath));
 
-        fileText = "[ux]\n; fixed\nshow-tips=False\n[stats]\ndelay=500\n";
+        fileText                    = "[ux]\n; fixed\nshow-tips=False\n[stats]\ndelay=500\n";
         appConfig.ConfirmTaskDelete = false;
 
         Assert.True(appConfig.TrySave(ConfigPath));

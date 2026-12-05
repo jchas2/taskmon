@@ -44,8 +44,8 @@ public static unsafe class SysInfoApi
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetLogicalProcessorInformationEx(
         WinNt.LOGICAL_PROCESSOR_RELATIONSHIP relationshipType,
-        byte* buffer,
-        uint* returnedLength);
+        byte*                                buffer,
+        uint*                                returnedLength);
 
     [DllImport(Libraries.Kernel32, SetLastError = true)]
     public static extern void GetSystemInfo(SYSTEM_INFO* lpSystemInfo);

@@ -18,7 +18,7 @@ public class ControlTests
     private static Control CreateBorderedControl(string kind, ISystemTerminal terminal) => kind switch {
         "ListView" => new Task.Monitor.System.Controls.ListView.ListView(terminal),
         "Chart"    => new Task.Monitor.System.Controls.Chart.Chart(terminal),
-        _          => new Task.Monitor.System.Controls.Metre.MetreControl(terminal)
+                 _ => new Task.Monitor.System.Controls.Metre.MetreControl(terminal)
     };
 
     public static List<Control> GetControlData()
@@ -60,7 +60,7 @@ public class ControlTests
     public void Should_Construct_Default()
     {
         Mock<ISystemTerminal> terminalMock = TerminalMock.Setup();
-        Control control = new(terminalMock.Object);
+        Control control                    = new(terminalMock.Object);
 
         Assert.Equal(ConsolePalette.Black, control.BackgroundColour);
         Assert.Equal(ConsolePalette.White, control.BorderColour);

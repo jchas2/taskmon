@@ -21,7 +21,7 @@ public sealed class InstalledAppSizeCacheTests : IDisposable
     public void ComputePending_Leaves_Apps_Pending_When_The_Budget_Is_Spent()
     {
         InstalledAppSizeCache cache = new();
-        InstalledAppsSpecs result = cache.ComputePending(PendingSpecs(), TimeSpan.Zero, CancellationToken.None);
+        InstalledAppsSpecs result   = cache.ComputePending(PendingSpecs(), TimeSpan.Zero, CancellationToken.None);
 
         Assert.True(result.Apps[0].SizePending);
     }
@@ -30,8 +30,8 @@ public sealed class InstalledAppSizeCacheTests : IDisposable
     public void ComputePending_Measures_Pending_Apps_And_Leaves_The_Rest_Alone()
     {
         InstalledAppSizeCache cache = new();
-        InstalledAppsSpecs specs = PendingSpecs();
-        InstalledAppsSpecs result = cache.ComputePending(specs, TimeSpan.FromSeconds(30), CancellationToken.None);
+        InstalledAppsSpecs specs    = PendingSpecs();
+        InstalledAppsSpecs result   = cache.ComputePending(specs, TimeSpan.FromSeconds(30), CancellationToken.None);
 
         Assert.False(result.Apps[0].SizePending);
         Assert.Equal(4, result.Apps[0].EstimatedSizeKb);

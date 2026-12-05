@@ -36,7 +36,14 @@ public sealed class KeyedArchiveTests
             Object(2, ("NS.time", 86400.0)),
             Class("NSDate")));
 
-        Assert.Equal(new DateTime(2001, 1, 2, 0, 0, 0, DateTimeKind.Utc), top!["root"]);
+        Assert.Equal(new DateTime(
+            2001,
+            1,
+            2,
+            0,
+            0,
+            0,
+            DateTimeKind.Utc), top!["root"]);
     }
 
     [Fact]
@@ -90,8 +97,8 @@ public sealed class KeyedArchiveTests
         Assert.Equal("Storage", store[KeyedArchive.ClassKey]);
 
         Dictionary<string, object?> itemsByUser = Assert.IsType<Dictionary<string, object?>>(store["itemsByUserIdentifier"]);
-        List<object?> userItems = Assert.IsType<List<object?>>(itemsByUser[BackgroundItemsFixture.UserUuid]);
-        Dictionary<string, object?> example = Assert.IsType<Dictionary<string, object?>>(userItems[0]);
+        List<object?> userItems                 = Assert.IsType<List<object?>>(itemsByUser[BackgroundItemsFixture.UserUuid]);
+        Dictionary<string, object?> example     = Assert.IsType<Dictionary<string, object?>>(userItems[0]);
 
         Assert.Equal("ItemRecord", example[KeyedArchive.ClassKey]);
         Assert.Equal("Example", example["name"]);

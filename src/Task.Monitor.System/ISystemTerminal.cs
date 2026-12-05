@@ -8,20 +8,20 @@ public interface ISystemTerminal
 
     void Clear();
 
-    int CursorLeft { set; }
-    int CursorTop { set; }
-    bool CursorVisible { get; set; }
+    int  CursorLeft       { set; }
+    int  CursorTop        { set; }
+    bool CursorVisible    { get; set; }
     void EnableAnsiTerminalCodes();
     Color ForegroundColor { get; set; }
-    bool IsRedirected { get; }
-    bool KeyAvailable { get; }
+    bool  IsRedirected    { get; }
+    bool  KeyAvailable    { get; }
 
     ConsoleKeyInfo ReadKey();
     void SetCursorPosition(int left, int top);
 
     TextWriter StdError { get; }
-    TextReader StdIn { get; }
-    TextWriter StdOut { get; }
+    TextReader StdIn    { get; }
+    TextWriter StdOut   { get; }
 
     int WindowHeight { get; }
 

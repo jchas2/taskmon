@@ -34,7 +34,7 @@ public static class CpuTopologyParser
         while (cursor + HeaderSize <= buffer.Length)
         {
             uint relationship = BinaryPrimitives.ReadUInt32LittleEndian(buffer[(cursor + RelationshipOffset)..]);
-            uint size = BinaryPrimitives.ReadUInt32LittleEndian(buffer[(cursor + SizeOffset)..]);
+            uint size         = BinaryPrimitives.ReadUInt32LittleEndian(buffer[(cursor + SizeOffset)..]);
 
             // A zero or overrunning Size would spin forever or read
             // out of bounds on a corrupt buffer.
@@ -48,7 +48,7 @@ public static class CpuTopologyParser
                     sockets++;
                     break;
                 case RelationCache when cursor + CacheSizeOffset + sizeof(uint) <= cursor + size:
-                    byte level = buffer[cursor + CacheLevelOffset];
+                    byte level     = buffer[cursor + CacheLevelOffset];
                     uint cacheSize = BinaryPrimitives.ReadUInt32LittleEndian(buffer[(cursor + CacheSizeOffset)..]);
 
                     switch (level)

@@ -67,13 +67,20 @@ public sealed class LaunchdServiceLookupTests
         LaunchdServiceLookup.Plist                           plist,
         IReadOnlyList<IReadOnlyDictionary<string, object?>>? jobs,
         LaunchdOverrides?                                    overrides = null) =>
-        Assert.Single(LaunchdServiceLookup.Merge(LaunchdDomain.System, [plist], jobs, overrides ?? NoOverrides));
+        Assert.Single(LaunchdServiceLookup.Merge(
+            LaunchdDomain.System,
+            [plist],
+            jobs,
+            overrides ?? NoOverrides));
 
     [Fact]
     public void Merge_Leaves_Out_Running_Apps()
     {
         List<LaunchdServiceInfo> services = LaunchdServiceLookup.Merge(
-            LaunchdDomain.User, [], [Job("application.com.example.App.1234", pid: 42)], NoOverrides);
+            LaunchdDomain.User,
+            [],
+            [Job("application.com.example.App.1234", pid: 42)],
+            NoOverrides);
 
         Assert.Empty(services);
     }
@@ -84,7 +91,11 @@ public sealed class LaunchdServiceLookupTests
         Dictionary<string, object?> job = Job("com.example.registered", pid: 42);
         job["OnDemand"] = false;
 
-        LaunchdServiceInfo service = Assert.Single(LaunchdServiceLookup.Merge(LaunchdDomain.User, [], [job], NoOverrides));
+        LaunchdServiceInfo service = Assert.Single(LaunchdServiceLookup.Merge(
+            LaunchdDomain.User,
+            [],
+            [job],
+            NoOverrides));
 
         Assert.Equal(LaunchdServiceLookup.UserDomainGroup, service.Group);
         Assert.Equal(LaunchdServiceStatus.Running, service.Status);

@@ -68,8 +68,8 @@ internal static class SocMetricsCalculator
 
     public static double? Share(
         IReadOnlyList<(string Name, long Residency)> states,
-        Func<string, bool> isMatch,
-        Func<string, bool>? isExcluded = null)
+        Func<string, bool>                           isMatch,
+        Func<string, bool>?                          isExcluded = null)
     {
         long total   = 0;
         long matched = 0;
@@ -99,7 +99,7 @@ internal static class SocMetricsCalculator
     // this is the average speed while the GPU is running.
     public static double? WeightedFrequencyMhz(
         IReadOnlyList<(string Name, long Residency)> states,
-        IReadOnlyList<double> frequencies)
+        IReadOnlyList<double>                        frequencies)
     {
         double weighted = 0;
         long   active   = 0;

@@ -12,12 +12,12 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class MemoryPerformanceControlTests
 {
     private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContext       runContext;
 
     public MemoryPerformanceControlTests()
     {
         runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContext       = runContextHelper.GetRunContext();
     }
 
     [Fact]

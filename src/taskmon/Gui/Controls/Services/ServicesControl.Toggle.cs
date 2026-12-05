@@ -85,7 +85,11 @@ public sealed partial class ServicesControl
             ? text
             : text[..Math.Max(0, width - 1)] + "…";
 
-    private void OnControlCompleted(string serviceName, string displayName, bool start, ServiceControlOutcome outcome)
+    private void OnControlCompleted(
+        string                serviceName,
+        string                displayName,
+        bool                  start,
+        ServiceControlOutcome outcome)
     {
         lock (DrawingLock) {
             if (!loaded) {
@@ -152,8 +156,13 @@ public sealed partial class ServicesControl
         toggleDialog.Y       = Math.Clamp(Y + (Height - toggleDialog.Height) / 2, 0, Math.Max(0, Terminal.WindowHeight - toggleDialog.Height));
         toggleDialog.Buttons = MessageBoxButtons.Ok;
         toggleDialog.Title   = failure.Start ? Strings.ServicesToggleTitleStart : Strings.ServicesToggleTitleStop;
+
         toggleDialog.Text    = BuildToggleFailureText(
-            failure.DisplayName, failure.Start, failure.Outcome, SystemInfo.IsRunningAsRoot(), toggleDialog.Width - 4);
+            failure.DisplayName,
+            failure.Start,
+            failure.Outcome,
+            SystemInfo.IsRunningAsRoot(),
+            toggleDialog.Width - 4);
 
         toggleDialog.Visible = true;
         toggleDialog.ShowMessageBox();
@@ -184,7 +193,12 @@ public sealed partial class ServicesControl
 
         inFlight[serviceName] = start;
 
-        RequestControl(service, start, outcome => OnControlCompleted(serviceName, displayName, start, outcome));
+        RequestControl(service, start, outcome => OnControlCompleted(
+            serviceName,
+            displayName,
+            start,
+            outcome));
+
         Draw();
     }
 }

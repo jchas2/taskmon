@@ -148,7 +148,7 @@ public sealed class PickerBox : Dialog
 
     protected override void OnKeyPressed(ConsoleKeyInfo keyInfo, ref bool handled)
     {
-        Result = PickerBoxResult.None;
+        Result  = PickerBoxResult.None;
         handled = true;
 
         switch (keyInfo.Key) {
@@ -190,8 +190,8 @@ public sealed class PickerBox : Dialog
 
     public void SetItems(
         IReadOnlyList<string> labels,
-        IReadOnlyList<bool>? initiallyChecked = null,
-        int? initialSelectedIndex = null)
+        IReadOnlyList<bool>?  initiallyChecked     = null,
+        int?                  initialSelectedIndex = null)
     {
         list.ShowCheckboxes = MultiSelect;
         list.Items.Clear();

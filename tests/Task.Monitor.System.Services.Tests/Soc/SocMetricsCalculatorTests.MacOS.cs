@@ -11,8 +11,8 @@ namespace Task.Monitor.System.Services.Tests.Soc;
 
 public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
 {
-    private const int MinimumDelay = 500;
-    private static readonly double[] M3ProGpuMhz = [0, 338, 618, 796, 832, 924, 952, 1056, 1064, 1182, 1182, 1312, 1242, 1380];
+    private const int                MinimumDelay = 500;
+    private static readonly double[] M3ProGpuMhz  = [0, 338, 618, 796, 832, 924, 952, 1056, 1064, 1182, 1182, 1312, 1242, 1380];
 
     [Fact]
     public void NpuDevice_Canary_Test() =>
@@ -47,10 +47,29 @@ public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
     public void Calculate_Reads_Each_Channel()
     {
         IOReportChannelSample[] channels = [
-            State("GPU Stats", "GPU Performance States", ("OFF", 50), ("P1", 25), ("P13", 25)),
-            State("GPU Stats", "CLTM-induced GPU Performance States", ("NO_CLTM", 75), ("P5", 25)),
-            State("GPU Stats", "GPU Power Controller States", ("IDLE_OFF", 500), ("PERF", 60), ("POWER", 30), ("PPMLIMIT", 10)),
-            State("ANE", "IOP State", ("Off", 40), ("Running", 60)),
+            State(
+                "GPU Stats",
+                "GPU Performance States",
+                ("OFF", 50),
+                ("P1", 25),
+                ("P13", 25)),
+            State(
+                "GPU Stats",
+                "CLTM-induced GPU Performance States",
+                ("NO_CLTM", 75),
+                ("P5", 25)),
+            State(
+                "GPU Stats",
+                "GPU Power Controller States",
+                ("IDLE_OFF", 500),
+                ("PERF", 60),
+                ("POWER", 30),
+                ("PPMLIMIT", 10)),
+            State(
+                "ANE",
+                "IOP State",
+                ("Off", 40),
+                ("Running", 60)),
         ];
 
         SocMetrics metrics = SocMetricsCalculator.Calculate(channels, M3ProGpuMhz);
@@ -143,7 +162,12 @@ public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
     }
 
     private static IOReportChannelSample State(string group, string subGroup, params (string Name, long Residency)[] states) =>
-        new(group, subGroup, subGroup, 0, states);
+        new(
+            group,
+            subGroup,
+            subGroup,
+            0,
+            states);
 
     private static byte[] Table(params uint[] frequencies)
     {

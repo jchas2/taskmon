@@ -44,7 +44,11 @@ public sealed class GpuStackControlTests
         ctrl.Sample(new SystemSnapshot {
             Gpu = new GpuInfo {
                 Specs   = new GpuSpecs   { Devices = [Device(0, NvidiaLuid, "NVIDIA GeForce RTX 4070 SUPER")] },
-                Metrics = new GpuMetrics { Devices = [Metrics(0, NvidiaLuid, gpu: 0.9, memory: 0.6)] }
+                Metrics = new GpuMetrics { Devices = [Metrics(
+                    0,
+                    NvidiaLuid,
+                    gpu: 0.9,
+                    memory: 0.6)] }
             }
         });
 
@@ -99,8 +103,8 @@ public sealed class GpuStackControlTests
         // A desktop with an NVIDIA card and Intel integrated graphics, listed out of order. Only the
         // NVIDIA card has temperature and power readings.
         new() {
-            Gpu = new GpuInfo {
-                Specs = new GpuSpecs {
+            Gpu     = new GpuInfo {
+                Specs   = new GpuSpecs {
                     Devices = [
                         Device(1, IntelLuid,  "Intel(R) UHD Graphics 770"),
                         Device(0, NvidiaLuid, "NVIDIA GeForce RTX 4070 SUPER"),
@@ -108,8 +112,16 @@ public sealed class GpuStackControlTests
                 },
                 Metrics = new GpuMetrics {
                     Devices = [
-                        Metrics(0, NvidiaLuid, gpu: 0.232, memory: 0.066),
-                        Metrics(1, IntelLuid,  gpu: 0.021, memory: 0.613),
+                        Metrics(
+                            0,
+                            NvidiaLuid,
+                            gpu: 0.232,
+                            memory: 0.066),
+                        Metrics(
+                            1,
+                            IntelLuid,
+                            gpu: 0.021,
+                            memory: 0.613),
                     ]
                 }
             },
@@ -118,7 +130,7 @@ public sealed class GpuStackControlTests
                     Sensors = [new ThermalSensor { Component = ThermalComponent.Gpu, ComponentId = $"{NvidiaLuid}", SensorName = "GPU", Celsius = 52, Source = ThermalSource.NvApi }]
                 }
             },
-            Power = new PowerInfo {
+            Power   = new PowerInfo {
                 Metrics = new PowerMetrics {
                     Readings = [new PowerReading { Component = PowerComponent.Gpu, ComponentId = $"{NvidiaLuid}", Rail = PowerRails.Gpu, Watts = 88.4 }]
                 }
@@ -143,8 +155,20 @@ public sealed class GpuStackControlTests
         ctrl.Sample(snapshot);
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Equal(2, ctrl.GpuView.SelectedIndex);
@@ -230,7 +254,13 @@ public sealed class GpuStackControlTests
         ctrl.Sample(DesktopSnapshot());
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            key,
+            false,
+            false,
+            false), ref handled);
 
         Assert.False(handled);
 
@@ -254,7 +284,11 @@ public sealed class GpuStackControlTests
         ctrl.Unload();
     }
 
-    private static GpuDeviceMetrics Metrics(int index, long luid, double gpu, double memory) =>
+    private static GpuDeviceMetrics Metrics(
+        int    index,
+        long   luid,
+        double gpu,
+        double memory) =>
         new() {
             Index              = index,
             AdapterLuid        = luid,
@@ -283,7 +317,11 @@ public sealed class GpuStackControlTests
         ctrl.Sample(new SystemSnapshot {
             Gpu = new GpuInfo {
                 Specs   = new GpuSpecs   { Devices = [Device(0, NvidiaLuid, "NVIDIA GeForce RTX 4070 SUPER")] },
-                Metrics = new GpuMetrics { Devices = [Metrics(0, NvidiaLuid, gpu: 0.9, memory: 0.6)] }
+                Metrics = new GpuMetrics { Devices = [Metrics(
+                    0,
+                    NvidiaLuid,
+                    gpu: 0.9,
+                    memory: 0.6)] }
             }
         });
 

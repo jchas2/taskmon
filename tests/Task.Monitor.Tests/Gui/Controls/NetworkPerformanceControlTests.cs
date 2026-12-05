@@ -11,37 +11,37 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class NetworkPerformanceControlTests
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public NetworkPerformanceControlTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     private static NetworkInfo BuildNetworkInfo() =>
         new() {
-            Specs = new NetworkSpecs {
+            Specs   = new NetworkSpecs {
                 Devices = [
                     new NetworkDevice {
-                        InterfaceIndex = 5,
-                        FriendlyName = "Ethernet 3",
-                        Description = "Realtek Gaming 2.5GbE Family Controller #2",
-                        ConnectionType = "Ethernet",
-                        IsActive = true,
+                        InterfaceIndex        = 5,
+                        FriendlyName          = "Ethernet 3",
+                        Description           = "Realtek Gaming 2.5GbE Family Controller #2",
+                        ConnectionType        = "Ethernet",
+                        IsActive              = true,
                         CountsTowardAggregate = true,
                     },
                 ],
             },
             Metrics = new NetworkMetrics {
-                SendBytesPerSecond = 512.0 * 1024,
+                SendBytesPerSecond    = 512.0 * 1024,
                 ReceiveBytesPerSecond = 28.5 * 1024 * 1024,
-                TotalBytesSent = 1782579,
-                TotalBytesReceived = 55037657,
-                TotalPacketsSent = 20050161,
-                TotalPacketsReceived = 28475940,
+                TotalBytesSent        = 1782579,
+                TotalBytesReceived    = 55037657,
+                TotalPacketsSent      = 20050161,
+                TotalPacketsReceived  = 28475940,
             },
         };
 
@@ -52,46 +52,46 @@ public sealed class NetworkPerformanceControlTests
         info.Metrics.Devices =
         [
             new NetworkDeviceMetrics {
-                InterfaceIndex = 5,
-                InterfaceLuid = 111,
-                FriendlyName = "Ethernet",
-                SendBytesPerSecond = 1.0 * 1024 * 1024,
+                InterfaceIndex        = 5,
+                InterfaceLuid         = 111,
+                FriendlyName          = "Ethernet",
+                SendBytesPerSecond    = 1.0 * 1024 * 1024,
                 ReceiveBytesPerSecond = 2.0 * 1024 * 1024,
-                TotalBytesSent = 10_000_000,
-                TotalBytesReceived = 20_000_000,
-                TotalPacketsSent = 111,
-                TotalPacketsReceived = 222,
+                TotalBytesSent        = 10_000_000,
+                TotalBytesReceived    = 20_000_000,
+                TotalPacketsSent      = 111,
+                TotalPacketsReceived  = 222,
             },
             new NetworkDeviceMetrics {
-                InterfaceIndex = 9,
-                InterfaceLuid = 222,
-                FriendlyName = "Wi-Fi",
-                SendBytesPerSecond = 8.0 * 1024 * 1024,
+                InterfaceIndex        = 9,
+                InterfaceLuid         = 222,
+                FriendlyName          = "Wi-Fi",
+                SendBytesPerSecond    = 8.0 * 1024 * 1024,
                 ReceiveBytesPerSecond = 9.0 * 1024 * 1024,
-                TotalBytesSent = 30_000_000,
-                TotalBytesReceived = 40_000_000,
-                TotalPacketsSent = 333,
-                TotalPacketsReceived = 444,
+                TotalBytesSent        = 30_000_000,
+                TotalBytesReceived    = 40_000_000,
+                TotalPacketsSent      = 333,
+                TotalPacketsReceived  = 444,
             },
         ];
 
         info.Specs.Devices =
         [
             new NetworkDevice {
-                InterfaceIndex = 9,
-                InterfaceLuid = 222,
-                Name = "{GUID-WIFI}",
-                FriendlyName = "Wi-Fi",
-                Description = "Intel Wi-Fi 6E AX211 160MHz",
-                ConnectionType = "Wi-Fi",
-                PhysicalMedium = "Native 802.11",
-                MacAddress = "AA-BB-CC-DD-EE-FF",
-                IPv4Addresses = ["192.168.1.50", "192.168.1.51"],
-                IPv6Addresses = ["fe80::1", "2001:db8::2"],
-                TransmitLinkSpeed = 1_200_000_000,
-                ReceiveLinkSpeed = 1_200_000_000,
-                OperationalStatus = "Up",
-                IsActive = true,
+                InterfaceIndex        = 9,
+                InterfaceLuid         = 222,
+                Name                  = "{GUID-WIFI}",
+                FriendlyName          = "Wi-Fi",
+                Description           = "Intel Wi-Fi 6E AX211 160MHz",
+                ConnectionType        = "Wi-Fi",
+                PhysicalMedium        = "Native 802.11",
+                MacAddress            = "AA-BB-CC-DD-EE-FF",
+                IPv4Addresses         = ["192.168.1.50", "192.168.1.51"],
+                IPv6Addresses         = ["fe80::1", "2001:db8::2"],
+                TransmitLinkSpeed     = 1_200_000_000,
+                ReceiveLinkSpeed      = 1_200_000_000,
+                OperationalStatus     = "Up",
+                IsActive              = true,
                 CountsTowardAggregate = true,
             },
         ];
@@ -114,7 +114,7 @@ public sealed class NetworkPerformanceControlTests
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig,
             222UL) {
-            Width = 120,
+            Width  = 120,
             Height = 44
         };
 
@@ -160,7 +160,7 @@ public sealed class NetworkPerformanceControlTests
         NetworkPerformanceControl ctrl = new(
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 36
         };
 
@@ -201,7 +201,7 @@ public sealed class NetworkPerformanceControlTests
         NetworkPerformanceControl ctrl = new(
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 36
         };
 
@@ -230,7 +230,7 @@ public sealed class NetworkPerformanceControlTests
         NetworkPerformanceControl ctrl = new(
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = 120,
+            Width  = 120,
             Height = 36
         };
 

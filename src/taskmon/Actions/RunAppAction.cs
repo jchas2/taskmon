@@ -53,7 +53,7 @@ public sealed class RunAppAction(RunContext runContext) : IAction
             .AddService(new PowerService())
             .AddService(new HealthService());
 
-        runContext.ServiceController.GetService<ProcessService>().IrixMode = runContext.AppConfig.UseIrixReporting;
+        runContext.ServiceController.GetService<ProcessService>().IrixMode  = runContext.AppConfig.UseIrixReporting;
         runContext.ServiceController.GetService<HealthService>().Thresholds = runContext.AppConfig.HealthThresholds;
         runContext.ServiceController.GetService<HealthService>().EventStore = runContext.AppConfig.DefaultEventsPath is { } eventsPath
             ? new HealthEventStore(runContext.FileSystem, eventsPath)
@@ -61,7 +61,7 @@ public sealed class RunAppAction(RunContext runContext) : IAction
         runContext.ServiceController.SetSamplingDelay(runContext.AppConfig.DelayInMilliseconds);
 
         ScreenApplication screenApp = new(runContext.Terminal);
-        MainScreen2 mainScreen = new(runContext, screenApp);
+        MainScreen2 mainScreen      = new(runContext, screenApp);
 
         screenApp
             .RegisterScreen(mainScreen)

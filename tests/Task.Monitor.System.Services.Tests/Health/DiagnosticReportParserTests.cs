@@ -4,7 +4,14 @@ namespace Task.Monitor.System.Services.Tests.Health;
 
 public sealed class DiagnosticReportParserTests
 {
-    private static readonly DateTime Time = new(2026, 11, 1, 2, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Time = new(
+        2026,
+        11,
+        1,
+        2,
+        0,
+        0,
+        DateTimeKind.Utc);
 
     [Fact]
     public void A_Jetsam_Report_Is_Low_Memory_Rather_Than_An_App_Crash()
@@ -72,7 +79,11 @@ public sealed class DiagnosticReportParserTests
     [InlineData("Xcode_2026-11-01-120000_MacBook.spin", HealthReportCause.SpinReport, HealthReportKind.AppHang, "Xcode")]
     [InlineData("backupd_2026-11-01-120000_MacBook.cpu_resource.diag", HealthReportCause.CpuLimitReport, HealthReportKind.ResourceLimit, "backupd")]
     [InlineData("mds_2026-11-01-120000_MacBook.diskwrites_resource.diag", HealthReportCause.DiskWriteLimitReport, HealthReportKind.ResourceLimit, "mds")]
-    public void Reports_Are_Read_From_The_File_Name(string fileName, HealthReportCause cause, HealthReportKind kind, string app)
+    public void Reports_Are_Read_From_The_File_Name(
+        string            fileName,
+        HealthReportCause cause,
+        HealthReportKind  kind,
+        string            app)
     {
         HealthReport report = DiagnosticReportParser.Parse(fileName, Time)!;
 

@@ -15,9 +15,9 @@ public sealed class HealthEvaluator
         HealthRules.Apps
     ];
 
-    private readonly List<HealthEvent> changedEvents = new();
-    private readonly List<HealthEvent> closedEvents = new();
-    private readonly HealthCulpritFinder culprits = new();
+    private readonly List<HealthEvent>   changedEvents = new();
+    private readonly List<HealthEvent>   closedEvents  = new();
+    private readonly HealthCulpritFinder culprits      = new();
 
     private readonly Dictionary<HealthResource, HealthTracker> trackers = Enum.GetValues<HealthResource>().ToDictionary(
         resource => resource,
@@ -55,7 +55,12 @@ public sealed class HealthEvaluator
         foreach (HealthReading reading in readings) {
             HealthTracker tracker  = trackers[reading.Resource];
             HealthEvent?  previous = tracker.OpenEvent;
-            HealthEvent?  closed   = tracker.Update(reading, thresholds, utcNow, NamesFor(found, reading.Resource));
+
+            HealthEvent?  closed   = tracker.Update(
+                reading,
+                thresholds,
+                utcNow,
+                NamesFor(found, reading.Resource));
 
             if (closed != null) {
                 closedEvents.Add(closed);

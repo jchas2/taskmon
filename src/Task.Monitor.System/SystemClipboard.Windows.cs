@@ -38,7 +38,12 @@ public static partial class SystemClipboard
             }
 
             try {
-                Marshal.Copy(windowsText.ToCharArray(), 0, target, windowsText.Length);
+                Marshal.Copy(
+                    windowsText.ToCharArray(),
+                    0,
+                    target,
+                    windowsText.Length);
+
                 Marshal.WriteInt16(target, windowsText.Length * sizeof(char), 0);
             }
             finally {

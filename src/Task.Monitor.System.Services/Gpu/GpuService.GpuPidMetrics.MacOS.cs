@@ -91,7 +91,7 @@ public partial class GpuService
             }
 
             long totalGpuTime = 0;
-            long count = CoreFoundation.CFArrayGetCount(appUsage);
+            long count        = CoreFoundation.CFArrayGetCount(appUsage);
 
             for (long i = 0; i < count; i++) {
                 nint element = CoreFoundation.CFArrayGetValueAtIndex(appUsage, i);

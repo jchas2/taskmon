@@ -148,7 +148,12 @@ public sealed class SystemLogoControl : Control
     {
         pulseBold  = false;
         loaded     = true;
-        pulseTimer = new SysThreading::Timer(OnPulseTick, null, PulseInterval, PulseInterval);
+
+        pulseTimer = new SysThreading::Timer(
+            OnPulseTick,
+            null,
+            PulseInterval,
+            PulseInterval);
 
         base.OnLoad();
     }

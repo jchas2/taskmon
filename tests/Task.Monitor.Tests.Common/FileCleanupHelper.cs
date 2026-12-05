@@ -5,7 +5,7 @@ namespace Task.Monitor.Tests.Common;
 public sealed class FileCleanupHelper : IDisposable
 {
     private List<string> tempDirs = new();
-    private Lock @lock = new();
+    private Lock         @lock    = new();
 
     ~FileCleanupHelper() => Dispose();
 

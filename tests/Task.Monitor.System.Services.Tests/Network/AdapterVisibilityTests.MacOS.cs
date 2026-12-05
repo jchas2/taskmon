@@ -39,14 +39,24 @@ public sealed class AdapterVisibilityTests(ITestOutputHelper output)
     [InlineData(false, false, false, true,  "192.168.1.20", false)]
     [InlineData(true,  true,  false, false, "127.0.0.1", false)]
     public void IsVisibleAdapter_Hides_Self_Assigned_Software_Interfaces(
-        bool isUp, bool isLoopback, bool isPeerLink, bool isPhysicalType, string addresses, bool expected)
+        bool   isUp,
+        bool   isLoopback,
+        bool   isPeerLink,
+        bool   isPhysicalType,
+        string addresses,
+        bool   expected)
     {
         List<IPAddress> parsed = addresses
             .Split(',', StringSplitOptions.RemoveEmptyEntries)
             .Select(IPAddress.Parse)
             .ToList();
 
-        Assert.Equal(expected, NetworkService.IsVisibleAdapter(isUp, isLoopback, isPeerLink, isPhysicalType, parsed));
+        Assert.Equal(expected, NetworkService.IsVisibleAdapter(
+            isUp,
+            isLoopback,
+            isPeerLink,
+            isPhysicalType,
+            parsed));
     }
 
     [Fact]
@@ -61,7 +71,7 @@ public sealed class AdapterVisibilityTests(ITestOutputHelper output)
         SystemSnapshot? latest = snapshots.WaitForUpdates(snapshot => snapshot.Network, count: 3);
         controller.Stop();
 
-        NetworkInfo network = latest!.Network!;
+        NetworkInfo network        = latest!.Network!;
         List<NetworkDevice> active = network.Specs.Devices.Where(device => device.IsActive).ToList();
 
         foreach (NetworkDevice device in network.Specs.Devices) {

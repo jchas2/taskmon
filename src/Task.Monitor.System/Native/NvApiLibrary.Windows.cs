@@ -38,11 +38,15 @@ public static unsafe class NvApiLibrary
         new Span<byte>(buffer, NvApi.ThermalSettingsSize).Clear();
         *(uint*)buffer = NvApi.ThermalSettingsVersion;
 
-        if (NvApi.NvAPI_GPU_GetThermalSettings(function, gpuHandle, NvApi.ThermalTargetAll, buffer) != NvApi.NvApiOk) {
+        if (NvApi.NvAPI_GPU_GetThermalSettings(
+            function,
+            gpuHandle,
+            NvApi.ThermalTargetAll,
+            buffer) != NvApi.NvApiOk) {
             return [];
         }
 
-        uint count = Math.Min(*(uint*)(buffer + 4), NvApi.ThermalSettingsMaxSensors);
+        uint count                    = Math.Min(*(uint*)(buffer + 4), NvApi.ThermalSettingsMaxSensors);
         List<ThermalReading> readings = new((int)count);
 
         for (int i = 0; i < count; i++) {
@@ -73,7 +77,7 @@ public static unsafe class NvApiLibrary
             diagnostic = status switch {
                 NvApi.NvApiOk                   => "OK",
                 NvApi.NvApiNvidiaDeviceNotFound => "NOT FOUND, no NVIDIA GPU",
-                _                               => $"FAILED, NvAPI_Initialize returned NVAPI status {status}"
+                                              _ => $"FAILED, NvAPI_Initialize returned NVAPI status {status}"
             };
 
             return status == NvApi.NvApiOk;

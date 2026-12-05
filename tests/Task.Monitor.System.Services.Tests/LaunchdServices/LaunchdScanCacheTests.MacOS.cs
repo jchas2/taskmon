@@ -24,7 +24,7 @@ public sealed class LaunchdScanCacheTests : IDisposable
     public void GetDefinition_Rereads_A_Plist_That_Has_Changed()
     {
         LaunchdScanCache cache = new();
-        string path = WritePlist("job.plist", "com.example.first");
+        string path            = WritePlist("job.plist", "com.example.first");
 
         cache.GetDefinition(path);
 
@@ -38,7 +38,7 @@ public sealed class LaunchdScanCacheTests : IDisposable
     public void GetDefinition_Reuses_The_Parse_Of_An_Unchanged_Plist()
     {
         LaunchdScanCache cache = new();
-        string path = WritePlist("job.plist", "com.example.first");
+        string path            = WritePlist("job.plist", "com.example.first");
 
         LaunchdJobDefinition? first = cache.GetDefinition(path);
 
@@ -55,8 +55,8 @@ public sealed class LaunchdScanCacheTests : IDisposable
     public void Prune_Drops_Plists_Not_Read_Since_The_Last_Prune()
     {
         LaunchdScanCache cache = new();
-        string kept    = WritePlist("kept.plist", "com.example.kept");
-        string dropped = WritePlist("dropped.plist", "com.example.dropped");
+        string kept            = WritePlist("kept.plist", "com.example.kept");
+        string dropped         = WritePlist("dropped.plist", "com.example.dropped");
 
         LaunchdJobDefinition? keptFirst    = cache.GetDefinition(kept);
         LaunchdJobDefinition? droppedFirst = cache.GetDefinition(dropped);

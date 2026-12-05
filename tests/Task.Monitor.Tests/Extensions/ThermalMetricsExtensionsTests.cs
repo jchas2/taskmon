@@ -9,7 +9,12 @@ public sealed class ThermalMetricsExtensionsTests
     public void CpuTemperature_Returns_The_Acpi_Zone_Reading()
     {
         ThermalMetrics metrics = new() {
-            Sensors = [Sensor(ThermalComponent.Cpu, "", "ACPI TZ00", 55, ThermalSource.AcpiThermalZone)]
+            Sensors = [Sensor(
+                ThermalComponent.Cpu,
+                "",
+                "ACPI TZ00",
+                55,
+                ThermalSource.AcpiThermalZone)]
         };
 
         Assert.Equal(55, metrics.CpuTemperature());
@@ -20,8 +25,18 @@ public sealed class ThermalMetricsExtensionsTests
     {
         ThermalMetrics metrics = new() {
             Sensors = [
-                Sensor(ThermalComponent.Disk, "0", "Composite", 35, ThermalSource.NvmeHealthLog),
-                Sensor(ThermalComponent.Disk, "1", "Composite", 48, ThermalSource.NvmeHealthLog),
+                Sensor(
+                    ThermalComponent.Disk,
+                    "0",
+                    "Composite",
+                    35,
+                    ThermalSource.NvmeHealthLog),
+                Sensor(
+                    ThermalComponent.Disk,
+                    "1",
+                    "Composite",
+                    48,
+                    ThermalSource.NvmeHealthLog),
             ]
         };
 
@@ -34,8 +49,18 @@ public sealed class ThermalMetricsExtensionsTests
     {
         ThermalMetrics metrics = new() {
             Sensors = [
-                Sensor(ThermalComponent.Disk, "0", "Composite", 35, ThermalSource.NvmeHealthLog),
-                Sensor(ThermalComponent.Disk, "0", "Sensor 2", 63, ThermalSource.NvmeHealthLog),
+                Sensor(
+                    ThermalComponent.Disk,
+                    "0",
+                    "Composite",
+                    35,
+                    ThermalSource.NvmeHealthLog),
+                Sensor(
+                    ThermalComponent.Disk,
+                    "0",
+                    "Sensor 2",
+                    63,
+                    ThermalSource.NvmeHealthLog),
             ]
         };
 
@@ -68,8 +93,18 @@ public sealed class ThermalMetricsExtensionsTests
     {
         ThermalMetrics metrics = new() {
             Sensors = [
-                Sensor(ThermalComponent.Gpu, "42", "Hot Spot", 71, ThermalSource.NvApi),
-                Sensor(ThermalComponent.Gpu, "42", "Board", 55, ThermalSource.NvApi),
+                Sensor(
+                    ThermalComponent.Gpu,
+                    "42",
+                    "Hot Spot",
+                    71,
+                    ThermalSource.NvApi),
+                Sensor(
+                    ThermalComponent.Gpu,
+                    "42",
+                    "Board",
+                    55,
+                    ThermalSource.NvApi),
             ]
         };
 
@@ -81,8 +116,18 @@ public sealed class ThermalMetricsExtensionsTests
     {
         ThermalMetrics metrics = new() {
             Sensors = [
-                Sensor(ThermalComponent.Gpu, "42", "GPU", 60, ThermalSource.NvApi),
-                Sensor(ThermalComponent.Gpu, "42", "Memory", 72, ThermalSource.NvApi),
+                Sensor(
+                    ThermalComponent.Gpu,
+                    "42",
+                    "GPU",
+                    60,
+                    ThermalSource.NvApi),
+                Sensor(
+                    ThermalComponent.Gpu,
+                    "42",
+                    "Memory",
+                    72,
+                    ThermalSource.NvApi),
             ]
         };
 
@@ -94,8 +139,18 @@ public sealed class ThermalMetricsExtensionsTests
     {
         ThermalMetrics metrics = new() {
             Sensors = [
-                Sensor(ThermalComponent.Gpu, "42", "GPU", 70, ThermalSource.AcpiThermalZone),
-                Sensor(ThermalComponent.Gpu, "42", "Hot Spot", 64, ThermalSource.NvApi),
+                Sensor(
+                    ThermalComponent.Gpu,
+                    "42",
+                    "GPU",
+                    70,
+                    ThermalSource.AcpiThermalZone),
+                Sensor(
+                    ThermalComponent.Gpu,
+                    "42",
+                    "Hot Spot",
+                    64,
+                    ThermalSource.NvApi),
             ]
         };
 
@@ -113,13 +168,17 @@ public sealed class ThermalMetricsExtensionsTests
     }
 
     private static ThermalSensor Sensor(
-        ThermalComponent component, string id, string name, double celsius, ThermalSource source) =>
+        ThermalComponent component,
+        string           id,
+        string           name,
+        double           celsius,
+        ThermalSource    source) =>
         new() {
-            Component = component,
+            Component   = component,
             ComponentId = id,
-            SensorName = name,
-            Celsius = celsius,
-            Source = source
+            SensorName  = name,
+            Celsius     = celsius,
+            Source      = source
         };
 
     [Theory]

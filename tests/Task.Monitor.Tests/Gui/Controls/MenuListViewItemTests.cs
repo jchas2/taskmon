@@ -25,7 +25,7 @@ public sealed class MenuListViewItemTests
         Color foregroundColor)
     {
         Control control = new(terminal.Object);
-        string text = "Colored Item";
+        string text     = "Colored Item";
 
         MenuListViewItem menuItem = new(
             control,
@@ -40,8 +40,8 @@ public sealed class MenuListViewItemTests
     [Fact]
     public void Constructor_With_Colors_Sets_All_Properties()
     {
-        Control control = new(terminal.Object);
-        string text = "Colored Menu Item";
+        Control control       = new(terminal.Object);
+        string text           = "Colored Menu Item";
         Color backgroundColor = ConsolePalette.Blue;
         Color foregroundColor = ConsolePalette.White;
 
@@ -60,8 +60,8 @@ public sealed class MenuListViewItemTests
     [Fact]
     public void Constructor_With_Empty_Text_Accepts_Empty_String()
     {
-        Control control = new(terminal.Object);
-        string text = string.Empty;
+        Control control           = new(terminal.Object);
+        string text               = string.Empty;
         MenuListViewItem menuItem = new(control, text);
 
         Assert.Equal(string.Empty, menuItem.Text);
@@ -71,8 +71,8 @@ public sealed class MenuListViewItemTests
     [Fact]
     public void Constructor_With_Text_Only_Sets_Text_And_AssociatedControl()
     {
-        Control control = new(terminal.Object);
-        string text = "Test Menu Item";
+        Control control           = new(terminal.Object);
+        string text               = "Test Menu Item";
         MenuListViewItem menuItem = new(control, text);
 
         Assert.Equal(text, menuItem.Text);

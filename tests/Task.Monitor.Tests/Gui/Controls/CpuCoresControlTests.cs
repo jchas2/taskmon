@@ -49,7 +49,7 @@ public sealed class CpuCoresControlTests
                 const int percentWidth = 4;
 
                 int lastColumnLeft = (grid.Columns - 1) * (grid.ColumnWidth + columnGutter);
-                int rowEnd = lastColumnLeft + grid.LabelWidth + 1 + grid.BarWidth + percentWidth;
+                int rowEnd         = lastColumnLeft + grid.LabelWidth + 1 + grid.BarWidth + percentWidth;
 
                 Assert.True(
                     rowEnd <= innerWidth,
@@ -112,7 +112,17 @@ public sealed class CpuCoresControlTests
     public void Draws_Title_And_Every_Core_That_Fits()
     {
         CpuCoresControl ctrl = CreateControl(width: 42, height: 7);
-        ctrl.Sample(SnapshotWithCores(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8));
+
+        ctrl.Sample(SnapshotWithCores(
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8));
+
         string output = CapturedOutput();
 
         Assert.Contains("Cpu Cores", output);
@@ -154,7 +164,13 @@ public sealed class CpuCoresControlTests
     public void Fewer_Cores_Than_Before_Clears_The_Stale_Rows()
     {
         CpuCoresControl ctrl = CreateControl(width: 42, height: 7);
-        ctrl.Sample(SnapshotWithCores(0.1, 0.2, 0.3, 0.4));
+
+        ctrl.Sample(SnapshotWithCores(
+            0.1,
+            0.2,
+            0.3,
+            0.4));
+
         runContextHelper.terminal.Invocations.Clear();
         ctrl.Sample(SnapshotWithCores(0.1, 0.2));
         string output = CapturedOutput();
@@ -204,7 +220,13 @@ public sealed class CpuCoresControlTests
     public void Tiny_Control_Draws_Without_Throwing()
     {
         CpuCoresControl ctrl = CreateControl(width: 8, height: 3);
-        ctrl.Sample(SnapshotWithCores(0.5, 0.6, 0.7, 0.8));
+
+        ctrl.Sample(SnapshotWithCores(
+            0.5,
+            0.6,
+            0.7,
+            0.8));
+
         ctrl.Draw();
         ctrl.Unload();
     }

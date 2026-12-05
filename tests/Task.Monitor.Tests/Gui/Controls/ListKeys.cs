@@ -7,10 +7,20 @@ internal static class ListKeys
 {
     public static void ApplyFilter(Control ctrl, string text)
     {
-        Press(ctrl, new ConsoleKeyInfo('f', ConsoleKey.F, false, false, false));
+        Press(ctrl, new ConsoleKeyInfo(
+            'f',
+            ConsoleKey.F,
+            false,
+            false,
+            false));
 
         foreach (char ch in text) {
-            Press(ctrl, new ConsoleKeyInfo(ch, 0, false, false, false));
+            Press(ctrl, new ConsoleKeyInfo(
+                ch,
+                0,
+                false,
+                false,
+                false));
         }
 
         Press(ctrl, ControlHelper.GetConsoleKeyInfo(ConsoleKey.Enter));

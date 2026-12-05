@@ -97,7 +97,7 @@ public sealed class AnsiScreen
             '▐' => (cell.Background, cell.Foreground),
             ' ' => (cell.Background, cell.Background),
             '█' => (cell.Foreground, cell.Foreground),
-            _   => throw new InvalidOperationException($"Cell ({x}, {y}) holds '{cell.Glyph}', not a half block")
+              _ => throw new InvalidOperationException($"Cell ({x}, {y}) holds '{cell.Glyph}', not a half block")
         };
     }
 
@@ -115,7 +115,7 @@ public sealed class AnsiScreen
             '▀' => (cell.Foreground, cell.Background),
             ' ' => (cell.Background, cell.Background),
             '█' => (cell.Foreground, cell.Foreground),
-            _   => throw new InvalidOperationException($"Cell ({x}, {y}) holds '{cell.Glyph}', not a half block")
+              _ => throw new InvalidOperationException($"Cell ({x}, {y}) holds '{cell.Glyph}', not a half block")
         };
     }
 }

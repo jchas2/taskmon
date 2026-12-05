@@ -8,7 +8,7 @@ namespace Task.Monitor.Gui.Controls.Processes;
 
 public sealed class ProcessesControl : Control
 {
-    private const int MinWidth = 20;
+    private const int MinWidth  = 20;
     private const int MinHeight = 4;
 
     private readonly ServiceController  serviceController;
@@ -105,14 +105,14 @@ public sealed class ProcessesControl : Control
 
         int processHeight = (int)(Height * 0.6);
 
-        processControl.X     = X;
-        processControl.Y     = Y;
-        processControl.Width = Width;
+        processControl.X      = X;
+        processControl.Y      = Y;
+        processControl.Width  = Width;
         processControl.Height = processHeight;
 
-        processInfoControl.X     = X;
-        processInfoControl.Y     = Y + processHeight;
-        processInfoControl.Width = Width;
+        processInfoControl.X      = X;
+        processInfoControl.Y      = Y + processHeight;
+        processInfoControl.Width  = Width;
         processInfoControl.Height = Math.Max(1, Height - processHeight);
 
         base.OnResize();

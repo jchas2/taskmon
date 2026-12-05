@@ -41,7 +41,7 @@ public class SetupScreen : Screen
     private readonly MessageBoxControl messageBox;
     private readonly List<ListView>    tabControls = [];
     
-    private readonly Dictionary<ListView, Func<LayoutTree<SummaryPane>>> previewLayouts;
+    private readonly Dictionary<ListView, Func<LayoutTree<SummaryPane>>>  previewLayouts;
     private readonly Dictionary<ListView, SummaryControl2>                previews = new();
 
     private Theme      previewTheme;
@@ -91,7 +91,7 @@ public class SetupScreen : Screen
         CommonControl.Text(messageBox);
 
         headerView = new(runContext.Terminal) {
-            Name  = nameof(headerView),
+            Name              = nameof(headerView),
             TabIndex          = 0,
             TabStop           = false,
             ShowColumnHeaders = false,
@@ -217,7 +217,7 @@ public class SetupScreen : Screen
         previewTheme = runContext.AppConfig.Theme;
 
         previewLayouts = new() {
-            [themeView] = ThemePreviewLayout,
+            [themeView]  = ThemePreviewLayout,
             [metreView]  = MetrePreviewLayout,
             [layoutView] = SelectedLayoutTree
         };
@@ -607,7 +607,7 @@ public class SetupScreen : Screen
         Terminal.ForegroundColor = previewTheme.MenubarForeground;
 
         string menubar = Strings.SetupTitle;
-        int offsetX = Terminal.WindowWidth / 2 - menubar.Length / 2;
+        int offsetX    = Terminal.WindowWidth / 2 - menubar.Length / 2;
         
         Terminal.WriteEmptyLineTo(offsetX);
         Terminal.Write(menubar);
@@ -771,12 +771,14 @@ public class SetupScreen : Screen
         headerView.Y      = Y + 2;
         headerView.Width  = Width;
         headerView.Height = 3;
+
         headerView.ColumnHeaders[0].Width = Math.Max(0, Width - BorderInset);
 
         menuView.X      = X;
         menuView.Y      = headerView.Y + headerView.Height;
         menuView.Height = Height - (headerView.Height + 4) - ControlGutter;
         menuView.Width  = MenuViewWidth;
+
         menuView.ColumnHeaders[0].Width = Math.Max(0, MenuViewWidth - BorderInset);
 
         foreach (ListView ctrl in tabControls) {
@@ -895,6 +897,7 @@ public class SetupScreen : Screen
 
         foreach (ListView tab in previewLayouts.Keys) {
             tab.Width = listWidth;
+
             tab.ColumnHeaders[0].Width = Math.Max(0, listWidth - BorderInset);
         }
 
@@ -1008,12 +1011,13 @@ public class SetupScreen : Screen
 
             if (wanted != null) {
                 if (!previews.TryGetValue(wanted, out SummaryControl2? preview)) {
-                    preview = new SummaryControl2(
+                    preview          = new SummaryControl2(
                         runContext.ServiceController,
                         Terminal,
                         previewConfig!,
                         previewLayouts[wanted](),
                         showOutlines: wanted == layoutView);
+
                     previews[wanted] = preview;
                 }
 

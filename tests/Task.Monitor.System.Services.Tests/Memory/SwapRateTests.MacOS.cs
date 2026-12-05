@@ -10,7 +10,11 @@ public sealed class SwapRateTests
     [Fact]
     public void Converts_Swapped_Pages_To_Bytes_Per_Second()
     {
-        Assert.Equal(16384 * 10 / 2.0, MemoryService.PagesPerSecondInBytes(100, 110, 2.0, 16384));
+        Assert.Equal(16384 * 10 / 2.0, MemoryService.PagesPerSecondInBytes(
+            100,
+            110,
+            2.0,
+            16384));
     }
 
     [Fact]
@@ -34,7 +38,11 @@ public sealed class SwapRateTests
     [InlineData(100UL, 110UL, 0.0)]
     public void Returns_Null_When_The_Counter_Reset_Or_No_Time_Passed(ulong previous, ulong current, double seconds)
     {
-        Assert.Null(MemoryService.PagesPerSecondInBytes(previous, current, seconds, 16384));
+        Assert.Null(MemoryService.PagesPerSecondInBytes(
+            previous,
+            current,
+            seconds,
+            16384));
     }
 }
 #endif

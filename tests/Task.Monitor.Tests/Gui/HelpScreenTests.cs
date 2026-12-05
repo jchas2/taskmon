@@ -11,12 +11,12 @@ namespace Task.Monitor.Tests.Gui;
 public sealed class HelpScreenTests
 {
     private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContext       runContext;
     
     public HelpScreenTests()
     {
         runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContext       = runContextHelper.GetRunContext();
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class HelpScreenTests
         runContext.AppConfig.Theme.ChartBackground    = Color.FromArgb(1, 2, 3);
         runContext.AppConfig.Theme.ListViewBackground = Color.FromArgb(4, 5, 6);
 
-        HelpScreen    helpScreen = Sized(new HelpScreen(runContext));
+        HelpScreen    helpScreen    = Sized(new HelpScreen(runContext));
         List<ListViewSubItem> cells = Rows(Section(helpScreen, "CHART COLOURS"))[0].SubItems.Cast<ListViewSubItem>().ToList();
 
         Assert.Equal(runContext.AppConfig.Theme.RangeLowBackground,  cells[0].ForegroundColor);
@@ -82,8 +82,8 @@ public sealed class HelpScreenTests
         HelpScreen helpScreen = new(runContext)
         {
             Visible = true,
-            Width = 80,
-            Height = 25
+            Width   = 80,
+            Height  = 25
         };
         
         Color? capturedBg = null;
@@ -156,7 +156,7 @@ public sealed class HelpScreenTests
     public void OnLoad_Relabels_End_Task_As_Other_Keys()
     {
         HelpScreen helpScreen = Sized(new HelpScreen(runContext));
-        ListViewItem row = Assert.Single(Rows(Section(helpScreen, "OTHER KEYS")));
+        ListViewItem row      = Assert.Single(Rows(Section(helpScreen, "OTHER KEYS")));
 
         Assert.Equal("k:", row.SubItems[0].Text);
         Assert.DoesNotContain(Sections(helpScreen), section => section.HeaderText.Contains("END TASK"));

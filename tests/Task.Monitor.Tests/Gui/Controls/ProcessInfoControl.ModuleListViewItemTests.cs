@@ -8,7 +8,7 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class ModuleListViewItemTests
 {
-    private readonly AppConfig appConfig;                                                                                                                                                  
+    private readonly AppConfig         appConfig;                                                                                                                                                  
     private readonly Mock<IFileSystem> fileSystem = new();                                                                                                                                 
                                                                                                                                                                                          
     public ModuleListViewItemTests() =>                                                                                                                                                    
@@ -19,7 +19,7 @@ public sealed class ModuleListViewItemTests
     {                                                                                                                                                                                      
         ModuleInfo moduleInfo = new() {                                                                                                                                                    
             ModuleName = "TestModule",                                                                                                                                                     
-            FileName = "/path/to/TestModule.dll"                                                                                                                                           
+            FileName   = "/path/to/TestModule.dll"                                                                                                                                           
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ModuleListViewItem item = new(moduleInfo, appConfig);                                                                                                           
@@ -32,7 +32,7 @@ public sealed class ModuleListViewItemTests
     {                                                                                                                                                                                      
         ModuleInfo moduleInfo = new() {                                                                                                                                                    
             ModuleName = "TestModule",                                                                                                                                                     
-            FileName = "/path/to/TestModule.dll"                                                                                                                                           
+            FileName   = "/path/to/TestModule.dll"                                                                                                                                           
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ModuleListViewItem item = new(moduleInfo, appConfig);                                                                                                           
@@ -49,7 +49,7 @@ public sealed class ModuleListViewItemTests
     {                                                                                                                                                                                      
         ModuleInfo moduleInfo = new() {                                                                                                                                                    
             ModuleName = "TestModule",                                                                                                                                                     
-            FileName = "/path/to/TestModule.dll"                                                                                                                                           
+            FileName   = "/path/to/TestModule.dll"                                                                                                                                           
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ModuleListViewItem item = new(moduleInfo, appConfig);                                                                                                           
@@ -69,7 +69,7 @@ public sealed class ModuleListViewItemTests
     {                                                                                                                                                                                      
         ModuleInfo moduleInfo = new() {                                                                                                                                                    
             ModuleName = moduleName,                                                                                                                                                       
-            FileName = fileName                                                                                                                                                            
+            FileName   = fileName                                                                                                                                                            
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ModuleListViewItem item = new(moduleInfo, appConfig);                                                                                                           
@@ -87,7 +87,7 @@ public sealed class ModuleListViewItemTests
     {                                                                                                                                                                                      
         ModuleInfo moduleInfo = new() {                                                                                                                                                    
             ModuleName = moduleName,                                                                                                                                                       
-            FileName = fileName                                                                                                                                                            
+            FileName   = fileName                                                                                                                                                            
         };                                                                                                                                                                                 
                                                                                                                                                                                          
         ProcessInfoControl.ModuleListViewItem item = new(moduleInfo, appConfig);                                                                                                           

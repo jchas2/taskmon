@@ -97,7 +97,7 @@ public partial class DiskService
     private static unsafe void EnumerateVolumes(DiskSpecs specs)
     {
         char* volumeNameBuffer = stackalloc char[Kernel32.MAX_PATH];
-        nint findHandle = FileApi.FindFirstVolumeW(volumeNameBuffer, Kernel32.MAX_PATH);
+        nint findHandle        = FileApi.FindFirstVolumeW(volumeNameBuffer, Kernel32.MAX_PATH);
 
         if (findHandle == Kernel32.INVALID_HANDLE_VALUE) {
             Trace.WriteLine(
@@ -300,7 +300,7 @@ public partial class DiskService
             return;
         }
 
-        volume.FormattedCapacity = (long)totalBytes;
+        volume.FormattedCapacity  = (long)totalBytes;
         volume.AvailableFreeSpace = (long)freeBytesAvailable;
         
         volume.UsedRatio = totalBytes > 0

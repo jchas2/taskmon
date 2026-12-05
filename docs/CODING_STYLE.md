@@ -11,8 +11,8 @@ When in doubt, make new code look like it.
 ## Tooling
 
 - **`./style.sh`** (macOS) or **`.\style.ps1`** (Windows) at the repo root checks the whole
-  solution: `dotnet format style` plus the member-ordering check below. Run it before opening a
-  pull request.
+  solution: `dotnet format style` plus the member-ordering, wrapping and column-alignment checks
+  below. Run it before opening a pull request; CI runs it too.
 - **`.editorconfig`** at the repo root covers line endings (LF), encoding (UTF-8), indentation
   (4 spaces), brace placement, naming and language preferences. Rider, Visual Studio and VS Code
   pick it up automatically.
@@ -25,6 +25,33 @@ When in doubt, make new code look like it.
   ```bash
   dotnet run eng/tools/reorder-members.cs -- --dry-run src/taskmon   # report only
   dotnet run eng/tools/reorder-members.cs -- src/taskmon             # rewrite files
+  ```
+
+- **[`eng/tools/wrap-parameters.cs`](../eng/tools/wrap-parameters.cs)** puts the parameters of a
+  declaration with four or more parameters on their own lines (see [Wrapping](#wrapping)). Run it
+  before `align-columns.cs`, which then lines the parameter names up. From the repo root:
+
+  ```bash
+  dotnet run eng/tools/wrap-parameters.cs -- --dry-run src/taskmon   # report only
+  dotnet run eng/tools/wrap-parameters.cs -- src/taskmon             # rewrite files
+  ```
+
+- **[`eng/tools/wrap-calls.cs`](../eng/tools/wrap-calls.cs)** puts the arguments of a call with
+  four or more arguments on their own lines and adds the blank lines around its statement (see
+  [Wrapping](#wrapping)). Run it before `align-columns.cs`. From the repo root:
+
+  ```bash
+  dotnet run eng/tools/wrap-calls.cs -- --dry-run src/taskmon        # report only
+  dotnet run eng/tools/wrap-calls.cs -- src/taskmon                  # rewrite files
+  ```
+
+- **[`eng/tools/align-columns.cs`](../eng/tools/align-columns.cs)** applies
+  [Column alignment](#column-alignment). It only ever changes spaces within a line. From the repo
+  root:
+
+  ```bash
+  dotnet run eng/tools/align-columns.cs -- --dry-run src/taskmon     # report only
+  dotnet run eng/tools/align-columns.cs -- src/taskmon               # rewrite files
   ```
 
 ## Files and namespaces
@@ -152,11 +179,74 @@ sortColumn = appConfig.SortColumn switch {
 };
 ```
 
+What lines up:
+
+| Lines | Columns |
+|---|---|
+| Fields and events | The name, then the `=` |
+| Properties | The name, then the `{` or `=>` |
+| Parameters, one per line | The name (a modifier such as `out` counts as part of the type), then the `=` of a default value |
+| Locals | The `=` only, since their types differ. A `using` or `const` local starts its own group. |
+| Assignments and object initializer members | The operator, right-aligned so the values after `=` and `+=` line up |
+| Enum members | The `=` |
+| Switch expression arms | The `=>`, with a bare `_` arm right-aligned against it |
+
+A group is a run of the same kind of line on consecutive lines at the same indent. A comment line
+doesn't end it; a blank line, an attribute line, an `#if` or any other statement does. **If a line
+shouldn't share its neighbours' column, put a blank line between them** rather than leaving it
+unaligned, typically before an outlier that would push the whole group far to the right:
+
+```csharp
+sortView.X      = X;
+sortView.Y      = Y;
+sortView.Width  = SortControlWidth;
+sortView.Height = Height;
+
+sortView.ColumnHeaders[0].Width = SortControlWidth - 2;
+```
+
+A column sits one space past the longest entry, or further right if a line in the group is already
+further right; the check never asks for a column to be pulled left. That lets the property groups of
+a data class share one column across blank lines. A member that spans lines is aligned by its first
+line. Lines holding two members, such as `X = 1, Y = 2,`, are left as they are.
+
 ### Wrapping
 
 - Break long ternaries before `?` and `:`.
 - Break fluent chains before `.`, one call per line.
 - Expression-bodied members that don't fit on one line break after `=>`.
+- A method, constructor, operator, indexer, local function, delegate or record with **four or more
+  parameters** puts each parameter on its own line, indented four spaces in from the declaration.
+  The `(` ends the first line and the `)` follows the last parameter. Shorter lists may be wrapped
+  the same way. Lambdas aren't affected.
+- A call with **four or more arguments**, including `new X(...)` and `: base(...)`, is wrapped the
+  same way, one argument per line. An argument that spans lines, such as a lambda, moves as a whole.
+- The statement holding such a call has a **blank line before and after it**, except next to a
+  brace: none is needed when the line before ends with `{` or starts with `}`, when the line after
+  starts with `}`, or after a `case` label. A comment directly above the statement stays with it.
+
+```csharp
+private static List<string> AddedKeyLines(
+    Template? template,
+    string    sectionName,
+    string    key,
+    string    value,
+    string    newLine)
+{
+    ...
+}
+
+AppendBlankLines(text, newLine);
+
+AppendTemplateSection(
+    text,
+    section,
+    template,
+    templateSection,
+    newLine);
+
+return text.ToString();
+```
 
 ```csharp
 int commandLineWidth = total + ColumnCommandlineWidth < processViewWidth

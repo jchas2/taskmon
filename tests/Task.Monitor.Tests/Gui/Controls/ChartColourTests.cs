@@ -14,7 +14,7 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class ChartColourTests
 {
-    private static readonly Color ChartBackground = ConsolePalette.DarkMagenta;
+    private static readonly Color ChartBackground       = ConsolePalette.DarkMagenta;
     private static readonly Color ChartBorderForeground = ConsolePalette.DarkRed;
     private static readonly Color ChartBorderBackground = ConsolePalette.DarkBlue;
 
@@ -23,7 +23,8 @@ public sealed class ChartColourTests
     public ChartColourTests()
     {
         runContext = new RunContextHelper().GetRunContext();
-        runContext.AppConfig.Theme.ChartBackground = ChartBackground;
+
+        runContext.AppConfig.Theme.ChartBackground       = ChartBackground;
         runContext.AppConfig.Theme.ChartBorderForeground = ChartBorderForeground;
         runContext.AppConfig.Theme.ChartBorderBackground = ChartBorderBackground;
 
@@ -63,7 +64,7 @@ public sealed class ChartColourTests
 
     private static T Loaded<T>(T control) where T : Control
     {
-        control.Width = 160;
+        control.Width  = 160;
         control.Height = 48;
         control.Load();
         control.Resize();
@@ -88,12 +89,12 @@ public sealed class ChartColourTests
     public void Performance_Panel_Charts_Use_The_Chart_Colours(string panelName)
     {
         Control panel = panelName switch {
-            nameof(CpuPerformanceControl) => new CpuPerformanceControl(Terminal, runContext.AppConfig),
-            nameof(DiskPerformanceControl) => new DiskPerformanceControl(Terminal, runContext.AppConfig),
-            nameof(GpuPerformanceControl) => new GpuPerformanceControl(Terminal, runContext.AppConfig),
-            nameof(MemoryPerformanceControl) => new MemoryPerformanceControl(Terminal, runContext.AppConfig),
+            nameof(CpuPerformanceControl)     => new CpuPerformanceControl(Terminal, runContext.AppConfig),
+            nameof(DiskPerformanceControl)    => new DiskPerformanceControl(Terminal, runContext.AppConfig),
+            nameof(GpuPerformanceControl)     => new GpuPerformanceControl(Terminal, runContext.AppConfig),
+            nameof(MemoryPerformanceControl)  => new MemoryPerformanceControl(Terminal, runContext.AppConfig),
             nameof(NetworkPerformanceControl) => new NetworkPerformanceControl(Terminal, runContext.AppConfig),
-            _ => throw new ArgumentOutOfRangeException(nameof(panelName))
+                                            _ => throw new ArgumentOutOfRangeException(nameof(panelName))
         };
 
         // A detail's small chart for the Performance column is themed by PerformanceControl.
@@ -119,11 +120,11 @@ public sealed class ChartColourTests
                 Metrics = new ThermalMetrics {
                     Sensors = [
                         new ThermalSensor {
-                            Component = ThermalComponent.Cpu,
+                            Component   = ThermalComponent.Cpu,
                             ComponentId = "cpu0",
-                            SensorName = "Package",
-                            Celsius = 55,
-                            Source = ThermalSource.NvApi
+                            SensorName  = "Package",
+                            Celsius     = 55,
+                            Source      = ThermalSource.NvApi
                         }
                     ]
                 }

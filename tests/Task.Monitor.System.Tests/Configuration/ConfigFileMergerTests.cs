@@ -51,7 +51,11 @@ public sealed class ConfigFileMergerTests
     [Fact]
     public void A_Changed_Key_Keeps_Its_Spacing_And_Inline_Comment()
     {
-        string merged = MergeChange(CommentedFile, "ux", "show-tips", "True");
+        string merged = MergeChange(
+            CommentedFile,
+            "ux",
+            "show-tips",
+            "True");
 
         Assert.Contains("show-tips = True   ; too busy\n", merged);
     }
@@ -59,7 +63,11 @@ public sealed class ConfigFileMergerTests
     [Fact]
     public void A_Changed_Key_Keeps_Its_Spelling()
     {
-        string merged = MergeChange(CommentedFile, "ux", "default-theme", "Dracula Official");
+        string merged = MergeChange(
+            CommentedFile,
+            "ux",
+            "default-theme",
+            "Dracula Official");
 
         Assert.Contains("Default-Theme=Dracula Official\n", merged);
     }
@@ -67,7 +75,11 @@ public sealed class ConfigFileMergerTests
     [Fact]
     public void A_Change_Touches_Only_Its_Own_Line()
     {
-        string merged = MergeChange(CommentedFile, "stats", "delay", "2000");
+        string merged = MergeChange(
+            CommentedFile,
+            "stats",
+            "delay",
+            "2000");
 
         Assert.Equal(CommentedFile.Replace("delay=1000", "delay=2000"), merged);
     }
@@ -103,7 +115,11 @@ public sealed class ConfigFileMergerTests
     [Fact]
     public void A_Line_With_An_Empty_Value_Takes_The_New_Value()
     {
-        string merged = MergeChange("[filter]\nprocess=\n", "filter", "process", "chrome");
+        string merged = MergeChange(
+            "[filter]\nprocess=\n",
+            "filter",
+            "process",
+            "chrome");
 
         Assert.Equal("[filter]\nprocess=chrome\n", merged);
     }
@@ -111,7 +127,11 @@ public sealed class ConfigFileMergerTests
     [Fact]
     public void A_Missing_Key_In_An_Empty_Section_Follows_The_Header()
     {
-        string merged = MergeChange("[ux]\n\n[stats]\ndelay=1\n", "ux", "show-tips", "True");
+        string merged = MergeChange(
+            "[ux]\n\n[stats]\ndelay=1\n",
+            "ux",
+            "show-tips",
+            "True");
 
         Assert.Equal("[ux]\nshow-tips=True\n\n[stats]\ndelay=1\n", merged);
     }
@@ -119,7 +139,11 @@ public sealed class ConfigFileMergerTests
     [Fact]
     public void A_Missing_Key_Is_Added_To_The_End_Of_Its_Section()
     {
-        string merged = MergeChange(CommentedFile, "ux", "show-graphs", "True");
+        string merged = MergeChange(
+            CommentedFile,
+            "ux",
+            "show-graphs",
+            "True");
 
         Assert.Contains("Default-Theme=Nord\nshow-graphs=True\n\n; stats live here\n[stats]", merged);
     }
@@ -132,7 +156,11 @@ public sealed class ConfigFileMergerTests
         Config current = Parse("[ux]\nshow-tips=True\n");
         current.GetConfigSection("ux").Add(key, value);
 
-        string merged = ConfigFileMerger.Merge("[ux]\nshow-tips=True\n", Parse("[ux]\nshow-tips=True\n"), current, Template);
+        string merged = ConfigFileMerger.Merge(
+            "[ux]\nshow-tips=True\n",
+            Parse("[ux]\nshow-tips=True\n"),
+            current,
+            Template);
 
         Assert.Equal($"[ux]\nshow-tips=True\n{key}={value}\n", merged);
     }
@@ -140,7 +168,11 @@ public sealed class ConfigFileMergerTests
     [Fact]
     public void A_Missing_Key_On_The_Last_Line_Starts_A_New_Line()
     {
-        Config merged = Parse(MergeChange("[ux]\na=1", "ux", "b", "2"));
+        Config merged = Parse(MergeChange(
+            "[ux]\na=1",
+            "ux",
+            "b",
+            "2"));
 
         Assert.Single(merged.ConfigSections);
         Assert.Equal("1", merged.GetConfigSection("ux").GetString("a"));
@@ -153,7 +185,11 @@ public sealed class ConfigFileMergerTests
         Config current = Parse("[ux]\ntheme=Dracula\n");
         current.GetConfigSection("ux").Add("show-tips", "False");
 
-        string merged = ConfigFileMerger.Merge("[ux]\ntheme=Dracula\n", Parse("[ux]\ntheme=Dracula\n"), current, Template);
+        string merged = ConfigFileMerger.Merge(
+            "[ux]\ntheme=Dracula\n",
+            Parse("[ux]\ntheme=Dracula\n"),
+            current,
+            Template);
 
         Assert.Equal("[ux]\ntheme=Dracula\n\n; Shows tips.\n; True or False.\nshow-tips=False\n", merged);
     }
@@ -166,7 +202,11 @@ public sealed class ConfigFileMergerTests
         Config current = Parse(fileText);
         current.AddConfigSection(new ConfigSection("health").Add("cpu", "95").Add("extra", "1"));
 
-        string merged = ConfigFileMerger.Merge(fileText, Parse(fileText), current, Template);
+        string merged = ConfigFileMerger.Merge(
+            fileText,
+            Parse(fileText),
+            current,
+            Template);
 
         Assert.Equal(
             fileText + "\n; About the health section.\n[health]\n; Thresholds.\n\n; Busy CPU.\ncpu=95\nextra=1\n",
@@ -202,7 +242,11 @@ public sealed class ConfigFileMergerTests
     [Fact]
     public void A_Repeated_Key_Updates_The_First_One_The_Parser_Keeps()
     {
-        string merged = MergeChange("[ux]\na=1\na=2\n", "ux", "a", "3");
+        string merged = MergeChange(
+            "[ux]\na=1\na=2\n",
+            "ux",
+            "a",
+            "3");
 
         Assert.Equal("[ux]\na=3\na=2\n", merged);
     }
@@ -232,7 +276,11 @@ public sealed class ConfigFileMergerTests
     [Fact]
     public void Commented_Out_Keys_Are_Not_Mistaken_For_Keys()
     {
-        string merged = MergeChange("[ux]\n; a=old note\na=1\n", "ux", "a", "2");
+        string merged = MergeChange(
+            "[ux]\n; a=old note\na=1\n",
+            "ux",
+            "a",
+            "2");
 
         Assert.Equal("[ux]\n; a=old note\na=2\n", merged);
     }
@@ -260,7 +308,11 @@ public sealed class ConfigFileMergerTests
         current.GetConfigSection("ux").Add("show-tips", "True");
         current.AddConfigSection(new ConfigSection("health").Add("cpu", "90"));
 
-        string merged = ConfigFileMerger.Merge(text, Parse(text), current, Template);
+        string merged = ConfigFileMerger.Merge(
+            text,
+            Parse(text),
+            current,
+            Template);
 
         Assert.Equal(
             "[ux]\r\ntheme=Nord\r\n\r\n; Shows tips.\r\n; True or False.\r\nshow-tips=True\r\n" +
@@ -268,7 +320,11 @@ public sealed class ConfigFileMergerTests
             merged);
     }
 
-    private static string MergeChange(string fileText, string section, string key, string value)
+    private static string MergeChange(
+        string fileText,
+        string section,
+        string key,
+        string value)
     {
         Config current = Parse(fileText);
         current.GetConfigSection(section).Add(key, value);

@@ -109,7 +109,11 @@ public static class SystemSnapshotExtensions
 
     public static string ToDiskLabel(this SystemSnapshot? snapshot, string componentId) =>
         FindDisk(snapshot, componentId) is { } disk
-            ? string.Format(CultureInfo.CurrentCulture, Strings.SnapshotDiskLabel, disk.Index, disk.Model)
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.SnapshotDiskLabel,
+                disk.Index,
+                disk.Model)
             : string.Format(CultureInfo.CurrentCulture, Strings.SnapshotDiskLabelShort, componentId);
 
     public static string ToDiskName(this SystemSnapshot? snapshot, string componentId) =>
@@ -154,7 +158,11 @@ public static class SystemSnapshotExtensions
 
     public static string ToDisplayName(this GpuDevice device) =>
         device.Description is { Length: > 0 } and not "N/A"
-            ? string.Format(CultureInfo.CurrentCulture, Strings.SnapshotGpuName, device.Index, device.Description)
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.SnapshotGpuName,
+                device.Index,
+                device.Description)
             : string.Format(CultureInfo.CurrentCulture, Strings.SnapshotGpuNameShort, device.Index);
 
     public static string ToDisplayName(this DiskDevice device)
@@ -169,8 +177,17 @@ public static class SystemSnapshotExtensions
         string model = device.Model is { Length: > 0 } and not "N/A" ? device.Model : Strings.SnapshotDiskModelUnknown;
 
         return volumes.Length > 0
-            ? string.Format(CultureInfo.CurrentCulture, Strings.SnapshotDiskNameWithVolumes, device.Index, model, volumes)
-            : string.Format(CultureInfo.CurrentCulture, Strings.SnapshotDiskName, device.Index, model);
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.SnapshotDiskNameWithVolumes,
+                device.Index,
+                model,
+                volumes)
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.SnapshotDiskName,
+                device.Index,
+                model);
     }
 
     public static string ToDisplayName(this NetworkDevice device)
@@ -193,8 +210,8 @@ public static class SystemSnapshotExtensions
     public static string ToFormattedByteRate(this double bytesPerSecond)
     {
         string[] rateFormatters = ["B/s", "KB/s", "MB/s", "GB/s", "TB/s"];
-        int index = 0;
-        double rate = bytesPerSecond > 0.0 ? bytesPerSecond : 0.0;
+        int index               = 0;
+        double rate             = bytesPerSecond > 0.0 ? bytesPerSecond : 0.0;
 
         while (rate >= 1024.0 && index < rateFormatters.Length - 1) {
             index++;

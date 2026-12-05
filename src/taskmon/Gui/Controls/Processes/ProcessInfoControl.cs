@@ -64,9 +64,9 @@ public partial class ProcessInfoControl : Control
 
         threadsView = new ListView(terminal) {
             EmptyListViewText = MsgThreadsNotLoaded,
-            TabStop  = true,
-            TabIndex = 3,
-            Visible  = true
+            TabStop           = true,
+            TabIndex          = 3,
+            Visible           = true
         };
 
         threadsView.ColumnHeaders
@@ -233,7 +233,8 @@ public partial class ProcessInfoControl : Control
 
         menuView.Items.Add(
             new MenuListViewItem(
-                modulesView, Strings.ProcessInfoMenuModules,
+                modulesView,
+                Strings.ProcessInfoMenuModules,
                 appConfig.Theme.ListViewBackground,
                 appConfig.Theme.ListViewForeground) {
                 LoadItems = TryUpdateListViewModuleItems
@@ -251,7 +252,7 @@ public partial class ProcessInfoControl : Control
         SetActiveControl(processInfoView);
 
         menuView.SetFocus();
-        menuView.ItemClicked += MenuViewOnItemClicked;
+        menuView.ItemClicked  += MenuViewOnItemClicked;
         menuView.SelectedIndex = 0;
 
         cancellationTokenSource = null;
@@ -274,6 +275,7 @@ public partial class ProcessInfoControl : Control
         menuView.Y      = Y;
         menuView.Height = Height;
         menuView.Width  = MenuViewWidth;
+
         menuView.ColumnHeaders[0].Width = MenuViewWidth - 2;
 
         tabControls.ForEach(ctrl => {
@@ -384,7 +386,7 @@ public partial class ProcessInfoControl : Control
 
             SetProcessTitle(ResolveProcessTitle(sample));
 
-            FileInfo finfo = new(sample.FileName);
+            FileInfo finfo      = new(sample.FileName);
             FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(finfo.FullName);
 
             processInfoView.ColumnHeaders[0].Text = Strings.ProcessInfoPidLabel;
@@ -401,7 +403,11 @@ public partial class ProcessInfoControl : Control
         catch (Exception ex) {
             ExceptionHelper.LogException(ex, $"Error loading ProcessInfo for pid {SelectedProcessId}.");
 
-            processInfoView.Items.Add(CommonControl.PropertyRow(Strings.ProcessInfoError, ex.Message, appConfig.Theme, appConfig.Theme.Error));
+            processInfoView.Items.Add(CommonControl.PropertyRow(
+                Strings.ProcessInfoError,
+                ex.Message,
+                appConfig.Theme,
+                appConfig.Theme.Error));
         }
     }
     

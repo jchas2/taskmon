@@ -7,10 +7,10 @@ namespace Task.Monitor.Tests.Gui;
 internal static class ControlTreeHelper
 {
     private static IEnumerable<Control> ControlsIn(object? value) => value switch {
-        Control control => [control],
-        IDictionary dictionary => dictionary.Values.OfType<Control>(),
+        Control control                     => [control],
+        IDictionary dictionary              => dictionary.Values.OfType<Control>(),
         IEnumerable sequence and not string => sequence.OfType<Control>(),
-        _ => []
+                                          _ => []
     };
 
     internal static List<T> FindAll<T>(Control host) where T : Control
@@ -18,7 +18,7 @@ internal static class ControlTreeHelper
         // Finds every T under host. Child controls reach a host either through its Controls tree or
         // held privately in fields (single controls, lists of tabs or per-core charts, per-key caches),
         // so both are searched.
-        HashSet<T> found = new(ReferenceEqualityComparer.Instance);
+        HashSet<T> found        = new(ReferenceEqualityComparer.Instance);
         HashSet<object> visited = new(ReferenceEqualityComparer.Instance);
 
         Visit(host);

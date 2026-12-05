@@ -121,10 +121,11 @@ public sealed class PerformanceControl : Control
                 Color background = Focused ? theme.BackgroundHighlight : theme.BackgroundHighlightInactive;
 
                 DrawRectangleWithBevel(
-                    X, 
-                    y, 
-                    textWidth, 
-                    EntryHeight, background);
+                    X,
+                    y,
+                    textWidth,
+                    EntryHeight,
+                    background);
 
                 frame.SetColour(foreground, background);
                 frame.MoveTo(X + 1, y + 1);

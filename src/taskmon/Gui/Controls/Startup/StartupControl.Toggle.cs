@@ -113,7 +113,13 @@ public sealed partial class StartupControl
         toggleDialog.Y       = Math.Clamp(Y + (Height - toggleDialog.Height) / 2, 0, Math.Max(0, Terminal.WindowHeight - toggleDialog.Height));
         toggleDialog.Buttons = MessageBoxButtons.Ok;
         toggleDialog.Title   = enable ? Strings.StartupToggleTitleEnable : Strings.StartupToggleTitleDisable;
-        toggleDialog.Text    = BuildToggleFailureText(entry, enable, result, SystemInfo.IsRunningAsRoot(), toggleDialog.Width - 4);
+
+        toggleDialog.Text    = BuildToggleFailureText(
+            entry,
+            enable,
+            result,
+            SystemInfo.IsRunningAsRoot(),
+            toggleDialog.Width - 4);
 
         toggleDialog.Visible = true;
         toggleDialog.ShowMessageBox();

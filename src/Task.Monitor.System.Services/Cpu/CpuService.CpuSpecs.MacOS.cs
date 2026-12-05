@@ -125,7 +125,12 @@ public partial class CpuService
             return;
         }
 
-        int result = IOKit.IORegistryEntryCreateCFProperties(pmgr, out IntPtr propertiesRef, IntPtr.Zero, 0);
+        int result = IOKit.IORegistryEntryCreateCFProperties(
+            pmgr,
+            out IntPtr propertiesRef,
+            IntPtr.Zero,
+            0);
+
         using CFScope properties = new(propertiesRef);
 
         if (result != 0 || properties.IsNull) {

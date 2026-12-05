@@ -28,7 +28,7 @@ public static class DiskDeviceParser
         WinIoCtl.BusTypeSpaces            => "Storage Spaces",
         WinIoCtl.BusTypeSCM               => "SCM",
         WinIoCtl.BusTypeUfs               => "UFS",
-        _                                 => Constants.NotAvailable,
+                                        _ => Constants.NotAvailable,
     };
 
     public static string DecodeDriveType(uint driveType) => driveType switch
@@ -39,7 +39,7 @@ public static class DiskDeviceParser
         FileApi.DRIVE_REMOTE      => "Network",
         FileApi.DRIVE_RAMDISK     => "RAM Disk",
         FileApi.DRIVE_NO_ROOT_DIR => "No Root Directory",
-        _                         => Constants.NotAvailable,
+                                _ => Constants.NotAvailable,
     };
 
     public static string DecodeMediaType(

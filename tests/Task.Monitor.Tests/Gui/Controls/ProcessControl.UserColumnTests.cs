@@ -44,7 +44,7 @@ public sealed class ProcessControlUserColumnTests
 
     private static Color UserColour(ProcessAccount account, string userName)
     {
-        ProcessEntry entry = new() { Pid = 1, FileDescription = "test.exe", CmdLine = "test", Account = account, UserName = userName };
+        ProcessEntry entry                      = new() { Pid = 1, FileDescription = "test.exe", CmdLine = "test", Account = account, UserName = userName };
         ProcessControl.ProcessListViewItem item = new(entry, TotalPhysicalMemory, CreateAppConfig());
 
         return item.SubItems[(int)ProcessControl.Columns.User].ForegroundColor;

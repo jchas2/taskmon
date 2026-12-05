@@ -21,7 +21,7 @@ public partial class ProcessInfoControl
             : base(threadInfo.ThreadId.ToString())
         {
             AppConfig = appConfig;
-            ThreadId = threadInfo.ThreadId;
+            ThreadId  = threadInfo.ThreadId;
             
             SubItems.AddRange(
                 new ListViewSubItem(this, threadInfo.ThreadState),

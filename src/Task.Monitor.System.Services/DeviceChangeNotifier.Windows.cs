@@ -59,10 +59,29 @@ public sealed unsafe partial class DeviceChangeNotifier
 
             List<string> registered = new();
 
-            Register(DeviceCategory.Storage, CfgMgr32.GUID_DEVINTERFACE_VOLUME,          "volume",          registered);
-            Register(DeviceCategory.Storage, CfgMgr32.GUID_DEVINTERFACE_DISK,            "disk",            registered);
-            Register(DeviceCategory.Network, CfgMgr32.GUID_DEVINTERFACE_NET,             "network",         registered);
-            Register(DeviceCategory.Gpu,     CfgMgr32.GUID_DEVINTERFACE_DISPLAY_ADAPTER, "display adapter", registered);
+            Register(
+                DeviceCategory.Storage,
+                CfgMgr32.GUID_DEVINTERFACE_VOLUME,
+                "volume",
+                registered);
+
+            Register(
+                DeviceCategory.Storage,
+                CfgMgr32.GUID_DEVINTERFACE_DISK,
+                "disk",
+                registered);
+
+            Register(
+                DeviceCategory.Network,
+                CfgMgr32.GUID_DEVINTERFACE_NET,
+                "network",
+                registered);
+
+            Register(
+                DeviceCategory.Gpu,
+                CfgMgr32.GUID_DEVINTERFACE_DISPLAY_ADAPTER,
+                "display adapter",
+                registered);
 
             if (registered.Count > 0) {
                 Trace.WriteLine($"{nameof(DeviceChangeNotifier)}: {nameof(CfgMgr32.CM_Register_Notification)} OK for {string.Join(", ", registered)}");
@@ -93,7 +112,11 @@ public sealed unsafe partial class DeviceChangeNotifier
         }
     }
 
-    private void Register(DeviceCategory category, Guid interfaceClass, string interfaceName, List<string> registered)
+    private void Register(
+        DeviceCategory category,
+        Guid           interfaceClass,
+        string         interfaceName,
+        List<string>   registered)
     {
         Registration registration = new() {
             Owner = this, Category = category

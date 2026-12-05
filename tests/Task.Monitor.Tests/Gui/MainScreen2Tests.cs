@@ -30,8 +30,8 @@ namespace Task.Monitor.Tests.Gui;
 
 public sealed class MainScreen2Tests : IDisposable
 {
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
     private readonly ScreenApplication screenApp;
 
     private const string SummaryChartScale = "100%┤";
@@ -39,8 +39,8 @@ public sealed class MainScreen2Tests : IDisposable
     public MainScreen2Tests()
     {
         runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
-        screenApp = new ScreenApplication(runContext.Terminal);
+        runContext       = runContextHelper.GetRunContext();
+        screenApp        = new ScreenApplication(runContext.Terminal);
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class MainScreen2Tests : IDisposable
     public void F12_Shows_The_About_Screen()
     {
         MainScreen2 mainScreen = new(runContext, screenApp) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -145,7 +145,14 @@ public sealed class MainScreen2Tests : IDisposable
         runContextHelper.terminal.Invocations.Clear();
 
         bool handled = false;
-        mainScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.F12, false, false, false), ref handled);
+
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.F12,
+            false,
+            false,
+            false), ref handled);
+
         string output = CapturedOutput();
         aboutScreen.Close();
 
@@ -157,7 +164,7 @@ public sealed class MainScreen2Tests : IDisposable
     public void F1_Shows_The_Help_Screen()
     {
         MainScreen2 mainScreen = new(runContext, screenApp) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -185,7 +192,13 @@ public sealed class MainScreen2Tests : IDisposable
 
         mainScreen.SetActiveControl(new MenuListViewItem(processesControl, "PROCESSES"));
         mainScreen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled);
-        mainScreen.KeyPressed(new ConsoleKeyInfo('f', ConsoleKey.F, false, false, false), ref handled);
+
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            'f',
+            ConsoleKey.F,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(processControl.IsFilterDialogVisible);
 
@@ -195,8 +208,20 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.DoesNotContain("TASK MONITOR SETUP", CapturedOutput());
         Assert.True(processControl.IsFilterDialogVisible);
 
-        mainScreen.KeyPressed(new ConsoleKeyInfo('x', 0, false, false, false), ref handled);
-        mainScreen.KeyPressed(new ConsoleKeyInfo('\t', ConsoleKey.Tab, false, false, false), ref handled);
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            'x',
+            0,
+            false,
+            false,
+            false), ref handled);
+
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            '\t',
+            ConsoleKey.Tab,
+            false,
+            false,
+            false), ref handled);
+
         mainScreen.KeyPressed(Key(ConsoleKey.Enter), ref handled);
 
         Assert.False(processControl.IsFilterDialogVisible);
@@ -207,7 +232,7 @@ public sealed class MainScreen2Tests : IDisposable
     public void F2_Shows_The_Setup_Screen()
     {
         MainScreen2 mainScreen = new(runContext, screenApp) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -221,7 +246,13 @@ public sealed class MainScreen2Tests : IDisposable
         runContextHelper.terminal.Invocations.Clear();
 
         bool handled = false;
-        mainScreen.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.F2, false, false, false), ref handled);
+
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.F2,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Contains("TASK MONITOR SETUP", CapturedOutput());
@@ -237,7 +268,14 @@ public sealed class MainScreen2Tests : IDisposable
 
         mainScreen.SetActiveControl(new MenuListViewItem(processesControl, "PROCESSES"));
         mainScreen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled);
-        mainScreen.KeyPressed(new ConsoleKeyInfo('f', ConsoleKey.F, false, false, false), ref handled);
+
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            'f',
+            ConsoleKey.F,
+            false,
+            false,
+            false), ref handled);
+
         Assert.True(processesControl.ProcessControl.IsFilterDialogVisible);
 
         mainScreen.KeyPressed(Key(ConsoleKey.F3), ref handled);
@@ -330,7 +368,14 @@ public sealed class MainScreen2Tests : IDisposable
 
         mainScreen.SetActiveControl(new MenuListViewItem(processesControl, "PROCESSES"));
         mainScreen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled);
-        mainScreen.KeyPressed(new ConsoleKeyInfo('f', ConsoleKey.F, false, false, false), ref handled);
+
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            'f',
+            ConsoleKey.F,
+            false,
+            false,
+            false), ref handled);
+
         Assert.True(processesControl.ProcessControl.IsFilterDialogVisible);
 
         mainScreen.KeyPressed(Key(ConsoleKey.F4), ref handled);
@@ -497,7 +542,12 @@ public sealed class MainScreen2Tests : IDisposable
         Assert.DoesNotContain(SummaryChartScale, CapturedOutput());
     }
 
-    private static ConsoleKeyInfo Key(ConsoleKey key) => new('\0', key, false, false, false);
+    private static ConsoleKeyInfo Key(ConsoleKey key) => new(
+        '\0',
+        key,
+        false,
+        false,
+        false);
 
     private List<SummaryControlLayout> LayoutsInSetupOrder() => runContext.AppConfig.Layouts.OrderBy(l => l.Name).ToList();
 
@@ -721,7 +771,7 @@ public sealed class MainScreen2Tests : IDisposable
         runContext.AppConfig.Theme.Update(themeSection);
 
         MainScreen2 mainScreen = new(runContext, screenApp) {
-            Width = 120,
+            Width  = 120,
             Height = 40
         };
 
@@ -759,12 +809,24 @@ public sealed class MainScreen2Tests : IDisposable
             }
         });
 
-        mainScreen.KeyPressed(new ConsoleKeyInfo('k', ConsoleKey.K, false, false, false), ref handled);
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            'k',
+            ConsoleKey.K,
+            false,
+            false,
+            false), ref handled);
+
         Assert.True(processControl.IsEndTaskDialogVisible);
 
         runContextHelper.terminal.Invocations.Clear();
         mainScreen.KeyPressed(Key(ConsoleKey.F2), ref handled);
-        mainScreen.KeyPressed(new ConsoleKeyInfo('\t', ConsoleKey.Tab, false, false, false), ref handled);
+
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            '\t',
+            ConsoleKey.Tab,
+            false,
+            false,
+            false), ref handled);
 
         Assert.DoesNotContain("TASK MONITOR SETUP", CapturedOutput());
         Assert.True(processControl.IsEndTaskDialogVisible);
@@ -781,7 +843,7 @@ public sealed class MainScreen2Tests : IDisposable
     public void The_Footer_Takes_A_Second_Row_For_Tips_From_The_Active_View()
     {
         runContext.AppConfig.ShowTips = true;
-        (MainScreen2 mainScreen, _) = ShowMainScreen();
+        (MainScreen2 mainScreen, _)   = ShowMainScreen();
 
         FooterControl footer     = mainScreen.GetControl<FooterControl>();
         Control       activeView = mainScreen.GetControl<SummaryControl2>();
@@ -802,13 +864,19 @@ public sealed class MainScreen2Tests : IDisposable
     public void T_Is_Left_Alone_When_Tips_Are_Off()
     {
         runContext.AppConfig.ShowTips = false;
-        (MainScreen2 mainScreen, _) = ShowMainScreen();
+        (MainScreen2 mainScreen, _)   = ShowMainScreen();
 
         FooterControl footer = mainScreen.GetControl<FooterControl>();
         footer.TipIndex      = 0;
 
         bool handled = false;
-        mainScreen.KeyPressed(new ConsoleKeyInfo('t', ConsoleKey.T, false, false, false), ref handled);
+
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            't',
+            ConsoleKey.T,
+            false,
+            false,
+            false), ref handled);
 
         Assert.False(handled);
         Assert.Equal(0, footer.TipIndex);
@@ -818,13 +886,19 @@ public sealed class MainScreen2Tests : IDisposable
     public void T_Shows_The_Next_Tip()
     {
         runContext.AppConfig.ShowTips = true;
-        (MainScreen2 mainScreen, _) = ShowMainScreen();
+        (MainScreen2 mainScreen, _)   = ShowMainScreen();
 
         FooterControl footer = mainScreen.GetControl<FooterControl>();
         footer.TipIndex      = 0;
 
         bool handled = false;
-        mainScreen.KeyPressed(new ConsoleKeyInfo('t', ConsoleKey.T, false, false, false), ref handled);
+
+        mainScreen.KeyPressed(new ConsoleKeyInfo(
+            't',
+            ConsoleKey.T,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Equal(1, footer.TipIndex);

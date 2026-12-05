@@ -14,10 +14,10 @@ public sealed class DiskSpaceHeatMapControl : Control
 
     private readonly AppConfig appConfig;
     
-    private readonly AnsiScreenBuffer         frame            = new();
-    private readonly StableTreemapLayout      stableLayout     = new();
-    private readonly Dictionary<string, int>  fadeStepByCellId = new();
-    private readonly Dictionary<string, Color> heatColourById  = new();
+    private readonly AnsiScreenBuffer          frame            = new();
+    private readonly StableTreemapLayout       stableLayout     = new();
+    private readonly Dictionary<string, int>   fadeStepByCellId = new();
+    private readonly Dictionary<string, Color> heatColourById   = new();
 
     private DiskSpaceSpecs? specs;
 
@@ -68,7 +68,7 @@ public sealed class DiskSpaceHeatMapControl : Control
             return;
         }
 
-        string label = $"{node.Name} {node.TotalBytes.ToFormattedByteSize()}";
+        string label       = $"{node.Name} {node.TotalBytes.ToFormattedByteSize()}";
         List<string> lines = WrapLabelToLines(label, usableWidth, Math.Max(1, bounds.Height));
 
         for (int row = 0; row < lines.Count; row++) {
@@ -175,7 +175,7 @@ public sealed class DiskSpaceHeatMapControl : Control
         TreemapItem[] items = [.. root.Children
             .Where(child => child.TotalBytes > 0)
             .Select(child => new TreemapItem {
-                Id = child.Path, 
+                Id     = child.Path, 
                 Weight = child.TotalBytes
             })];
 
@@ -195,7 +195,7 @@ public sealed class DiskSpaceHeatMapControl : Control
             innerWidth, 
             innerHeight);
         
-        IReadOnlyList<TreemapCell> cells = stableLayout.Layout(items, bounds);
+        IReadOnlyList<TreemapCell> cells                  = stableLayout.Layout(items, bounds);
         Dictionary<string, DiskSpaceFolderNode> nodesById = root.Children.ToDictionary(child => child.Path);
 
         PruneFadeState(cells);

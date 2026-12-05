@@ -26,24 +26,25 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class ListViewColourTests
 {
-    private static readonly Color ListViewBackground = ConsolePalette.DarkCyan;
-    private static readonly Color ListViewForeground = ConsolePalette.DarkYellow;
+    private static readonly Color ListViewBackground       = ConsolePalette.DarkCyan;
+    private static readonly Color ListViewForeground       = ConsolePalette.DarkYellow;
     private static readonly Color ListViewBorderForeground = ConsolePalette.DarkGreen;
     private static readonly Color ListViewBorderBackground = ConsolePalette.DarkRed;
-    private static readonly Color ChartBorderForeground = ConsolePalette.Magenta;
-    private static readonly Color ChartBorderBackground = ConsolePalette.DarkBlue;
+    private static readonly Color ChartBorderForeground    = ConsolePalette.Magenta;
+    private static readonly Color ChartBorderBackground    = ConsolePalette.DarkBlue;
 
     private readonly RunContext runContext;
 
     public ListViewColourTests()
     {
         runContext = new RunContextHelper().GetRunContext();
-        runContext.AppConfig.Theme.ListViewBackground = ListViewBackground;
-        runContext.AppConfig.Theme.ListViewForeground = ListViewForeground;
+
+        runContext.AppConfig.Theme.ListViewBackground       = ListViewBackground;
+        runContext.AppConfig.Theme.ListViewForeground       = ListViewForeground;
         runContext.AppConfig.Theme.ListViewBorderForeground = ListViewBorderForeground;
         runContext.AppConfig.Theme.ListViewBorderBackground = ListViewBorderBackground;
-        runContext.AppConfig.Theme.ChartBorderForeground = ChartBorderForeground;
-        runContext.AppConfig.Theme.ChartBorderBackground = ChartBorderBackground;
+        runContext.AppConfig.Theme.ChartBorderForeground    = ChartBorderForeground;
+        runContext.AppConfig.Theme.ChartBorderBackground    = ChartBorderBackground;
 
         Assert.NotEqual(runContext.AppConfig.Theme.Background, runContext.AppConfig.Theme.ListViewBackground);
         Assert.NotEqual(runContext.AppConfig.Theme.Foreground, runContext.AppConfig.Theme.ListViewForeground);
@@ -125,21 +126,21 @@ public sealed class ListViewColourTests
     public void ListViews_Use_The_ListView_Colours(string hostName)
     {
         Control host = hostName switch {
-            nameof(CpuPerformanceControl) => new CpuPerformanceControl(Terminal, runContext.AppConfig),
-            nameof(DiskPerformanceControl) => new DiskPerformanceControl(Terminal, runContext.AppConfig),
-            nameof(DiskSpaceControl) => new DiskSpaceControl(runContext.ServiceController, Terminal, runContext.AppConfig),
-            nameof(DriversControl) => new DriversControl(runContext.ServiceController, Terminal, runContext.AppConfig),
-            nameof(GpuPerformanceControl) => new GpuPerformanceControl(Terminal, runContext.AppConfig),
-            nameof(InstalledAppsControl) => new InstalledAppsControl(runContext.ServiceController, Terminal, runContext.AppConfig),
-            nameof(MemoryPerformanceControl) => new MemoryPerformanceControl(Terminal, runContext.AppConfig),
+            nameof(CpuPerformanceControl)     => new CpuPerformanceControl(Terminal, runContext.AppConfig),
+            nameof(DiskPerformanceControl)    => new DiskPerformanceControl(Terminal, runContext.AppConfig),
+            nameof(DiskSpaceControl)          => new DiskSpaceControl(runContext.ServiceController, Terminal, runContext.AppConfig),
+            nameof(DriversControl)            => new DriversControl(runContext.ServiceController, Terminal, runContext.AppConfig),
+            nameof(GpuPerformanceControl)     => new GpuPerformanceControl(Terminal, runContext.AppConfig),
+            nameof(InstalledAppsControl)      => new InstalledAppsControl(runContext.ServiceController, Terminal, runContext.AppConfig),
+            nameof(MemoryPerformanceControl)  => new MemoryPerformanceControl(Terminal, runContext.AppConfig),
             nameof(NetworkPerformanceControl) => new NetworkPerformanceControl(Terminal, runContext.AppConfig),
-            nameof(ProcessControl) => new ProcessControl(runContext.ServiceController, Terminal, runContext.AppConfig),
-            nameof(ServicesControl) => new ServicesControl(runContext.ServiceController, Terminal, runContext.AppConfig),
-            nameof(StartupControl) => new StartupControl(runContext.ServiceController, Terminal, runContext.AppConfig),
-            nameof(SystemInfoControl) => new SystemInfoControl(runContext.ServiceController, Terminal, runContext.AppConfig),
-            nameof(HelpScreen) => new HelpScreen(runContext),
-            nameof(SetupScreen) => new SetupScreen(runContext, new ScreenApplication(runContext.Terminal)),
-            _ => throw new ArgumentOutOfRangeException(nameof(hostName))
+            nameof(ProcessControl)            => new ProcessControl(runContext.ServiceController, Terminal, runContext.AppConfig),
+            nameof(ServicesControl)           => new ServicesControl(runContext.ServiceController, Terminal, runContext.AppConfig),
+            nameof(StartupControl)            => new StartupControl(runContext.ServiceController, Terminal, runContext.AppConfig),
+            nameof(SystemInfoControl)         => new SystemInfoControl(runContext.ServiceController, Terminal, runContext.AppConfig),
+            nameof(HelpScreen)                => new HelpScreen(runContext),
+            nameof(SetupScreen)               => new SetupScreen(runContext, new ScreenApplication(runContext.Terminal)),
+                                            _ => throw new ArgumentOutOfRangeException(nameof(hostName))
         };
 
         LoadControl(host);
@@ -156,7 +157,7 @@ public sealed class ListViewColourTests
 
     private static T LoadControl<T>(T control) where T : Control
     {
-        control.Width = 160;
+        control.Width  = 160;
         control.Height = 48;
         control.Load();
         control.Resize();
@@ -176,7 +177,7 @@ public sealed class ListViewColourTests
             runContext.ServiceController,
             Terminal,
             runContext.AppConfig) {
-            AutoRefresh = false,
+            AutoRefresh       = false,
             SelectedProcessId = sample.Pid
         };
 
@@ -209,7 +210,7 @@ public sealed class ListViewColourTests
             nameof(MemoryPerformanceControl)  => new MemoryPerformanceControl(Terminal, runContext.AppConfig),
             nameof(NetworkPerformanceControl) => new NetworkPerformanceControl(Terminal, runContext.AppConfig),
             nameof(NpuPerformanceControl)     => new NpuPerformanceControl(Terminal, runContext.AppConfig),
-            _ => throw new ArgumentOutOfRangeException(nameof(hostName))
+                                            _ => throw new ArgumentOutOfRangeException(nameof(hostName))
         };
 
         LoadControl(host);
@@ -275,10 +276,10 @@ public sealed class ListViewColourTests
                 Specs = new StartupSpecs {
                     Entries = [
                         new StartupEntry {
-                            Name = "OneDrive",
-                            Source = StartupTestSources.Primary,
-                            Scope = StartupEntryScope.User,
-                            State = StartupEntryState.Enabled,
+                            Name    = "OneDrive",
+                            Source  = StartupTestSources.Primary,
+                            Scope   = StartupEntryScope.User,
+                            State   = StartupEntryState.Enabled,
                             Command = "OneDrive.exe"
                         }
                     ]

@@ -47,7 +47,7 @@ public sealed class AboutScreen : Screen
     private int                          headingY;
     private DateTime?                    lastSampleUtc;
     private SysThreading::Timer?         refreshTimer;
-    private IReadOnlyList<ServiceHealth> samplers = [];
+    private IReadOnlyList<ServiceHealth> samplers   = [];
     private long?                        samples;
     private int                          statsPairs = 2;
 
@@ -202,7 +202,11 @@ public sealed class AboutScreen : Screen
       : !DrawingCapabilities.HasFlag(DrawingCapabilities.SeamlessBlockGlyphs) ? Strings.AboutDrawingWholeCells
                                                                               : Strings.AboutDrawingFull;
 
-    private void DrawLine(int y, string text, Color foreground, Color background)
+    private void DrawLine(
+        int    y,
+        string text,
+        Color  foreground,
+        Color  background)
     {
         int left  = Math.Max(0, (Width - text.Length) / 2);
         int shown = Math.Min(text.Length, Width - left);
@@ -369,10 +373,14 @@ public sealed class AboutScreen : Screen
 
         samplers = runContext.ServiceController.GetServiceHealth();
 
-        runContext.Terminal.CursorVisible = false;
+        runContext.Terminal.CursorVisible                   = false;
         runContext.ServiceController.SystemSnapshotUpdated += OnSnapshotUpdated;
 
-        refreshTimer = new SysThreading::Timer(OnRefreshTick, null, RefreshInterval, RefreshInterval);
+        refreshTimer = new SysThreading::Timer(
+            OnRefreshTick,
+            null,
+            RefreshInterval,
+            RefreshInterval);
 
         base.OnLoad();
     }
@@ -485,7 +493,7 @@ public sealed class AboutScreen : Screen
         }
 
         runContext.ServiceController.SystemSnapshotUpdated -= OnSnapshotUpdated;
-        runContext.Terminal.CursorVisible = true;
+        runContext.Terminal.CursorVisible                   = true;
 
         base.OnUnload();
     }
@@ -508,7 +516,8 @@ public sealed class AboutScreen : Screen
                                     : Strings.AboutRunningAsRoot;
 
     private static string RuntimeText() =>
-        string.Join(", ",
+        string.Join(
+            ", ",
             RuntimeInformation.FrameworkDescription,
             RuntimeFeature.IsDynamicCodeSupported ? "JIT" : "NativeAOT",
             RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant());
@@ -519,7 +528,11 @@ public sealed class AboutScreen : Screen
     private static string SamplerText(ServiceHealth sampler) =>
         sampler.Status == ServiceStatus.Running
             ? SamplerName(sampler.Name)
-            : string.Format(CultureInfo.CurrentCulture, Strings.AboutSamplerStatus, SamplerName(sampler.Name), sampler.Status.ToDisplayText());
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.AboutSamplerStatus,
+                SamplerName(sampler.Name),
+                sampler.Status.ToDisplayText());
 
     private static string Title => Strings.AboutTitle;
 }

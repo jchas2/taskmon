@@ -12,7 +12,7 @@ public static unsafe class Dispatch
 
     [DllImport(Libraries.LibSystemDyLib)]
     public static extern void dispatch_sync_f(
-        nint      queue, 
-        nint      context, 
+        nint                            queue, 
+        nint                            context, 
         delegate* unmanaged<nint, void> work);
 }

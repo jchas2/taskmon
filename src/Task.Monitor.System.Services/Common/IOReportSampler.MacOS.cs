@@ -62,7 +62,13 @@ internal sealed class IOReportSampler(string owner, params (string Group, string
             foreach ((string group, string? subGroup) in groups) {
                 using CFScope groupName    = new(CFConvert.CreateString(group));
                 using CFScope subGroupName = new(subGroup is null ? nint.Zero : CFConvert.CreateString(subGroup));
-                using CFScope available    = new(IOReport.IOReportCopyChannelsInGroup(groupName, subGroupName, 0, 0, 0));
+
+                using CFScope available    = new(IOReport.IOReportCopyChannelsInGroup(
+                    groupName,
+                    subGroupName,
+                    0,
+                    0,
+                    0));
 
                 if (available.IsNull) {
                     continue;
@@ -82,7 +88,12 @@ internal sealed class IOReportSampler(string owner, params (string Group, string
                 return false;
             }
 
-            nint created = IOReport.IOReportCreateSubscription(nint.Zero, merged, out _, 0, nint.Zero);
+            nint created = IOReport.IOReportCreateSubscription(
+                nint.Zero,
+                merged,
+                out _,
+                0,
+                nint.Zero);
 
             if (created == nint.Zero) {
                 CoreFoundation.CFRelease(merged);
@@ -109,11 +120,11 @@ internal sealed class IOReportSampler(string owner, params (string Group, string
         long count = CoreFoundation.CFArrayGetCount(items);
 
         for (long i = 0; i < count; i++) {
-            nint item = CoreFoundation.CFArrayGetValueAtIndex(items, i);
+            nint item  = CoreFoundation.CFArrayGetValueAtIndex(items, i);
             int format = IOReport.IOReportChannelGetFormat(item);
 
             List<(string Name, long Residency)> states = new();
-            long value = 0;
+            long value                                 = 0;
 
             if (format == IOReport.FormatState) {
                 int stateCount = IOReport.IOReportStateGetCount(item);

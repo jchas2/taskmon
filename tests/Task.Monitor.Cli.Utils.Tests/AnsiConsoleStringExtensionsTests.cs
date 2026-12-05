@@ -30,8 +30,17 @@ public sealed class AnsiConsoleStringExtensionsTests
     [Fact]
     public void ToColour_Wraps_Text_With_Background_Foreground_And_Reset()
     {
-        Color fg = Color.FromArgb(255, 10, 20, 30);
-        Color bg = Color.FromArgb(255, 40, 50, 60);
+        Color fg = Color.FromArgb(
+            255,
+            10,
+            20,
+            30);
+
+        Color bg = Color.FromArgb(
+            255,
+            40,
+            50,
+            60);
 
         string result = "hi".ToColour(fg, bg);
 

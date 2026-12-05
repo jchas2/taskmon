@@ -4,7 +4,7 @@ using Task.Monitor.Tests.Common;
 
 namespace Task.Monitor.System.Services.Tests;
 
-public sealed class WorkerServiceTests
+public sealed class  WorkerServiceTests
 {
     private sealed class FirstCycleSpyService : WorkerService
     {
@@ -30,8 +30,8 @@ public sealed class WorkerServiceTests
 
     private sealed class SpyWorkerService : WorkerService
     {
-        public readonly List<bool> RefreshFlagPerCycle = new();
-        public readonly ManualResetEventSlim CycleRan = new(initialState: false);
+        public readonly List<bool>           RefreshFlagPerCycle = new();
+        public readonly ManualResetEventSlim CycleRan            = new(initialState: false);
 
         protected override void OnDoWork(CancellationToken cancellationToken)
         {

@@ -18,11 +18,11 @@ public sealed class MemoryMetrics
     public double KernelNonPagedPool     { get; set; }
     public double KernelPagedPool        { get; set; }
     
-    public double PageFaultsPerSecond    { get; set; }
-    public double? PagesInPerSecond      { get; set; }
-    public MemoryPressure? Pressure      { get; set; }
-    public double? SwapInBytesPerSecond  { get; set; }
-    public double? SwapOutBytesPerSecond { get; set; }
+    public double          PageFaultsPerSecond    { get; set; }
+    public double?         PagesInPerSecond       { get; set; }
+    public MemoryPressure? Pressure               { get; set; }
+    public double?         SwapInBytesPerSecond   { get; set; }
+    public double?         SwapOutBytesPerSecond  { get; set; }
     
     public ulong  InUseBytes             { get; set; }
     public ulong  ModifiedBytes          { get; set; }

@@ -29,7 +29,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 bool check  = args.Contains("--check");
 bool dryRun = check || args.Contains("--dry-run");
-var inputs = args.Where(a => !a.StartsWith("--")).ToList();
+var inputs  = args.Where(a => !a.StartsWith("--")).ToList();
 
 if (inputs.Count == 0) {
     Console.Error.WriteLine("Usage: dotnet run eng/tools/reorder-members.cs -- [--dry-run | --check] <file-or-directory>...");
@@ -57,11 +57,11 @@ int changed = 0, errors = 0;
 
 foreach (string file in files) {
     byte[] bytes = File.ReadAllBytes(file);
-    bool bom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
-    string text = Encoding.UTF8.GetString(bytes, bom ? 3 : 0, bytes.Length - (bom ? 3 : 0));
+    bool bom     = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+    string text  = Encoding.UTF8.GetString(bytes, bom ? 3 : 0, bytes.Length - (bom ? 3 : 0));
 
-    SyntaxTree tree = CSharpSyntaxTree.ParseText(text, parseOptions);
-    var rewriter = new Reorderer();
+    SyntaxTree tree    = CSharpSyntaxTree.ParseText(text, parseOptions);
+    var rewriter       = new Reorderer();
     SyntaxNode newRoot = rewriter.Visit(tree.GetRoot());
 
     if (rewriter.Errors.Count > 0) {
@@ -180,7 +180,7 @@ sealed class Reorderer : CSharpSyntaxRewriter
         ConstructorDeclarationSyntax x        => ".ctor " + x.Identifier.ValueText,
         BaseTypeDeclarationSyntax x           => "type " + x.Identifier.ValueText,
         FieldDeclarationSyntax x              => "field " + x.Declaration.Variables[0].Identifier.ValueText,
-        _                                     => m.Kind().ToString()
+                                            _ => m.Kind().ToString()
     };
 
     private static int Rank(MemberDeclarationSyntax m) => m switch {
@@ -193,7 +193,7 @@ sealed class Reorderer : CSharpSyntaxRewriter
 
     private TypeDeclarationSyntax Reorder(TypeDeclarationSyntax node)
     {
-        var members = node.Members.ToList();
+        var members     = node.Members.ToList();
         string typeName = node.Identifier.ValueText;
 
         if (members.Count < 2) return node;
@@ -217,7 +217,7 @@ sealed class Reorderer : CSharpSyntaxRewriter
 
         // Split anchored directive prefix (file-level #if / #pragma) off the first member.
         SyntaxTriviaList firstLead = members[0].GetLeadingTrivia();
-        int lastDirective = -1;
+        int lastDirective          = -1;
         for (int k = 0; k < firstLead.Count; k++) {
             if (IsDirective(firstLead[k])) lastDirective = k;
         }
@@ -237,7 +237,7 @@ sealed class Reorderer : CSharpSyntaxRewriter
                 continue; // neighbours unchanged
             }
             var trivia = leads[k].Concat(members[k].DescendantTrivia().Skip(members[k].GetLeadingTrivia().Count));
-            int? bal = Balance(trivia);
+            int? bal   = Balance(trivia);
 
             if (bal != 0) {
                 Errors.Add($"{typeName}.{Name(members[k])} has unbalanced/unsupported preprocessor directives; reorder by hand");
@@ -247,13 +247,13 @@ sealed class Reorderer : CSharpSyntaxRewriter
         if (Errors.Count > 0) return node;
 
         SyntaxTrivia eol = SyntaxFactory.EndOfLine("\n");
-        var result = new List<MemberDeclarationSyntax>();
+        var result       = new List<MemberDeclarationSyntax>();
 
         for (int pos = 0; pos < ordered.Count; pos++) {
-            int k = ordered[pos];
+            int k                   = ordered[pos];
             List<SyntaxTrivia> lead = leads[k];
             int originalPredecessor = k - 1;
-            int newPredecessor = pos == 0 ? -1 : ordered[pos - 1];
+            int newPredecessor      = pos == 0 ? -1 : ordered[pos - 1];
 
             List<SyntaxTrivia> newLead;
 

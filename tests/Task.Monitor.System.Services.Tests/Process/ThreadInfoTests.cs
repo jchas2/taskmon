@@ -13,14 +13,14 @@ public sealed class ThreadInfoTests
     public void ThreadInfo_Write_Read_Test()
     {
         ThreadInfo threadInfo = new() {
-            ThreadId = 1,
+            ThreadId      = 1,
             CpuKernelTime = TimeSpan.MaxValue,
-            CpuTotalTime = TimeSpan.MaxValue,
-            CpuUserTime = TimeSpan.MaxValue,
-            Priority = 8,
-            Reason = "ExecutionDelay",
-            StartAddress = long.MaxValue,
-            ThreadState = "Wait"
+            CpuTotalTime  = TimeSpan.MaxValue,
+            CpuUserTime   = TimeSpan.MaxValue,
+            Priority      = 8,
+            Reason        = "ExecutionDelay",
+            StartAddress  = long.MaxValue,
+            ThreadState   = "Wait"
         };
 
         Assert.Equal(1, threadInfo.ThreadId);

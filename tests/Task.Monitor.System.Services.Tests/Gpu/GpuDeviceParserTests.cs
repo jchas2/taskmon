@@ -83,8 +83,8 @@ public sealed class GpuDeviceParserTests
     [InlineData(@"PCI\VEN_8086&DEV_9A49", 0x8086u, 0x9A49u)]
     public void TryParsePciIds_Reads_Ven_And_Dev(
         string matchingDeviceId,
-        uint expectedVendor,
-        uint expectedDevice)
+        uint   expectedVendor,
+        uint   expectedDevice)
     {
         Assert.True(GpuDeviceParser.TryParsePciIds(matchingDeviceId, out uint vendorId, out uint deviceId));
         Assert.Equal(expectedVendor, vendorId);

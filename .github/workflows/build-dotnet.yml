@@ -25,6 +25,8 @@ jobs:
       run: ./eng/build.ps1 -build -config Debug
     - name: Test
       run: ./eng/build.ps1 -test
+    - name: Style
+      run: ./eng/build.ps1 -style
 
   build-macos:
     runs-on: macos-latest
@@ -43,4 +45,6 @@ jobs:
       run: ./eng/build.sh --build --config Debug
     - name: Test
       run: ./eng/build.sh --test
+    - name: Style
+      run: ./eng/build.sh --style
 

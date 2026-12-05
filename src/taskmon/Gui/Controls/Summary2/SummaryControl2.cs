@@ -94,10 +94,10 @@ public sealed class SummaryControl2 : Control
     }
 
     private (Control, Action<SystemSnapshot>) ChartPane(
-        string               title,
-        bool                 autoScale,
-        Func<double, string> scale,
-        Func<bool>           showLabel,
+        string                                              title,
+        bool                                                autoScale,
+        Func<double, string>                                scale,
+        Func<bool>                                          showLabel,
         Func<SystemSnapshot, (double Value, string Label)?> read)
     {
         Chart chart = new(Terminal) {
@@ -127,7 +127,7 @@ public sealed class SummaryControl2 : Control
 
     private (Control Control, Action<SystemSnapshot>? Feed) CreatePane(SummaryPane pane) =>
         pane.ControlType switch {
-            PaneControlType.Cpu => ChartPane(
+            PaneControlType.Cpu    => ChartPane(
                 Strings.ChartTitleCpu, 
                 false, 
                 Chart.FormatYScalePercentage, 
@@ -145,13 +145,13 @@ public sealed class SummaryControl2 : Control
                     ? (memory.ToMemoryRatio(), memory.ToMemoryRatioFormattedBytes()) 
                     : null),
 #if __APPLE__
-            PaneControlType.VirtualMemory => ChartPane(
+            PaneControlType.VirtualMemory   => ChartPane(
                 Strings.ChartTitleSwap, 
                 false, 
                 Chart.FormatYScalePercentage, 
                 () => appConfig.ShowMetreSwapNumerically,
 #else
-            PaneControlType.VirtualMemory => ChartPane(
+            PaneControlType.VirtualMemory   => ChartPane(
                 Strings.ChartTitleVirtualMemory, 
                 false, 
                 Chart.FormatYScalePercentage, 
@@ -160,7 +160,7 @@ public sealed class SummaryControl2 : Control
                 s => s.Memory?.Metrics is { } memory 
                     ? (memory.ToPageFileMemoryRatio(), memory.ToPageFileMemoryRatioFormattedBytes()) 
                     : null),
-            PaneControlType.Disk => ChartPane(
+            PaneControlType.Disk            => ChartPane(
                 Strings.ChartTitleDisk, 
                 true, 
                 Chart.FormatYScaleByteRate, 
@@ -168,7 +168,7 @@ public sealed class SummaryControl2 : Control
                 s => s.Disk?.Metrics is { } disk 
                     ? (disk.ToDiskTransferBytesPerSecond(), disk.ToDiskTransferRate()) 
                     : null),
-            PaneControlType.Gpu => ChartPane(
+            PaneControlType.Gpu             => ChartPane(
                 Strings.ChartTitleGpu, 
                 false, 
                 Chart.FormatYScalePercentage, 
@@ -176,7 +176,7 @@ public sealed class SummaryControl2 : Control
                 s => s.Gpu?.Metrics is { } gpu 
                     ? (gpu.GpuPercentTime, gpu.ToGpuPercentage()) 
                     : null),
-            PaneControlType.GpuMemory => ChartPane(
+            PaneControlType.GpuMemory       => ChartPane(
                 Strings.ChartTitleGpuMemory, 
                 false, 
                 Chart.FormatYScalePercentage, 
@@ -192,7 +192,7 @@ public sealed class SummaryControl2 : Control
                 s => s.Network?.Metrics is { } network 
                     ? (network.ReceiveBytesPerSecond, network.ToNetworkReceiveRate()) 
                     : null),
-            PaneControlType.NetworkSent => ChartPane(
+            PaneControlType.NetworkSent     => ChartPane(
                 Strings.ChartTitleNetworkSent, 
                 true, 
                 Chart.FormatYScaleByteRate, 
@@ -211,44 +211,44 @@ public sealed class SummaryControl2 : Control
                     : null),
 #endif
 
-            PaneControlType.CpuMetre => MetrePane(
+            PaneControlType.CpuMetre           => MetrePane(
                 Strings.MetreTitleCpu,
                 s => s.Cpu?.Metrics is { } cpu
                     ? ([cpu.CpuPercentKernelTime, cpu.CpuPercentUserTime], FormatPercentage(cpu.CpuPercentKernelTime + cpu.CpuPercentUserTime))
                     : null,
                 theme => [theme.PerformanceCpuKernel, theme.PerformanceCpuUser]),
             PaneControlType.CpuKernelUserMetre => CpuKernelUserPane(),
-            PaneControlType.GpuMetre => MetrePane(
+            PaneControlType.GpuMetre           => MetrePane(
                 Strings.MetreTitleGpu,
                 s => s.Gpu?.Metrics is { } gpu 
                     ? ([gpu.GpuPercentTime], FormatPercentage(gpu.GpuPercentTime)) 
                     : null),
-            PaneControlType.GpuMemoryMetre => MetrePane(
+            PaneControlType.GpuMemoryMetre     => MetrePane(
                 Strings.MetreTitleGpuMemory,
                 s => s.Gpu?.Metrics is { } gpu 
                     ? ([gpu.ToGpuMemoryRatio()], gpu.ToGpuMemoryRatioFormattedBytes()) 
                     : null),
-            PaneControlType.MemoryMetre => MetrePane(
+            PaneControlType.MemoryMetre        => MetrePane(
                 Strings.MetreTitleMemory,
                 s => s.Memory?.Metrics is { } memory 
                     ? ([memory.ToMemoryRatio()], memory.ToMemoryRatioFormattedBytes()) 
                     : null),
 #if __APPLE__
-            PaneControlType.VirtualMemoryMetre => MetrePane(
+            PaneControlType.VirtualMemoryMetre  => MetrePane(
                 Strings.MetreTitleSwap,
 #else
-            PaneControlType.VirtualMemoryMetre => MetrePane(
+            PaneControlType.VirtualMemoryMetre  => MetrePane(
                 Strings.MetreTitleVirtual,
 #endif
                 s => s.Memory?.Metrics is { } memory 
                     ? ([memory.ToPageFileMemoryRatio()], memory.ToPageFileMemoryRatioFormattedBytes()) 
                     : null),
-            PaneControlType.DiskMetre => MetrePane(
+            PaneControlType.DiskMetre           => MetrePane(
                 Strings.MetreTitleDisk,
                 s => s.Disk?.Metrics is { } disk
                     ? ([disk.ToDiskActiveTimeRatio()], $"{FormatPercentage(disk.ToDiskActiveTimeRatio())} · {disk.ToDiskTransferRate()}")
                     : null),
-            PaneControlType.NetworkSendMetre => NetworkMetrePane(
+            PaneControlType.NetworkSendMetre    => NetworkMetrePane(
                 Strings.MetreTitleNetworkSend,
                 network => (network.SendBytesPerSecond, network.ToNetworkSendRate())),
             PaneControlType.NetworkReceiveMetre => NetworkMetrePane(
@@ -264,7 +264,7 @@ public sealed class SummaryControl2 : Control
 #endif
 
             // A sort changed here lasts only as long as the pane, so SortChanged isn't kept.
-            PaneControlType.Process => (new ProcessControl(serviceController, Terminal, appConfig) {
+            PaneControlType.Process       => (new ProcessControl(serviceController, Terminal, appConfig) {
                 TabStop                = true,
                 VisibleColumnsOverride = ShownProcessColumns(pane),
                 SortColumn             = pane.SortColumn ?? DefaultProcessSort,
@@ -464,7 +464,7 @@ public sealed class SummaryControl2 : Control
         int? targetPaneId = keyInfo.Key switch {
             ConsoleKey.LeftArrow  => FindAdjacentPane(-1),
             ConsoleKey.RightArrow => FindAdjacentPane(1),
-            _ => null
+                                _ => null
         };
 
         if (targetPaneId is { } id) {
@@ -506,12 +506,21 @@ public sealed class SummaryControl2 : Control
     {
         paneBounds.Clear();
 
-        void Arrange(int nodeId, int x, int y, int width, int height)
+        void Arrange(
+            int nodeId,
+            int x,
+            int y,
+            int width,
+            int height)
         {
             LayoutNode<SummaryPane> node = tree.Nodes[nodeId];
 
             if (!node.IsSplit) {
-                paneBounds[nodeId] = new Rectangle(x, y, width, height);
+                paneBounds[nodeId] = new Rectangle(
+                    x,
+                    y,
+                    width,
+                    height);
 
                 if (panes.TryGetValue(nodeId, out var pane)) {
                     int? fixedHeight = RequiredHeight(pane.Control);
@@ -592,6 +601,7 @@ public sealed class SummaryControl2 : Control
     protected override void OnUnload()
     {
         serviceController.SystemSnapshotUpdated -= OnSystemSnapshotUpdated;
+
         isLoaded = false;
 
         // Unloads every pane.
@@ -628,7 +638,7 @@ public sealed class SummaryControl2 : Control
             Detail = columns.Length > 0 ? columns : null,
 
             Hint = type switch {
-                PaneControlType.Empty => PaneHint.None,
+                PaneControlType.Empty                                          => PaneHint.None,
                 PaneControlType.CpuCores or PaneControlType.CpuKernelUserMetre => PaneHint.Metre,
                 PaneControlType.Cpu or PaneControlType.Memory or PaneControlType.VirtualMemory or PaneControlType.Disk
                     or PaneControlType.Gpu or PaneControlType.GpuMemory or PaneControlType.NetworkSent

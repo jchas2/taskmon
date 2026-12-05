@@ -36,7 +36,7 @@ public static class ThermalMetricsExtensions
 
     private static int NameRank(string sensorName) => sensorName switch {
         "Composite" or "GPU" or "Drive" or "Package" or "Edge" => 1,
-        _ => 0
+                                                             _ => 0
     };
 
     public static double? PrimaryTemperature(
@@ -62,11 +62,11 @@ public static class ThermalMetricsExtensions
     }
 
     private static int SourceRank(ThermalSource source) => source switch {
-        ThermalSource.NvApi or ThermalSource.Adl => 3,
+        ThermalSource.NvApi or ThermalSource.Adl              => 3,
         ThermalSource.NvmeHealthLog or ThermalSource.AtaSmart => 3,
-        ThermalSource.Smc or ThermalSource.HidSensor => 3,
-        ThermalSource.AcpiThermalZone => 1,
-        _ => 0
+        ThermalSource.Smc or ThermalSource.HidSensor          => 3,
+        ThermalSource.AcpiThermalZone                         => 1,
+                                                            _ => 0
     };
 
     public static string ToComponentText(this ThermalComponent component, string componentId) => component switch {

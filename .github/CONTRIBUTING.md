@@ -33,8 +33,13 @@ Follow [docs/CODING_STYLE.md](../docs/CODING_STYLE.md). The short version:
   naming.
 - Class members go in a fixed order: fields, events, constructors, then properties and methods in
   one A–Z list.
-- Related declarations and assignments are aligned in columns. Don't run a whole-file reformat
-  (`dotnet format whitespace`, IDE "Reformat Code"), because it removes the alignment.
+- A declaration with four or more parameters, or a call with four or more arguments, puts each one
+  on its own line, indented four spaces; a wrapped call's statement has a blank line either side.
+  `dotnet run eng/tools/wrap-parameters.cs -- <path>` and `wrap-calls.cs` do it for you.
+- Related declarations and assignments are aligned in columns; put a blank line between lines that
+  shouldn't share a column. `dotnet run eng/tools/align-columns.cs -- <path>` fixes the alignment.
+  Don't run a whole-file reformat (`dotnet format whitespace`, IDE "Reformat Code"), because it
+  removes it.
 - Native calls belong in the `Task.Monitor.Interop.Mach` and `Task.Monitor.Interop.Win32` projects,
   and platform code goes in `.MacOS.cs` / `.Windows.cs` partial files.
 

@@ -12,20 +12,37 @@ public sealed class TargetUserTests
     [InlineData("not a uid")]
     public void As_Root_Without_A_Sudoer_It_Is_The_Console_User(string? sudoUid)
     {
-        Assert.Equal(502u, TargetUser.ResolveUid(euid: 0, uid: 0, sudoUid, consoleUid: 502));
+        Assert.Equal(502u, TargetUser.ResolveUid(
+            euid: 0,
+            uid: 0,
+            sudoUid,
+            consoleUid: 502));
     }
 
     [Fact]
     public void As_Root_With_Nobody_At_The_Console_It_Is_Root()
     {
-        Assert.Equal(0u, TargetUser.ResolveUid(euid: 0, uid: 0, sudoUid: null, consoleUid: null));
-        Assert.Equal(0u, TargetUser.ResolveUid(euid: 0, uid: 0, sudoUid: null, consoleUid: 0));
+        Assert.Equal(0u, TargetUser.ResolveUid(
+            euid: 0,
+            uid: 0,
+            sudoUid: null,
+            consoleUid: null));
+
+        Assert.Equal(0u, TargetUser.ResolveUid(
+            euid: 0,
+            uid: 0,
+            sudoUid: null,
+            consoleUid: 0));
     }
 
     [Fact]
     public void A_Normal_User_Is_Always_Themselves()
     {
-        Assert.Equal(501u, TargetUser.ResolveUid(euid: 501, uid: 501, sudoUid: "502", consoleUid: 503));
+        Assert.Equal(501u, TargetUser.ResolveUid(
+            euid: 501,
+            uid: 501,
+            sudoUid: "502",
+            consoleUid: 503));
     }
 
     [Fact]
@@ -52,7 +69,11 @@ public sealed class TargetUserTests
     [Fact]
     public void Under_Sudo_It_Is_The_User_Who_Ran_Sudo()
     {
-        Assert.Equal(501u, TargetUser.ResolveUid(euid: 0, uid: 0, sudoUid: "501", consoleUid: 502));
+        Assert.Equal(501u, TargetUser.ResolveUid(
+            euid: 0,
+            uid: 0,
+            sudoUid: "501",
+            consoleUid: 502));
     }
 }
 #endif

@@ -16,24 +16,24 @@ public static class Pdh
     [StructLayout(LayoutKind.Explicit, Size = 24)]
     public struct PDH_FMT_COUNTERVALUE_ITEM_W
     {
-        [FieldOffset( 0)] public nint szName;
-        [FieldOffset( 8)] public uint CStatus;   
+        [FieldOffset( 0)] public nint   szName;
+        [FieldOffset( 8)] public uint   CStatus;   
         [FieldOffset(16)] public double doubleValue;
     }
     
     [StructLayout(LayoutKind.Sequential)]
     public struct PDH_RAW_COUNTER {
-        public uint CStatus;
+        public uint                CStatus;
         public MinWinBase.FILETIME TimeStamp;
-        public long FirstValue;
-        public long SecondValue;
-        public uint MultiCount;
+        public long                FirstValue;
+        public long                SecondValue;
+        public uint                MultiCount;
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct PDH_RAW_COUNTER_ITEM {
         [MarshalAs(UnmanagedType.LPWStr)] 
-        public string szName;
+        public string          szName;
         public PDH_RAW_COUNTER RawValue;
     }
 

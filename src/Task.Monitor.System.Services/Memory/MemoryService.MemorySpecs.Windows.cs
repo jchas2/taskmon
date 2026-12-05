@@ -84,7 +84,12 @@ public partial class MemoryService
         }
 
         byte[] table = new byte[written];
-        Marshal.Copy(buffer, table, 0, (int)written);
+
+        Marshal.Copy(
+            buffer,
+            table,
+            0,
+            (int)written);
 
         return table;
     }

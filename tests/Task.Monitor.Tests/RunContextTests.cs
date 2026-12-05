@@ -13,10 +13,10 @@ public class RunContextTests
     public void Should_Create_RunContext()
     {
         ServiceController serviceController = new();
-        Mock<IFileSystem> fileSystem = new();
-        Mock<ISystemTerminal> terminal = new();
-        Mock<IOutputWriter> outputWriter = new();
-        AppConfig appConfig = new(fileSystem.Object);
+        Mock<IFileSystem> fileSystem        = new();
+        Mock<ISystemTerminal> terminal      = new();
+        Mock<IOutputWriter> outputWriter    = new();
+        AppConfig appConfig                 = new(fileSystem.Object);
 
         RunContext context = new(
             serviceController,

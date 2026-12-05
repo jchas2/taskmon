@@ -15,10 +15,26 @@ public sealed class LayoutDesignerNavigationTests
     }
 
     private static Dictionary<int, Rectangle> Grid() => new() {
-        [1] = new Rectangle(0, 0, 50, 20),
-        [2] = new Rectangle(50, 0, 50, 20),
-        [3] = new Rectangle(0, 20, 50, 20),
-        [4] = new Rectangle(50, 20, 50, 20),
+        [1] = new Rectangle(
+            0,
+            0,
+            50,
+            20),
+        [2] = new Rectangle(
+            50,
+            0,
+            50,
+            20),
+        [3] = new Rectangle(
+            0,
+            20,
+            50,
+            20),
+        [4] = new Rectangle(
+            50,
+            20,
+            50,
+            20),
     };
 
     [Fact]
@@ -31,9 +47,21 @@ public sealed class LayoutDesignerNavigationTests
     public void Picks_The_Nearest_Of_Several_Candidates_In_The_Same_Direction()
     {
         Dictionary<int, Rectangle> bounds = new() {
-            [1] = new Rectangle(0, 0, 20, 20),
-            [2] = new Rectangle(20, 0, 20, 20),   // Adjacent.
-            [3] = new Rectangle(40, 0, 20, 20),   // Further right.
+            [1] = new Rectangle(
+                0,
+                0,
+                20,
+                20),
+            [2] = new Rectangle(
+                20,
+                0,
+                20,
+                20),   // Adjacent.
+            [3] = new Rectangle(
+                40,
+                0,
+                20,
+                20),   // Further right.
         };
 
         Assert.Equal(2, LayoutDesignerScreen.FindNearest(bounds, 1, ConsoleKey.RightArrow));
@@ -64,9 +92,21 @@ public sealed class LayoutDesignerNavigationTests
         // Two panes both directly to the right at the same horizontal gap; the one that overlaps
         // the source pane's vertical span more should win.
         Dictionary<int, Rectangle> bounds = new() {
-            [1] = new Rectangle(0, 0, 20, 40),     // y: 0-40
-            [2] = new Rectangle(20, 0, 20, 10),    // y: 0-10  - overlap 10
-            [3] = new Rectangle(20, 0, 20, 30),    // y: 0-30  - overlap 30, wins
+            [1] = new Rectangle(
+                0,
+                0,
+                20,
+                40),     // y: 0-40
+            [2] = new Rectangle(
+                20,
+                0,
+                20,
+                10),    // y: 0-10  - overlap 10
+            [3] = new Rectangle(
+                20,
+                0,
+                20,
+                30),    // y: 0-30  - overlap 30, wins
         };
 
         Assert.Equal(3, LayoutDesignerScreen.FindNearest(bounds, 1, ConsoleKey.RightArrow));

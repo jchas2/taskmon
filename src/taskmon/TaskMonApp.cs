@@ -210,7 +210,7 @@ public sealed class TaskMonApp(RunContext runContext)
     
     public int Run(string[] args)
     {
-        int exitCode = Program.ExitSuccess;
+        int exitCode               = Program.ExitSuccess;
         string? terminalColourMode = Environment.GetEnvironmentVariable(TerminalCapabilities.ColourModeEnvVar);
 
         if (string.IsNullOrEmpty(terminalColourMode)) {

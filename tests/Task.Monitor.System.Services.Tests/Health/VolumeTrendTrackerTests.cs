@@ -6,7 +6,14 @@ public sealed class VolumeTrendTrackerTests
 {
     private const long Megabyte = 1024L * 1024L;
 
-    private static readonly DateTime Start = new(2026, 11, 2, 2, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Start = new(
+        2026,
+        11,
+        2,
+        2,
+        0,
+        0,
+        DateTimeKind.Utc);
 
     private readonly VolumeTrendTracker tracker = new();
 
@@ -59,7 +66,11 @@ public sealed class VolumeTrendTrackerTests
     }
 
     private HealthVolume Read(string name, long freeMb, double minutes) =>
-        tracker.Update([new HealthVolume(name, freeMb * Megabyte, 10_000 * Megabyte, false)], Start.AddMinutes(minutes))[0];
+        tracker.Update([new HealthVolume(
+            name,
+            freeMb * Megabyte,
+            10_000 * Megabyte,
+            false)], Start.AddMinutes(minutes))[0];
 
     [Fact]
     public void There_Is_No_Rate_Until_There_Is_Enough_History()
@@ -70,7 +81,11 @@ public sealed class VolumeTrendTrackerTests
     }
 
     private static HealthVolume Volume(string name, long freeMb) =>
-        new(name, freeMb * Megabyte, 10_000 * Megabyte, false);
+        new(
+            name,
+            freeMb * Megabyte,
+            10_000 * Megabyte,
+            false);
 
     [Fact]
     public void Volumes_Are_Tracked_Separately()

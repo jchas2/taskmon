@@ -109,7 +109,11 @@ public sealed class LaunchdJobDefinitionTests
     public void Quotes_Arguments_Containing_Whitespace()
     {
         LaunchdJobDefinition? definition = LaunchdJobDefinition.Parse(Job(
-            ("ProgramArguments", Args("/bin/tool", "--config", "/Library/Application Support/Tool/config.json", ""))));
+            ("ProgramArguments", Args(
+                "/bin/tool",
+                "--config",
+                "/Library/Application Support/Tool/config.json",
+                ""))));
 
         Assert.NotNull(definition);
         Assert.Equal("--config \"/Library/Application Support/Tool/config.json\" \"\"", definition.Arguments);

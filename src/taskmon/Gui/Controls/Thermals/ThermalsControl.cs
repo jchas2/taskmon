@@ -26,8 +26,8 @@ public sealed class ThermalsControl : Control
     private PowerControl? powerControl;
     private FansControl?  fansControl;
 
-    private List<SensorRow> rows = new();
-    private string lastSignature = string.Empty;
+    private List<SensorRow> rows          = new();
+    private string          lastSignature = string.Empty;
     
     private SystemSnapshot? snapshot;
 
@@ -112,8 +112,8 @@ public sealed class ThermalsControl : Control
 
         for (int i = 0; i < lines.Length; i++) {
             string line = lines[i];
-            int x = X + Math.Max(0, (ChartsWidth - line.Length) / 2);
-            int y = Y + Height / 2 - lines.Length / 2 + i;
+            int x       = X + Math.Max(0, (ChartsWidth - line.Length) / 2);
+            int y       = Y + Height / 2 - lines.Length / 2 + i;
 
             frame.Clear();
             frame.MoveTo(x, y);
@@ -181,7 +181,7 @@ public sealed class ThermalsControl : Control
 
         PruneChartCache();
         
-        scrollOffset = Math.Clamp(scrollOffset, 0, Math.Max(0, rows.Count - 1));
+        scrollOffset   = Math.Clamp(scrollOffset, 0, Math.Max(0, rows.Count - 1));
         needsFullClear = true;
     }
 
@@ -249,7 +249,12 @@ public sealed class ThermalsControl : Control
     {
         if (rows.Count == 0) {
             if (needsFullClear || lastDrawnChartCount != 0) {
-                DrawRectangle(X, Y, ChartsWidth, Height, BackgroundColour);
+                DrawRectangle(
+                    X,
+                    Y,
+                    ChartsWidth,
+                    Height,
+                    BackgroundColour);
             }
 
             DrawEmptyState();
@@ -310,7 +315,7 @@ public sealed class ThermalsControl : Control
 
         DrawScrollBar(visibleCharts);
 
-        needsFullClear = false;
+        needsFullClear      = false;
         lastDrawnChartCount = drawn;
     }
 
@@ -407,9 +412,9 @@ public sealed class ThermalsControl : Control
     protected override void OnUnload()
     {
         serviceController.SystemSnapshotUpdated -= OnSystemSnapshotUpdated;
-        scrollOffset        = 0;
-        needsFullClear      = true;
-        lastDrawnChartCount = -1;
+        scrollOffset                             = 0;
+        needsFullClear                           = true;
+        lastDrawnChartCount                      = -1;
 
         base.OnUnload();
     }

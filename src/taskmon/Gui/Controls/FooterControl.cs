@@ -85,7 +85,12 @@ public class FooterControl : Control
         frame.SetColour(foreground, background);
         frame.Append(TipLabel);
 
-        int written = AppendTipText(tip, tipBudget, theme.HotKey, foreground, background);
+        int written = AppendTipText(
+            tip,
+            tipBudget,
+            theme.HotKey,
+            foreground,
+            background);
 
         frame.SetColour(foreground, background);
         frame.Append(' ', tipBudget - written);
@@ -97,7 +102,12 @@ public class FooterControl : Control
         frame.ResetColour();
     }
 
-    private int AppendTipText(string tip, int budget, Color keyColour, Color foreground, Color background)
+    private int AppendTipText(
+        string tip,
+        int    budget,
+        Color  keyColour,
+        Color  foreground,
+        Color  background)
     {
         bool truncate  = TipCatalogue.VisibleText(tip).Length > budget;
         int  remaining = truncate ? Math.Max(0, budget - 1) : budget;
@@ -236,8 +246,12 @@ public class FooterControl : Control
         }
 
         loaded        = true;
+
         watchdogTimer = new SysThreading::Timer(
-            OnWatchdogTick, null, serviceController.Delay, SysThreading::Timeout.Infinite);
+            OnWatchdogTick,
+            null,
+            serviceController.Delay,
+            SysThreading::Timeout.Infinite);
 
         serviceController.SystemSnapshotUpdated += OnSystemSnapshotUpdated;
         base.OnLoad();

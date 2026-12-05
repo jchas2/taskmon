@@ -51,7 +51,12 @@ public sealed class TextInputDialogTests
 
         bool handled = false;
         foreach (char ch in "a_b.c/d") {
-            control.KeyPressed(new ConsoleKeyInfo(ch, ConsoleKey.Oem1, false, false, false), ref handled);
+            control.KeyPressed(new ConsoleKeyInfo(
+                ch,
+                ConsoleKey.Oem1,
+                false,
+                false,
+                false), ref handled);
         }
 
         Assert.Equal("abcd", control.Text);
@@ -59,20 +64,20 @@ public sealed class TextInputDialogTests
 
     private static TextInputDialogControl CreateDialog(
         Mock<ISystemTerminal>? terminal = null,
-        Func<char, bool>? filter = null)
+        Func<char, bool>?      filter   = null)
     {
         terminal ??= TerminalMock.Setup();
 
         TextInputDialogControl control = new(new ForwardingTerminal(terminal.Object)) {
-            CancelText = "Cancel",
-            Height = TextInputDialogControl.PreferredHeight,
-            HelpText = "Tab select button   ↵ confirm   Esc cancel",
-            OkText = "OK",
-            Title = "Save Layout As",
-            Visible = true,
-            Width = 44,
-            X = 5,
-            Y = 10,
+            CancelText      = "Cancel",
+            Height          = TextInputDialogControl.PreferredHeight,
+            HelpText        = "Tab select button   ↵ confirm   Esc cancel",
+            OkText          = "OK",
+            Title           = "Save Layout As",
+            Visible         = true,
+            Width           = 44,
+            X               = 5,
+            Y               = 10,
             CharacterFilter = filter
         };
 
@@ -223,8 +228,12 @@ public sealed class TextInputDialogTests
     }
 
     private static ConsoleKeyInfo Typed(char ch) =>
-        new(ch, char.IsLetter(ch) ? Enum.Parse<ConsoleKey>(char.ToUpperInvariant(ch).ToString()) : ConsoleKey.Spacebar,
-            shift: char.IsUpper(ch), alt: false, control: false);
+        new(
+            ch,
+            char.IsLetter(ch) ? Enum.Parse<ConsoleKey>(char.ToUpperInvariant(ch).ToString()) : ConsoleKey.Spacebar,
+            shift: char.IsUpper(ch),
+            alt: false,
+            control: false);
 
     [Fact]
     public void Typing_Does_Not_Repaint_The_Frame_Or_Title()

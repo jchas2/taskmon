@@ -77,7 +77,10 @@ internal sealed class HidThermalProvider(Func<IReadOnlyList<DiskDevice>> getDisk
     private static double? ReadCelsius(nint service)
     {
         using CFScope hidEvent = new(IOHIDEventSystem.IOHIDServiceClientCopyEvent(
-            service, IOHIDEventSystem.TemperatureEventType, 0, 0));
+            service,
+            IOHIDEventSystem.TemperatureEventType,
+            0,
+            0));
 
         if (hidEvent.IsNull) {
             return null;

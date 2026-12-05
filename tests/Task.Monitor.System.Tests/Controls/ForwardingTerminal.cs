@@ -9,22 +9,22 @@ public sealed class ForwardingTerminal(ISystemTerminal inner) : ISystemTerminal
 
     public void Clear() => inner.Clear();
 
-    public int CursorLeft { set => inner.CursorLeft = value; }
-    public int CursorTop { set => inner.CursorTop = value; }
+    public int  CursorLeft    { set => inner.CursorLeft = value; }
+    public int  CursorTop     { set => inner.CursorTop = value; }
     public bool CursorVisible { get => inner.CursorVisible; set => inner.CursorVisible = value; }
 
     public void EnableAnsiTerminalCodes() => inner.EnableAnsiTerminalCodes();
 
     public Color ForegroundColor { get => inner.ForegroundColor; set => inner.ForegroundColor = value; }
-    public bool IsRedirected => inner.IsRedirected;
-    public bool KeyAvailable => inner.KeyAvailable;
+    public bool  IsRedirected    => inner.IsRedirected;
+    public bool  KeyAvailable    => inner.KeyAvailable;
 
     public ConsoleKeyInfo ReadKey() => inner.ReadKey();
     public void SetCursorPosition(int left, int top) => inner.SetCursorPosition(left, top);
 
     public TextWriter StdError => inner.StdError;
-    public TextReader StdIn => inner.StdIn;
-    public TextWriter StdOut => inner.StdOut;
+    public TextReader StdIn    => inner.StdIn;
+    public TextWriter StdOut   => inner.StdOut;
 
     public int WindowHeight => inner.WindowHeight;
 

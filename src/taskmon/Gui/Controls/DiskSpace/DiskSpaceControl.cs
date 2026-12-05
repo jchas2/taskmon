@@ -93,7 +93,11 @@ public sealed partial class DiskSpaceControl : Control
     private static string BuildStatusText(DiskSpaceSpecs? specs) => specs?.State switch {
         DiskSpaceScanState.Scanning   => string.Format(CultureInfo.CurrentCulture, Strings.DiskSpaceScanningStatus, DescribeScanned(specs)),
         DiskSpaceScanState.Cancelling => string.Format(CultureInfo.CurrentCulture, Strings.DiskSpaceCancellingStatus, DescribeScanned(specs)),
-        DiskSpaceScanState.Completed  => string.Format(CultureInfo.CurrentCulture, Strings.DiskSpaceCompletedStatus, DescribeScanned(specs), specs.ElapsedMilliseconds / 1000.0),
+        DiskSpaceScanState.Completed  => string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.DiskSpaceCompletedStatus,
+            DescribeScanned(specs),
+            specs.ElapsedMilliseconds / 1000.0),
         DiskSpaceScanState.Cancelled  => string.Format(CultureInfo.CurrentCulture, Strings.DiskSpaceCancelledStatus, DescribeScanned(specs)),
         DiskSpaceScanState.Faulted    => string.Format(CultureInfo.CurrentCulture, Strings.DiskSpaceFailedStatus, specs.ErrorMessage ?? Strings.DiskSpaceScanFailed),
                                     _ => string.Empty
@@ -102,7 +106,11 @@ public sealed partial class DiskSpaceControl : Control
     private static (string Key, string Label) CancelScanHotKey => ("c", Strings.DiskSpaceCancelScanHotKey);
 
     private static string DescribeScanned(DiskSpaceSpecs specs) =>
-        string.Format(CultureInfo.CurrentCulture, Strings.DiskSpaceScanned, specs.FilesScanned, specs.TotalBytesScanned.ToFormattedByteSize());
+        string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.DiskSpaceScanned,
+            specs.FilesScanned,
+            specs.TotalBytesScanned.ToFormattedByteSize());
 
     private void DrawStatusRow(DiskSpaceSpecs? specs)
     {
@@ -227,10 +235,14 @@ public sealed partial class DiskSpaceControl : Control
         CommonControl.Theme(driveInputBox, appConfig.Theme);
         CommonControl.Text(driveInputBox);
 
-        filesView.FooterText = CommonControl.FooterText(appConfig.Theme, StartScanHotKey, CancelScanHotKey, CommonControl.ScrollHotKey);
+        filesView.FooterText = CommonControl.FooterText(
+            appConfig.Theme,
+            StartScanHotKey,
+            CancelScanHotKey,
+            CommonControl.ScrollHotKey);
 
         progressMetre.MetreStyle = appConfig.MetreStyle;
-        rootFoldersSeries = progressMetre.AddSeries(Strings.DiskSpaceRootFolders, appConfig.Theme.RangeLowBackground);
+        rootFoldersSeries        = progressMetre.AddSeries(Strings.DiskSpaceRootFolders, appConfig.Theme.RangeLowBackground);
         
         driveInputBox.Load();
         scanPathInputBox.Load();

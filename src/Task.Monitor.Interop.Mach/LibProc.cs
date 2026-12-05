@@ -17,7 +17,7 @@ public sealed class LibProc
 
     [DllImport(Libraries.LibProc, SetLastError = true)]
     public static extern unsafe int proc_pid_rusage(
-        int pid,
-        int flavor,
+        int                         pid,
+        int                         flavor,
         SysResource.rusage_info_v3* buffer);
 }

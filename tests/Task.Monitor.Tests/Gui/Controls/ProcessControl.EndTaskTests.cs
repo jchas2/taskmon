@@ -11,8 +11,8 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class ProcessControlEndTaskTests : IDisposable
 {
-    private readonly RunContextHelper   runContextHelper;
-    private readonly RunContext         runContext;
+    private readonly RunContextHelper      runContextHelper;
+    private readonly RunContext            runContext;
     private readonly ProcessOperationsFake processOperations = new();
 
     public ProcessControlEndTaskTests()
@@ -48,7 +48,13 @@ public sealed class ProcessControlEndTaskTests : IDisposable
     {
         runContext.AppConfig.MultiSelectProcesses = true;
         ProcessControl ctrl = CreateControl();
-        RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(1111, 2222, 3333, 4444, 5555));
+
+        RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(
+            1111,
+            2222,
+            3333,
+            4444,
+            5555));
 
         for (int i = 0; i < 5; i++) {
             Press(ctrl, ControlHelper.GetConsoleKeyInfo(ConsoleKey.Spacebar));
@@ -102,7 +108,12 @@ public sealed class ProcessControlEndTaskTests : IDisposable
 
     public void Dispose() => Control.RedrawEnabled = true;
 
-    private static ConsoleKeyInfo EndTaskKey => new('k', ConsoleKey.K, false, false, false);
+    private static ConsoleKeyInfo EndTaskKey => new(
+        'k',
+        ConsoleKey.K,
+        false,
+        false,
+        false);
 
     [Fact]
     public void Escape_In_The_Confirmation_Ends_Nothing()

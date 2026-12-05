@@ -8,7 +8,12 @@ public sealed class SquarifiedTreemapLayoutTests
     [Fact]
     public void Cells_Do_Not_Overlap_And_Stay_Within_Bounds()
     {
-        Rectangle bounds = new(0, 0, 40, 20);
+        Rectangle bounds    = new(
+            0,
+            0,
+            40,
+            20);
+
         TreemapItem[] items = [
             new TreemapItem { Id = "A", Weight = 100 },
             new TreemapItem { Id = "B", Weight = 60 },
@@ -36,13 +41,22 @@ public sealed class SquarifiedTreemapLayoutTests
     [Fact]
     public void Empty_Items_Produces_No_Cells()
     {
-        Assert.Empty(SquarifiedTreemapLayout.Layout([], new Rectangle(0, 0, 10, 10)));
+        Assert.Empty(SquarifiedTreemapLayout.Layout([], new Rectangle(
+            0,
+            0,
+            10,
+            10)));
     }
 
     [Fact]
     public void Every_Item_Appears_Exactly_Once()
     {
-        Rectangle bounds = new(0, 0, 40, 20);
+        Rectangle bounds    = new(
+            0,
+            0,
+            40,
+            20);
+
         TreemapItem[] items = [
             new TreemapItem { Id = "A", Weight = 100 },
             new TreemapItem { Id = "B", Weight = 60 },
@@ -60,8 +74,13 @@ public sealed class SquarifiedTreemapLayoutTests
     [Fact]
     public void Middle_Item_Rounding_Up_To_Strip_Length_Does_Not_Push_The_Last_Cell_Out_Of_Bounds()
     {
-        Rectangle bounds = new(0, 0, 36, 8);
-        double[] weights = [15, 801, 817, 869, 846, 14, 306, 774, 568, 563, 760, 212, 680, 232, 403, 865, 409, 74];
+        Rectangle bounds    = new(
+            0,
+            0,
+            36,
+            8);
+
+        double[] weights    = [15, 801, 817, 869, 846, 14, 306, 774, 568, 563, 760, 212, 680, 232, 403, 865, 409, 74];
         TreemapItem[] items = [.. weights.Select((w, i) => new TreemapItem { Id = i.ToString(), Weight = w })];
 
         IReadOnlyList<TreemapCell> cells = SquarifiedTreemapLayout.Layout(items, bounds);
@@ -74,7 +93,12 @@ public sealed class SquarifiedTreemapLayoutTests
     [Fact]
     public void Single_Item_Fills_The_Entire_Bounds()
     {
-        Rectangle bounds = new(2, 3, 10, 5);
+        Rectangle bounds    = new(
+            2,
+            3,
+            10,
+            5);
+
         TreemapItem[] items = [new TreemapItem { Id = "A", Weight = 1 }];
 
         IReadOnlyList<TreemapCell> cells = SquarifiedTreemapLayout.Layout(items, bounds);
@@ -87,7 +111,12 @@ public sealed class SquarifiedTreemapLayoutTests
     [Fact]
     public void Total_Cell_Area_Approximately_Equals_Bounds_Area()
     {
-        Rectangle bounds = new(0, 0, 37, 23);
+        Rectangle bounds    = new(
+            0,
+            0,
+            37,
+            23);
+
         TreemapItem[] items = [
             new TreemapItem { Id = "A", Weight = 91 },
             new TreemapItem { Id = "B", Weight = 47 },
@@ -101,7 +130,7 @@ public sealed class SquarifiedTreemapLayoutTests
         IReadOnlyList<TreemapCell> cells = SquarifiedTreemapLayout.Layout(items, bounds);
 
         long totalCellArea = cells.Sum(c => (long)c.Bounds.Width * c.Bounds.Height);
-        long boundsArea = (long)bounds.Width * bounds.Height;
+        long boundsArea    = (long)bounds.Width * bounds.Height;
 
         Assert.InRange(totalCellArea, boundsArea - items.Length * 2, boundsArea);
     }
@@ -109,7 +138,12 @@ public sealed class SquarifiedTreemapLayoutTests
     [Fact]
     public void Two_Equal_Weights_In_A_Wide_Rectangle_Split_Into_Two_Square_Halves()
     {
-        Rectangle bounds = new(0, 0, 20, 10);
+        Rectangle bounds    = new(
+            0,
+            0,
+            20,
+            10);
+
         TreemapItem[] items = [
             new TreemapItem { Id = "A", Weight = 1 },
             new TreemapItem { Id = "B", Weight = 1 }
@@ -118,14 +152,29 @@ public sealed class SquarifiedTreemapLayoutTests
         IReadOnlyList<TreemapCell> cells = SquarifiedTreemapLayout.Layout(items, bounds);
 
         Assert.Equal(2, cells.Count);
-        Assert.Equal(new Rectangle(0, 0, 10, 10), cells.Single(c => c.Id == "A").Bounds);
-        Assert.Equal(new Rectangle(10, 0, 10, 10), cells.Single(c => c.Id == "B").Bounds);
+
+        Assert.Equal(new Rectangle(
+            0,
+            0,
+            10,
+            10), cells.Single(c => c.Id == "A").Bounds);
+
+        Assert.Equal(new Rectangle(
+            10,
+            0,
+            10,
+            10), cells.Single(c => c.Id == "B").Bounds);
     }
 
     [Fact]
     public void Zero_And_Negative_Weight_Items_Are_Excluded()
     {
-        Rectangle bounds = new(0, 0, 10, 10);
+        Rectangle bounds    = new(
+            0,
+            0,
+            10,
+            10);
+
         TreemapItem[] items = [
             new TreemapItem { Id = "A", Weight = 1 },
             new TreemapItem { Id = "Zero", Weight = 0 },
@@ -142,7 +191,16 @@ public sealed class SquarifiedTreemapLayoutTests
     {
         TreemapItem[] items = [new TreemapItem { Id = "A", Weight = 1 }];
 
-        Assert.Empty(SquarifiedTreemapLayout.Layout(items, new Rectangle(0, 0, 0, 10)));
-        Assert.Empty(SquarifiedTreemapLayout.Layout(items, new Rectangle(0, 0, 10, 0)));
+        Assert.Empty(SquarifiedTreemapLayout.Layout(items, new Rectangle(
+            0,
+            0,
+            0,
+            10)));
+
+        Assert.Empty(SquarifiedTreemapLayout.Layout(items, new Rectangle(
+            0,
+            0,
+            10,
+            0)));
     }
 }

@@ -10,12 +10,12 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class ProcessControlColumnOverrideTests
 {
     private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContext       runContext;
 
     public ProcessControlColumnOverrideTests()
     {
         runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContext       = runContextHelper.GetRunContext();
     }
 
     private static SystemSnapshot BuildSnapshot() =>
@@ -24,10 +24,10 @@ public sealed class ProcessControlColumnOverrideTests
                 Metrics = new ProcessMetrics {
                     Entries = [
                         new ProcessEntry {
-                            Pid = 1111,
-                            ProcessName = "proc1111",
+                            Pid             = 1111,
+                            ProcessName     = "proc1111",
                             FileDescription = "Process 1111",
-                            CpuTimePercent = 0.5,
+                            CpuTimePercent  = 0.5,
                         },
                     ],
                 },
@@ -48,8 +48,8 @@ public sealed class ProcessControlColumnOverrideTests
             runContext.Terminal,
             runContext.AppConfig) {
             VisibleColumnsOverride = visibleColumnsOverride,
-            Width = 120,
-            Height = 20
+            Width                  = 120,
+            Height                 = 20
         };
 
         ctrl.Load();

@@ -52,7 +52,12 @@ public partial class DiskService
 
     partial void OnStartDiskMetrics()
     {
-        pressureQuery = PdhQuery.OpenAtStartup(ServiceName, "pressure counters", DiskLatencyCounterPath, DiskQueueLengthCounterPath);
+        pressureQuery = PdhQuery.OpenAtStartup(
+            ServiceName,
+            "pressure counters",
+            DiskLatencyCounterPath,
+            DiskQueueLengthCounterPath);
+
         pressureQuery?.Collect();
 
         diskQuery = PdhQuery.OpenAtStartup(
@@ -122,7 +127,7 @@ public partial class DiskService
 
         foreach (DiskDeviceMetrics device in metrics.Devices) {
             if (latencies.TryGetValue(device.InstanceName, out double seconds)) {
-                device.LatencyMs = seconds * MillisecondsPerSecond;
+                device.LatencyMs  = seconds * MillisecondsPerSecond;
                 metrics.LatencyMs = Math.Max(metrics.LatencyMs ?? 0.0, device.LatencyMs.Value);
             }
 
@@ -190,8 +195,18 @@ public partial class DiskService
         double elapsedSeconds = elapsedTicks / CounterRate.FileTimeTicksPerSecond;
         long   idleDelta      = idleTime.Value - state.PreviousTime;
 
-        state.ReadBytesPerSecond  = CounterRate.Accumulate(read.Value, ref state.PreviousReadBytes, ref state.TotalBytesRead, elapsedSeconds);
-        state.WriteBytesPerSecond = CounterRate.Accumulate(write.Value, ref state.PreviousWriteBytes, ref state.TotalBytesWritten, elapsedSeconds);
+        state.ReadBytesPerSecond  = CounterRate.Accumulate(
+            read.Value,
+            ref state.PreviousReadBytes,
+            ref state.TotalBytesRead,
+            elapsedSeconds);
+
+        state.WriteBytesPerSecond = CounterRate.Accumulate(
+            write.Value,
+            ref state.PreviousWriteBytes,
+            ref state.TotalBytesWritten,
+            elapsedSeconds);
+
         state.PercentActiveTime   = idleDelta >= 0
             ? Math.Clamp(100.0 * (1.0 - (idleDelta / (double)elapsedTicks)), 0.0, 100.0)
             : 0.0;
@@ -223,7 +238,11 @@ public partial class DiskService
                 continue;
             }
 
-            UpdateInstanceState(instanceName, read, write, idleTime);
+            UpdateInstanceState(
+                instanceName,
+                read,
+                write,
+                idleTime);
         }
 
         if (reads.Count > 0) {

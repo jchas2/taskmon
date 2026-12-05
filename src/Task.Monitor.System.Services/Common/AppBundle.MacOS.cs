@@ -53,7 +53,11 @@ public static class AppBundle
         string? bundleId = info.GetValueOrDefault("CFBundleIdentifier") as string;
 
         string? executable = info.GetValueOrDefault("CFBundleExecutable") is string { Length: > 0 } name
-            ? Path.Combine(appPath, "Contents", "MacOS", name)
+            ? Path.Combine(
+                appPath,
+                "Contents",
+                "MacOS",
+                name)
             : null;
 
         return (string.IsNullOrEmpty(bundleId) ? null : bundleId, executable);

@@ -23,7 +23,11 @@ public sealed class DiskSpaceHeatMapControlTests
     }
 
     private static TreemapCell Cell(string id, int width, int height) =>
-        new() { Id = id, Bounds = new Rectangle(0, 0, width, height) };
+        new() { Id = id, Bounds = new Rectangle(
+            0,
+            0,
+            width,
+            height) };
 
     [Fact]
     public void Colours_Do_Not_Change_When_A_Folder_Too_Small_To_Draw_Is_Added()
@@ -60,9 +64,9 @@ public sealed class DiskSpaceHeatMapControlTests
     private DiskSpaceHeatMapControl CreateControl(int width, int height)
     {
         DiskSpaceHeatMapControl ctrl = new(new ForwardingTerminal(runContext.Terminal), runContext.AppConfig) {
-            X = 0,
-            Y = 0,
-            Width = width,
+            X      = 0,
+            Y      = 0,
+            Width  = width,
             Height = height
         };
 
@@ -95,7 +99,7 @@ public sealed class DiskSpaceHeatMapControlTests
     [Fact]
     public void RankByArea_Keeps_Layout_Order_For_Equal_Areas()
     {
-        TreemapCell[] cells = [Cell("a", 4, 4), Cell("b", 2, 8), Cell("c", 8, 2)];
+        TreemapCell[] cells           = [Cell("a", 4, 4), Cell("b", 2, 8), Cell("c", 8, 2)];
         Dictionary<string, int> ranks = DiskSpaceHeatMapControl.RankByArea(cells);
 
         Assert.Equal([0, 1, 2], new[] { ranks["a"], ranks["b"], ranks["c"] });
@@ -104,7 +108,7 @@ public sealed class DiskSpaceHeatMapControlTests
     [Fact]
     public void RankByArea_Puts_The_Largest_Drawn_Cell_First()
     {
-        TreemapCell[] cells = [Cell("a", 4, 5), Cell("b", 3, 7), Cell("c", 2, 2)];
+        TreemapCell[] cells           = [Cell("a", 4, 5), Cell("b", 3, 7), Cell("c", 2, 2)];
         Dictionary<string, int> ranks = DiskSpaceHeatMapControl.RankByArea(cells);
 
         Assert.Equal(0, ranks["b"]);
@@ -138,15 +142,15 @@ public sealed class DiskSpaceHeatMapControlTests
     private static DiskSpaceSpecs Specs(params (string Name, long Bytes)[] folders) =>
         new() {
             RootPath = @"C:\",
-            State = DiskSpaceScanState.Scanning,
+            State    = DiskSpaceScanState.Scanning,
             RootNode = new DiskSpaceFolderNode {
-                Path = @"C:\",
-                Name = @"C:\",
+                Path     = @"C:\",
+                Name     = @"C:\",
                 Children = [.. folders
                     .OrderByDescending(folder => folder.Bytes)
                     .Select(folder => new DiskSpaceFolderNode {
-                        Path = $@"C:\{folder.Name}",
-                        Name = folder.Name,
+                        Path       = $@"C:\{folder.Name}",
+                        Name       = folder.Name,
                         TotalBytes = folder.Bytes
                     })]
             }
@@ -156,7 +160,13 @@ public sealed class DiskSpaceHeatMapControlTests
     public void The_Largest_Rectangle_Is_Drawn_In_The_High_Colour()
     {
         DiskSpaceHeatMapControl ctrl = CreateControl(60, 16);
-        ctrl.Sample(Specs(("Windows", 40_000), ("Users", 30_000), ("Program Files", 20_000), ("Temp", 5_000)));
+
+        ctrl.Sample(Specs(
+            ("Windows", 40_000),
+            ("Users", 30_000),
+            ("Program Files", 20_000),
+            ("Temp", 5_000)));
+
         ctrl.Draw();
 
         IReadOnlyDictionary<string, Color> colours = ctrl.HeatColoursForTests;

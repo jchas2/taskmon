@@ -21,7 +21,11 @@ internal sealed class HealthTracker
 
         public DateTime? Since { get; private set; }
 
-        public void Update(bool isHolding, double elapsedSeconds, int graceSeconds, DateTime utcNow)
+        public void Update(
+            bool     isHolding,
+            double   elapsedSeconds,
+            int      graceSeconds,
+            DateTime utcNow)
         {
             if (isHolding) {
                 if (Since == null) {

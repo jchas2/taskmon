@@ -14,7 +14,7 @@ public sealed class AppBundleTests : IDisposable
 
     private string CreateBundle(string relativePath, string? infoPlist = null)
     {
-        string bundle = Path.Combine(root, relativePath);
+        string bundle   = Path.Combine(root, relativePath);
         string contents = Directory.CreateDirectory(Path.Combine(bundle, "Contents")).FullName;
 
         if (infoPlist is not null) {
@@ -31,7 +31,14 @@ public sealed class AppBundleTests : IDisposable
     {
         string top     = CreateBundle("Top.app");
         string nested  = CreateBundle(Path.Combine("Utilities", "Nested.app"));
-        CreateBundle(Path.Combine("Top.app", "Contents", "Library", "LoginItems", "Helper.app"));
+
+        CreateBundle(Path.Combine(
+            "Top.app",
+            "Contents",
+            "Library",
+            "LoginItems",
+            "Helper.app"));
+
         CreateBundle(Path.Combine("Vendor", "Deeper", "TooDeep.app"));
 
         List<string> found = AppBundle.EnumerateApplications([root]).ToList();
@@ -96,7 +103,12 @@ public sealed class AppBundleTests : IDisposable
     public void ReadLocalizedInfo_Reads_The_English_Strings()
     {
         string bundle = CreateBundle("GarageBand.app", Plist(string.Empty));
-        string lproj  = Directory.CreateDirectory(Path.Combine(bundle, "Contents", "Resources", "en.lproj")).FullName;
+
+        string lproj  = Directory.CreateDirectory(Path.Combine(
+            bundle,
+            "Contents",
+            "Resources",
+            "en.lproj")).FullName;
 
         File.WriteAllText(
             Path.Combine(lproj, "InfoPlist.strings"),

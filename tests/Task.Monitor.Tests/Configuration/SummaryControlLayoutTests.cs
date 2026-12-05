@@ -36,7 +36,7 @@ public sealed class SummaryControlLayoutTests
     public void FromTree_Then_ToTree_Round_Trips_The_Example_Tree()
     {
         LayoutTree<SummaryPane> original = TestLayouts.Example();
-        SummaryControlLayout layout = SummaryControlLayout.FromTree("My Dashboard", original);
+        SummaryControlLayout layout      = SummaryControlLayout.FromTree("My Dashboard", original);
 
         LayoutTree<SummaryPane> roundTripped = layout.ToTree();
 
@@ -126,7 +126,11 @@ public sealed class SummaryControlLayoutTests
     [InlineData("pane,process,,disk",                    null,                                                 Statistics.Disk, false)]
     [InlineData("pane,Process,Process+Pid,Bogus,asc",    Statistics.Process | Statistics.Pid,                  null,            true)]
     [InlineData("pane,Process,Process+Pid",              Statistics.Process | Statistics.Pid,                  null,            false)]
-    public void Process_Pane_Reads_Its_Columns_And_Sort(string raw, Statistics? columns, Statistics? sort, bool ascending)
+    public void Process_Pane_Reads_Its_Columns_And_Sort(
+        string      raw,
+        Statistics? columns,
+        Statistics? sort,
+        bool        ascending)
     {
         ConfigSection section = new ConfigSection("Sorted")
             .Add(Constants.Keys.Version, "2")
@@ -135,7 +139,11 @@ public sealed class SummaryControlLayoutTests
 
         SummaryPane pane = Assert.Single(new SummaryControlLayout(section).ToTree().Panes()).Pane;
 
-        Assert.Equal(new SummaryPane(PaneControlType.Process, columns, sort, ascending), pane);
+        Assert.Equal(new SummaryPane(
+            PaneControlType.Process,
+            columns,
+            sort,
+            ascending), pane);
     }
 
     [Theory]
@@ -143,9 +151,18 @@ public sealed class SummaryControlLayoutTests
     [InlineData(null,                                                 Statistics.Gpu, false, "pane,Process,,Gpu,Desc")]
     [InlineData(Statistics.Process | Statistics.Pid | Statistics.Mem, null,           false, "pane,Process,Process+Pid+Mem")]
     [InlineData(null,                                                 null,           false, "pane,Process")]
-    public void Process_Pane_Writes_Its_Columns_And_Sort(Statistics? columns, Statistics? sort, bool ascending, string expected)
+    public void Process_Pane_Writes_Its_Columns_And_Sort(
+        Statistics? columns,
+        Statistics? sort,
+        bool        ascending,
+        string      expected)
     {
-        SummaryPane original = new(PaneControlType.Process, columns, sort, ascending);
+        SummaryPane original         = new(
+            PaneControlType.Process,
+            columns,
+            sort,
+            ascending);
+
         LayoutTree<SummaryPane> tree = new(original);
 
         ConfigParser parser = new(SummaryControlLayout.FromTree("Sorted", tree).ToString());
@@ -159,7 +176,7 @@ public sealed class SummaryControlLayoutTests
     public void ToString_Output_Reparses_To_An_Equivalent_Tree()
     {
         LayoutTree<SummaryPane> original = TestLayouts.Example();
-        SummaryControlLayout layout = SummaryControlLayout.FromTree("My Dashboard", original);
+        SummaryControlLayout layout      = SummaryControlLayout.FromTree("My Dashboard", original);
 
         string iniText = layout.ToString();
 
@@ -211,7 +228,7 @@ public sealed class SummaryControlLayoutTests
     [Fact]
     public void ToTree_With_No_Node_Keys_Gives_The_Fallback_Layout()
     {
-        ConfigSection section = new ConfigSection("Empty").Add(Constants.Keys.Version, "2");
+        ConfigSection section       = new ConfigSection("Empty").Add(Constants.Keys.Version, "2");
         SummaryControlLayout layout = new(section);
 
         LayoutTree<SummaryPane> tree = layout.ToTree();

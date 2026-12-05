@@ -48,7 +48,7 @@ public class ConfigParser : IDisposable
     public void Parse()
     {
         bool           inComment = false;
-        ConfigSection? section = null;
+        ConfigSection? section   = null;
 
         while (true) {
             int character = Read();
@@ -217,8 +217,6 @@ public class ConfigParser : IDisposable
         }
     }
 
-    // Counts a line when moving past its newline, so an error reported on reading the newline
-    // still names the line it ends.
     private int Read()
     {
         if (previous == '\n') {

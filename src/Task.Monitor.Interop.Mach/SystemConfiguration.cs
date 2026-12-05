@@ -16,7 +16,11 @@ public static class SystemConfiguration
     public static extern nint SCDynamicStoreCopyValue(nint store, nint key);
 
     [DllImport(Libraries.SystemConfiguration)]
-    public static extern nint SCDynamicStoreCreate(nint allocator, nint name, nint callout, nint context);
+    public static extern nint SCDynamicStoreCreate(
+        nint allocator,
+        nint name,
+        nint callout,
+        nint context);
 
     [DllImport(Libraries.SystemConfiguration)]
     public static extern nint SCNetworkInterfaceCopyAll();

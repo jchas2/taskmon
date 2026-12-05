@@ -23,14 +23,14 @@ namespace Task.Monitor.Tests.Gui;
 public sealed class LayoutDesignerScreenTests : IDisposable
 {
     private readonly ITestOutputHelper outputHelper;
-    private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContextHelper  runContextHelper;
+    private readonly RunContext        runContext;
 
     public LayoutDesignerScreenTests(ITestOutputHelper outputHelper)
     {
         this.outputHelper = outputHelper;
-        runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContextHelper  = new RunContextHelper();
+        runContext        = runContextHelper.GetRunContext();
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
             Cpu = new Task.Monitor.System.Services.Cpu.CpuInfo {
                 Metrics = new Task.Monitor.System.Services.Cpu.CpuMetrics {
                     CpuPercentKernelTime = 0.1,
-                    CpuPercentUserTime = 0.2,
+                    CpuPercentUserTime   = 0.2,
                 }
             }
         });
@@ -129,13 +129,13 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     [Fact]
     public void Chart_Panes_Use_The_Chart_Colours()
     {
-        runContext.AppConfig.Theme.ChartBackground = ConsolePalette.DarkMagenta;
+        runContext.AppConfig.Theme.ChartBackground       = ConsolePalette.DarkMagenta;
         runContext.AppConfig.Theme.ChartBorderBackground = ConsolePalette.DarkBlue;
         Assert.NotEqual(runContext.AppConfig.Theme.Background, runContext.AppConfig.Theme.ChartBackground);
         Assert.NotEqual(runContext.AppConfig.Theme.Background, runContext.AppConfig.Theme.ChartBorderBackground);
 
         LayoutDesignerScreen screen = CreateCpuProcessScreen();
-        Chart cpuPane = Panes(screen).OfType<Chart>().Single();
+        Chart cpuPane               = Panes(screen).OfType<Chart>().Single();
 
         Assert.Equal(ConsolePalette.DarkMagenta, cpuPane.BackgroundColour);
         Assert.Equal(ConsolePalette.DarkBlue, cpuPane.BorderBackgroundColour);
@@ -157,7 +157,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     public void Cpu_Cores_Can_Be_Assigned_To_A_Pane()
     {
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-        LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
+        LayoutDesignerScreen screen  = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
         screen.Resize();
@@ -175,7 +175,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     public void Cpu_Metre_Can_Be_Assigned_To_A_Pane()
     {
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-        LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
+        LayoutDesignerScreen screen  = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
         screen.Resize();
@@ -209,7 +209,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     private LayoutDesignerScreen CreateScreen(int width = 120, int height = 40)
     {
         LayoutDesignerScreen screen = new(runContext) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -356,8 +356,8 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     public void Delete_Removes_The_Selected_Pane_And_Selection_Moves_To_The_Promoted_Sibling(ConsoleKey key)
     {
         LayoutDesignerScreen screen = CreateScreen();
-        int startingPaneCount = screen.Tree.Panes().Count();
-        int selectedBefore = screen.SelectedNodeId;
+        int startingPaneCount       = screen.Tree.Panes().Count();
+        int selectedBefore          = screen.SelectedNodeId;
 
         bool handled = false;
         screen.KeyPressed(Key(key), ref handled);
@@ -548,7 +548,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     public void H_Splits_Column_Wise()
     {
         LayoutDesignerScreen screen = CreateScreen();
-        int originalPaneId = screen.SelectedNodeId;
+        int originalPaneId          = screen.SelectedNodeId;
 
         bool handled = false;
         screen.KeyPressed(Key(ConsoleKey.H), ref handled);
@@ -560,14 +560,19 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     }
 
     private static ConsoleKeyInfo Key(ConsoleKey key) =>
-        new('\0', key, shift: false, alt: false, control: false);
+        new(
+            '\0',
+            key,
+            shift: false,
+            alt: false,
+            control: false);
 
     [Fact]
     public void Moving_The_Selection_Away_Restores_The_Previous_Panes_Own_Border_Colours()
     {
         LayoutDesignerScreen screen = CreateCpuProcessScreen();
 
-        Control processPane = Panes(screen).Single(c => c.GetType().Name == "ProcessControl");
+        Control processPane                              = Panes(screen).Single(c => c.GetType().Name == "ProcessControl");
         List<(Control Control, Color Colour)> unselected =
             Subtree(processPane).Select(c => (c, c.BorderColour)).ToList();
 
@@ -606,7 +611,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     [Fact]
     public void Open_Replaces_The_Tree_And_Resets_The_Layout_Name()
     {
-        LayoutDesignerScreen screen = CreateScreen();
+        LayoutDesignerScreen screen       = CreateScreen();
         LayoutTree<SummaryPane> freshTree = TestLayouts.Example();
         screen.Open(freshTree, "My Dashboard");
 
@@ -668,7 +673,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     public void Plus_And_Minus_Adjust_The_Parent_Splits_Ratio()
     {
         LayoutDesignerScreen screen = CreateScreen();
-        int? parentId = screen.Tree.FindParentSplitId(screen.SelectedNodeId);
+        int? parentId               = screen.Tree.FindParentSplitId(screen.SelectedNodeId);
         Assert.NotNull(parentId);
 
         float ratioBefore = screen.Tree.Nodes[parentId!.Value].Ratio;
@@ -744,11 +749,17 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     public void Plus_On_The_Equals_Key_Resizes_Like_Plus()
     {
         LayoutDesignerScreen screen = CreateScreen();
-        int parentId = screen.Tree.FindParentSplitId(screen.SelectedNodeId)!.Value;
-        float ratioBefore = screen.Tree.Nodes[parentId].Ratio;
+        int parentId                = screen.Tree.FindParentSplitId(screen.SelectedNodeId)!.Value;
+        float ratioBefore           = screen.Tree.Nodes[parentId].Ratio;
 
         bool handled = false;
-        screen.KeyPressed(new ConsoleKeyInfo('=', 0, false, false, false), ref handled);
+
+        screen.KeyPressed(new ConsoleKeyInfo(
+            '=',
+            0,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.NotEqual(ratioBefore, screen.Tree.Nodes[parentId].Ratio);
@@ -810,7 +821,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     public void Right_Arrow_Moves_Selection_To_The_Pane_On_The_Right()
     {
         LayoutDesignerScreen screen = CreateScreen();
-        int startId = screen.SelectedNodeId;
+        int startId                 = screen.SelectedNodeId;
 
         bool handled = false;
         screen.KeyPressed(Key(ConsoleKey.RightArrow), ref handled);
@@ -826,7 +837,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     {
         runContextHelper.fileSystem.Setup(fs => fs.DirectoryExists(It.IsAny<string>())).Returns(true);
 
-        LayoutDesignerScreen screen = CreateScreen();
+        LayoutDesignerScreen screen  = CreateScreen();
         SummaryControlLayout builtIn = runContext.AppConfig.Layouts.Single(l => l.Name == "Disk Essentials");
 
         bool handled = false;
@@ -874,7 +885,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     {
         runContextHelper.fileSystem.Setup(fs => fs.DirectoryExists(It.IsAny<string>())).Returns(true);
 
-        LayoutDesignerScreen screen = CreateScreen();
+        LayoutDesignerScreen screen  = CreateScreen();
         SummaryControlLayout builtIn = runContext.AppConfig.Layouts.Single(l => l.Name == "GPU Essentials");
         Assert.True(builtIn.IsBuiltIn);
 
@@ -1019,7 +1030,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Contains(PaneControlType.DiskStack, LayoutDesignerScreen.AssignableControlTypes);
 
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-        LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
+        LayoutDesignerScreen screen  = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
         screen.Resize();
@@ -1039,7 +1050,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Contains(PaneControlType.GpuStack, LayoutDesignerScreen.AssignableControlTypes);
 
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-        LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
+        LayoutDesignerScreen screen  = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
         screen.Resize();
@@ -1085,7 +1096,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Contains(PaneControlType.NetworkStack, LayoutDesignerScreen.AssignableControlTypes);
 
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-        LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
+        LayoutDesignerScreen screen  = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
         screen.Resize();
@@ -1110,9 +1121,14 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.KeyPressed(Key(ConsoleKey.S), ref handled);
 
         foreach (char ch in "My_Dash.1") {
-            screen.KeyPressed(new ConsoleKeyInfo(ch, char.IsLetter(ch)
-                ? Enum.Parse<ConsoleKey>(char.ToUpperInvariant(ch).ToString())
-                : ConsoleKey.Oem1, false, false, false), ref handled);
+            screen.KeyPressed(new ConsoleKeyInfo(
+                ch,
+                char.IsLetter(ch)
+                    ? Enum.Parse<ConsoleKey>(char.ToUpperInvariant(ch).ToString())
+                    : ConsoleKey.Oem1,
+                false,
+                false,
+                false), ref handled);
         }
 
         screen.KeyPressed(Key(ConsoleKey.Enter), ref handled);
@@ -1132,7 +1148,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Equal(2, screen.SelectedNodeId);
 
         Control processPane = Panes(screen).Single(c => c.GetType().Name == "ProcessControl");
-        Control cpuPane = Panes(screen).Single(c => c.GetType().Name == "Chart");
+        Control cpuPane     = Panes(screen).Single(c => c.GetType().Name == "Chart");
 
         Assert.All(Subtree(processPane), c => Assert.Equal(Control.FocusSelectionColour, c.BorderColour));
         Assert.Equal(runContext.AppConfig.Theme.ChartBorderForeground, cpuPane.BorderColour);
@@ -1146,7 +1162,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         Assert.Contains(PaneControlType.ThermalList, LayoutDesignerScreen.AssignableControlTypes);
 
         LayoutTree<SummaryPane> tree = new(SummaryPane.Empty);
-        LayoutDesignerScreen screen = new(runContext) { Width = 120, Height = 40 };
+        LayoutDesignerScreen screen  = new(runContext) { Width = 120, Height = 40 };
         screen.Open(tree, null);
         screen.Load();
         screen.Resize();
@@ -1161,15 +1177,19 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     }
 
     private static ConsoleKeyInfo Typed(char ch) =>
-        new(ch, char.IsLetter(ch) ? Enum.Parse<ConsoleKey>(char.ToUpperInvariant(ch).ToString()) : ConsoleKey.Spacebar,
-            shift: char.IsUpper(ch), alt: false, control: false);
+        new(
+            ch,
+            char.IsLetter(ch) ? Enum.Parse<ConsoleKey>(char.ToUpperInvariant(ch).ToString()) : ConsoleKey.Spacebar,
+            shift: char.IsUpper(ch),
+            alt: false,
+            control: false);
 
     [Fact]
     public void V_Splits_The_Selected_Pane_And_Selects_The_New_Empty_Pane()
     {
         LayoutDesignerScreen screen = CreateScreen();
-        int originalPaneId = screen.SelectedNodeId;
-        int nodeCountBefore = screen.Tree.Nodes.Count;
+        int originalPaneId          = screen.SelectedNodeId;
+        int nodeCountBefore         = screen.Tree.Nodes.Count;
 
         bool handled = false;
         screen.KeyPressed(Key(ConsoleKey.V), ref handled);

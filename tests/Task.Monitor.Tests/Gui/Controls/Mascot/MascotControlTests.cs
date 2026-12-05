@@ -297,7 +297,7 @@ public sealed class MascotControlTests
     public void TitleColour_Colours_Only_The_First_Caption_Line()
     {
         // The About screen sets the product name apart: only the first line takes the title colour.
-        Color title = Color.FromArgb(250, 20, 120);
+        Color title        = Color.FromArgb(250, 20, 120);
         MascotControl ctrl = CreateControl();
         ctrl.TitleColour = title;
         ctrl.DrawState(new State("rest", 0, 4));

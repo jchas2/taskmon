@@ -151,7 +151,7 @@ public class ListView : Control
             case ConsoleKey.PageDown:
                 if (viewPort.SelectedIndex != items.Count - 1) {
                     viewPort.PreviousSelectedIndex = viewPort.SelectedIndex;
-                    viewPort.SelectedIndex += viewPort.RowCount;
+                    viewPort.SelectedIndex        += viewPort.RowCount;
                     
                     if (viewPort.SelectedIndex > items.Count - 1) {
                         viewPort.SelectedIndex = items.Count - 1;
@@ -159,7 +159,7 @@ public class ListView : Control
                     
                     if (viewPort.SelectedIndex - viewPort.CurrentPageIndex >= viewPort.RowCount) {
                         viewPort.CurrentPageIndex = Math.Min(items.Count - viewPort.RowCount, viewPort.SelectedIndex - viewPort.RowCount + 1);
-                        redrawAllItems = true;
+                        redrawAllItems            = true;
                     }
                 }
                 break;
@@ -177,7 +177,7 @@ public class ListView : Control
                     
                     if (viewPort.SelectedIndex <= viewPort.CurrentPageIndex - 1 && viewPort.CurrentPageIndex != 0) {
                         viewPort.CurrentPageIndex = Math.Max(0, viewPort.SelectedIndex);
-                        redrawAllItems = true;
+                        redrawAllItems            = true;
                     }
                 }
                 break;
@@ -320,8 +320,8 @@ public class ListView : Control
 
     private void DrawItem(
         ListViewItem item,
-        int top,
-        bool highlight)
+        int          top,
+        bool         highlight)
     {
         frame.MoveTo(viewPort.Bounds.X, top);
 

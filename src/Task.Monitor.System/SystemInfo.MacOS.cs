@@ -27,7 +27,7 @@ public static partial class SystemInfo
             13 => "Ventura",
             12 => "Monterey",
             11 => "Big Sur",
-            _  => "macOS"
+             _ => "macOS"
         };
 
         return $"{name} {version}";

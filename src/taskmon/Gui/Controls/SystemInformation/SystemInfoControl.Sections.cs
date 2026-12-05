@@ -31,8 +31,17 @@ public sealed partial class SystemInfoControl
         AddRow(target, Strings.SystemInfoLogicalProcessors, specs.CpuCores.ToString());
         AddRow(target, Strings.SystemInfoBaseFrequency,     specs.ToCpuFrequencyGhz());
 #if __APPLE__
-        AddRow(target, Strings.SystemInfoPerformanceCores, string.Format(CultureInfo.CurrentCulture, Strings.SystemInfoCoresAtFrequency, specs.CpuPerformanceCores, specs.CpuPerformanceFrequency / 1000.0));
-        AddRow(target, Strings.SystemInfoEfficiencyCores, string.Format(CultureInfo.CurrentCulture, Strings.SystemInfoCoresAtFrequency, specs.CpuEfficiencyCores, specs.CpuEfficiencyFrequency / 1000.0));
+        AddRow(target, Strings.SystemInfoPerformanceCores, string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.SystemInfoCoresAtFrequency,
+            specs.CpuPerformanceCores,
+            specs.CpuPerformanceFrequency / 1000.0));
+
+        AddRow(target, Strings.SystemInfoEfficiencyCores, string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.SystemInfoCoresAtFrequency,
+            specs.CpuEfficiencyCores,
+            specs.CpuEfficiencyFrequency / 1000.0));
 #endif
         AddRow(target, Strings.SystemInfoL1Cache,           specs.ToCpuL1Cache());
         AddRow(target, Strings.SystemInfoL2Cache,           specs.ToCpuL2Cache());
@@ -53,16 +62,60 @@ public sealed partial class SystemInfoControl
 
         foreach (DiskDevice device in specs.Devices) {
             string model = OrNotAvailable(device.Model);
-            AddHeaderRow(target, string.Format(CultureInfo.CurrentCulture, Strings.SystemInfoDiskHeader, device.Index, model), indent: 2);
 
-            AddRow(target, Strings.LabelModel,             model,                                   indent: 4);
-            AddRow(target, Strings.LabelManufacturer,      OrNotAvailable(device.Manufacturer),     indent: 4);
-            AddRow(target, Strings.LabelFirmwareRevision, OrNotAvailable(device.FirmwareRevision), indent: 4);
-            AddRow(target, Strings.LabelSerialNumber,     OrNotAvailable(device.SerialNumber),     indent: 4);
-            AddRow(target, Strings.LabelBusType,          OrNotAvailable(device.BusType),          indent: 4);
-            AddRow(target, Strings.LabelMediaType,        OrNotAvailable(device.MediaType),        indent: 4);
-            AddRow(target, Strings.LabelRemovable,         device.IsRemovable ? Strings.CommonYes : Strings.CommonNo,       indent: 4);
-            AddRow(target, Strings.LabelCapacity,          device.Capacity.ToFormattedByteSize(),   indent: 4);
+            AddHeaderRow(target, string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.SystemInfoDiskHeader,
+                device.Index,
+                model), indent: 2);
+
+            AddRow(
+                target,
+                Strings.LabelModel,
+                model,
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelManufacturer,
+                OrNotAvailable(device.Manufacturer),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelFirmwareRevision,
+                OrNotAvailable(device.FirmwareRevision),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelSerialNumber,
+                OrNotAvailable(device.SerialNumber),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelBusType,
+                OrNotAvailable(device.BusType),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelMediaType,
+                OrNotAvailable(device.MediaType),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelRemovable,
+                device.IsRemovable ? Strings.CommonYes : Strings.CommonNo,
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelCapacity,
+                device.Capacity.ToFormattedByteSize(),
+                indent: 4);
 
             foreach (DiskVolume volume in device.Volumes) {
                 AddVolumeRow(target, volume, indent: 6);
@@ -94,20 +147,71 @@ public sealed partial class SystemInfoControl
 #endif
 
         foreach (GpuDevice device in devices) {
-            AddHeaderRow(target, string.Format(CultureInfo.CurrentCulture, Strings.SystemInfoGpuHeader, device.Index, OrNotAvailable(device.Description)), indent: 2);
+            AddHeaderRow(target, string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.SystemInfoGpuHeader,
+                device.Index,
+                OrNotAvailable(device.Description)), indent: 2);
 
-            AddRow(target, Strings.LabelVendor,                  OrNotAvailable(device.Vendor),                       indent: 4);
-            AddRow(target, Strings.LabelDescription,             OrNotAvailable(device.Description),                  indent: 4);
-            AddRow(target, Strings.LabelAdapterType,            OrNotAvailable(device.AdapterType),                  indent: 4);
+            AddRow(
+                target,
+                Strings.LabelVendor,
+                OrNotAvailable(device.Vendor),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelDescription,
+                OrNotAvailable(device.Description),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelAdapterType,
+                OrNotAvailable(device.AdapterType),
+                indent: 4);
 #if __APPLE__
-            AddRow(target, Strings.LabelCores,                   cores,                                               indent: 4);
+            AddRow(
+                target,
+                Strings.LabelCores,
+                cores,
+                indent: 4);
 #endif
-            AddRow(target, Strings.SystemInfoDedicatedVideoMemory,  device.DedicatedVideoMemory.ToFormattedByteSize(),   indent: 4);
-            AddRow(target, Strings.SystemInfoDedicatedSystemMemory, device.DedicatedSystemMemory.ToFormattedByteSize(),  indent: 4);
-            AddRow(target, Strings.SystemInfoSharedSystemMemory,    device.SharedSystemMemory.ToFormattedByteSize(),     indent: 4);
-            AddRow(target, Strings.SystemInfoVendorDeviceId,      $"0x{device.VendorId:X4} / 0x{device.DeviceId:X4}",  indent: 4);
-            AddRow(target, Strings.LabelDriverVersion,          OrNotAvailable(device.DriverVersion),                indent: 4);
-            AddRow(target, Strings.LabelDriverDate,             OrNotAvailable(device.DriverDate),                   indent: 4);
+            AddRow(
+                target,
+                Strings.SystemInfoDedicatedVideoMemory,
+                device.DedicatedVideoMemory.ToFormattedByteSize(),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.SystemInfoDedicatedSystemMemory,
+                device.DedicatedSystemMemory.ToFormattedByteSize(),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.SystemInfoSharedSystemMemory,
+                device.SharedSystemMemory.ToFormattedByteSize(),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.SystemInfoVendorDeviceId,
+                $"0x{device.VendorId:X4} / 0x{device.DeviceId:X4}",
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelDriverVersion,
+                OrNotAvailable(device.DriverVersion),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelDriverDate,
+                OrNotAvailable(device.DriverDate),
+                indent: 4);
         }
     }
 
@@ -132,17 +236,65 @@ public sealed partial class SystemInfoControl
         AddRow(target, Strings.SystemInfoInstalledModules, devices.Count(device => device.SizeInMegabytes > 0).ToString());
 
         foreach (MemoryDevice device in devices) {
-            AddHeaderRow(target, string.Format(CultureInfo.CurrentCulture, Strings.SystemInfoSlotHeader, device.Slot, OrNotAvailable(device.DeviceLocator)), indent: 2);
+            AddHeaderRow(target, string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.SystemInfoSlotHeader,
+                device.Slot,
+                OrNotAvailable(device.DeviceLocator)), indent: 2);
 
-            AddRow(target, Strings.LabelCapacity,         device.ToMemoryCapacity(),             indent: 4);
-            AddRow(target, Strings.SystemInfoType,             OrNotAvailable(device.MemoryType),     indent: 4);
-            AddRow(target, Strings.SystemInfoFormFactor,      OrNotAvailable(device.FormFactor),     indent: 4);
-            AddRow(target, Strings.LabelSpeed,            string.Format(CultureInfo.CurrentCulture, Strings.SystemInfoTransferRate, device.Speed),                indent: 4);
-            AddRow(target, Strings.SystemInfoConfiguredSpeed, string.Format(CultureInfo.CurrentCulture, Strings.SystemInfoTransferRate, device.ConfiguredClockSpeed), indent: 4);
-            AddRow(target, Strings.LabelManufacturer,     OrNotAvailable(device.Manufacturer),   indent: 4);
-            AddRow(target, Strings.SystemInfoPartNumber,      OrNotAvailable(device.PartNumber),     indent: 4);
-            AddRow(target, Strings.LabelSerialNumber,    OrNotAvailable(device.SerialNumber),   indent: 4);
-            AddRow(target, Strings.SystemInfoBankLocator,     OrNotAvailable(device.BankLocator),    indent: 4);
+            AddRow(
+                target,
+                Strings.LabelCapacity,
+                device.ToMemoryCapacity(),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.SystemInfoType,
+                OrNotAvailable(device.MemoryType),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.SystemInfoFormFactor,
+                OrNotAvailable(device.FormFactor),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelSpeed,
+                string.Format(CultureInfo.CurrentCulture, Strings.SystemInfoTransferRate, device.Speed),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.SystemInfoConfiguredSpeed,
+                string.Format(CultureInfo.CurrentCulture, Strings.SystemInfoTransferRate, device.ConfiguredClockSpeed),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelManufacturer,
+                OrNotAvailable(device.Manufacturer),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.SystemInfoPartNumber,
+                OrNotAvailable(device.PartNumber),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelSerialNumber,
+                OrNotAvailable(device.SerialNumber),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.SystemInfoBankLocator,
+                OrNotAvailable(device.BankLocator),
+                indent: 4);
         }
     }
 
@@ -159,16 +311,65 @@ public sealed partial class SystemInfoControl
         foreach (NetworkDevice device in devices) {
             AddHeaderRow(target, device.ToDisplayName().ToUpper(), indent: 2);
 
-            AddRow(target, Strings.LabelName,                OrNotAvailable(device.Name), indent: 4);
-            AddRow(target, Strings.LabelDescription,         OrNotAvailable(device.Description), indent: 4);
-            AddRow(target, Strings.LabelConnectionType,     OrNotAvailable(device.ConnectionType), indent: 4);
-            AddRow(target, Strings.LabelPhysicalMedium,     OrNotAvailable(device.PhysicalMedium), indent: 4);
-            AddRow(target, Strings.LabelMacAddress,         OrNotAvailable(device.MacAddress), indent: 4);
-            AddRow(target, Strings.LabelIpv4Addresses,      device.IPv4Addresses.ToAddressList(), indent: 4);
-            AddRow(target, Strings.LabelIpv6Addresses,      device.IPv6Addresses.ToAddressList(), indent: 4);
-            AddRow(target, Strings.LabelTransmitLinkSpeed, device.TransmitLinkSpeed.ToLinkSpeed(), indent: 4);
-            AddRow(target, Strings.LabelReceiveLinkSpeed,  device.ReceiveLinkSpeed.ToLinkSpeed(), indent: 4);
-            AddRow(target, Strings.LabelOperationalStatus,  OrNotAvailable(device.OperationalStatus), indent: 4);
+            AddRow(
+                target,
+                Strings.LabelName,
+                OrNotAvailable(device.Name),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelDescription,
+                OrNotAvailable(device.Description),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelConnectionType,
+                OrNotAvailable(device.ConnectionType),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelPhysicalMedium,
+                OrNotAvailable(device.PhysicalMedium),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelMacAddress,
+                OrNotAvailable(device.MacAddress),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelIpv4Addresses,
+                device.IPv4Addresses.ToAddressList(),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelIpv6Addresses,
+                device.IPv6Addresses.ToAddressList(),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelTransmitLinkSpeed,
+                device.TransmitLinkSpeed.ToLinkSpeed(),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelReceiveLinkSpeed,
+                device.ReceiveLinkSpeed.ToLinkSpeed(),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelOperationalStatus,
+                OrNotAvailable(device.OperationalStatus),
+                indent: 4);
         }
     }
 
@@ -186,12 +387,41 @@ public sealed partial class SystemInfoControl
         foreach (NpuDevice device in devices) {
             AddHeaderRow(target, device.ToDisplayName(), indent: 2);
 
-            AddRow(target, Strings.LabelDescription,  OrNotAvailable(device.Description),   indent: 4);
-            AddRow(target, Strings.LabelVendor,       OrNotAvailable(device.Vendor),        indent: 4);
-            AddRow(target, Strings.LabelChip,         OrNotAvailable(s.Cpu?.Specs.CpuName), indent: 4);
-            AddRow(target, Strings.LabelCores,        device.Cores.ToString(),              indent: 4);
-            AddRow(target, Strings.LabelArchitecture, OrNotAvailable(device.Architecture),  indent: 4);
-            AddRow(target, Strings.LabelVersion,      OrNotAvailable(device.Version),       indent: 4);
+            AddRow(
+                target,
+                Strings.LabelDescription,
+                OrNotAvailable(device.Description),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelVendor,
+                OrNotAvailable(device.Vendor),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelChip,
+                OrNotAvailable(s.Cpu?.Specs.CpuName),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelCores,
+                device.Cores.ToString(),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelArchitecture,
+                OrNotAvailable(device.Architecture),
+                indent: 4);
+
+            AddRow(
+                target,
+                Strings.LabelVersion,
+                OrNotAvailable(device.Version),
+                indent: 4);
         }
     }
 #endif
@@ -236,7 +466,11 @@ public sealed partial class SystemInfoControl
             }
             .Where(part => !string.IsNullOrEmpty(part)));
 
-        AddRow(target, $"{name}:", detail.Length > 0 ? detail : NotAvailable, indent);
+        AddRow(
+            target,
+            $"{name}:",
+            detail.Length > 0 ? detail : NotAvailable,
+            indent);
     }
 
 #if __APPLE__

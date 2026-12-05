@@ -9,7 +9,7 @@ namespace Task.Monitor.Tests;
 public class TaskMonAppTests
 {
     private readonly StringWriter stringOutputWriter = new();    // stdout
-    private readonly StringWriter stringErrorWriter = new();     // stderr
+    private readonly StringWriter stringErrorWriter  = new();     // stderr
 
     [Fact]
     public void TaskMon_Actions_Canary_Test()
@@ -71,7 +71,7 @@ public class TaskMonAppTests
         OutputWriter.SetErrorWriter(new OutputWriter(stringErrorWriter));
         
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
+        TaskMonApp app        = new(runContext);
 
         bool result = app.ProcessArgs(new[] { arg, argValue }, out List<IAction> _);
     
@@ -84,8 +84,8 @@ public class TaskMonAppTests
     public void Should_Load_Actions_For_Args(string arg, Type actionType)
     {
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
-        bool result = app.ProcessArgs(new[] { arg }, out List<IAction> actions);
+        TaskMonApp app        = new(runContext);
+        bool result           = app.ProcessArgs(new[] { arg }, out List<IAction> actions);
 
         Assert.True(result);
         Assert.Equal(actionType, actions[0].GetType());
@@ -100,7 +100,7 @@ public class TaskMonAppTests
         helper.terminal.Setup(t => t.IsRedirected).Returns(true);
 
         TaskMonApp app = new(helper.GetRunContext());
-        bool result = app.ProcessArgs(new[] { arg }, out List<IAction> actions);
+        bool result    = app.ProcessArgs(new[] { arg }, out List<IAction> actions);
 
         Assert.True(result);
         Assert.Equal(actionType, actions[0].GetType());
@@ -110,8 +110,8 @@ public class TaskMonAppTests
     public void Should_Load_RunApp_Action_For_No_Args()
     {
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
-        bool result = app.ProcessArgs(new string[] { }, out List<IAction> actions);
+        TaskMonApp app        = new(runContext);
+        bool result           = app.ProcessArgs(new string[] { }, out List<IAction> actions);
 
         Assert.True(result);
         Assert.Equal(typeof(RunAppAction), actions[0].GetType());
@@ -121,8 +121,8 @@ public class TaskMonAppTests
     public void Should_Not_Run_The_App_For_Lang_Help_With_A_Language()
     {
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
-        bool result = app.ProcessArgs(new[] { "--lang", "de", "--lang-help" }, out List<IAction> actions);
+        TaskMonApp app        = new(runContext);
+        bool result           = app.ProcessArgs(new[] { "--lang", "de", "--lang-help" }, out List<IAction> actions);
 
         Assert.True(result);
         Assert.Collection(actions,
@@ -140,7 +140,7 @@ public class TaskMonAppTests
         helper.terminal.Setup(t => t.IsRedirected).Returns(true);
 
         TaskMonApp app = new(helper.GetRunContext());
-        bool result = app.ProcessArgs(args, out List<IAction> actions);
+        bool result    = app.ProcessArgs(args, out List<IAction> actions);
 
         Assert.False(result);
         Assert.DoesNotContain(actions, action => action is RunAppAction);
@@ -154,8 +154,8 @@ public class TaskMonAppTests
     public void Should_Setup_Config_For_Targeted_Monitoring(string arg, string layoutName, Statistics sortColumn)
     {
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
-        bool result = app.ProcessArgs(new[] { arg }, out List<IAction> actions);
+        TaskMonApp app        = new(runContext);
+        bool result           = app.ProcessArgs(new[] { arg }, out List<IAction> actions);
 
         Assert.True(result);
         Assert.Equal(layoutName, runContext.AppConfig.DefaultLayout?.Name);
@@ -174,8 +174,8 @@ public class TaskMonAppTests
     {
         // The language is set before the help text is printed, so --help comes out in it too.
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
-        bool result = app.ProcessArgs(new[] { "--help", "--lang", "fr" }, out List<IAction> actions);
+        TaskMonApp app        = new(runContext);
+        bool result           = app.ProcessArgs(new[] { "--help", "--lang", "fr" }, out List<IAction> actions);
 
         Assert.True(result);
         Assert.Collection(actions,
@@ -189,8 +189,8 @@ public class TaskMonAppTests
     {
         // --lang is for this session only, so ui-language is left for Setup to save.
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
-        bool result = app.ProcessArgs(new[] { "--lang", argValue }, out List<IAction> actions);
+        TaskMonApp app        = new(runContext);
+        bool result           = app.ProcessArgs(new[] { "--lang", argValue }, out List<IAction> actions);
 
         Assert.True(result);
         Assert.Collection(actions,
@@ -203,8 +203,8 @@ public class TaskMonAppTests
     public void Should_Set_Pid_Filter()
     {
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
-        bool result = app.ProcessArgs(new[] { "--pid", "1234" }, out List<IAction> actions);
+        TaskMonApp app        = new(runContext);
+        bool result           = app.ProcessArgs(new[] { "--pid", "1234" }, out List<IAction> actions);
         
         Assert.True(result);
         Assert.Equal(1234, runContext.AppConfig.FilterPid);
@@ -216,8 +216,8 @@ public class TaskMonAppTests
     public void Should_Set_String_Filters(string arg, string argValue, string appConfigPropertyName)
     {
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
-        bool result = app.ProcessArgs(new[] { arg, argValue }, out List<IAction> actions);
+        TaskMonApp app        = new(runContext);
+        bool result           = app.ProcessArgs(new[] { arg, argValue }, out List<IAction> actions);
 
         string actualValue = runContext.AppConfig
             .GetType()
@@ -234,8 +234,8 @@ public class TaskMonAppTests
     public void Should_Set_Valid_Theme()
     {
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
-        bool result = app.ProcessArgs(new[] { "--theme", Constants.Sections.ThemeTaskmonDefault }, out List<IAction> actions);
+        TaskMonApp app        = new(runContext);
+        bool result           = app.ProcessArgs(new[] { "--theme", Constants.Sections.ThemeTaskmonDefault }, out List<IAction> actions);
         
         Assert.True(result);
         Assert.Equal(Constants.Sections.ThemeTaskmonDefault, runContext.AppConfig.Theme.Name);
@@ -249,8 +249,8 @@ public class TaskMonAppTests
     public void Sort_Options_Are_No_Longer_Recognised(string arg)
     {
         RunContext runContext = new RunContextHelper().GetRunContext();
-        TaskMonApp app = new(runContext);
-        bool result = app.ProcessArgs(new[] { arg, "Mem" }, out List<IAction> actions);
+        TaskMonApp app        = new(runContext);
+        bool result           = app.ProcessArgs(new[] { arg, "Mem" }, out List<IAction> actions);
 
         Assert.True(result);
         Assert.Equal(typeof(RunAppAction), Assert.Single(actions).GetType());

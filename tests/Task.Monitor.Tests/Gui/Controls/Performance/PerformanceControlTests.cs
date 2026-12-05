@@ -162,7 +162,13 @@ public sealed class PerformanceControlTests
     {
         for (int i = 0; i < times; i++) {
             bool handled = false;
-            ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
+
+            ctrl.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                key,
+                false,
+                false,
+                false), ref handled);
         }
     }
 
@@ -217,7 +223,7 @@ public sealed class PerformanceControlTests
 
     internal static SystemSnapshot SnapshotWithNpu() =>
         new() {
-            Npu = new NpuInfo {
+            Npu   = new NpuInfo {
                 Specs   = new NpuSpecs { Devices = [new NpuDevice { Index = 0, Description = "Apple Neural Engine", Vendor = "Apple", Cores = 16, Architecture = "h15g", Version = "144.17" }] },
                 Metrics = new NpuMetrics { Devices = [new NpuDeviceMetrics { Index = 0, ActiveRatio = 0.5 }] }
             },

@@ -2,15 +2,15 @@ namespace Task.Monitor.System.Services.Process;
 
 public sealed class ProcessEntry
 {
-    public int   Pid                    { get; set; }
-    public int   ParentPid              { get; set; }
-    public int   ThreadCount            { get; set; }
-    public uint   HandleCount           { get; set; }
-    public long   BasePriority          { get; set; }
+    public int    Pid                    { get; set; }
+    public int    ParentPid              { get; set; }
+    public int    ThreadCount            { get; set; }
+    public uint   HandleCount            { get; set; }
+    public long   BasePriority           { get; set; }
 
-    public bool   IsDaemon              { get; set; }
-    public bool   IsLowPriority         { get; set; }
-    public ProcessAccount Account       { get; set; }
+    public bool           IsDaemon              { get; set; }
+    public bool           IsLowPriority         { get; set; }
+    public ProcessAccount Account               { get; set; }
 
     public string ProcessName           { get; set; } = string.Empty;
     public string FileDescription       { get; set; } = string.Empty;

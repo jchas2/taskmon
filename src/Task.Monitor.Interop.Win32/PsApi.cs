@@ -44,7 +44,7 @@ public static class PsApi
 
     [DllImport(Libraries.PsApi, SetLastError = true)]
     public static extern unsafe bool GetProcessMemoryInfo(
-        nint hProcess,
+        nint                     hProcess,
         PROCESS_MEMORY_COUNTERS* psmemCounters,
-        uint cb);
+        uint                     cb);
 }

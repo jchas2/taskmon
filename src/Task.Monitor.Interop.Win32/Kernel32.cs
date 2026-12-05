@@ -9,23 +9,23 @@ public static class Kernel32
     public const int  MAX_PATH           = 260;
     
     public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
-    public const uint PROCESS_NAME_WIN32  = 0;   
-    public const uint PROCESS_NAME_NATIVE = 1;   
+    public const uint PROCESS_NAME_WIN32                = 0;   
+    public const uint PROCESS_NAME_NATIVE               = 1;   
     
     public static readonly nint INVALID_HANDLE_VALUE = -1;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public unsafe struct PROCESSENTRY32W
     {
-        public uint  dwSize;               
-        public uint  cntUsage;             
-        public uint  th32ProcessID;        
-        public nuint th32DefaultHeapID;   
-        public uint  th32ModuleID;         
-        public uint  cntThreads;           
-        public uint  th32ParentProcessID;  
-        public int   pcPriClassBase;       
-        public uint  dwFlags;              
+        public uint       dwSize;               
+        public uint       cntUsage;             
+        public uint       th32ProcessID;        
+        public nuint      th32DefaultHeapID;   
+        public uint       th32ModuleID;         
+        public uint       cntThreads;           
+        public uint       th32ParentProcessID;  
+        public int        pcPriClassBase;       
+        public uint       dwFlags;              
         public fixed char szExeFile[MAX_PATH];
     }
 
@@ -37,7 +37,7 @@ public static class Kernel32
     
     [DllImport(Libraries.Kernel32, SetLastError = true)]
     public static extern unsafe bool GetProcessTimes(
-        nint hProcess,
+        nint                 hProcess,
         MinWinBase.FILETIME* lpCreationTime,
         MinWinBase.FILETIME* lpExitTime,
         MinWinBase.FILETIME* lpKernelTime,

@@ -35,9 +35,9 @@ public sealed class HeaderControl2Tests
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            X = 0,
-            Y = 0,
-            Width = width,
+            X      = 0,
+            Y      = 0,
+            Width  = width,
             Height = HeaderControl2.HeaderRows
         };
 
@@ -53,7 +53,7 @@ public sealed class HeaderControl2Tests
         HeaderControl2 ctrl = CreateControl(Width);
         ctrl.Draw();
 
-        string output = CapturedOutput();
+        string output                = CapturedOutput();
         Dictionary<int, string> rows = FrameRows(output);
 
         Assert.Contains("TASK MONITOR", output);
@@ -80,12 +80,12 @@ public sealed class HeaderControl2Tests
         // Replays the cursor moves in the bordered frame to rebuild each screen row (0-based) as plain
         // text, with the colour codes stripped.
         Dictionary<int, string> rows = new();
-        MatchCollection moves = CursorMove.Matches(output);
+        MatchCollection moves        = CursorMove.Matches(output);
 
         for (int i = 0; i < moves.Count; i++) {
-            int row = int.Parse(moves[i].Groups[1].Value) - 1;
+            int row   = int.Parse(moves[i].Groups[1].Value) - 1;
             int start = moves[i].Index + moves[i].Length;
-            int end = i + 1 < moves.Count ? moves[i + 1].Index : output.Length;
+            int end   = i + 1 < moves.Count ? moves[i + 1].Index : output.Length;
 
             rows[row] = Sgr.Replace(output[start..end], string.Empty);
         }

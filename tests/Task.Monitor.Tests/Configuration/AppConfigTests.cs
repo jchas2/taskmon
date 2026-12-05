@@ -17,7 +17,7 @@ namespace Task.Monitor.Tests.Configuration;
 public sealed class AppConfigTests
 {
     private readonly Mock<IFileSystem> fileSystem;
-    private readonly string testConfigPath = "/dummy/path/taskmon.ini";
+    private readonly string            testConfigPath = "/dummy/path/taskmon.ini";
     
     public AppConfigTests() =>
         fileSystem = new Mock<IFileSystem>();
@@ -37,7 +37,7 @@ public sealed class AppConfigTests
 
     private static string ConfigTemplate()
     {
-        using Stream stream = typeof(AppConfig).Assembly.GetManifestResourceStream("Task.Monitor.Assets.Config.taskmon.ini")!;
+        using Stream stream       = typeof(AppConfig).Assembly.GetManifestResourceStream("Task.Monitor.Assets.Config.taskmon.ini")!;
         using StreamReader reader = new(stream);
 
         return reader.ReadToEnd();
@@ -230,7 +230,7 @@ use-irix-cpu-reporting=True
     {
         fileSystem.Setup(fs => fs.DirectoryExists(It.IsAny<string>())).Returns(true);
 
-        AppConfig appConfig = new(fileSystem.Object);
+        AppConfig appConfig         = new(fileSystem.Object);
         SummaryControlLayout layout = SummaryControlLayout.FromTree("Saved Dashboard", TestLayouts.Example());
         appConfig.SaveLayout(layout);
 
@@ -242,7 +242,7 @@ use-irix-cpu-reporting=True
     [Fact]
     public void DefaultLayout_Set_To_Invalid_Layout_Throws_InvalidOperationException()
     {
-        AppConfig appConfig = new(fileSystem.Object);
+        AppConfig appConfig          = new(fileSystem.Object);
         SummaryControlLayout invalid = SummaryControlLayout.FromTree("Not Registered", TestLayouts.Example());
 
         Assert.Throws<InvalidOperationException>(() => appConfig.DefaultLayout = invalid);
@@ -261,7 +261,7 @@ use-irix-cpu-reporting=True
     public void Default_Theme_Set_To_Invalid_Theme_Throws_InvalidOperationException()
     {
         AppConfig appConfig = new(fileSystem.Object);
-        Theme invalidTheme = new(new ConfigSection("theme-invalid"));
+        Theme invalidTheme  = new(new ConfigSection("theme-invalid"));
 
         Assert.Throws<InvalidOperationException>(() => appConfig.Theme = invalidTheme);
     }    
@@ -270,7 +270,7 @@ use-irix-cpu-reporting=True
     public void Default_Theme_Set_To_Valid_Theme_Updates_Default_Theme()
     {
         AppConfig appConfig = new(fileSystem.Object);
-        Theme theme = appConfig.Themes.First(t => t.Name == "MS-DOS");
+        Theme theme         = appConfig.Themes.First(t => t.Name == "MS-DOS");
 
         appConfig.Theme = theme;
         Assert.Equal(theme, appConfig.Theme);
@@ -373,7 +373,7 @@ node.2=pane,process,process+pid+cpu+mem
         AppConfig appConfig = new(fileSystem.Object);
 
         LayoutTree<SummaryPane> tree = appConfig.Layouts.Single(t => t.Name == "My Dashboard").ToTree();
-        SummaryPane processPane = tree.Panes().Single(p => p.Pane.ControlType == PaneControlType.Process).Pane;
+        SummaryPane processPane      = tree.Panes().Single(p => p.Pane.ControlType == PaneControlType.Process).Pane;
 
         Assert.Equal(
             Statistics.Process | Statistics.Pid | Statistics.Cpu | Statistics.Mem,
@@ -535,8 +535,8 @@ control.foreground=#abcdef
     [Fact]
     public void New_Config_ToString_Contains_Expected_Sections()
     {
-        AppConfig appConfig = new(fileSystem.Object);
-        string iniConfig = appConfig.ToString();
+        AppConfig appConfig           = new(fileSystem.Object);
+        string iniConfig              = appConfig.ToString();
         List<string> expectedSections = new() {
             "[filter]",
             "[health]",
@@ -559,7 +559,7 @@ control.foreground=#abcdef
     {
         fileSystem.Setup(fs => fs.DirectoryExists(It.IsAny<string>())).Returns(true);
 
-        AppConfig appConfig = new(fileSystem.Object);
+        AppConfig appConfig           = new(fileSystem.Object);
         SummaryControlLayout original = SummaryControlLayout.FromTree("My Dashboard", TestLayouts.Example());
         appConfig.SaveLayout(original);
         appConfig.DefaultLayout = original;
@@ -575,7 +575,7 @@ control.foreground=#abcdef
     {
         fileSystem.Setup(fs => fs.DirectoryExists(It.IsAny<string>())).Returns(true);
 
-        AppConfig appConfig = new(fileSystem.Object);
+        AppConfig appConfig          = new(fileSystem.Object);
         SummaryControlLayout shipped = appConfig.Layouts.Single(l => l.Name == "Taskmon Essentials 1");
         fileSystem.Invocations.Clear();
 
@@ -591,7 +591,7 @@ control.foreground=#abcdef
     {
         fileSystem.Setup(fs => fs.DirectoryExists(It.IsAny<string>())).Returns(true);
 
-        AppConfig appConfig = new(fileSystem.Object);
+        AppConfig appConfig         = new(fileSystem.Object);
         SummaryControlLayout layout = SummaryControlLayout.FromTree("Saved Dashboard", TestLayouts.Example());
 
         bool result = appConfig.SaveLayout(layout);
@@ -608,7 +608,7 @@ control.foreground=#abcdef
     {
         fileSystem.Setup(fs => fs.DirectoryExists(It.IsAny<string>())).Returns(true);
 
-        AppConfig appConfig = new(fileSystem.Object);
+        AppConfig appConfig           = new(fileSystem.Object);
         SummaryControlLayout original = appConfig.DefaultLayout!;
 
         appConfig.SaveLayout(SummaryControlLayout.FromTree("Something Else", TestLayouts.Example()));
@@ -636,7 +636,7 @@ control.foreground=#abcdef
     [Fact]
     public void Shipped_Layouts_Are_At_The_Current_Version()
     {
-        Assembly asm = typeof(AppConfig).Assembly;
+        Assembly asm         = typeof(AppConfig).Assembly;
         string[] layoutNames = asm.GetManifestResourceNames()
             .Where(n => n.EndsWith(Constants.LayoutExtension))
             .ToArray();
@@ -879,7 +879,7 @@ control.foreground=#abcdef
     public void Themes_After_Construction_Contains_Expected_Themes()
     {
         AppConfig appConfig = new(fileSystem.Object);
-        var themeNames = appConfig.Themes.Select(t => t.Name.ToLower()).ToList();
+        var themeNames      = appConfig.Themes.Select(t => t.Name.ToLower()).ToList();
 
         // TODO:
         // foreach (string themeName in PredefinedThemes) {
@@ -971,8 +971,8 @@ node.2=pane,memory
     public void TryLoad_With_Empty_Config_Returns_True()
     {
         AppConfig appConfig = new(fileSystem.Object);
-        Config config = new();
-        bool result = appConfig.TryLoad(config);
+        Config config       = new();
+        bool result         = appConfig.TryLoad(config);
 
         Assert.True(result);
     }

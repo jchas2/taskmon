@@ -199,7 +199,11 @@ public sealed class HealthEventStore(IFileSystem fileSystem, string folder)
     }
 
     private static bool TryParseTime(string text, out DateTime timeUtc) =>
-        DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out timeUtc);
+        DateTime.TryParse(
+            text,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.RoundtripKind,
+            out timeUtc);
 
     internal static string Unescape(string text)
     {

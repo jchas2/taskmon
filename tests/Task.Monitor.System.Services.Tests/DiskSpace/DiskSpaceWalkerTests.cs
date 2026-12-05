@@ -38,7 +38,7 @@ public sealed class DiskSpaceWalkerTests : IDisposable
 
         DiskSpaceAccumulator accumulator = new(root);
         DiskSpaceWalker.Walk(root, accumulator, CancellationToken.None);
-        DiskSpaceSpecs specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
+        DiskSpaceSpecs specs      = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
         DiskSpaceFolderNode music = specs.RootNode!.Children.Single(c => c.Name == "Music");
 
         Assert.Equal(500, music.TotalBytes);
@@ -57,7 +57,7 @@ public sealed class DiskSpaceWalkerTests : IDisposable
         CreateFile(Path.Combine("sub2", "c.bin"), 1);
 
         DiskSpaceAccumulator accumulator = new(root);
-        int visits = 0;
+        int visits                       = 0;
 
         DiskSpaceWalker.Walk(
             root, 

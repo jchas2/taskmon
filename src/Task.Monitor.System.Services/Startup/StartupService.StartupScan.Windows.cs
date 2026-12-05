@@ -107,7 +107,7 @@ public partial class StartupService
 
     private static (StartupEntryState State, DateTime? DisabledOnUtc) ReadApprovedState(
         RegistryKey? approvedKey, 
-        string valueName)
+        string       valueName)
     {
         return approvedKey?.GetValue(valueName) is byte[] blob
             ? ParseApprovedState(blob)

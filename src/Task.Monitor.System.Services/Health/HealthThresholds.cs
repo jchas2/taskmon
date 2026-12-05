@@ -82,39 +82,53 @@ public sealed record HealthThresholds
 
         (int cpuWarning, int cpuCritical) = Ordered(
             nameof(CpuWarningPercent),
-            CpuWarningPercent, CpuCriticalPercent,
-            defaults.CpuWarningPercent, defaults.CpuCriticalPercent);
+            CpuWarningPercent,
+            CpuCriticalPercent,
+            defaults.CpuWarningPercent,
+            defaults.CpuCriticalPercent);
 
         (int commitWarning, int commitCritical) = Ordered(
             nameof(CommitWarningPercent),
-            CommitWarningPercent, CommitCriticalPercent,
-            defaults.CommitWarningPercent, defaults.CommitCriticalPercent);
+            CommitWarningPercent,
+            CommitCriticalPercent,
+            defaults.CommitWarningPercent,
+            defaults.CommitCriticalPercent);
 
         (int memoryCritical, int memoryWarning) = Ordered(
             nameof(MemoryAvailableWarningPercent),
-            MemoryAvailableCriticalPercent, MemoryAvailableWarningPercent,
-            defaults.MemoryAvailableCriticalPercent, defaults.MemoryAvailableWarningPercent);
+            MemoryAvailableCriticalPercent,
+            MemoryAvailableWarningPercent,
+            defaults.MemoryAvailableCriticalPercent,
+            defaults.MemoryAvailableWarningPercent);
 
         (int volumeCritical, int volumeWarning) = Ordered(
             nameof(VolumeFreeWarningPercent),
-            VolumeFreeCriticalPercent, VolumeFreeWarningPercent,
-            defaults.VolumeFreeCriticalPercent, defaults.VolumeFreeWarningPercent);
+            VolumeFreeCriticalPercent,
+            VolumeFreeWarningPercent,
+            defaults.VolumeFreeCriticalPercent,
+            defaults.VolumeFreeWarningPercent);
 
         (int sensorCritical, int sensorWarning) = Ordered(
             nameof(SensorWarningMarginCelsius),
-            SensorCriticalMarginCelsius, SensorWarningMarginCelsius,
-            defaults.SensorCriticalMarginCelsius, defaults.SensorWarningMarginCelsius);
+            SensorCriticalMarginCelsius,
+            SensorWarningMarginCelsius,
+            defaults.SensorCriticalMarginCelsius,
+            defaults.SensorWarningMarginCelsius);
 
         (int latencyWarning, int latencyCritical) = Ordered(
             nameof(DiskLatencyWarningMs),
-            DiskLatencyWarningMs, DiskLatencyCriticalMs,
-            defaults.DiskLatencyWarningMs, defaults.DiskLatencyCriticalMs,
+            DiskLatencyWarningMs,
+            DiskLatencyCriticalMs,
+            defaults.DiskLatencyWarningMs,
+            defaults.DiskLatencyCriticalMs,
             int.MaxValue);
 
         (int hangWarning, int hangCritical) = Ordered(
             nameof(NotRespondingWarningSeconds),
-            NotRespondingWarningSeconds, NotRespondingCriticalSeconds,
-            defaults.NotRespondingWarningSeconds, defaults.NotRespondingCriticalSeconds,
+            NotRespondingWarningSeconds,
+            NotRespondingCriticalSeconds,
+            defaults.NotRespondingWarningSeconds,
+            defaults.NotRespondingCriticalSeconds,
             int.MaxValue);
 
         bool pressureInOrder = ThermalPressureWarning <= ThermalPressureCritical;

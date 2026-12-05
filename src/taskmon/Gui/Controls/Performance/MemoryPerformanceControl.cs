@@ -151,7 +151,13 @@ public sealed class MemoryPerformanceControl : Control, IPerformanceDetail
         
         memorySpecsListView.Items[1].SubItems[1].Text = memorySpeed.ToMemorySpeed();
         memorySpecsListView.Items[2].SubItems[1].Text = memoryConfiguredSpeed.ToMemoryConfiguredSpeed();
-        memorySpecsListView.Items[3].SubItems[1].Text = string.Format(CultureInfo.CurrentCulture, Strings.PerformanceSlotsUsedValue, slotsUsed, memoryInfo.Specs.Devices.Count);
+
+        memorySpecsListView.Items[3].SubItems[1].Text = string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.PerformanceSlotsUsedValue,
+            slotsUsed,
+            memoryInfo.Specs.Devices.Count);
+
         memorySpecsListView.Items[4].SubItems[1].Text = formFactor ?? Strings.CommonUnknown;
         memorySpecsListView.Items[5].SubItems[1].Text = memoryInfo.Metrics.InUseBytes.ToFormattedByteSize();
         memorySpecsListView.Items[6].SubItems[1].Text = memoryInfo.Metrics.ModifiedBytes.ToFormattedByteSize();

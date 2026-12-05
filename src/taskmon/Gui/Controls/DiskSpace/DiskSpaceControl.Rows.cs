@@ -77,6 +77,11 @@ public sealed partial class DiskSpaceControl
     
     private void SetFilesViewHeaderText(IReadOnlyList<DiskSpaceFileEntry> files)
     {
-        filesView.HeaderText = string.Format(CultureInfo.CurrentCulture, Strings.DiskSpaceFilesHeader, FilesViewTitle, files.Count, DiskSpaceAccumulator.MaxTrackedFiles);
+        filesView.HeaderText = string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.DiskSpaceFilesHeader,
+            FilesViewTitle,
+            files.Count,
+            DiskSpaceAccumulator.MaxTrackedFiles);
     }
 }

@@ -42,7 +42,7 @@ public sealed class SmartAttributeTableTests
 
         for (int i = 0; i < attributes.Length; i++) {
             int offset = 2 + i * 12;
-            table[offset] = attributes[i].Id;
+            table[offset]     = attributes[i].Id;
             table[offset + 5] = attributes[i].RawLowByte; // raw[0]
         }
 

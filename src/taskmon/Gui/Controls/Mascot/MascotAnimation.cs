@@ -99,7 +99,11 @@ public sealed class MascotAnimation
         for (int i = 0; i < section.Lines.Count; i++) {
             (string text, int line) = section.Lines[i];
 
-            string[] fields = Fields(text, 3, line, "frame, ms and x");
+            string[] fields = Fields(
+                text,
+                3,
+                line,
+                "frame, ms and x");
             
             MascotStep step = new(
                 fields[0], 

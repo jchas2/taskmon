@@ -117,7 +117,12 @@ public partial class StartupService
 
         entry.Publisher ??= background.FindDeveloperName(record);
         entry.State       = ToState(overrides.IsDisabled(label, definition.Disabled, record.IsApproved));
-        entry.Launchd     = ToLaunchdTarget(entry.Source, user.Uid, label, record.IsApproved);
+
+        entry.Launchd     = ToLaunchdTarget(
+            entry.Source,
+            user.Uid,
+            label,
+            record.IsApproved);
 
         specs.Entries.Add(entry);
     }
@@ -149,7 +154,11 @@ public partial class StartupService
             Scope          = StartupEntryScope.User,
             State          = ToState(userOverrides.IsDisabled(label, null, record.IsApproved)),
             Origin         = helperPath,
-            Launchd        = ToLaunchdTarget(StartupEntrySource.LoginHelper, user.Uid, label, record.IsApproved)
+            Launchd        = ToLaunchdTarget(
+                StartupEntrySource.LoginHelper,
+                user.Uid,
+                label,
+                record.IsApproved)
         });
     }
 
@@ -199,7 +208,7 @@ public partial class StartupService
         return LaunchdJobs.GetLegacyStatus(plistPath) switch {
             ServiceManagement.LegacyServiceStatus.Enabled          => true,
             ServiceManagement.LegacyServiceStatus.RequiresApproval => false,
-            _                                                      => null
+                                                                 _ => null
         };
     }
 
@@ -242,10 +251,21 @@ public partial class StartupService
                 }
             }
             else if (record.Is(BackgroundItemType.LoginItem)) {
-                AddBackgroundLoginHelper(specs, background, record, user, userOverrides);
+                AddBackgroundLoginHelper(
+                    specs,
+                    background,
+                    record,
+                    user,
+                    userOverrides);
             }
             else if (record.Is(BackgroundItemType.Agent) || record.Is(BackgroundItemType.Daemon)) {
-                AddBackgroundLaunchdJob(specs, background, record, user, userOverrides, systemOverrides);
+                AddBackgroundLaunchdJob(
+                    specs,
+                    background,
+                    record,
+                    user,
+                    userOverrides,
+                    systemOverrides);
             }
         }
     }
@@ -275,7 +295,12 @@ public partial class StartupService
                 file);
             
             entry.State   = ToState(overrides.IsDisabled(label, definition.Disabled));
-            entry.Launchd = ToLaunchdTarget(source, user.Uid, label, approved: null);
+
+            entry.Launchd = ToLaunchdTarget(
+                source,
+                user.Uid,
+                label,
+                approved: null);
 
             specs.Entries.Add(entry);
         }
@@ -357,7 +382,12 @@ public partial class StartupService
             bool? approved = getApproval(file);
 
             entry.State   = ToState(overrides.IsDisabled(label, definition.Disabled, approved));
-            entry.Launchd = ToLaunchdTarget(source, user.Uid, label, approved);
+
+            entry.Launchd = ToLaunchdTarget(
+                source,
+                user.Uid,
+                label,
+                approved);
 
             specs.Entries.Add(entry);
         }
@@ -391,7 +421,11 @@ public partial class StartupService
                 Scope          = StartupEntryScope.User,
                 State          = ToState(userOverrides.IsDisabled(bundleId, null)),
                 Origin         = helperPath,
-                Launchd        = ToLaunchdTarget(StartupEntrySource.LoginHelper, user.Uid, bundleId, approved: null)
+                Launchd        = ToLaunchdTarget(
+                    StartupEntrySource.LoginHelper,
+                    user.Uid,
+                    bundleId,
+                    approved: null)
             });
         }
     }
@@ -421,7 +455,7 @@ public partial class StartupService
         publisherCache.Clear();
 
         StartupSpecs specs = new();
-        TargetUser user = TargetUser.Current();
+        TargetUser user    = TargetUser.Current();
 
         LaunchdOverrides systemOverrides = LaunchdOverrides.ReadSystem();
         LaunchdOverrides userOverrides   = LaunchdOverrides.ReadUser(user.Uid);
@@ -495,8 +529,16 @@ public partial class StartupService
         return specs;
     }
 
-    internal static LaunchdTarget ToLaunchdTarget(StartupEntrySource source, uint uid, string label, bool? approved) =>
-        new(source == StartupEntrySource.LaunchDaemon ? LaunchdDomain.System : LaunchdDomain.User, uid, label, approved == false);
+    internal static LaunchdTarget ToLaunchdTarget(
+        StartupEntrySource source,
+        uint               uid,
+        string             label,
+        bool?              approved) =>
+        new(
+            source == StartupEntrySource.LaunchDaemon ? LaunchdDomain.System : LaunchdDomain.User,
+            uid,
+            label,
+            approved == false);
 
     private static StartupEntryState ToState(bool disabled) =>
         disabled ? StartupEntryState.Disabled : StartupEntryState.Enabled;

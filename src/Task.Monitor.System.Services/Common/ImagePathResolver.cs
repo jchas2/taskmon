@@ -36,6 +36,10 @@ public static class ImagePathResolver
 
         return path.Contains('\\') || path.Contains('/')
             ? Path.Combine(windowsDir, path)
-            : Path.Combine(windowsDir, "System32", "drivers", path);
+            : Path.Combine(
+                windowsDir,
+                "System32",
+                "drivers",
+                path);
     }
 }

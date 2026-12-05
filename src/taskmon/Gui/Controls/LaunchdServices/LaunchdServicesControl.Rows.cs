@@ -41,7 +41,11 @@ public sealed partial class LaunchdServicesControl
 
     private bool MatchesFilter(LaunchdServiceInfo service) =>
         (int.TryParse(filter.Text, out int pid) && service.Pid == pid) ||
-        filter.Matches(service.Label, service.Group, service.ProgramPath, service.Publisher);
+        filter.Matches(
+            service.Label,
+            service.Group,
+            service.ProgramPath,
+            service.Publisher);
 
     private static string NotAvailable => Strings.CommonNotAvailable;
 
@@ -60,10 +64,22 @@ public sealed partial class LaunchdServicesControl
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailLabel,      service.Label,                          theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailDomain, service.Domain.ToDisplayText(),              theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailGroup,      service.Group,                          theme));
-        detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailStatus,     DescribeStatus(service),                theme, StatusForeground(service, theme.PropertyValue)));
+
+        detailView.Items.Add(CommonControl.PropertyRow(
+            Strings.DetailStatus,
+            DescribeStatus(service),
+            theme,
+            StatusForeground(service, theme.PropertyValue)));
+
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailStartType, DescribeStartType(service.StartType),   theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailEnabled,    service.Disabled ? Strings.CommonNo : Strings.CommonYes,        theme));
-        detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailLastExit,  DescribeLastExit(service.LastExitStatus), theme, lastExitForeground));
+
+        detailView.Items.Add(CommonControl.PropertyRow(
+            Strings.DetailLastExit,
+            DescribeLastExit(service.LastExitStatus),
+            theme,
+            lastExitForeground));
+
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailProgram,    Cell(service.ProgramPath),              theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailArguments,  Cell(service.Arguments),                theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailPublisher,  Cell(service.Publisher),                theme));
@@ -83,12 +99,36 @@ public sealed partial class LaunchdServicesControl
 
         foreach (LaunchdServiceInfo service in visibleServices) {
             ListViewItem row = new(new[] {
-                new ListViewSubItem(null!, service.Label,                         background, foreground),
-                new ListViewSubItem(null!, service.Group,                         background, foreground),
-                new ListViewSubItem(null!, DescribeStatus(service),               background, StatusForeground(service, foreground)),
-                new ListViewSubItem(null!, DescribeStartType(service.StartType),  background, foreground),
-                new ListViewSubItem(null!, service.Disabled ? Strings.CommonNo : Strings.CommonYes,       background, foreground),
-                new ListViewSubItem(null!, Cell(service.ProgramPath),             background, foreground)
+                new ListViewSubItem(
+                    null!,
+                    service.Label,
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    service.Group,
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    DescribeStatus(service),
+                    background,
+                    StatusForeground(service, foreground)),
+                new ListViewSubItem(
+                    null!,
+                    DescribeStartType(service.StartType),
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    service.Disabled ? Strings.CommonNo : Strings.CommonYes,
+                    background,
+                    foreground),
+                new ListViewSubItem(
+                    null!,
+                    Cell(service.ProgramPath),
+                    background,
+                    foreground)
             });
 
             servicesView.Items.Add(row);
@@ -96,7 +136,13 @@ public sealed partial class LaunchdServicesControl
 
         servicesView.EmptyListViewText   = filter.IsActive ? ListFilter.NoMatchesText : GatheringText;
         servicesView.HeaderHighlightText = filter.BuildHeaderText(visibleServices.Count, entries.Count);
-        servicesView.HeaderText          = string.Format(CultureInfo.CurrentCulture, Strings.ListHeaderRunningTotal, running, entries.Count);
+
+        servicesView.HeaderText          = string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.ListHeaderRunningTotal,
+            running,
+            entries.Count);
+
         servicesView.FooterText          = CommonControl.FooterText(
             appConfig.Theme,
             [CommonControl.RefreshHotKey, CommonControl.SortHotKey, .. filter.FooterHotKeys, CommonControl.ScrollHotKey]);

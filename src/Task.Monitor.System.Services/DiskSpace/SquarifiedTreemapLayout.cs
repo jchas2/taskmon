@@ -52,7 +52,7 @@ public static class SquarifiedTreemapLayout
             ? remaining.Height 
             : remaining.Width;
 
-        double offset = 0;
+        double offset        = 0;
         int previousBoundary = 0;
 
         for (int i = start; i < end; i++) {
@@ -79,7 +79,7 @@ public static class SquarifiedTreemapLayout
                     thickness);
 
             results.Add(new TreemapCell {
-                Id = items[i].Id, 
+                Id     = items[i].Id, 
                 Bounds = cellBounds
             });
             
@@ -126,10 +126,10 @@ public static class SquarifiedTreemapLayout
                 double nextMax     = Math.Max(rowMax, candidate);
 
                 if (WorstRatio(
-                        nextRowArea, 
-                        nextMin, 
-                        nextMax, 
-                        sideLength) >
+                    nextRowArea,
+                    nextMin,
+                    nextMax,
+                    sideLength) >
                     WorstRatio(
                         rowArea, 
                         rowMin, 

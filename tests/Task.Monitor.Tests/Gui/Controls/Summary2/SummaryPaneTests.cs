@@ -449,7 +449,11 @@ public sealed class SummaryPaneTests
         handler?.DynamicInvoke(runContext.ServiceController, new SystemSnapshotEventArgs(snapshot));
     }
 
-    private (SummaryControl2 Summary, Control Pane) Shown(PaneControlType type, int width = 40, int height = 3, ISystemTerminal? terminal = null)
+    private (SummaryControl2 Summary, Control Pane) Shown(
+        PaneControlType  type,
+        int              width    = 40,
+        int              height   = 3,
+        ISystemTerminal? terminal = null)
     {
         SummaryControl2 summary = new(
             runContext.ServiceController,

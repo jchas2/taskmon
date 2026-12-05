@@ -11,7 +11,7 @@ public sealed class ListViewTests
 {
     private readonly RecordingTerminal terminal = new();
 
-    private static readonly Regex AnsiEscape = new(@"\x1b\[[0-9;]*[A-Za-z]", RegexOptions.Compiled);
+    private static readonly Regex AnsiEscape   = new(@"\x1b\[[0-9;]*[A-Za-z]", RegexOptions.Compiled);
     private static readonly Regex MoveToEscape = new(@"\x1b\[\d+;\d+H", RegexOptions.Compiled);
 
     private const char Esc = (char)27;
@@ -21,7 +21,7 @@ public sealed class ListViewTests
     private static readonly Color CellBackground = ConsolePalette.Red;
     private static readonly Color CellForeground = ConsolePalette.Yellow;
 
-    private const string Up = "▲";
+    private const string Up   = "▲";
     private const string Down = "▼";
 
     [Fact]
@@ -42,13 +42,13 @@ public sealed class ListViewTests
             BorderForegroundColour = Color.FromArgb(200, 210, 220),
             EmptyListViewText      = message,
             ForegroundColour       = Color.FromArgb(200, 210, 220),
-            Height            = height,
-            ShowBorder        = true,
-            ShowColumnHeaders = false,
-            Visible           = true,
-            Width             = width,
-            X                 = x,
-            Y                 = y
+            Height                 = height,
+            ShowBorder             = true,
+            ShowColumnHeaders      = false,
+            Visible                = true,
+            Width                  = width,
+            X                      = x,
+            Y                      = y
         };
 
         listView.ColumnHeaders.Add(new ListViewColumnHeader("NAME"));
@@ -141,7 +141,7 @@ public sealed class ListViewTests
         Assert.Equal(ConsolePalette.DarkGreen, listView.BorderBackgroundColour);
 
         listView.BorderBackgroundColour = ConsolePalette.DarkBlue;
-        listView.BackgroundColour = ConsolePalette.DarkRed;
+        listView.BackgroundColour       = ConsolePalette.DarkRed;
         Assert.Equal(ConsolePalette.DarkBlue, listView.BorderBackgroundColour);
     }
 
@@ -159,18 +159,18 @@ public sealed class ListViewTests
 
     private static ListViewControl BuildColourfulListView(
         RecordingTerminal terminal,
-        bool checkboxes = false)
+        bool              checkboxes = false)
     {
         ListViewControl listView = new(terminal) {
-            Width = 40,
-            Height = 10,
-            X = 0,
-            Y = 0,
-            BackgroundColour = RowBackground,
-            ForegroundColour = RowForeground,
-            ShowBorder = false,
+            Width             = 40,
+            Height            = 10,
+            X                 = 0,
+            Y                 = 0,
+            BackgroundColour  = RowBackground,
+            ForegroundColour  = RowForeground,
+            ShowBorder        = false,
             ShowColumnHeaders = false,
-            ShowCheckboxes = checkboxes
+            ShowCheckboxes    = checkboxes
         };
 
         listView.ColumnHeaders.AddRange(new[] {
@@ -188,18 +188,18 @@ public sealed class ListViewTests
 
     private static ListViewControl BuildOverflowingListView(
         RecordingTerminal terminal,
-        int itemCount = 10,
-        bool showBorder = true,
-        bool enableScroll = true)
+        int               itemCount    = 10,
+        bool              showBorder   = true,
+        bool              enableScroll = true)
     {
         ListViewControl listView = new(terminal) {
-            Width = 40,
-            Height = 10,
-            X = 0,
-            Y = 0,
-            ShowBorder = showBorder,
+            Width             = 40,
+            Height            = 10,
+            X                 = 0,
+            Y                 = 0,
+            ShowBorder        = showBorder,
             ShowColumnHeaders = false,
-            EnableScroll = enableScroll
+            EnableScroll      = enableScroll
         };
 
         listView.ColumnHeaders.Add(new ListViewColumnHeader(string.Empty) { Width = 38 });
@@ -273,10 +273,10 @@ public sealed class ListViewTests
     private static ListViewControl CreatePopulatedListView(RecordingTerminal terminal)
     {
         ListViewControl listView = new(terminal) {
-            Width = 80,
+            Width  = 80,
             Height = 24,
-            X = 0,
-            Y = 0
+            X      = 0,
+            Y      = 0
         };
 
         listView.ColumnHeaders.AddRange(new[] {
@@ -305,8 +305,8 @@ public sealed class ListViewTests
         listView.Draw();
 
         string[] rowSegments = MoveToEscape.Split(terminal.Output);
-        string row = Assert.Single(rowSegments, segment => segment.Contains("TODO:"));
-        string visibleRow = AnsiEscape.Replace(row, string.Empty);
+        string row           = Assert.Single(rowSegments, segment => segment.Contains("TODO:"));
+        string visibleRow    = AnsiEscape.Replace(row, string.Empty);
 
         Assert.Equal(listView.Width, visibleRow.TerminalWidth());
     }
@@ -350,10 +350,10 @@ public sealed class ListViewTests
     private ListViewControl GetDefaultListView()
     {
         ListViewControl listView = new(terminal) {
-            Width = 80,
+            Width  = 80,
             Height = 24,
-            X = 0,
-            Y = 0
+            X      = 0,
+            Y      = 0
         };
  
         return listView;
@@ -363,8 +363,8 @@ public sealed class ListViewTests
     public void Get_Item_By_Index_Should_Return_Item()
     {
         ListViewControl listView = GetDefaultListView();
-        ListViewItem item0 = new("Item 0");
-        ListViewItem item1 = new("Item 1");
+        ListViewItem item0       = new("Item 0");
+        ListViewItem item1       = new("Item 1");
         listView.Items.Add(item0);
         listView.Items.Add(item1);
         ListViewItem result = listView.GetItemByIndex(1);
@@ -411,7 +411,7 @@ public sealed class ListViewTests
     public void Item_Remove_Should_Update_Item_Count()
     {
         ListViewControl listView = GetDefaultListView();
-        ListViewItem item = new("Item 0");
+        ListViewItem item        = new("Item 0");
         listView.Items.Add(item);
         
         Assert.Equal(1, listView.ItemCount);
@@ -540,10 +540,10 @@ public sealed class ListViewTests
     public void OnDraw_Paints_The_Border_With_The_Border_Colours_And_The_Rows_With_The_List_Colours()
     {
         ListViewControl listView = CreatePopulatedListView(terminal);
-        listView.HeaderText = "TITLE";
-        listView.FooterText = "FOOT";
-        listView.BackgroundColour = ConsolePalette.Black;
-        listView.ForegroundColour = ConsolePalette.White;
+        listView.HeaderText             = "TITLE";
+        listView.FooterText             = "FOOT";
+        listView.BackgroundColour       = ConsolePalette.Black;
+        listView.ForegroundColour       = ConsolePalette.White;
         listView.BorderForegroundColour = ConsolePalette.Magenta;
         listView.BorderBackgroundColour = ConsolePalette.DarkBlue;
 
@@ -590,10 +590,10 @@ public sealed class ListViewTests
     public void OnDraw_Renders_The_Border_With_Header_And_Footer_Text()
     {
         ListViewControl listView = CreatePopulatedListView(terminal);
-        listView.ShowBorder = true;
+        listView.ShowBorder   = true;
         listView.BorderColour = ConsolePalette.Red;
-        listView.HeaderText = "Processes";
-        listView.FooterText = "2 items";
+        listView.HeaderText   = "Processes";
+        listView.FooterText   = "2 items";
         listView.Draw();
 
         string output = terminal.Output;
@@ -637,7 +637,7 @@ public sealed class ListViewTests
     public void OnKeyPressed_Should_Return_False_With_No_Items()
     {
         ListViewControl listView = GetDefaultListView();
-        bool handled = false;
+        bool handled             = false;
         listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.A), ref handled);
         
         Assert.False(handled);
@@ -652,7 +652,7 @@ public sealed class ListViewTests
         string output = terminal.Output;
         Assert.Contains(Down, output);
 
-        string move = $"{Esc}[8;40H";
+        string move    = $"{Esc}[8;40H";
         int firstIndex = output.IndexOf(move, StringComparison.Ordinal);
         Assert.True(firstIndex >= 0, "expected the down-arrow cell to be addressed");
 
@@ -702,7 +702,7 @@ public sealed class ListViewTests
     public void SelectedIndex_Throws_ArgumentOutOfRangeException_For_Invalid_Index()
     {
         ListViewControl listView = GetDefaultListView();
-        ListViewItem item = new ("Item 0");
+        ListViewItem item        = new ("Item 0");
         listView.Items.Add(item);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => listView.SelectedIndex = -1);
@@ -713,8 +713,8 @@ public sealed class ListViewTests
      public void SelectedItem_Returns_Correct_Item()
     {
         ListViewControl listView = GetDefaultListView();
-        ListViewItem item0 = new("Item 0");
-        ListViewItem item1 = new("Item 1");
+        ListViewItem item0       = new("Item 0");
+        ListViewItem item1       = new("Item 1");
         listView.Items.Add(item0);
         listView.Items.Add(item1);
         listView.SelectedIndex = 1;
@@ -726,7 +726,7 @@ public sealed class ListViewTests
     public void Selected_Row_Does_Not_Preserve_A_Sub_Item_That_Only_Changed_Its_Foreground()
     {
         ListViewControl listView = BuildColourfulListView(terminal);
-        ListViewSubItem cell = listView.Items[0].SubItems[1];
+        ListViewSubItem cell     = listView.Items[0].SubItems[1];
         cell.BackgroundColor = RowBackground;
         cell.ForegroundColor = CellForeground;
         listView.Draw();
@@ -776,9 +776,9 @@ public sealed class ListViewTests
     public void Selected_Row_Uses_The_Focused_Highlight_For_Its_Default_Cells()
     {
         ListViewControl listView = BuildColourfulListView(terminal);
-        listView.BackgroundHighlightColour = ConsolePalette.Blue;
-        listView.ForegroundHighlightColour = ConsolePalette.Green;
-        listView.Focused = true;
+        listView.BackgroundHighlightColour            = ConsolePalette.Blue;
+        listView.ForegroundHighlightColour            = ConsolePalette.Green;
+        listView.Focused                              = true;
         listView.Items[0].SubItems[1].BackgroundColor = CellBackground;
         listView.Items[0].SubItems[1].ForegroundColor = CellForeground;
         listView.Draw();
@@ -809,7 +809,7 @@ public sealed class ListViewTests
     public void Should_Construct_Default()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        ListViewControl listView = new(terminal.Object);
+        ListViewControl listView       = new(terminal.Object);
         
         Assert.Equal(ConsolePalette.Black, listView.BackgroundColour);
         Assert.Equal(ConsolePalette.White, listView.BackgroundHighlightColour);
@@ -890,8 +890,8 @@ public sealed class ListViewTests
     public void Should_Raise_ItemClicked_EventHandler()
     {
         ListViewControl listView = GetDefaultListView();
-        ListViewItem item0 = new("Item 0");
-        ListViewItem item1 = new("Item 1");
+        ListViewItem item0       = new("Item 0");
+        ListViewItem item1       = new("Item 1");
         
         listView.Items.Add(item0);
         listView.Items.Add(item1);
@@ -914,8 +914,8 @@ public sealed class ListViewTests
     public void Should_Raise_ItemSelected_EventHandler()
     {
         ListViewControl listView = GetDefaultListView();
-        ListViewItem item0 = new("Item 0");
-        ListViewItem item1 = new("Item 1");
+        ListViewItem item0       = new("Item 0");
+        ListViewItem item1       = new("Item 1");
         
         listView.Items.Add(item0);
         listView.Items.Add(item1);
@@ -960,27 +960,27 @@ public sealed class ListViewTests
     public void Should_Set_Initial_Properties()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        ListViewControl listView = new(terminal.Object) {
-            BackgroundColour = ConsolePalette.Gray,
-            BackgroundHighlightColour = ConsolePalette.DarkGray,
+        ListViewControl listView       = new(terminal.Object) {
+            BackgroundColour                  = ConsolePalette.Gray,
+            BackgroundHighlightColour         = ConsolePalette.DarkGray,
             BackgroundHighlightInactiveColour = ConsolePalette.DarkGray,
-            BorderColour = ConsolePalette.Red,
-            EmptyListViewText = "No Items",
-            EnableRowSelect = false,
-            EnableScroll = false,
-            FooterText = "Footer",
-            ForegroundColour = ConsolePalette.Blue,
-            ForegroundHighlightColour = ConsolePalette.DarkGray,
+            BorderColour                      = ConsolePalette.Red,
+            EmptyListViewText                 = "No Items",
+            EnableRowSelect                   = false,
+            EnableScroll                      = false,
+            FooterText                        = "Footer",
+            ForegroundColour                  = ConsolePalette.Blue,
+            ForegroundHighlightColour         = ConsolePalette.DarkGray,
             ForegroundHighlightInactiveColour = ConsolePalette.DarkGray,
-            HeaderBackgroundColour = ConsolePalette.Green,
-            HeaderForegroundColour = ConsolePalette.Black,
-            HeaderText = "Header",
-            Height = 24,
-            ShowBorder = false,
-            Visible =  true,
-            Width = 80,
-            X = 2,
-            Y = 2
+            HeaderBackgroundColour            = ConsolePalette.Green,
+            HeaderForegroundColour            = ConsolePalette.Black,
+            HeaderText                        = "Header",
+            Height                            = 24,
+            ShowBorder                        = false,
+            Visible                           =  true,
+            Width                             = 80,
+            X                                 = 2,
+            Y                                 = 2
         };
 
         Assert.Equal(ConsolePalette.Gray, listView.BackgroundColour);

@@ -9,7 +9,14 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class HealthControlTests
 {
-    private static readonly DateTime Now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Now = new(
+        2026,
+        1,
+        1,
+        12,
+        0,
+        0,
+        DateTimeKind.Utc);
 
     private readonly RunContextHelper runContextHelper;
     private readonly RunContext       runContext;
@@ -90,7 +97,11 @@ public sealed class HealthControlTests
                 Resource = HealthResource.Volumes,
                 Level    = HealthLevel.Warning,
                 Cause    = new HealthCause(HealthCauseKind.VolumeFull, 95.0, "E:\\"),
-                Measures = new VolumesHealthMeasures("E:\\", 95.0, 5L * 1024 * 1024 * 1024, 0.0)
+                Measures = new VolumesHealthMeasures(
+                    "E:\\",
+                    95.0,
+                    5L * 1024 * 1024 * 1024,
+                    0.0)
             }]
         }));
 
@@ -207,7 +218,11 @@ public sealed class HealthControlTests
                     Resource = HealthResource.Memory,
                     Level    = HealthLevel.Warning,
                     Cause    = new HealthCause(HealthCauseKind.CommitCharge, 93.0),
-                    Measures = new MemoryHealthMeasures(91.0, 93.0, null, null)
+                    Measures = new MemoryHealthMeasures(
+                        91.0,
+                        93.0,
+                        null,
+                        null)
                 },
                 new HealthReading {
                     Resource = HealthResource.Thermal,
@@ -215,7 +230,7 @@ public sealed class HealthControlTests
                     Cause    = new HealthCause(HealthCauseKind.CpuPerformanceLimit, 61.0)
                 }
             ],
-            Culprits = [
+            Culprits  = [
                 new HealthCulprit {
                     ProcessName  = "chrome",
                     ProcessCount = 14,
@@ -224,7 +239,7 @@ public sealed class HealthControlTests
                     MemoryBytes  = 6L * 1024 * 1024 * 1024
                 }
             ],
-            Events = [
+            Events    = [
                 new HealthEvent {
                     Resource  = HealthResource.Memory,
                     Level     = HealthLevel.Warning,
@@ -292,7 +307,7 @@ public sealed class HealthControlTests
                 StartUtc = nowUtc.AddMinutes(-5),
                 EndUtc   = nowUtc.AddMinutes(-2)
             }],
-            Reports = [
+            Reports   = [
                 new HealthReport {
                     TimeUtc = nowUtc.AddMinutes(-1),
                     Cause   = HealthReportCause.AppError,
@@ -319,7 +334,11 @@ public sealed class HealthControlTests
     {
         HealthControl ctrl = CreateControl();
 
-        ctrl.Sample(Snapshot(NetworkHealth(new NetworkHealthMeasures(20_480.0, 3_072.0, 0.0, 0.0))));
+        ctrl.Sample(Snapshot(NetworkHealth(new NetworkHealthMeasures(
+            20_480.0,
+            3_072.0,
+            0.0,
+            0.0))));
 
         Assert.Contains("↓ 20.0 KB/s ↑ 3.0 KB/s", VisibleText());
     }
@@ -359,7 +378,11 @@ public sealed class HealthControlTests
     {
         HealthControl ctrl = CreateControl(width: 120);
 
-        ctrl.Sample(Snapshot(NetworkHealth(new NetworkHealthMeasures(1_048_473.0, 1_048_473.0, 0.0, 0.0))));
+        ctrl.Sample(Snapshot(NetworkHealth(new NetworkHealthMeasures(
+            1_048_473.0,
+            1_048_473.0,
+            0.0,
+            0.0))));
 
         Assert.Contains("↓ 1023.9 KB/s ↑ 1023.9 KB/s", VisibleText());
     }

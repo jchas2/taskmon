@@ -6,7 +6,11 @@ public sealed class ConsolePaletteTests
 {
     private const char Esc = (char)27;
 
-    private static readonly Color Fallback = Color.FromArgb(255, 1, 2, 3);
+    private static readonly Color Fallback = Color.FromArgb(
+        255,
+        1,
+        2,
+        3);
 
     [Fact]
     public void BackgroundSgr_Emits_Default_When_Transparent()
@@ -27,7 +31,11 @@ public sealed class ConsolePaletteTests
     [Fact]
     public void BackgroundSgr_Emits_TrueColour_When_Opaque()
     {
-        Assert.Equal(Esc + "[48;2;255;136;0m", ConsolePalette.BackgroundSgr(Color.FromArgb(255, 255, 136, 0)));
+        Assert.Equal(Esc + "[48;2;255;136;0m", ConsolePalette.BackgroundSgr(Color.FromArgb(
+            255,
+            255,
+            136,
+            0)));
     }
 
     [Fact]
@@ -81,7 +89,11 @@ public sealed class ConsolePaletteTests
     [Fact]
     public void ForegroundSgr_Emits_TrueColour_When_Opaque()
     {
-        Assert.Equal(Esc + "[38;2;255;136;0m", ConsolePalette.ForegroundSgr(Color.FromArgb(255, 255, 136, 0)));
+        Assert.Equal(Esc + "[38;2;255;136;0m", ConsolePalette.ForegroundSgr(Color.FromArgb(
+            255,
+            255,
+            136,
+            0)));
     }
 
     [Fact]
@@ -97,7 +109,11 @@ public sealed class ConsolePaletteTests
         WithIndexedColours(() =>
             Assert.Equal(
                 Esc + "[38;2;255;136;0m",
-                ConsolePalette.ForegroundSgr(Color.FromArgb(255, 255, 136, 0))));
+                ConsolePalette.ForegroundSgr(Color.FromArgb(
+                    255,
+                    255,
+                    136,
+                    0))));
     }
 
     [Theory]
@@ -115,7 +131,12 @@ public sealed class ConsolePaletteTests
     [InlineData("FF8800",    255, 0xFF, 0x88, 0x00)]
     [InlineData("#000000",   255, 0, 0, 0)]
     [InlineData("#80FF8800", 0x80, 0xFF, 0x88, 0x00)]
-    public void FromHex_Parses_Hex(string value, int a, int r, int g, int b)
+    public void FromHex_Parses_Hex(
+        string value,
+        int    a,
+        int    r,
+        int    g,
+        int    b)
     {
         Color colour = ConsolePalette.FromHex(value, Fallback);
 
@@ -173,13 +194,21 @@ public sealed class ConsolePaletteTests
     [Fact]
     public void ToHex_Emits_AARRGGBB_For_Partial_Alpha()
     {
-        Assert.Equal("#80FF8800", ConsolePalette.ToHex(Color.FromArgb(0x80, 0xFF, 0x88, 0x00)));
+        Assert.Equal("#80FF8800", ConsolePalette.ToHex(Color.FromArgb(
+            0x80,
+            0xFF,
+            0x88,
+            0x00)));
     }
 
     [Fact]
     public void ToHex_Emits_Opaque_As_RRGGBB()
     {
-        Assert.Equal("#FF8800", ConsolePalette.ToHex(Color.FromArgb(255, 0xFF, 0x88, 0x00)));
+        Assert.Equal("#FF8800", ConsolePalette.ToHex(Color.FromArgb(
+            255,
+            0xFF,
+            0x88,
+            0x00)));
     }
 
     [Fact]
@@ -202,7 +231,11 @@ public sealed class ConsolePaletteTests
     [Fact]
     public void TryGetAnsiIndex_Fails_For_NonPalette_Colour()
     {
-        Assert.False(ConsolePalette.TryGetAnsiIndex(Color.FromArgb(255, 10, 20, 30), out _));
+        Assert.False(ConsolePalette.TryGetAnsiIndex(Color.FromArgb(
+            255,
+            10,
+            20,
+            30), out _));
     }
 
     [Fact]

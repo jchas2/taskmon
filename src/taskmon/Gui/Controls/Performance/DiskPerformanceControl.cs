@@ -89,7 +89,7 @@ public sealed class DiskPerformanceControl : Control, IPerformanceDetail
             return;
         }
 
-        string activeText = device?.ToDiskActiveTimePercentage() ?? metrics.ToDiskActiveTimePercentage();
+        string activeText   = device?.ToDiskActiveTimePercentage() ?? metrics.ToDiskActiveTimePercentage();
         string transferText = device?.ToDiskTransferRate() ?? metrics.ToDiskTransferRate();
 
         activeTimeChart.Text = temperature is { } diskTemp

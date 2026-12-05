@@ -49,11 +49,11 @@ public sealed class InputBoxTests
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
         
         InputBoxControl control = new(new ForwardingTerminal(terminal.Object)) {
-            X = 0,
-            Y = 0, 
-            Width = 42, 
+            X      = 0,
+            Y      = 0, 
+            Width  = 42, 
             Height = 1,
-            Title = "Enter Text"
+            Title  = "Enter Text"
         };
 
         bool handled = false;
@@ -67,7 +67,7 @@ public sealed class InputBoxTests
     public void Should_Construct_Default()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        InputBoxControl control = new(new ForwardingTerminal(terminal.Object));
+        InputBoxControl control        = new(new ForwardingTerminal(terminal.Object));
 
         Assert.Equal(ConsolePalette.Black, control.BackgroundColour);
         Assert.Equal(ConsolePalette.Gray, control.FieldBackgroundColour);
@@ -96,11 +96,11 @@ public sealed class InputBoxTests
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
 
         InputBoxControl control = new(new ForwardingTerminal(terminal.Object)) {
-            X = 0,
-            Y = 0, 
-            Width = 42, 
+            X      = 0,
+            Y      = 0, 
+            Width  = 42, 
             Height = 1,
-            Title = "Enter Text"
+            Title  = "Enter Text"
         };
         
         control.ShowInputBox();
@@ -130,12 +130,12 @@ public sealed class InputBoxTests
         InputBoxControl control = new(new ForwardingTerminal(terminal.Object)) {
             BackgroundColour = ConsolePalette.Gray,
             ForegroundColour = ConsolePalette.Black,
-            Height = 1,
-            Title = "Enter Text",
-            Visible =  true,
-            Width = 42,
-            X = 5,
-            Y = 10
+            Height           = 1,
+            Title            = "Enter Text",
+            Visible          =  true,
+            Width            = 42,
+            X                = 5,
+            Y                = 10
         };
 
         Assert.Equal(ConsolePalette.Gray, control.BackgroundColour);

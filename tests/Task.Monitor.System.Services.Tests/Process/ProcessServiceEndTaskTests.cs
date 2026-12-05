@@ -24,7 +24,7 @@ public partial class ProcessServiceEndTaskTests
         using SysDiag::Process? process = SysDiag::Process.Start(
             new SysDiag::ProcessStartInfo {
                 UseShellExecute = true,
-                FileName = fileName
+                FileName        = fileName
             });
 
         Assert.NotNull(process);

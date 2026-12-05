@@ -38,11 +38,11 @@ public static unsafe class AdlLibrary
             return [];
         }
 
-        List<Adapter> adapters = new();
+        List<Adapter> adapters      = new();
         HashSet<int> adapterIndexes = new();
 
         for (int i = 0; i < count; i++) {
-            byte* entry = (byte*)buffer.Value + i * Adl.AdapterInfoSize;
+            byte* entry      = (byte*)buffer.Value + i * Adl.AdapterInfoSize;
             int adapterIndex = *(int*)(entry + Adl.OffsetAdapterIndex);
 
             // Several ADL "adapters" can map to one physical GPU; use the first.
@@ -94,7 +94,11 @@ public static unsafe class AdlLibrary
             return celsius is > -40 and < 150;
         }
 
-        if (Adl.ADL2_Overdrive5_Temperature_Get(context, adapterIndex, 0, out int od5MilliC) == Adl.AdlOk && od5MilliC > 0) {
+        if (Adl.ADL2_Overdrive5_Temperature_Get(
+            context,
+            adapterIndex,
+            0,
+            out int od5MilliC) == Adl.AdlOk && od5MilliC > 0) {
             celsius = od5MilliC / 1000.0;
             return celsius is > -40 and < 150;
         }

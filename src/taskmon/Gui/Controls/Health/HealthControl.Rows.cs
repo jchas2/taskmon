@@ -22,7 +22,11 @@ public sealed partial class HealthControl
                                                         : Strings.HealthEventOngoing;
 
         return healthEvent.PeakCause is { } cause
-            ? string.Format(CultureInfo.CurrentCulture, Strings.HealthEventWithPeak, duration, cause.ToReasonText())
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.HealthEventWithPeak,
+                duration,
+                cause.ToReasonText())
             : duration;
     }
 
@@ -43,7 +47,11 @@ public sealed partial class HealthControl
         string headline = string.Format(CultureInfo.CurrentCulture, Strings.HealthUnderPressure, string.Join(", ", pressured));
 
         return info.SinceUtc is { } since
-            ? string.Format(CultureInfo.CurrentCulture, Strings.HealthUnderPressureSince, headline, since.ToLocalTime())
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.HealthUnderPressureSince,
+                headline,
+                since.ToLocalTime())
             : headline;
     }
 
@@ -67,10 +75,26 @@ public sealed partial class HealthControl
         Color foreground = appConfig.Theme.ListViewForeground;
 
         return new ListViewItem(
-            [new ListViewSubItem(null!, DescribeTime(healthEvent.StartUtc, DateTime.UtcNow), background, foreground),
-             new ListViewSubItem(null!, $"{ResourceName(healthEvent.Resource)} → {healthEvent.Level.ToDisplayText()}", background, StatusColour(healthEvent.Level)),
-             new ListViewSubItem(null!, DescribeEvent(healthEvent), background, foreground),
-             new ListViewSubItem(null!, Cell(string.Join(", ", healthEvent.Culprits)), background, foreground)]);
+            [new ListViewSubItem(
+                null!,
+                DescribeTime(healthEvent.StartUtc, DateTime.UtcNow),
+                background,
+                foreground),
+             new ListViewSubItem(
+                 null!,
+                 $"{ResourceName(healthEvent.Resource)} → {healthEvent.Level.ToDisplayText()}",
+                 background,
+                 StatusColour(healthEvent.Level)),
+             new ListViewSubItem(
+                 null!,
+                 DescribeEvent(healthEvent),
+                 background,
+                 foreground),
+             new ListViewSubItem(
+                 null!,
+                 Cell(string.Join(", ", healthEvent.Culprits)),
+                 background,
+                 foreground)]);
     }
 
     private void RefreshCauses(HealthInfo info)
@@ -118,7 +142,7 @@ public sealed partial class HealthControl
         string events = string.Join("|", info.Events.Select(healthEvent =>
             $"{healthEvent.Resource}:{healthEvent.Level}:{healthEvent.StartUtc.Ticks}:{DescribeEvent(healthEvent)}"));
 
-        string reports = string.Join("|", info.Reports.Select(report => $"{report.TimeUtc.Ticks}:{report.ToTitle()}:{report.ToDetailText()}"));
+        string reports   = string.Join("|", info.Reports.Select(report => $"{report.TimeUtc.Ticks}:{report.ToTitle()}:{report.ToDetailText()}"));
         string signature = $"{events}#{reports}";
 
         if (signature == lastEventsSignature) {
@@ -157,11 +181,31 @@ public sealed partial class HealthControl
 
             foreach (HealthReading reading in info.Resources) {
                 resourcesView.Items.Add(new ListViewItem(
-                    [new ListViewSubItem(null!, ResourceName(reading.Resource), background, foreground),
-                     new ListViewSubItem(null!, string.Empty, background, foreground),
-                     new ListViewSubItem(null!, string.Empty, background, foreground),
-                     new ListViewSubItem(null!, string.Empty, background, foreground),
-                     new ListViewSubItem(null!, string.Empty, background, foreground)]));
+                    [new ListViewSubItem(
+                        null!,
+                        ResourceName(reading.Resource),
+                        background,
+                        foreground),
+                     new ListViewSubItem(
+                         null!,
+                         string.Empty,
+                         background,
+                         foreground),
+                     new ListViewSubItem(
+                         null!,
+                         string.Empty,
+                         background,
+                         foreground),
+                     new ListViewSubItem(
+                         null!,
+                         string.Empty,
+                         background,
+                         foreground),
+                     new ListViewSubItem(
+                         null!,
+                         string.Empty,
+                         background,
+                         foreground)]));
             }
         }
 
@@ -201,10 +245,26 @@ public sealed partial class HealthControl
         Color foreground = appConfig.Theme.ListViewForeground;
 
         return new ListViewItem(
-            [new ListViewSubItem(null!, DescribeTime(report.TimeUtc, DateTime.UtcNow), background, foreground),
-             new ListViewSubItem(null!, report.ToTitle(), background, foreground),
-             new ListViewSubItem(null!, report.ToDetailText(), background, foreground),
-             new ListViewSubItem(null!, Cell(report.App), background, foreground)]);
+            [new ListViewSubItem(
+                null!,
+                DescribeTime(report.TimeUtc, DateTime.UtcNow),
+                background,
+                foreground),
+             new ListViewSubItem(
+                 null!,
+                 report.ToTitle(),
+                 background,
+                 foreground),
+             new ListViewSubItem(
+                 null!,
+                 report.ToDetailText(),
+                 background,
+                 foreground),
+             new ListViewSubItem(
+                 null!,
+                 Cell(report.App),
+                 background,
+                 foreground)]);
     }
 
     internal static string ResourceName(HealthResource resource) => resource.ToDisplayText();

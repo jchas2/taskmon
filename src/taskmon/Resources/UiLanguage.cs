@@ -104,7 +104,12 @@ internal static class UiLanguage
 
     internal static UiLanguageChoice SystemChoice(CultureInfo displayCulture, CultureInfo regionCulture)
     {
-        CultureInfo culture = Resolve(_ => null, null, displayCulture, regionCulture) ?? displayCulture;
+        CultureInfo culture = Resolve(
+            _ => null,
+            null,
+            displayCulture,
+            regionCulture) ?? displayCulture;
+
         return Find(culture.Name) ?? British;
     }
 

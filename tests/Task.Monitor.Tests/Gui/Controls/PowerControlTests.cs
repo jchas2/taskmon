@@ -13,12 +13,12 @@ namespace Task.Monitor.Tests.Gui.Controls;
 public sealed class PowerControlTests
 {
     private readonly RunContextHelper runContextHelper;
-    private readonly RunContext runContext;
+    private readonly RunContext       runContext;
 
     public PowerControlTests()
     {
         runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContext       = runContextHelper.GetRunContext();
     }
 
     private string CapturedOutput() =>
@@ -48,9 +48,20 @@ public sealed class PowerControlTests
     [InlineData(20, 14, 17, 8,  9,  0,  0,  8)]
     [InlineData(8,  14, 17, 8,  0,  0,  0,  5)]
     public void ComputeColumnWidths_Gives_Up_The_Name_Then_The_Rail_Then_The_Component(
-        int width, int fitComponent, int fitRail, int fitPower, int component, int name, int rail, int power)
+        int width,
+        int fitComponent,
+        int fitRail,
+        int fitPower,
+        int component,
+        int name,
+        int rail,
+        int power)
     {
-        (int Component, int Name, int Rail, int Power) widths = PowerControl.ComputeColumnWidths(width, fitComponent, fitRail, fitPower);
+        (int Component, int Name, int Rail, int Power) widths = PowerControl.ComputeColumnWidths(
+            width,
+            fitComponent,
+            fitRail,
+            fitPower);
 
         Assert.Equal((component, name, rail, power), widths);
     }
@@ -86,7 +97,11 @@ public sealed class PowerControlTests
         SystemSnapshot Readings(int count) => new() {
             Power = new PowerInfo {
                 Metrics = new PowerMetrics {
-                    Readings = [.. Enumerable.Range(0, count).Select(i => Power(PowerComponent.Disk, PowerRails.Drive, i, componentId: $"{i}"))]
+                    Readings = [.. Enumerable.Range(0, count).Select(i => Power(
+                        PowerComponent.Disk,
+                        PowerRails.Drive,
+                        i,
+                        componentId: $"{i}"))]
                 }
             }
         };
@@ -94,8 +109,20 @@ public sealed class PowerControlTests
         ctrl.Sample(Readings(10));
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Equal(2, ctrl.PowerView.SelectedIndex);
@@ -132,7 +159,12 @@ public sealed class PowerControlTests
                         Power(PowerComponent.Cpu,          PowerRails.PerformanceCores, 1.9),
                         Power(PowerComponent.NeuralEngine, PowerRails.NeuralEngine,     0.0),
                         Power(PowerComponent.System,       PowerRails.SystemBattery,    9.6),
-                        Power(PowerComponent.Disk,         "Drive",                     5.5, componentId: "0", rated: true),
+                        Power(
+                            PowerComponent.Disk,
+                            "Drive",
+                            5.5,
+                            componentId: "0",
+                            rated: true),
                     ]
                 }
             }
@@ -189,7 +221,13 @@ public sealed class PowerControlTests
         ctrl.Sample(WindowsSnapshot(22.8));
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            key,
+            false,
+            false,
+            false), ref handled);
 
         Assert.False(handled);
 
@@ -197,7 +235,11 @@ public sealed class PowerControlTests
     }
 
     private static PowerReading Power(
-        PowerComponent component, string rail, double watts, string componentId = "", bool rated = false) =>
+        PowerComponent component,
+        string         rail,
+        double         watts,
+        string         componentId = "",
+        bool           rated       = false) =>
         new() {
             Component   = component,
             ComponentId = componentId,
@@ -258,8 +300,17 @@ public sealed class PowerControlTests
             Power = new PowerInfo {
                 Metrics = new PowerMetrics {
                     Readings = [
-                        Power(PowerComponent.Disk, PowerRails.Drive, 8.8,      componentId: "0", rated: true),
-                        Power(PowerComponent.Gpu,  PowerRails.Gpu,   gpuWatts, componentId: "111"),
+                        Power(
+                            PowerComponent.Disk,
+                            PowerRails.Drive,
+                            8.8,
+                            componentId: "0",
+                            rated: true),
+                        Power(
+                            PowerComponent.Gpu,
+                            PowerRails.Gpu,
+                            gpuWatts,
+                            componentId: "111"),
                     ]
                 }
             }

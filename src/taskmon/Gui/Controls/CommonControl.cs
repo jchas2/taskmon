@@ -100,10 +100,22 @@ public static class CommonControl
         int.TryParse(key.AsSpan(1), out int number) &&
         number is >= 1 and <= 24;
 
-    public static ListViewItem PropertyRow(string key, string value, Theme theme, Color? valueColour = null) =>
+    public static ListViewItem PropertyRow(
+        string key,
+        string value,
+        Theme  theme,
+        Color? valueColour = null) =>
         new([
-            new ListViewSubItem(null!, key,   theme.ListViewBackground, theme.PropertyKey),
-            new ListViewSubItem(null!, value, theme.ListViewBackground, valueColour ?? theme.PropertyValue)
+            new ListViewSubItem(
+                null!,
+                key,
+                theme.ListViewBackground,
+                theme.PropertyKey),
+            new ListViewSubItem(
+                null!,
+                value,
+                theme.ListViewBackground,
+                valueColour ?? theme.PropertyValue)
         ]);
 
     public static (string Key, string Label) RefreshHotKey => ("r", Strings.HotKeyRefresh);

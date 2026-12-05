@@ -8,12 +8,12 @@ public sealed class TextInputDialog : Dialog
 {
     public const int PreferredHeight = 8;
     
-    private const int MinWidth    = 30;
+    private const int MinWidth       = 30;
     private const int MinButtonWidth = 10;
-    private const int ButtonGap   = 6;
-    private const int FieldRow    = 2;
-    private const int ButtonRow   = 4;
-    private const int HelpRow     = 6;
+    private const int ButtonGap      = 6;
+    private const int FieldRow       = 2;
+    private const int ButtonRow      = 4;
+    private const int HelpRow        = 6;
 
     private readonly TextBuffer text = new();
     
@@ -29,10 +29,14 @@ public sealed class TextInputDialog : Dialog
     public Func<char, bool>? CharacterFilter { get; set; }
 
     public Color DialogButtonBackgroundColour { get; set; } = ConsolePalette.DarkGray;
-    public Color DialogButtonFocusColour { get; set; } = ConsolePalette.Red;
+    public Color DialogButtonFocusColour      { get; set; } = ConsolePalette.Red;
     public Color DialogButtonForegroundColour { get; set; } = ConsolePalette.Black;
 
-    private void DrawButton(int x, int y, string label, bool selected) =>
+    private void DrawButton(
+        int    x,
+        int    y,
+        string label,
+        bool   selected) =>
         base.DrawButton(
             x,
             y,
@@ -48,8 +52,17 @@ public sealed class TextInputDialog : Dialog
         int buttonX = X + (Width / 2 - (ButtonWidth + ButtonGap + ButtonWidth) / 2);
         int buttonY = Y + ButtonRow;
 
-        DrawButton(buttonX, buttonY, OkText, selected: okFocused);
-        DrawButton(buttonX + ButtonWidth + ButtonGap, buttonY, CancelText, selected: !okFocused);
+        DrawButton(
+            buttonX,
+            buttonY,
+            OkText,
+            selected: okFocused);
+
+        DrawButton(
+            buttonX + ButtonWidth + ButtonGap,
+            buttonY,
+            CancelText,
+            selected: !okFocused);
     }
 
     private void DrawField()
@@ -123,7 +136,7 @@ public sealed class TextInputDialog : Dialog
 
     protected override void OnKeyPressed(ConsoleKeyInfo keyInfo, ref bool handled)
     {
-        Result = TextInputDialogResult.None;
+        Result  = TextInputDialogResult.None;
         handled = true;
 
         switch (keyInfo.Key) {
@@ -209,7 +222,7 @@ public sealed class TextInputDialog : Dialog
         get => base.Visible;
         set {
             Terminal.CursorVisible = value;
-            base.Visible = value;
+            base.Visible           = value;
         }
     }
 }

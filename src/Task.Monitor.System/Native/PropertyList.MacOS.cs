@@ -93,16 +93,24 @@ public static class PropertyList
             "dict"    => FromXmlDictionary(element, depth),
             "array"   => element.Elements().Select(child => FromXml(child, depth + 1)).ToList(),
             "string"  => element.Value,
-            "integer" => long.TryParse(element.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long integer)
+            "integer" => long.TryParse(
+                element.Value,
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out long integer)
                 ? integer
                 : null,
-            "real"    => double.TryParse(element.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double real)
+            "real"    => double.TryParse(
+                element.Value,
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out double real)
                 ? real
                 : null,
             "true"    => true,
             "false"   => false,
             "data"    => FromBase64(element.Value),
-            _         => null
+                    _ => null
         };
     }
 
@@ -111,7 +119,11 @@ public static class PropertyList
         List<XElement> children = element.Elements().ToList();
 
         if (children is [{ Name.LocalName: "key", Value: UidKey }, { Name.LocalName: "integer" } uid] &&
-            long.TryParse(uid.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long index)) {
+            long.TryParse(
+                uid.Value,
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out long index)) {
 
             return new PropertyListUid(index);
         }
@@ -244,7 +256,7 @@ public static class PropertyList
 
     private static unsafe Dictionary<string, object?> ToDictionary(nint cfDict, int depth)
     {
-        int count = (int)CoreFoundation.CFDictionaryGetCount(cfDict);
+        int count                          = (int)CoreFoundation.CFDictionaryGetCount(cfDict);
         Dictionary<string, object?> result = new(count, StringComparer.Ordinal);
 
         if (count == 0) {

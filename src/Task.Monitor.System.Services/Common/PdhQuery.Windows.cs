@@ -18,10 +18,10 @@ internal sealed unsafe class PdhQuery : IDisposable
     private nint query;
 
     private delegate uint ReadArray(
-        nint counter, 
+        nint  counter, 
         uint* size, 
         uint* itemCount, 
-        nint items);
+        nint  items);
 
     private PdhQuery(nint query, IReadOnlyList<nint> counters, string owner)
     {
@@ -67,7 +67,7 @@ internal sealed unsafe class PdhQuery : IDisposable
 
     public static PdhQuery? Open(string owner, out string failure, params string[] counterPaths)
     {
-        nint query = nint.Zero;
+        nint query  = nint.Zero;
         uint result = Pdh.PdhOpenQuery(null, nint.Zero, &query);
 
         if (result != Pdh.ERROR_SUCCESS) {
@@ -79,7 +79,12 @@ internal sealed unsafe class PdhQuery : IDisposable
 
         for (int i = 0; i < counterPaths.Length; i++) {
             nint counter = nint.Zero;
-            result = Pdh.PdhAddEnglishCounter(query, counterPaths[i], nint.Zero, &counter);
+
+            result = Pdh.PdhAddEnglishCounter(
+                query,
+                counterPaths[i],
+                nint.Zero,
+                &counter);
 
             if (result != Pdh.ERROR_SUCCESS) {
                 failure = $"{nameof(Pdh.PdhAddEnglishCounter)} {counterPaths[i]} {ErrorCodes.Describe(result)}";
@@ -112,7 +117,11 @@ internal sealed unsafe class PdhQuery : IDisposable
         return status == Pdh.ERROR_SUCCESS;
     }
 
-    private bool TryRead(nint counter, string api, ReadArray read, out uint itemCount)
+    private bool TryRead(
+        nint      counter,
+        string    api,
+        ReadArray read,
+        out uint  itemCount)
     {
         itemCount = 0;
 
@@ -120,7 +129,11 @@ internal sealed unsafe class PdhQuery : IDisposable
             uint size  = bufferSize;
             uint count = 0;
 
-            uint result = read(counter, &size, &count, buffer);
+            uint result = read(
+                counter,
+                &size,
+                &count,
+                buffer);
 
             if (result == Pdh.ERROR_SUCCESS) {
                 itemCount = count;

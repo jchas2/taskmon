@@ -34,7 +34,13 @@ public sealed class DiskStackControlTests
     public void Colours_The_Active_Metre_By_Its_Load_And_The_Rate_Metres_In_One_Colour()
     {
         DiskStackControl ctrl = CreateControl();
-        ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(0, active: 0.9, readMb: 400, writeMb: 400)]));
+
+        ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(
+            0,
+            active: 0.9,
+            readMb: 400,
+            writeMb: 400)]));
+
         ListViewItem row = Assert.Single(ctrl.DiskView.Items.Cast<ListViewItem>());
 
         Assert.Equal(runContext.AppConfig.Theme.StatusError, row.SubItems[3].ForegroundColor);
@@ -57,7 +63,11 @@ public sealed class DiskStackControlTests
     [InlineData(71,  22, 0,  0)]
     [InlineData(60,  11, 0,  0)]
     [InlineData(0,   0,  0,  0)]
-    public void ComputeColumnWidths_Drops_The_Read_And_Write_Metres_Before_The_Active_Metre(int width, int name, int active, int rate)
+    public void ComputeColumnWidths_Drops_The_Read_And_Write_Metres_Before_The_Active_Metre(
+        int width,
+        int name,
+        int active,
+        int rate)
     {
         Assert.Equal([IdWidth, name, 7, active, 7, rate, 12, rate, 12], DiskStackControl.ComputeColumnWidths(width, IdWidth));
     }
@@ -89,7 +99,15 @@ public sealed class DiskStackControlTests
         // An NVMe drive and a hard disk, listed out of order. Only the NVMe drive has a temperature.
         SnapshotWith(
             [Device(1, "ST4000DM004-2CV104"), Device(0, "KINGSTON SKC3000D2048G")],
-            [Metrics(0, active: 0.12, readMb: 100, writeMb: 50), Metrics(1, active: 0.885, readMb: 25, writeMb: 10)])
+            [Metrics(
+                0,
+                active: 0.12,
+                readMb: 100,
+                writeMb: 50), Metrics(
+                    1,
+                    active: 0.885,
+                    readMb: 25,
+                    writeMb: 10)])
         with {
             Thermal = new ThermalInfo {
                 Metrics = new ThermalMetrics {
@@ -106,12 +124,24 @@ public sealed class DiskStackControlTests
     {
         // Ten disks in a pane that shows two rows: the second Down moves the selection past the bottom,
         // so the list scrolls a row.
-        DiskStackControl ctrl = CreateControl(height: 5);
+        DiskStackControl ctrl   = CreateControl(height: 5);
         SystemSnapshot snapshot = SnapshotWith([.. Enumerable.Range(0, 10).Select(i => Device(i, $"Disk model {i}"))], []);
         ctrl.Sample(snapshot);
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
         Assert.Equal(2, ctrl.DiskView.SelectedIndex);
@@ -203,7 +233,13 @@ public sealed class DiskStackControlTests
         DiskStackControl ctrl = CreateControl();
         ctrl.Sample(DesktopSnapshot());
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', key, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            key,
+            false,
+            false,
+            false), ref handled);
 
         Assert.False(handled);
 
@@ -226,7 +262,11 @@ public sealed class DiskStackControlTests
         ctrl.Unload();
     }
 
-    private static DiskDeviceMetrics Metrics(int index, double active, double readMb, double writeMb) =>
+    private static DiskDeviceMetrics Metrics(
+        int    index,
+        double active,
+        double readMb,
+        double writeMb) =>
         new() {
             Index               = index,
             PercentActiveTime   = active * 100,
@@ -238,7 +278,13 @@ public sealed class DiskStackControlTests
     public void Rate_Metres_Keep_Light_Traffic_Low_Under_The_Floor()
     {
         DiskStackControl ctrl = CreateControl();
-        ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(0, active: 0.01, readMb: 0, writeMb: 0.1)]));
+
+        ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(
+            0,
+            active: 0.01,
+            readMb: 0,
+            writeMb: 0.1)]));
+
         string[] row = Assert.Single(Rows(ctrl));
 
         Assert.Equal("          ", row[5]);
@@ -251,14 +297,29 @@ public sealed class DiskStackControlTests
     public void Rate_Metres_Start_Again_After_A_Reload()
     {
         DiskStackControl ctrl = CreateControl();
-        ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(0, active: 0.5, readMb: 100, writeMb: 0)]));
-        ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(0, active: 0.5, readMb: 10, writeMb: 0)]));
+
+        ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(
+            0,
+            active: 0.5,
+            readMb: 100,
+            writeMb: 0)]));
+
+        ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(
+            0,
+            active: 0.5,
+            readMb: 10,
+            writeMb: 0)]));
 
         Assert.Equal("⣿         ", Assert.Single(Rows(ctrl))[5]);
 
         ctrl.Unload();
         ctrl.Load();
-        ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(0, active: 0.5, readMb: 10, writeMb: 0)]));
+
+        ctrl.Sample(SnapshotWith([Device(0, "KINGSTON SKC3000D2048G")], [Metrics(
+            0,
+            active: 0.5,
+            readMb: 10,
+            writeMb: 0)]));
 
         Assert.Equal("⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿", Assert.Single(Rows(ctrl))[5]);
 

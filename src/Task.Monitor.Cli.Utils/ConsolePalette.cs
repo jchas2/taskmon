@@ -25,7 +25,11 @@ public static class ConsolePalette
     public static readonly Color White       = Color.FromArgb(255, 255, 255);
 
     // Alpha 0 sentinel: render as the terminal default transparent background.
-    public static readonly Color Transparent = Color.FromArgb(0, 0, 0, 0);
+    public static readonly Color Transparent = Color.FromArgb(
+        0,
+        0,
+        0,
+        0);
 
     private static readonly Dictionary<string, Color> NamedColours = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -128,7 +132,11 @@ public static class ConsolePalette
         string hex  = text.StartsWith('#') ? text[1..] : text;
 
         if ((hex.Length == 6 || hex.Length == 8) &&
-            uint.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint packed)) {
+            uint.TryParse(
+                hex,
+                NumberStyles.HexNumber,
+                CultureInfo.InvariantCulture,
+                out uint packed)) {
             
             if (hex.Length == 6) {
                 return Color.FromArgb(

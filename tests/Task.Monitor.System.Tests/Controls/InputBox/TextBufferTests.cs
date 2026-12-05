@@ -11,7 +11,7 @@ public sealed class TextBufferTests
         buffer.Add('a');
         int initialLength = buffer.Length;
         int initialCursor = buffer.CursorBufferPosition;
-        bool result = buffer.Add('\n');
+        bool result       = buffer.Add('\n');
 
         Assert.False(result);
         Assert.Equal(initialLength, buffer.Length);
@@ -158,7 +158,7 @@ public sealed class TextBufferTests
         buffer.Add('a');
         buffer.MoveLeft();
         int initialCursor = buffer.CursorBufferPosition;
-        bool result = buffer.MoveLeft();
+        bool result       = buffer.MoveLeft();
 
         Assert.False(result);
         Assert.Equal(initialCursor, buffer.CursorBufferPosition);
@@ -170,7 +170,7 @@ public sealed class TextBufferTests
         TextBuffer buffer = new();
         buffer.Add('a');
         int initialCursor = buffer.CursorBufferPosition;
-        bool result = buffer.MoveRight();
+        bool result       = buffer.MoveRight();
 
         Assert.False(result);
         Assert.Equal(initialCursor, buffer.CursorBufferPosition);

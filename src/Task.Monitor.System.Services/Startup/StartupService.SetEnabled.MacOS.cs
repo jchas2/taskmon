@@ -13,7 +13,11 @@ public partial class StartupService
 
     private partial StartupToggleResult ApplyEnabled(StartupEntry entry, bool enabled)
     {
-        if (CheckCanSetEnabled(entry, enabled, UniStd.geteuid() == 0, PathExists) is { } refused) {
+        if (CheckCanSetEnabled(
+            entry,
+            enabled,
+            UniStd.geteuid() == 0,
+            PathExists) is { } refused) {
             return refused;
         }
 

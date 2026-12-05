@@ -8,21 +8,23 @@ public static class ConfigFileMerger
 
     private sealed class FileSection(int headerLine)
     {
-        public int HeaderLine { get; } = headerLine;
-
-        public Dictionary<string, int> Keys { get; } = new(StringComparer.OrdinalIgnoreCase);
-
-        public int LastLine { get; set; } = headerLine;
+        public int                     HeaderLine { get; } = headerLine;
+        public Dictionary<string, int> Keys       { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public int                     LastLine   { get; set; } = headerLine;
     }
 
     private sealed class Template(List<string> lines)
     {
-        public List<string> Lines { get; } = lines;
-
+        public List<string>                    Lines    { get; } = lines;
         public Dictionary<string, FileSection> Sections { get; } = ReadSections(lines);
     }
 
-    private static List<string> AddedKeyLines(Template? template, string sectionName, string key, string value, string newLine)
+    private static List<string> AddedKeyLines(
+        Template? template,
+        string    sectionName,
+        string    key,
+        string    value,
+        string    newLine)
     {
         List<string> added = new();
 
@@ -130,7 +132,11 @@ public static class ConfigFileMerger
 
     private static bool IsComment(string line) => line.TrimStart() is [';' or '#', ..];
 
-    private static bool IsUnchanged(Config savedConfig, string sectionName, string key, string value)
+    private static bool IsUnchanged(
+        Config savedConfig,
+        string sectionName,
+        string key,
+        string value)
     {
         if (!savedConfig.ContainsSection(sectionName)) {
             return false;
@@ -140,7 +146,11 @@ public static class ConfigFileMerger
         return section.Contains(key) && section.GetString(key) == value;
     }
 
-    public static string Merge(string fileText, Config savedConfig, Config currentConfig, string? templateText = null)
+    public static string Merge(
+        string  fileText,
+        Config  savedConfig,
+        Config  currentConfig,
+        string? templateText = null)
     {
         string                          newLine       = DetectNewLine(fileText);
         List<string>                    lines         = SplitLines(fileText);
@@ -161,9 +171,18 @@ public static class ConfigFileMerger
                         added = addedKeys[fileSection.LastLine] = new();
                     }
 
-                    added.AddRange(AddedKeyLines(template, section.Name, key, value, newLine));
+                    added.AddRange(AddedKeyLines(
+                        template,
+                        section.Name,
+                        key,
+                        value,
+                        newLine));
                 }
-                else if (!IsUnchanged(savedConfig, section.Name, key, value)) {
+                else if (!IsUnchanged(
+                    savedConfig,
+                    section.Name,
+                    key,
+                    value)) {
                     lines[line] = ReplaceValue(lines[line], value);
                 }
             }
@@ -181,7 +200,12 @@ public static class ConfigFileMerger
 
         foreach (ConfigSection section in addedSections) {
             if (template != null && template.Sections.TryGetValue(section.Name, out FileSection? templateSection)) {
-                AppendTemplateSection(text, section, template, templateSection, newLine);
+                AppendTemplateSection(
+                    text,
+                    section,
+                    template,
+                    templateSection,
+                    newLine);
             }
             else {
                 AppendSection(text, section, newLine);
@@ -240,7 +264,7 @@ public static class ConfigFileMerger
         int          start = 0;
 
         while (start < fileText.Length) {
-            int end = fileText.IndexOf('\n', start);
+            int end  = fileText.IndexOf('\n', start);
             int next = end < 0 ? fileText.Length : end + 1;
 
             lines.Add(fileText[start..next]);

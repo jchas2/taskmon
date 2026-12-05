@@ -81,7 +81,7 @@ public partial class HealthService
     private static IReadOnlyList<HealthReport> ReadReports(int lookbackHours, int limit)
     {
         List<HealthReport> reports = [];
-        DateTime cutoffUtc = DateTime.UtcNow.AddHours(-lookbackHours);
+        DateTime cutoffUtc         = DateTime.UtcNow.AddHours(-lookbackHours);
 
         ReadFolder(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ReportsFolder), cutoffUtc, reports);
         ReadFolder(Path.Combine("/", ReportsFolder), cutoffUtc, reports);

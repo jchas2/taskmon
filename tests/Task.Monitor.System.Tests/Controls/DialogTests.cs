@@ -33,13 +33,13 @@ public sealed class DialogTests
             return (fg, bg);
         }
 
-        public int CursorLeft { set => x = value; }
-        public int CursorTop { set => y = value; }
+        public int  CursorLeft    { set => x = value; }
+        public int  CursorTop     { set => y = value; }
         public bool CursorVisible { get; set; }
         public void EnableAnsiTerminalCodes() { }
         public Color ForegroundColor { get; set; }
-        public bool IsRedirected => false;
-        public bool KeyAvailable => false;
+        public bool  IsRedirected    => false;
+        public bool  KeyAvailable    => false;
         public ConsoleKeyInfo ReadKey() => default;
 
         public void SetCursorPosition(int left, int top)
@@ -49,14 +49,14 @@ public sealed class DialogTests
         }
 
         public TextWriter StdError => TextWriter.Null;
-        public TextReader StdIn => TextReader.Null;
-        public TextWriter StdOut => TextWriter.Null;
+        public TextReader StdIn    => TextReader.Null;
+        public TextWriter StdOut   => TextWriter.Null;
 
         public string Text(int col, int row, int length) =>
             new([.. Enumerable.Range(col, length).Select(c => cells.TryGetValue((c, row), out var cell) ? cell.Ch : '\0')]);
 
         public int WindowHeight => 24;
-        public int WindowWidth => 80;
+        public int WindowWidth  => 80;
 
         public void Write(char ch) => cells[(x++, y)] = (ch, ForegroundColor, BackgroundColor);
 
@@ -86,7 +86,15 @@ public sealed class DialogTests
         public void Bottom(int y) => DrawBottomLine(y);
 
         public void Button(string text, bool focused) =>
-            DrawButton(0, 0, 10, text, focused, ButtonBackground, ButtonForeground, Focus);
+            DrawButton(
+                0,
+                0,
+                10,
+                text,
+                focused,
+                ButtonBackground,
+                ButtonForeground,
+                Focus);
 
         public void Row(int y, string text) => DrawRow(y, text);
 

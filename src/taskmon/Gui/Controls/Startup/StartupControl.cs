@@ -75,7 +75,12 @@ public sealed partial class StartupControl : Control
             .Add(new ListViewColumnHeader(Strings.ListColumnValue));
 
         filter = new ListFilter(this, terminal, Strings.StartupFilterTitle);
-        sorter = new ListSorter<StartupEntry>(terminal, startupView, SortColumns, defaultColumn: 2);
+
+        sorter = new ListSorter<StartupEntry>(
+            terminal,
+            startupView,
+            SortColumns,
+            defaultColumn: 2);
 
         toggleDialog = new MessageBox(terminal) {
             Visible = false,

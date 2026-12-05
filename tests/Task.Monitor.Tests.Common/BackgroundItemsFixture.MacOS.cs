@@ -13,7 +13,7 @@ namespace Task.Monitor.Tests.Common;
 //     com.example.daemon  legacy daemon (0x10010), allowed only
 public static class BackgroundItemsFixture
 {
-    public const string UserUuid = "52C7040A-60B5-44E4-8425-8F18E40FBF82";
+    public const string UserUuid   = "52C7040A-60B5-44E4-8425-8F18E40FBF82";
     public const string SystemUuid = "FFFFEEEE-DDDD-CCCC-BBBB-AAAAFFFFFFFE";
 
     public static byte[] Bytes => Convert.FromBase64String(Archive);

@@ -61,7 +61,7 @@ public sealed class DiskSpaceServiceTests : IDisposable
     public void StartScan_Publishes_A_Completed_Scan_Of_A_Real_Directory_Through_The_Controller()
     {
         ServiceController controller = new() { Delay = MinimumDelay };
-        SystemSnapshot? latest = null;
+        SystemSnapshot? latest       = null;
 
         controller.SystemSnapshotUpdated += (_, e) => latest = e.Snapshot;
         controller.AddService(new DiskSpaceService { Delay = MinimumDelay });

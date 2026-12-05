@@ -11,10 +11,10 @@ namespace Task.Monitor.Tests;
 
 internal class RunContextHelper
 {
-    internal ServiceController serviceController = new();
-    internal Mock<IFileSystem> fileSystem = new();
-    internal Mock<ISystemTerminal> terminal = new();
-    internal AppConfig appConfig;
+    internal ServiceController     serviceController = new();
+    internal Mock<IFileSystem>     fileSystem        = new();
+    internal Mock<ISystemTerminal> terminal          = new();
+    internal AppConfig             appConfig;
 
     public RunContextHelper()
     {

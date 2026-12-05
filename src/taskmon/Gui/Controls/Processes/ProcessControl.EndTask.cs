@@ -35,7 +35,11 @@ public sealed partial class ProcessControl
             names = names[..Math.Max(0, room - 1)] + "…";
         }
 
-        return string.Join('\n', heading, names + more, Strings.EndTaskChildren);
+        return string.Join(
+            '\n',
+            heading,
+            names + more,
+            Strings.EndTaskChildren);
     }
 
     private void CloseEndTaskDialog()

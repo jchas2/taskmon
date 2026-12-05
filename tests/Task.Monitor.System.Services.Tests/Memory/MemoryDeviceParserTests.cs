@@ -7,7 +7,7 @@ namespace Task.Monitor.System.Services.Tests.Memory;
 
 public sealed class MemoryDeviceParserTests
 {
-    private const byte MemoryDeviceType = 17;
+    private const byte MemoryDeviceType   = 17;
     private const int  MemoryDeviceLength = 0x28;
 
     private const string NotAvailable = "N/A";
@@ -27,30 +27,34 @@ public sealed class MemoryDeviceParserTests
     {
         string[] strings = withStrings ? [deviceLocator, "BANK 0", "Kingston", "KF548C38"] : [];
 
-        return Structure(MemoryDeviceType, formattedLength, strings, formatted => {
-            BinaryPrimitives.WriteUInt16LittleEndian(formatted.AsSpan(0x0C), size);
-            formatted[0x0E] = formFactor;
-            formatted[0x12] = memoryType;
+        return Structure(
+            MemoryDeviceType,
+            formattedLength,
+            strings,
+            formatted => {
+                BinaryPrimitives.WriteUInt16LittleEndian(formatted.AsSpan(0x0C), size);
+                formatted[0x0E] = formFactor;
+                formatted[0x12] = memoryType;
 
-            if (withStrings) {
-                formatted[0x10] = 1;                                        // Device locator
-                formatted[0x11] = 2;                                        // Bank locator
-            }
+                if (withStrings) {
+                    formatted[0x10] = 1;                                        // Device locator
+                    formatted[0x11] = 2;                                        // Bank locator
+                }
 
-            if (formattedLength >= 0x17) {
-                BinaryPrimitives.WriteUInt16LittleEndian(formatted.AsSpan(0x15), 4800);
-            }
+                if (formattedLength >= 0x17) {
+                    BinaryPrimitives.WriteUInt16LittleEndian(formatted.AsSpan(0x15), 4800);
+                }
 
-            if (formattedLength >= 0x1B && withStrings) {
-                formatted[0x17] = 3;                                        // Manufacturer
-                formatted[0x1A] = 4;                                        // Part number
-            }
+                if (formattedLength >= 0x1B && withStrings) {
+                    formatted[0x17] = 3;                                        // Manufacturer
+                    formatted[0x1A] = 4;                                        // Part number
+                }
 
-            if (formattedLength >= 0x22) {
-                BinaryPrimitives.WriteUInt32LittleEndian(formatted.AsSpan(0x1C), extendedSize);
-                BinaryPrimitives.WriteUInt16LittleEndian(formatted.AsSpan(0x20), 4400);
-            }
-        });
+                if (formattedLength >= 0x22) {
+                    BinaryPrimitives.WriteUInt32LittleEndian(formatted.AsSpan(0x1C), extendedSize);
+                    BinaryPrimitives.WriteUInt16LittleEndian(formatted.AsSpan(0x20), 4400);
+                }
+            });
     }
 
     [Fact]
@@ -105,7 +109,7 @@ public sealed class MemoryDeviceParserTests
     [InlineData(0x1B, (ushort)4800, "Kingston",   (ushort)0)]      // SMBIOS 2.3
     [InlineData(0x22, (ushort)4800, "Kingston",   (ushort)4400)]   // SMBIOS 2.7
     public void ParseTable_Decodes_The_Fields_An_Older_Memory_Device_Holds(
-        int formattedLength,
+        int    formattedLength,
         ushort expectedSpeed,
         string expectedManufacturer,
         ushort expectedConfiguredSpeed)
@@ -241,7 +245,11 @@ public sealed class MemoryDeviceParserTests
             ? [0, 0]
             : [.. strings.SelectMany(value => Encoding.Latin1.GetBytes(value + '\0')), 0];
 
-    private static byte[] Structure(byte type, int formattedLength, string[] strings, Action<byte[]>? fill = null)
+    private static byte[] Structure(
+        byte            type,
+        int             formattedLength,
+        string[]        strings,
+        Action<byte[]>? fill = null)
     {
         byte[] formatted = new byte[formattedLength];
         formatted[0] = type;

@@ -54,7 +54,7 @@ public sealed class ServiceControlManagerTests
     public void QueryConfig_Reads_A_Running_Service()
     {
         ServiceControlManager.ServiceConfig? config = null;
-        string? description = null;
+        string? description                         = null;
 
         ServiceControlManager.EnumerateServices(
             WinService.SERVICE_WIN32,

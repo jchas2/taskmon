@@ -48,9 +48,9 @@ internal sealed unsafe class PowerMeterPdhProvider : IReadingProvider<PowerReadi
         return [
             new PowerReading {
                 Component = PowerComponent.System,
-                Rail     = PowerRails.System,
-                Watts    = watts,
-                Source   = PowerSource.PowerMeter
+                Rail      = PowerRails.System,
+                Watts     = watts,
+                Source    = PowerSource.PowerMeter
             }
         ];
     }
@@ -80,7 +80,7 @@ internal sealed unsafe class PowerMeterPdhProvider : IReadingProvider<PowerReadi
             }
 
             summed += item.doubleValue;
-            any = true;
+            any     = true;
         }
 
         return any ? Normalise(summed) : null;

@@ -26,9 +26,9 @@ public sealed class ListViewColumnHeaderTests
     public void Constructor_With_All_Parameters_Initialises_Correctly()
     {
         string headerText = "Full Header";
-        Color bgColor = ConsolePalette.Blue;
-        Color fgColor = ConsolePalette.Yellow;
-        var header = new ListViewColumnHeader(headerText, bgColor, fgColor);
+        Color bgColor     = ConsolePalette.Blue;
+        Color fgColor     = ConsolePalette.Yellow;
+        var header        = new ListViewColumnHeader(headerText, bgColor, fgColor);
         
         Assert.Equal(headerText, header.Text);
         Assert.True(bgColor == header.BackgroundColour);
@@ -39,7 +39,7 @@ public sealed class ListViewColumnHeaderTests
     [Fact]
     public void Constructor_With_Text_Initialises_Correctly()
     {
-        string headerText = "Test Header";
+        string headerText           = "Test Header";
         ListViewColumnHeader header = new(headerText);
         
         Assert.Equal(headerText, header.Text);

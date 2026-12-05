@@ -8,7 +8,13 @@ namespace Task.Monitor.System.Services.Tests.Power;
 public sealed class IOReportEnergyPowerProviderTests
 {
     private static IOReportChannelSample Delta(string channel, long value, string unit = "mJ") =>
-        new("Energy Model", string.Empty, channel, value, [], unit);
+        new(
+            "Energy Model",
+            string.Empty,
+            channel,
+            value,
+            [],
+            unit);
 
     [Theory]
     [InlineData("GPU")]

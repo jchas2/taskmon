@@ -19,7 +19,7 @@ usage() {
     echo "  --restore               Restore NuGet packages."
     echo "  --build                 Build the solution."
     echo "  --test                  Run tests."
-    echo "  --style                 Check code style (dotnet format style and member ordering)."
+    echo "  --style                 Check code style (dotnet format style, member ordering, parameter and call wrapping, column alignment)."
     echo "  --publish               Publish the project."
     echo "  --deploy                Publish the project with 'Release' configuration (overrides --config)."
     echo "  -h, --help              Display this help message."
@@ -103,6 +103,21 @@ function check_style() {
 
     echo "Checking member ordering (eng/tools/reorder-members.cs)..."
     if ! (cd "$RepoRoot" && dotnet run eng/tools/reorder-members.cs -- --check src tests eng/tools); then
+        failed=true
+    fi
+
+    echo "Checking parameter wrapping (eng/tools/wrap-parameters.cs)..."
+    if ! (cd "$RepoRoot" && dotnet run eng/tools/wrap-parameters.cs -- --check src tests eng/tools); then
+        failed=true
+    fi
+
+    echo "Checking call wrapping (eng/tools/wrap-calls.cs)..."
+    if ! (cd "$RepoRoot" && dotnet run eng/tools/wrap-calls.cs -- --check src tests eng/tools); then
+        failed=true
+    fi
+
+    echo "Checking column alignment (eng/tools/align-columns.cs)..."
+    if ! (cd "$RepoRoot" && dotnet run eng/tools/align-columns.cs -- --check src tests eng/tools); then
         failed=true
     fi
 

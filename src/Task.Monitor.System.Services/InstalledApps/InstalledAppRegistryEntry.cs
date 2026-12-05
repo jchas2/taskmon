@@ -14,19 +14,19 @@ public static class InstalledAppRegistryEntry
         string.IsNullOrEmpty(value) ? null : value;
 
     public static InstalledApp? Parse(
-        string? displayName,
-        string? displayVersion,
-        string? publisher,
-        string? installDate,
-        string? installLocation,
-        string? uninstallString,
-        string? quietUninstallString,
-        int?    estimatedSizeKb,
-        int?    systemComponent,
-        string? parentKeyName,
-        string? releaseType,
+        string?           displayName,
+        string?           displayVersion,
+        string?           publisher,
+        string?           installDate,
+        string?           installLocation,
+        string?           uninstallString,
+        string?           quietUninstallString,
+        int?              estimatedSizeKb,
+        int?              systemComponent,
+        string?           parentKeyName,
+        string?           releaseType,
         InstalledAppScope scope,
-        string origin)
+        string            origin)
     {
         if (string.IsNullOrWhiteSpace(displayName)) {
             return null;

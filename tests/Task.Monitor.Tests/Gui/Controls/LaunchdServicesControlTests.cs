@@ -171,6 +171,7 @@ public sealed class LaunchdServicesControlTests : IDisposable
             arguments:   "-debug",
             publisher:   "Apple Inc.",
             plistPath:   "/System/Library/LaunchDaemons/com.apple.syslogd.plist")));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -192,10 +193,19 @@ public sealed class LaunchdServicesControlTests : IDisposable
         LaunchdServicesControl ctrl = CreateControl();
 
         ctrl.Sample(SnapshotWith(
-            Service("com.apple.syslogd",   status: LaunchdServiceStatus.Running,   pid: 321, startType: LaunchdStartType.KeepAlive),
+            Service(
+                "com.apple.syslogd",
+                status: LaunchdServiceStatus.Running,
+                pid: 321,
+                startType: LaunchdStartType.KeepAlive),
             Service("com.apple.netbiosd",  status: LaunchdServiceStatus.Waiting,   startType: LaunchdStartType.OnDemand),
-            Service("com.example.updater", status: LaunchdServiceStatus.NotLoaded, startType: LaunchdStartType.AtLoad, disabled: true),
+            Service(
+                "com.example.updater",
+                status: LaunchdServiceStatus.NotLoaded,
+                startType: LaunchdStartType.AtLoad,
+                disabled: true),
             Service("com.example.unknown", status: LaunchdServiceStatus.Unknown)));
+
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -337,7 +347,7 @@ public sealed class LaunchdServicesControlTests : IDisposable
     public void HasFocus_Survives_The_OnGotFocus_Redirect()
     {
         ForwardingTerminal terminal = new(runContext.Terminal);
-        Screen screen = new(terminal) { Width = 180, Height = 50 };
+        Screen screen               = new(terminal) { Width = 180, Height = 50 };
 
         LaunchdServicesControl ctrl = new(runContext.ServiceController, terminal, runContext.AppConfig) {
             Width  = 180,
@@ -375,7 +385,13 @@ public sealed class LaunchdServicesControlTests : IDisposable
         ctrl.Draw();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('r', ConsoleKey.R, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            'r',
+            ConsoleKey.R,
+            false,
+            false,
+            false), ref handled);
 
         Assert.True(handled);
 
@@ -439,7 +455,13 @@ public sealed class LaunchdServicesControlTests : IDisposable
         runContextHelper.terminal.Invocations.Clear();
 
         bool handled = false;
-        ctrl.KeyPressed(new ConsoleKeyInfo('\0', ConsoleKey.DownArrow, false, false, false), ref handled);
+
+        ctrl.KeyPressed(new ConsoleKeyInfo(
+            '\0',
+            ConsoleKey.DownArrow,
+            false,
+            false,
+            false), ref handled);
 
         Assert.Contains("/Library/LaunchDaemons/com.example.second.plist", CapturedOutput());
 

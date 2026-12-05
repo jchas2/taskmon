@@ -5,10 +5,14 @@ namespace Task.Monitor.System.Native;
 
 public static unsafe class NvmeDrive
 {
-    private const int HeaderSize = WinIoCtl.StoragePropertyQueryHeaderSize;
+    private const int HeaderSize       = WinIoCtl.StoragePropertyQueryHeaderSize;
     private const int ProtocolDataSize = WinIoCtl.StorageProtocolSpecificDataSize;
 
-    private static bool TryQuery(int physicalDriveIndex, uint dataType, uint requestValue, Span<byte> output)
+    private static bool TryQuery(
+        int        physicalDriveIndex,
+        uint       dataType,
+        uint       requestValue,
+        Span<byte> output)
     {
         if (output.Length == 0) {
             return false;
@@ -27,11 +31,11 @@ public static unsafe class NvmeDrive
             return false;
         }
 
-        int total = HeaderSize + ProtocolDataSize + output.Length;
+        int total     = HeaderSize + ProtocolDataSize + output.Length;
         byte[] buffer = new byte[total];
 
         fixed (byte* p = buffer) {
-            *(uint*)p = WinIoCtl.StorageDeviceProtocolSpecificProperty;
+            *(uint*)p       = WinIoCtl.StorageDeviceProtocolSpecificProperty;
             *(uint*)(p + 4) = WinIoCtl.PropertyStandardQuery;
 
             byte* proto = p + HeaderSize;
@@ -58,10 +62,10 @@ public static unsafe class NvmeDrive
             }
 
             byte* responseProto = p + HeaderSize;
-            uint dataOffset = *(uint*)(responseProto + WinIoCtl.ProtocolSpecificDataOffsetOffset);
-            uint dataLength = *(uint*)(responseProto + WinIoCtl.ProtocolSpecificDataLengthOffset);
+            uint dataOffset     = *(uint*)(responseProto + WinIoCtl.ProtocolSpecificDataOffsetOffset);
+            uint dataLength     = *(uint*)(responseProto + WinIoCtl.ProtocolSpecificDataLengthOffset);
 
-            int start = HeaderSize + ProtocolDataSize;
+            int start          = HeaderSize + ProtocolDataSize;
             long reportedStart = HeaderSize + (long)dataOffset;
 
             // Honour the data offset the driver reports whenever it lies inside the buffer, even with a
@@ -77,9 +81,17 @@ public static unsafe class NvmeDrive
     }
 
     public static bool TryQueryIdentify(int physicalDriveIndex, uint cns, Span<byte> output) =>
-        TryQuery(physicalDriveIndex, WinIoCtl.NVMeDataTypeIdentify, cns, output);
+        TryQuery(
+            physicalDriveIndex,
+            WinIoCtl.NVMeDataTypeIdentify,
+            cns,
+            output);
 
     public static bool TryQueryLogPage(int physicalDriveIndex, uint logPageId, Span<byte> output) =>
-        TryQuery(physicalDriveIndex, WinIoCtl.NVMeDataTypeLogPage, logPageId, output);
+        TryQuery(
+            physicalDriveIndex,
+            WinIoCtl.NVMeDataTypeLogPage,
+            logPageId,
+            output);
 }
 #endif

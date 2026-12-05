@@ -26,7 +26,7 @@ public sealed class FooterControlTests : IDisposable
     public FooterControlTests(ITestOutputHelper outputHelper)
     {
         runContextHelper = new RunContextHelper();
-        runContext = runContextHelper.GetRunContext();
+        runContext       = runContextHelper.GetRunContext();
         runContext.ServiceController.SetSamplingDelay(60_000);
     }
 
@@ -105,7 +105,7 @@ public sealed class FooterControlTests : IDisposable
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width = width,
+            Width  = width,
             Height = height
         };
 
@@ -118,7 +118,7 @@ public sealed class FooterControlTests : IDisposable
     {
         FooterControl ctrl = CreateControl(width, height: 2);
         ctrl.TipIndex = TipIndexOf("{z}");
-        ctrl.UtcNow = () => now ?? DateTime.UnixEpoch;
+        ctrl.UtcNow   = () => now ?? DateTime.UnixEpoch;
         return ctrl;
     }
 
@@ -224,7 +224,7 @@ public sealed class FooterControlTests : IDisposable
     [Fact]
     public void NextTip_Moves_On_And_Restarts_The_Rotation_Interval()
     {
-        DateTime now  = DateTime.UnixEpoch;
+        DateTime now       = DateTime.UnixEpoch;
         FooterControl ctrl = CreateTipControl();
         ctrl.UtcNow = () => now;
 
@@ -338,7 +338,11 @@ public sealed class FooterControlTests : IDisposable
     [InlineData(HealthLevel.Warning,  10, 11, "Warning")]
     [InlineData(HealthLevel.Critical, 12, 13, "Critical")]
     [InlineData(HealthLevel.Unknown,  14, 15, "Unknown")]
-    public void The_Health_Status_Takes_The_Theme_Colours_For_Its_Level(HealthLevel level, int background, int foreground, string text)
+    public void The_Health_Status_Takes_The_Theme_Colours_For_Its_Level(
+        HealthLevel level,
+        int         background,
+        int         foreground,
+        string      text)
     {
         StatusbarTheme();
 
@@ -374,7 +378,7 @@ public sealed class FooterControlTests : IDisposable
     [Fact]
     public void The_Tip_Changes_Once_The_Rotation_Interval_Passes()
     {
-        DateTime now  = DateTime.UnixEpoch;
+        DateTime now       = DateTime.UnixEpoch;
         FooterControl ctrl = CreateTipControl();
         ctrl.UtcNow = () => now;
 

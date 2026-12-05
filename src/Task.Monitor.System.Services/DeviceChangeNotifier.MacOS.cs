@@ -89,10 +89,29 @@ public sealed unsafe partial class DeviceChangeNotifier
 
             List<string> registered = new();
 
-            Register(DeviceCategory.Storage, "IOMedia",              "partition", registered);
-            Register(DeviceCategory.Storage, "IOBlockStorageDriver", "disk",      registered);
-            Register(DeviceCategory.Network, "IONetworkInterface",   "network",   registered);
-            Register(DeviceCategory.Gpu,     "IOAccelerator",        "GPU",       registered);
+            Register(
+                DeviceCategory.Storage,
+                "IOMedia",
+                "partition",
+                registered);
+
+            Register(
+                DeviceCategory.Storage,
+                "IOBlockStorageDriver",
+                "disk",
+                registered);
+
+            Register(
+                DeviceCategory.Network,
+                "IONetworkInterface",
+                "network",
+                registered);
+
+            Register(
+                DeviceCategory.Gpu,
+                "IOAccelerator",
+                "GPU",
+                registered);
 
             if (registered.Count > 0) {
                 Trace.WriteLine(
@@ -138,7 +157,11 @@ public sealed unsafe partial class DeviceChangeNotifier
         }
     }
 
-    private void Register(DeviceCategory category, string serviceClass, string name, List<string> registered)
+    private void Register(
+        DeviceCategory category,
+        string         serviceClass,
+        string         name,
+        List<string>   registered)
     {
         Registration registration = new() {
             Owner = this, Category = category

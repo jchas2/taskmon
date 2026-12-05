@@ -13,7 +13,11 @@ public static class CFConvert
         byte[] bytes = Encoding.UTF8.GetBytes(path);
 
         fixed (byte* ptr = bytes) {
-            return CoreFoundation.CFURLCreateFromFileSystemRepresentation(nint.Zero, ptr, bytes.Length, isDirectory);
+            return CoreFoundation.CFURLCreateFromFileSystemRepresentation(
+                nint.Zero,
+                ptr,
+                bytes.Length,
+                isDirectory);
         }
     }
 
@@ -40,7 +44,11 @@ public static class CFConvert
 
         byte* buffer = stackalloc byte[MaxPathBytes];
 
-        if (!CoreFoundation.CFURLGetFileSystemRepresentation(url, true, buffer, MaxPathBytes)) {
+        if (!CoreFoundation.CFURLGetFileSystemRepresentation(
+            url,
+            true,
+            buffer,
+            MaxPathBytes)) {
             return null;
         }
 
@@ -70,7 +78,11 @@ public static class CFConvert
             : new byte[maxBytes];
 
         fixed (byte* ptr = buffer) {
-            if (CoreFoundation.CFStringGetCString(cfString, ptr, buffer.Length, CoreFoundation.kCFStringEncodingUTF8)) {
+            if (CoreFoundation.CFStringGetCString(
+                cfString,
+                ptr,
+                buffer.Length,
+                CoreFoundation.kCFStringEncodingUTF8)) {
                 int length = buffer.IndexOf<byte>(0);
 
                 if (length >= 0) {

@@ -13,24 +13,24 @@ public sealed class PickerBoxTests
         Assert.Equal(30, CanaryTestHelper.GetPropertyCount<PickerBoxControl>());
 
     private static PickerBoxControl CreateBox(
-        Mock<ISystemTerminal>? terminal = null,
-        bool multiSelect = false,
-        IReadOnlyList<string>? labels = null,
-        IReadOnlyList<bool>? initiallyChecked = null)
+        Mock<ISystemTerminal>? terminal         = null,
+        bool                   multiSelect      = false,
+        IReadOnlyList<string>? labels           = null,
+        IReadOnlyList<bool>?   initiallyChecked = null)
     {
         terminal ??= TerminalMock.Setup();
 
         PickerBoxControl control = new(new ForwardingTerminal(terminal.Object)) {
-            Height = 10,
-            HelpText = multiSelect
+            Height      = 10,
+            HelpText    = multiSelect
                 ? "↑ ↓ browse   Space toggle   ↵ confirm   Esc cancel"
                 : "↑ ↓ browse   ↵ select   Esc cancel",
             MultiSelect = multiSelect,
-            Title = "Choose a control",
-            Visible = true,
-            Width = 40,
-            X = 5,
-            Y = 10
+            Title       = "Choose a control",
+            Visible     = true,
+            Width       = 40,
+            X           = 5,
+            Y           = 10
         };
 
         control.SetItems(labels ?? ["Cpu", "Memory", "Gpu"], initiallyChecked);
@@ -41,7 +41,7 @@ public sealed class PickerBoxTests
     public void DownArrow_Does_Not_Repaint_The_Frame_Or_Title()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        PickerBoxControl control = CreateBox(terminal);
+        PickerBoxControl control       = CreateBox(terminal);
         control.ShowPickerBox();
 
         terminal.Invocations.Clear();
@@ -71,7 +71,7 @@ public sealed class PickerBoxTests
     public void Draws_A_Down_Indicator_Until_Scrolled_And_Then_An_Up_Indicator()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        PickerBoxControl control = CreateBox(terminal, labels: Enumerable.Range(0, 10).Select(i => $"Item {i}").ToList());
+        PickerBoxControl control       = CreateBox(terminal, labels: Enumerable.Range(0, 10).Select(i => $"Item {i}").ToList());
         control.ShowPickerBox();
 
         terminal.Verify(t => t.Write('▼'), Times.Once);
@@ -90,7 +90,7 @@ public sealed class PickerBoxTests
     public void Draws_No_Scroll_Indicators_When_Every_Row_Fits()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        PickerBoxControl control = CreateBox(terminal);
+        PickerBoxControl control       = CreateBox(terminal);
         control.ShowPickerBox();
 
         terminal.Verify(t => t.Write('▲'), Times.Never);
@@ -142,7 +142,7 @@ public sealed class PickerBoxTests
     public void MultiSelect_Shows_Checkboxes()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        PickerBoxControl control = CreateBox(terminal, multiSelect: true);
+        PickerBoxControl control       = CreateBox(terminal, multiSelect: true);
         control.ShowPickerBox();
 
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("[ ]"))), Times.AtLeastOnce);
@@ -152,7 +152,7 @@ public sealed class PickerBoxTests
     public void MultiSelect_Shows_The_Row_Labels_Alongside_The_Checkboxes()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        PickerBoxControl control = CreateBox(terminal, multiSelect: true);
+        PickerBoxControl control       = CreateBox(terminal, multiSelect: true);
         control.ShowPickerBox();
 
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("Cpu"))), Times.AtLeastOnce);
@@ -211,7 +211,7 @@ public sealed class PickerBoxTests
     public void Should_Construct_Default()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        PickerBoxControl control = new(new ForwardingTerminal(terminal.Object));
+        PickerBoxControl control       = new(new ForwardingTerminal(terminal.Object));
 
         Assert.Equal(ConsolePalette.Gray, control.DialogBackgroundColour);
         Assert.Equal(ConsolePalette.Black, control.DialogBorderColour);
@@ -235,7 +235,7 @@ public sealed class PickerBoxTests
         const string title = "Choose a control";
 
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        PickerBoxControl control = CreateBox(terminal);
+        PickerBoxControl control       = CreateBox(terminal);
 
         control.ShowPickerBox();
 
@@ -247,7 +247,7 @@ public sealed class PickerBoxTests
     public void SingleSelect_Does_Not_Show_Checkboxes()
     {
         Mock<ISystemTerminal> terminal = TerminalMock.Setup();
-        PickerBoxControl control = CreateBox(terminal, multiSelect: false);
+        PickerBoxControl control       = CreateBox(terminal, multiSelect: false);
         control.ShowPickerBox();
 
         terminal.Verify(t => t.Write(It.Is<string>(s => s.Contains("[ ]") || s.Contains("[x]"))), Times.Never);

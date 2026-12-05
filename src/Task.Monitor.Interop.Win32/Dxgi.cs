@@ -7,7 +7,7 @@ namespace Task.Monitor.Interop.Win32;
 // We must call the vtable directly.
 public static unsafe class Dxgi
 {
-    public const int  S_OK = 0;
+    public const int  S_OK                       = 0;
     public const uint DXGI_ADAPTER_FLAG_SOFTWARE = 2;
 
     public static readonly Guid IID_IDXGIFactory1 = new("770aae78-f26f-4dba-a829-253c83d1b387");
@@ -15,13 +15,13 @@ public static unsafe class Dxgi
     public static readonly Guid IID_IDXGIAdapter3 = new("645967a4-1392-4310-a798-8053ce3e93fd");
 
     // Vtable slots.
-    private const int SlotEnumAdapters1 = 12;
-    private const int SlotGetDesc1 = 10;
+    private const int SlotEnumAdapters1        = 12;
+    private const int SlotGetDesc1             = 10;
     private const int SlotQueryVideoMemoryInfo = 14;
 
     public enum DXGI_MEMORY_SEGMENT_GROUP
     {
-        LOCAL = 0,     // Dedicated VRAM.
+        LOCAL     = 0,     // Dedicated VRAM.
         NON_LOCAL = 1  // Shared System RAM.
     }
 
@@ -38,20 +38,20 @@ public static unsafe class Dxgi
     public struct DXGI_ADAPTER_DESC1
     {
         public fixed char Description[128];
-        public uint  VendorId;
-        public uint  DeviceId;
-        public uint  SubSysId;
-        public uint  Revision;
-        public nuint DedicatedVideoMemory;
-        public nuint DedicatedSystemMemory;
-        public nuint SharedSystemMemory;
-        public long  AdapterLuid;
-        public uint  Flags;
+        public uint       VendorId;
+        public uint       DeviceId;
+        public uint       SubSysId;
+        public uint       Revision;
+        public nuint      DedicatedVideoMemory;
+        public nuint      DedicatedSystemMemory;
+        public nuint      SharedSystemMemory;
+        public long       AdapterLuid;
+        public uint       Flags;
     }
 
     [DllImport(Libraries.Dxgi, ExactSpelling = true, PreserveSig = true)]
     public static extern int CreateDXGIFactory1(
-        [In] ref Guid riid,
+        [In] ref Guid  riid,
         [Out] out nint ppFactory);
 
     public static int EnumAdapters1(nint factory, uint adapterIndex, out nint adapter)
@@ -75,16 +75,20 @@ public static unsafe class Dxgi
     }
 
     public static int QueryVideoMemoryInfo(
-        nint adapter3,
-        uint nodeIndex,
-        DXGI_MEMORY_SEGMENT_GROUP segmentGroup,
+        nint                             adapter3,
+        uint                             nodeIndex,
+        DXGI_MEMORY_SEGMENT_GROUP        segmentGroup,
         out DXGI_QUERY_VIDEO_MEMORY_INFO videoMemoryInfo)
     {
         videoMemoryInfo = default;
 
         fixed (DXGI_QUERY_VIDEO_MEMORY_INFO* pInfo = &videoMemoryInfo) {
             return ((delegate* unmanaged[Stdcall]<nint, uint, int, DXGI_QUERY_VIDEO_MEMORY_INFO*, int>)
-                Ole32.Vtbl(adapter3)[SlotQueryVideoMemoryInfo])(adapter3, nodeIndex, (int)segmentGroup, pInfo);
+                Ole32.Vtbl(adapter3)[SlotQueryVideoMemoryInfo])(
+                    adapter3,
+                    nodeIndex,
+                    (int)segmentGroup,
+                    pInfo);
         }
     }
 }
