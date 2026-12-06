@@ -135,7 +135,7 @@ public sealed class FansControl : Control
 
         if (fansView.Items.Count > 0) {
             fansView.TopIndex      = top;
-            fansView.SelectedIndex = Math.Min(selected, fansView.Items.Count - 1);
+            fansView.SelectedIndex = Math.Clamp(selected, 0, fansView.Items.Count - 1);
             fansView.ScrollSelectedIntoView();
         }
 

@@ -28,6 +28,29 @@ public sealed class ListViewTests
     public void ListView_Canary_Test() =>
         Assert.Equal(37, CanaryTestHelper.GetPropertyCount<ListViewControl>());
 
+    [Fact]
+    public void Adding_Items_Keeps_The_Current_Selection()
+    {
+        ListViewControl listView = CreatePopulatedListView(terminal);
+        listView.SelectedIndex   = 1;
+
+        listView.Items.Add(new ListViewItem("Item 2"));
+
+        Assert.Equal(1, listView.SelectedIndex);
+    }
+
+    [Fact]
+    public void Adding_Items_To_An_Empty_List_Selects_The_First_Row()
+    {
+        ListViewControl listView = GetDefaultListView();
+        ListViewItem item0       = new("Item 0");
+
+        listView.Items.AddRange(item0, new ListViewItem("Item 1"));
+
+        Assert.Equal(0, listView.SelectedIndex);
+        Assert.Same(item0, listView.SelectedItem);
+    }
+
     [Theory]
     [InlineData("Gathering…")]
     [InlineData("Raccolta delle informazioni di sistema…")]
@@ -257,6 +280,18 @@ public sealed class ListViewTests
     }
 
     [Fact]
+    public void Clearing_The_Items_Leaves_No_Selection()
+    {
+        ListViewControl listView = CreatePopulatedListView(terminal);
+        listView.SelectedIndex   = 1;
+
+        listView.Items.Clear();
+
+        Assert.Equal(-1, listView.SelectedIndex);
+        Assert.Null(listView.SelectedItem);
+    }
+
+    [Fact]
     public void Clears_The_Up_Indicator_After_Paging_Back_To_The_Top()
     {
         ListViewControl listView = BuildOverflowingListView(terminal);
@@ -401,6 +436,18 @@ public sealed class ListViewTests
         Assert.Throws<ArgumentOutOfRangeException>(() => listView.GetItemByIndex(1));
     }
     
+    [Fact]
+    public void Inserting_Into_An_Empty_List_Selects_The_First_Row()
+    {
+        ListViewControl listView = GetDefaultListView();
+        ListViewItem item        = new("Item 0");
+
+        listView.Items.InsertAt(0, item);
+
+        Assert.Equal(0, listView.SelectedIndex);
+        Assert.Same(item, listView.SelectedItem);
+    }
+
     [Fact]
     public void InsertItem_Inserts_At_Correct_Index()
     {
@@ -679,6 +726,31 @@ public sealed class ListViewTests
         Assert.Equal(-1, secondIndex);
     }
 
+    [Fact]
+    public void Removing_The_Only_Item_Leaves_No_Selection()
+    {
+        ListViewControl listView = GetDefaultListView();
+        ListViewItem item        = new("Item 0");
+        listView.Items.Add(item);
+
+        listView.Items.Remove(item);
+
+        Assert.Equal(-1, listView.SelectedIndex);
+        Assert.Null(listView.SelectedItem);
+    }
+
+    [Fact]
+    public void Removing_The_Selected_Last_Row_Selects_The_Row_Above()
+    {
+        ListViewControl listView = CreatePopulatedListView(terminal);
+        listView.SelectedIndex   = 1;
+
+        listView.Items.RemoveAt(1);
+
+        Assert.Equal(0, listView.SelectedIndex);
+        Assert.Same(listView.Items[0], listView.SelectedItem);
+    }
+
     private static string RowSegment(string output, int screenRow)
     {
         int start = output.IndexOf($"{Esc}[{screenRow + 1};", StringComparison.Ordinal);
@@ -758,6 +830,18 @@ public sealed class ListViewTests
         string     header = string.Concat(Enumerable.Range(1, 4).Select(x => screen[x, 1].Glyph));
 
         Assert.Equal("NAME", header);
+    }
+
+    [Fact]
+    public void ScrollSelectedIntoView_Leaves_An_Empty_List_At_The_Top()
+    {
+        ListViewControl listView = GetDefaultListView();
+
+        listView.ScrollSelectedIntoView();
+        listView.Items.Add(new ListViewItem("Item 0"));
+        listView.Draw();
+
+        Assert.Equal(0, listView.TopIndex);
     }
 
     [Fact]
@@ -922,7 +1006,7 @@ public sealed class ListViewTests
         Assert.Empty(listView.Items);
         Assert.NotNull(listView.Name);
         Assert.Null(listView.SelectedItem);
-        Assert.Equal(0, listView.SelectedIndex); // TODO: This should be -1.
+        Assert.Equal(-1, listView.SelectedIndex);
         Assert.True(listView.ShowBorder);
         Assert.False(listView.ShowCheckboxes);
         Assert.True(listView.ShowColumnHeaders);
@@ -1180,6 +1264,21 @@ public sealed class ListViewTests
 
         Assert.Contains(Up, output);
         Assert.DoesNotContain(Down, output);
+    }
+
+    [Fact]
+    public void Space_Toggles_The_First_Row_Of_A_List_Filled_From_Empty()
+    {
+        ListViewControl listView = GetDefaultListView();
+        listView.ShowCheckboxes  = true;
+        listView.Items.AddRange(new ListViewItem("Item 0"), new ListViewItem("Item 1"));
+        listView.Draw();
+
+        bool handled = false;
+        listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.Spacebar), ref handled);
+
+        Assert.True(handled);
+        Assert.True(listView.Items[0].Checked);
     }
 
     [Fact]

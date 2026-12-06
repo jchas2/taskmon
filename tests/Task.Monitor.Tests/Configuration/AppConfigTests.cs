@@ -876,20 +876,6 @@ control.foreground=#abcdef
     }
 
     [Fact]
-    public void Themes_After_Construction_Contains_Expected_Themes()
-    {
-        AppConfig appConfig = new(fileSystem.Object);
-        var themeNames      = appConfig.Themes.Select(t => t.Name.ToLower()).ToList();
-
-        // TODO:
-        // foreach (string themeName in PredefinedThemes) {
-        //     Assert.Contains(themeName, themeNames);
-        // }
-        //
-        // Assert.Equal(ThemeCount, appConfig.Themes.Count);        
-    }
-
-    [Fact]
     public void Themes_After_Construction_Returns_Non_Empty_List()
     {
         AppConfig appConfig = new(fileSystem.Object);
@@ -922,32 +908,6 @@ node.0=split,row,0.5,1,2
 node.1=pane,cpu
 node.2=pane,memory
 ";
-
-    // TODO:
-    // public static TheoryData<string> ThemeNameData()
-    //     => new() 
-    //     {
-    //         Constants.Sections.ThemeColour,
-    //         Constants.Sections.ThemeMono,
-    //         Constants.Sections.ThemeMatrix,
-    //         Constants.Sections.ThemeTokyoNight,
-    //         Constants.Sections.ThemeMsDos
-    //     };
-    //
-    // [Theory]
-    // [MemberData(nameof(ThemeNameData))]
-    // public void Should_Load_Valid_UxTheme_From_Name_Without_Theme_Section_Defined(string themeName)
-    // {
-    //     string iniString = $"[ux]\ndefault-theme={themeName}\n";
-    //     Config? iniConfig = Config.FromString(iniString);
-    //     
-    //     Assert.NotNull(iniConfig);
-    //     
-    //     AppConfig appConfig = new(fileSystem.Object, iniConfig);
-    //
-    //     Assert.NotNull(appConfig.DefaultTheme);
-    //     Assert.Equal(themeName, appConfig.DefaultTheme.Name);
-    // }
     
     // The theme and layout files are read once, when AppConfig is constructed. Reading them again
     // when the config loads would log every skipped file twice at start-up.

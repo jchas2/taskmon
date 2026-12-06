@@ -123,6 +123,8 @@ public sealed class NetworkStackControlTests
 
         ctrl.Sample(snapshot);
 
+        Assert.Equal(0, ctrl.NetworkView.SelectedIndex);
+
         bool handled = false;
 
         ctrl.KeyPressed(new ConsoleKeyInfo(

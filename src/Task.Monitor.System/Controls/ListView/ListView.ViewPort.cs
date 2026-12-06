@@ -8,18 +8,18 @@ public sealed class ViewPort
 
     public int CurrentPageIndex      { get; set; }
 
-    public int PreviousSelectedIndex { get; set; }
+    public int PreviousSelectedIndex { get; set; } = -1;
 
     public void Reset()
     {
         CurrentPageIndex      = 0;
-        SelectedIndex         = 0;
-        PreviousSelectedIndex = 0;
+        SelectedIndex         = -1;
+        PreviousSelectedIndex = -1;
         RowCount              = 0;
         Bounds                = new Rectangle();
     }
 
     public int RowCount              { get; set; }
 
-    public int SelectedIndex         { get; set; }
+    public int SelectedIndex         { get; set; } = -1;
 }

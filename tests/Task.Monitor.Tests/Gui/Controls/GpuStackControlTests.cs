@@ -154,6 +154,8 @@ public sealed class GpuStackControlTests
 
         ctrl.Sample(snapshot);
 
+        Assert.Equal(0, ctrl.GpuView.SelectedIndex);
+
         bool handled = false;
 
         ctrl.KeyPressed(new ConsoleKeyInfo(

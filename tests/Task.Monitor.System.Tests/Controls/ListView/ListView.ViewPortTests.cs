@@ -18,8 +18,8 @@ public sealed class ViewPortTests
 
         Assert.Equal(0, viewPort.CurrentPageIndex);
         Assert.Equal(0, viewPort.RowCount);
-        Assert.Equal(0, viewPort.SelectedIndex);
-        Assert.Equal(0, viewPort.PreviousSelectedIndex);
+        Assert.Equal(-1, viewPort.SelectedIndex);
+        Assert.Equal(-1, viewPort.PreviousSelectedIndex);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class ViewPortTests
 
         Assert.Equal(0, viewPort.CurrentPageIndex);
         Assert.Equal(0, viewPort.RowCount);
-        Assert.Equal(0, viewPort.SelectedIndex);
-        Assert.Equal(0, viewPort.PreviousSelectedIndex);
+        Assert.Equal(-1, viewPort.SelectedIndex);
+        Assert.Equal(-1, viewPort.PreviousSelectedIndex);
     }
 }

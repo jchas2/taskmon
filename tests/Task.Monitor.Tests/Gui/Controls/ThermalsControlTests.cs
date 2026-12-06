@@ -60,9 +60,10 @@ public sealed class ThermalsControlTests
     [Fact]
     public void Collapses_A_Multi_Sensor_Drive_To_A_Single_Chart()
     {
-        // TODO: Review 
         ThermalsControl ctrl = CreateControl();
 
+        // Sensor 2 could be a controller chip, which runs hotter than the composite reading,
+        // on a healthy drive. The composite reading wins.
         ctrl.Sample(SnapshotWith(
             Sensor(
                 ThermalComponent.Disk,

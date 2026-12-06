@@ -127,6 +127,9 @@ public sealed class DiskStackControlTests
         DiskStackControl ctrl   = CreateControl(height: 5);
         SystemSnapshot snapshot = SnapshotWith([.. Enumerable.Range(0, 10).Select(i => Device(i, $"Disk model {i}"))], []);
         ctrl.Sample(snapshot);
+
+        Assert.Equal(0, ctrl.DiskView.SelectedIndex);
+
         bool handled = false;
 
         ctrl.KeyPressed(new ConsoleKeyInfo(

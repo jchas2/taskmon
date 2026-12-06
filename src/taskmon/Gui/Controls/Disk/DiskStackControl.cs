@@ -179,7 +179,7 @@ public sealed class DiskStackControl : Control
 
         if (diskView.Items.Count > 0) {
             diskView.TopIndex      = top;
-            diskView.SelectedIndex = Math.Min(selected, diskView.Items.Count - 1);
+            diskView.SelectedIndex = Math.Clamp(selected, 0, diskView.Items.Count - 1);
             diskView.ScrollSelectedIntoView();
         }
 

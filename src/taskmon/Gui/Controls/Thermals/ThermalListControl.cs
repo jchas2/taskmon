@@ -140,7 +140,7 @@ public sealed class ThermalListControl : Control
 
         if (thermalView.Items.Count > 0) {
             thermalView.TopIndex      = top;
-            thermalView.SelectedIndex = Math.Min(selected, thermalView.Items.Count - 1);
+            thermalView.SelectedIndex = Math.Clamp(selected, 0, thermalView.Items.Count - 1);
             thermalView.ScrollSelectedIntoView();
         }
 

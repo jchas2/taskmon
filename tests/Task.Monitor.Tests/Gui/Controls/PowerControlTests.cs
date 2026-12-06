@@ -108,6 +108,8 @@ public sealed class PowerControlTests
 
         ctrl.Sample(Readings(10));
 
+        Assert.Equal(0, ctrl.PowerView.SelectedIndex);
+
         bool handled = false;
 
         ctrl.KeyPressed(new ConsoleKeyInfo(

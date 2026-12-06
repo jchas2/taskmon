@@ -110,6 +110,8 @@ public sealed class ThermalListControlTests
 
         ctrl.Sample(snapshot);
 
+        Assert.Equal(0, ctrl.ThermalView.SelectedIndex);
+
         bool handled = false;
 
         ctrl.KeyPressed(new ConsoleKeyInfo(

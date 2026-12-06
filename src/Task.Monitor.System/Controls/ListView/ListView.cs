@@ -85,12 +85,6 @@ public class ListView : Control
             ? viewPort.Bounds.Height - 1
             : viewPort.Bounds.Height;
 
-        if (viewPort.SelectedIndex >= items.Count) {
-            viewPort.SelectedIndex = Math.Max(0, items.Count - 1); 
-        }
-        if (viewPort.PreviousSelectedIndex >= items.Count) {
-            viewPort.PreviousSelectedIndex = Math.Max(0, items.Count - 1);
-        }
         if (viewPort.CurrentPageIndex > Math.Max(0, items.Count - viewPort.RowCount)) {
             viewPort.CurrentPageIndex = Math.Max(0, items.Count - viewPort.RowCount);
         }
@@ -585,6 +579,8 @@ public class ListView : Control
 
         item.Parent = this;
         items.Insert(index, item);
+
+        SelectFirstItemIfUnselected();
     }
 
     internal void InsertItems(ListViewItem[] items)
@@ -594,6 +590,8 @@ public class ListView : Control
         }
         
         this.items.AddRange(items);
+
+        SelectFirstItemIfUnselected();
     }
     
     internal int ItemCount => items.Count;
@@ -723,6 +721,16 @@ public class ListView : Control
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, items.Count, nameof(index));
         
         items.RemoveAt(index);
+
+        int last = items.Count - 1;
+
+        if (viewPort.SelectedIndex > last) {
+            viewPort.SelectedIndex = last;
+        }
+
+        if (viewPort.PreviousSelectedIndex > last) {
+            viewPort.PreviousSelectedIndex = last;
+        }
     }
 
     internal void RemoveItem(ListViewItem item)
@@ -740,6 +748,10 @@ public class ListView : Control
     public void ScrollSelectedIntoView()
     {
         CalculateViewPortBounds();
+
+        if (viewPort.SelectedIndex < 0) {
+            return;
+        }
 
         if (viewPort.SelectedIndex < viewPort.CurrentPageIndex) {
             viewPort.CurrentPageIndex = viewPort.SelectedIndex;
@@ -760,15 +772,19 @@ public class ListView : Control
         }
     }
 
-    public ListViewItem? SelectedItem
-    {
-        get {
-            if (items.Count == 0) {
-                return null;
-            }
+    public ListViewItem? SelectedItem =>
+        viewPort.SelectedIndex < 0
+            ? null
+            : items[viewPort.SelectedIndex];
 
-            return items[SelectedIndex];
+    private void SelectFirstItemIfUnselected()
+    {
+        if (viewPort.SelectedIndex >= 0 || items.Count == 0) {
+            return;
         }
+
+        viewPort.SelectedIndex         = 0;
+        viewPort.PreviousSelectedIndex = 0;
     }
 
     private (Color Foreground, Color Background) SelectionColours() =>

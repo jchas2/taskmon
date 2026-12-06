@@ -52,6 +52,8 @@ public sealed class FansControlTests
 
         ctrl.Sample(snapshot);
 
+        Assert.Equal(0, ctrl.FansView.SelectedIndex);
+
         bool handled = false;
 
         ctrl.KeyPressed(new ConsoleKeyInfo(

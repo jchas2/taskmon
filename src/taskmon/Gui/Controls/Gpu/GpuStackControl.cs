@@ -161,7 +161,7 @@ public sealed class GpuStackControl : Control
 
         if (gpuView.Items.Count > 0) {
             gpuView.TopIndex      = top;
-            gpuView.SelectedIndex = Math.Min(selected, gpuView.Items.Count - 1);
+            gpuView.SelectedIndex = Math.Clamp(selected, 0, gpuView.Items.Count - 1);
             gpuView.ScrollSelectedIntoView();
         }
 

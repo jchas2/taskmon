@@ -194,7 +194,7 @@ public sealed class PowerControl : Control
 
         if (powerView.Items.Count > 0) {
             powerView.TopIndex      = top;
-            powerView.SelectedIndex = Math.Min(selected, powerView.Items.Count - 1);
+            powerView.SelectedIndex = Math.Clamp(selected, 0, powerView.Items.Count - 1);
             powerView.ScrollSelectedIntoView();
         }
     }

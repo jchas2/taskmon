@@ -164,7 +164,7 @@ public sealed class NetworkStackControl : Control
 
         if (networkView.Items.Count > 0) {
             networkView.TopIndex      = top;
-            networkView.SelectedIndex = Math.Min(selected, networkView.Items.Count - 1);
+            networkView.SelectedIndex = Math.Clamp(selected, 0, networkView.Items.Count - 1);
             networkView.ScrollSelectedIntoView();
         }
 
