@@ -20,6 +20,7 @@ using Task.Monitor.System.Services;
 using Task.Monitor.System.Services.Process;
 using Task.Monitor.System.Services.Startup;
 using Task.Monitor.System.Tests.Controls;
+using Task.Monitor.Tests.Gui.Controls.Startup;
 using Task.Monitor.Tests.Process;
 
 namespace Task.Monitor.Tests.Gui.Controls;
