@@ -485,13 +485,13 @@ Gem det under et nyt navn.</value>
     <value>Root eller SYSTEM</value>
   </data>
   <data name="HelpKeyMoveLeft" xml:space="preserve">
-    <value>Gå til komponenten til venstre</value>
+    <value>Gå til sektionen til venstre</value>
   </data>
   <data name="HelpKeyScrollUp" xml:space="preserve">
     <value>Rul listen op</value>
   </data>
   <data name="HelpKeyMoveRight" xml:space="preserve">
-    <value>Gå til komponenten til højre</value>
+    <value>Gå til sektionen til højre</value>
   </data>
   <data name="HelpKeyScrollDown" xml:space="preserve">
     <value>Rul listen ned</value>

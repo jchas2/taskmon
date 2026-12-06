@@ -485,13 +485,13 @@ Sla deze op onder een andere naam.</value>
     <value>Root of SYSTEM</value>
   </data>
   <data name="HelpKeyMoveLeft" xml:space="preserve">
-    <value>Naar het onderdeel links</value>
+    <value>Naar de sectie links</value>
   </data>
   <data name="HelpKeyScrollUp" xml:space="preserve">
     <value>Lijst omhoog scrollen</value>
   </data>
   <data name="HelpKeyMoveRight" xml:space="preserve">
-    <value>Naar het onderdeel rechts</value>
+    <value>Naar de sectie rechts</value>
   </data>
   <data name="HelpKeyScrollDown" xml:space="preserve">
     <value>Lijst omlaag scrollen</value>

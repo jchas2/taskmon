@@ -632,7 +632,7 @@ Save it under a new name.</value>
     <comment>Colour key: the User column for root (macOS) or SYSTEM (Windows).</comment>
   </data>
   <data name="HelpKeyMoveLeft" xml:space="preserve">
-    <value>Move left to next screen component</value>
+    <value>Move left to next screen section</value>
     <comment>What the ← key does.</comment>
   </data>
   <data name="HelpKeyScrollUp" xml:space="preserve">
@@ -640,7 +640,7 @@ Save it under a new name.</value>
     <comment>What the ↑ key does.</comment>
   </data>
   <data name="HelpKeyMoveRight" xml:space="preserve">
-    <value>Move right to next screen component</value>
+    <value>Move right to next screen section</value>
     <comment>What the → key does.</comment>
   </data>
   <data name="HelpKeyScrollDown" xml:space="preserve">

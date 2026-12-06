@@ -485,13 +485,13 @@ Salve-o com outro nome.</value>
     <value>Root ou SYSTEM</value>
   </data>
   <data name="HelpKeyMoveLeft" xml:space="preserve">
-    <value>Ir para o componente à esquerda</value>
+    <value>Ir para a seção à esquerda</value>
   </data>
   <data name="HelpKeyScrollUp" xml:space="preserve">
     <value>Rolar a lista para cima</value>
   </data>
   <data name="HelpKeyMoveRight" xml:space="preserve">
-    <value>Ir para o componente à direita</value>
+    <value>Ir para a seção à direita</value>
   </data>
   <data name="HelpKeyScrollDown" xml:space="preserve">
     <value>Rolar a lista para baixo</value>

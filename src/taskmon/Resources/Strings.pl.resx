@@ -485,13 +485,13 @@ Zapisz go pod nową nazwą.</value>
     <value>Root lub SYSTEM</value>
   </data>
   <data name="HelpKeyMoveLeft" xml:space="preserve">
-    <value>Przejdź do elementu po lewej</value>
+    <value>Przejdź do sekcji po lewej</value>
   </data>
   <data name="HelpKeyScrollUp" xml:space="preserve">
     <value>Przewiń listę w górę</value>
   </data>
   <data name="HelpKeyMoveRight" xml:space="preserve">
-    <value>Przejdź do elementu po prawej</value>
+    <value>Przejdź do sekcji po prawej</value>
   </data>
   <data name="HelpKeyScrollDown" xml:space="preserve">
     <value>Przewiń listę w dół</value>
