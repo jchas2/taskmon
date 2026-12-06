@@ -73,7 +73,10 @@ public sealed class SystemLogoControl : Control
 
     // Where each row of the art splits between the left and right panes of the flag.
     private static readonly int[] SplitIndex =
-        { 21, 21, 21, 20, 20, 19, 18, 16, 17, 23, 16, 15, 15, 14, 14, 0 };
+        { 21, 21, 21, 20, 20, 19, 18, 16, 17, 17, 16, 15, 15, 14, 14, 0 };
+
+    private const int BottomLeftFirstRow  = 7;
+    private const int BottomRightFirstRow = 9;
 
     private static readonly Color TopLeftColour     = ConsolePalette.FromHex("F25022", ConsolePalette.White);
     private static readonly Color TopRightColour    = ConsolePalette.FromHex("7FBA00", ConsolePalette.White);
@@ -100,11 +103,9 @@ public sealed class SystemLogoControl : Control
 #if __WIN32__
     private void DrawRow(int row)
     {
-        bool topHalf = row < Lines.Length / 2;
-
-        frame.SetColour(topHalf ? TopLeftColour : BottomLeftColour, BackgroundColour);
+        frame.SetColour(row < BottomLeftFirstRow ? TopLeftColour : BottomLeftColour, BackgroundColour);
         frame.Append(Lines[row].AsSpan(0, SplitIndex[row]));
-        frame.SetColour(topHalf ? TopRightColour : BottomRightColour, BackgroundColour);
+        frame.SetColour(row < BottomRightFirstRow ? TopRightColour : BottomRightColour, BackgroundColour);
         frame.Append(Lines[row].AsSpan(SplitIndex[row]));
     }
 #endif
