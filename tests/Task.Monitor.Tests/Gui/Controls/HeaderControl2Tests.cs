@@ -69,7 +69,7 @@ public sealed class HeaderControl2Tests
         }
 
         Assert.StartsWith("│Machine: ", rows[2]);
-        Assert.StartsWith("│Cpu: ", rows[3]);
+        Assert.StartsWith("│CPU: ", rows[3]);
 
         ctrl.Unload();
         MockInvocationsHelper.WriteInvocations(runContextHelper.terminal.Invocations, outputHelper);

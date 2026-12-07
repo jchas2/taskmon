@@ -42,7 +42,7 @@ public sealed class SummaryOutlineTests
     [Fact]
     public void A_Box_Too_Small_To_Frame_Is_Shaded()
     {
-        new EmptyPaneControl(Terminal()) { Width = 3, Height = 5, Label = "Cpu" }.Draw();
+        new EmptyPaneControl(Terminal()) { Width = 3, Height = 5, Label = "CPU" }.Draw();
 
         Assert.Contains("░░░", Written());
         Assert.DoesNotContain("╭", Written());
@@ -51,7 +51,7 @@ public sealed class SummaryOutlineTests
     [Fact]
     public void A_Chart_Outline_Draws_A_Line_Along_Its_Bottom_Row()
     {
-        new EmptyPaneControl(Terminal()) { Width = 20, Height = 6, Label = "Cpu", Hint = PaneHint.Chart }.Draw();
+        new EmptyPaneControl(Terminal()) { Width = 20, Height = 6, Label = "CPU", Hint = PaneHint.Chart }.Draw();
 
         Assert.Contains("⣀⣀⣠⣤⣴⣶⣾⣿", Written());
     }
@@ -98,9 +98,9 @@ public sealed class SummaryOutlineTests
     [Fact]
     public void A_Metre_Outline_Draws_Its_Bar_Beside_The_Label()
     {
-        new EmptyPaneControl(Terminal()) { Width = 30, Height = 3, Label = "Cpu Metre", Hint = PaneHint.Metre }.Draw();
+        new EmptyPaneControl(Terminal()) { Width = 30, Height = 3, Label = "CPU Metre", Hint = PaneHint.Metre }.Draw();
 
-        Assert.Contains("Cpu Metre ⣿", Written());
+        Assert.Contains("CPU Metre ⣿", Written());
     }
 
     [Theory]
@@ -123,14 +123,14 @@ public sealed class SummaryOutlineTests
 
     [Theory]
     [InlineData(PaneControlType.Empty,              "empty")]
-    [InlineData(PaneControlType.Cpu,                "Cpu")]
-    [InlineData(PaneControlType.CpuCores,           "Cpu Cores")]
+    [InlineData(PaneControlType.Cpu,                "CPU")]
+    [InlineData(PaneControlType.CpuCores,           "CPU Cores")]
     [InlineData(PaneControlType.Health,             "Health")]
     [InlineData(PaneControlType.ThermalList,        "Thermal List")]
-    [InlineData(PaneControlType.GpuStack,           "Gpu Stack")]
+    [InlineData(PaneControlType.GpuStack,           "GPU Stack")]
     [InlineData(PaneControlType.DiskStack,          "Disk Stack")]
     [InlineData(PaneControlType.NetworkStack,       "Network Stack")]
-    [InlineData(PaneControlType.CpuKernelUserMetre, "Cpu Kernel User Metre")]
+    [InlineData(PaneControlType.CpuKernelUserMetre, "CPU Kernel User Metre")]
     public void Outlines_Are_Labelled_With_The_Pane_Name(PaneControlType type, string label) =>
         Assert.Equal(label, Outline(new SummaryPane(type)).Label);
 
@@ -174,8 +174,8 @@ public sealed class SummaryOutlineTests
 
     [Theory]
     [InlineData(PaneControlType.Fans,     "Fans")]
-    [InlineData(PaneControlType.Npu,      "Npu")]
-    [InlineData(PaneControlType.NpuMetre, "Npu Metre")]
+    [InlineData(PaneControlType.Npu,      "NPU")]
+    [InlineData(PaneControlType.NpuMetre, "NPU Metre")]
     public void Panes_Only_On_MacOS_Say_So_Elsewhere(PaneControlType type, string name)
     {
         EmptyPaneControl outline = Outline(new SummaryPane(type));

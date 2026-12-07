@@ -26,10 +26,11 @@ public sealed class ProcessesControl : Control
             serviceController,
             terminal,
             appConfig) {
-            TabStop       = true,
-            TabIndex      = 1,
-            SortColumn    = appConfig.SortColumn,
-            SortAscending = appConfig.SortAscending
+            TabStop            = true,
+            TabIndex           = 1,
+            SortColumn         = appConfig.SortColumn,
+            SortAscending      = appConfig.SortAscending,
+            FollowSelectedItem = true
         };
 
         processInfoControl = new ProcessInfoControl(

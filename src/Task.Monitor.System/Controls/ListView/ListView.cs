@@ -458,6 +458,8 @@ public class ListView : Control
             : TruncateToVisibleWidth(label[..(gap + 1)], maxWidth, out visibleWidth);
     }
 
+    public bool FollowSelectedItem { get; set; }
+
     public string FooterText { get; set; } = string.Empty;
 
     public Color ForegroundHighlightColour { get; set; } = ConsolePalette.Cyan;
@@ -580,6 +582,10 @@ public class ListView : Control
         item.Parent = this;
         items.Insert(index, item);
 
+        if (FollowSelectedItem && viewPort.SelectedIndex >= index) {
+            viewPort.SelectedIndex++;
+        }
+
         SelectFirstItemIfUnselected();
     }
 
@@ -595,13 +601,49 @@ public class ListView : Control
     }
     
     internal int ItemCount => items.Count;
-    
+
     public ListViewItemCollection Items => itemCollection;
-    
+
+    internal void MoveItem(ListViewItem item, int index)
+    {
+        ArgumentNullException.ThrowIfNull(item, nameof(item));
+        ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(index));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, items.Count, nameof(index));
+
+        int from = IndexOfItem(item);
+
+        if (from == -1) {
+            throw new ArgumentException(null, nameof(item));
+        }
+
+        items.RemoveAt(from);
+        items.Insert(index, item);
+
+        if (!FollowSelectedItem) {
+            return;
+        }
+
+        int selected = viewPort.SelectedIndex;
+
+        if (from == selected) {
+            viewPort.SelectedIndex = index;
+        }
+        else if (from < selected && index >= selected) {
+            viewPort.SelectedIndex--;
+        }
+        else if (from > selected && index <= selected) {
+            viewPort.SelectedIndex++;
+        }
+    }
+
     protected override void OnDraw()
     {
         FrameClear();
         CalculateViewPortBounds();
+
+        if (FollowSelectedItem) {
+            ScrollSelectedIntoView();
+        }
 
         if (ShowBorder) {
             DrawBorder();
@@ -722,6 +764,10 @@ public class ListView : Control
         
         items.RemoveAt(index);
 
+        if (FollowSelectedItem && index < viewPort.SelectedIndex) {
+            viewPort.SelectedIndex--;
+        }
+
         int last = items.Count - 1;
 
         if (viewPort.SelectedIndex > last) {
@@ -741,6 +787,16 @@ public class ListView : Control
         if (index != -1) {
             RemoveAt(index);
         }
+    }
+
+    internal void ReplaceItem(int index, ListViewItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item, nameof(item));
+        ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(index));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, items.Count, nameof(index));
+
+        item.Parent  = this;
+        items[index] = item;
     }
 
     private static bool SameColour(Color left, Color right) => left.ToArgb() == right.ToArgb();

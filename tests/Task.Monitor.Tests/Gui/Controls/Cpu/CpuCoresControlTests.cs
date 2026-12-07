@@ -101,8 +101,8 @@ public sealed class CpuCoresControlTests
         ctrl.Sample(SnapshotWithCores(0.1, 0.2));
         string output = AnsiTestHelper.StripColours(CapturedOutput());
 
-        // 40 inner columns: " Cpu Cores " takes 11, leaving 14 dashes to its left and 15 to its right.
-        Assert.Contains($"╰{new string('─', 14)} Cpu Cores {new string('─', 15)}╯", output);
+        // 40 inner columns: " CPU Cores " takes 11, leaving 14 dashes to its left and 15 to its right.
+        Assert.Contains($"╰{new string('─', 14)} CPU Cores {new string('─', 15)}╯", output);
         Assert.Contains($"╭{new string('─', 40)}╮", output);
 
         ctrl.Unload();
@@ -125,7 +125,7 @@ public sealed class CpuCoresControlTests
 
         string output = CapturedOutput();
 
-        Assert.Contains("Cpu Cores", output);
+        Assert.Contains("CPU Cores", output);
 
         for (int core = 0; core < 8; core++) {
             Assert.Contains($"C{core}", output);
@@ -201,7 +201,7 @@ public sealed class CpuCoresControlTests
         ctrl.Sample(new SystemSnapshot());
         string output = CapturedOutput();
 
-        Assert.Contains("Cpu Cores", output);
+        Assert.Contains("CPU Cores", output);
         Assert.Contains("not available", output);
 
         ctrl.Unload();

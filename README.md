@@ -568,6 +568,8 @@ The scripts in `eng/tools` put the machine under real load, for trying the `HEAL
 | `.\eng\tools\stress-memory.ps1 -CommitPercent 92` | Commit reaches Warning without using physical memory. Other programs can fail to start close to the limit. |
 | `.\eng\tools\stress-memory.ps1 -Gb 40 -Churn` | Hard faults, with a `-Gb` above the size of physical memory. The machine will be slow. |
 | `.\eng\tools\stress-disk.ps1` | Disk latency reaches Warning on a fast SSD. `-Threads 256` goes further, and a slower disk reaches it sooner. |
+| `.\eng\tools\stress-gpu.ps1` | GPU busy reaches about 100%. GPU busy has no threshold, so the status stays OK. `-Percent 50` holds it at about half. |
+| `.\eng\tools\stress-gpu.ps1 -MemoryFreePercent 8` | GPU reaches Warning for VRAM free, with the script named as the cause. GPU memory has no Critical. Windows charges the memory against the commit limit too, so Commit can reach Warning as well. On an integrated GPU it fills system memory. With more than one GPU, `-Adapter` picks which, from the list it prints. |
 | `.\eng\tools\stress-hang.ps1` | Apps reaches Warning, then Critical, with the window's process named as the cause. |
 | `.\eng\tools\stress-crash.ps1` | A real crash report appears under Recent events within a minute, and stays for the lookback period. |
 | `.\eng\tools\stress-readonly-volume.ps1` | Mounts a nearly full read-only VHD, which HEALTH should ignore. Add `-Writable` to mount it writable, which HEALTH should flag as Critical. Needs an elevated PowerShell. |
@@ -582,9 +584,11 @@ The scripts in `eng/tools` put the machine under real load, for trying the `HEAL
 | `./eng/tools/stress-memory.sh --level critical` | Real pressure up to the critical level. macOS can stop the tool and other apps to free memory, so Memory may only reach Warning. |
 | `./eng/tools/stress-disk.sh` | Disk writes only, as shell tools can't bypass the file cache for reads. A fast SSD can stay under the latency Warning. |
 | `./eng/tools/stress-disk.sh --threads 64` | Disk latency reaches Warning on a fast SSD. |
+| `./eng/tools/stress-gpu.sh` | GPU busy reaches about 100%, and the status stays OK. It builds a small Metal program first, which needs the Xcode Command Line Tools. On a Mac without fans, a longer run such as `--seconds 600` can reach the GPU heat limit Warning. |
+| `./eng/tools/stress-gpu.sh --memory-free-percent 8` | GPU reaches Warning for GPU memory free. The GPU shares system memory, so memory pressure rises too. |
 | `./eng/tools/stress-crash.sh` | A real crash report appears under Recent events within a minute, and stays for the lookback period. |
 
-In `HEALTH`, the likely cause shows as `powershell` on Windows. On macOS it shows as `yes` for the CPU script, `dd` for the disk script and `memory_pressure` for the memory script. A tool started with `sudo` only shows if Task Monitor is too.
+In `HEALTH`, the likely cause shows as `powershell` on Windows, or `pwsh` in PowerShell 7. On macOS it shows as `yes` for the CPU script, `dd` for the disk script, `memory_pressure` for the memory script and `taskmon-stress-gpu` for the GPU script. A tool started with `sudo` only shows if Task Monitor is too.
 
 ### Publishing
 

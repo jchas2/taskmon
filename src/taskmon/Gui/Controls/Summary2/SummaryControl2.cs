@@ -268,7 +268,8 @@ public sealed class SummaryControl2 : Control
                 TabStop                = true,
                 VisibleColumnsOverride = ShownProcessColumns(pane),
                 SortColumn             = pane.SortColumn ?? DefaultProcessSort,
-                SortAscending          = pane.SortAscending
+                SortAscending          = pane.SortAscending,
+                FollowSelectedItem     = false
             }, null),
             PaneControlType.DiskSpace     => (new DiskSpaceControl(serviceController, Terminal, appConfig)     { TabStop = true }, null),
             PaneControlType.CpuCores      => (new CpuCoresControl(serviceController, Terminal, appConfig)      { TabStop = false }, null),

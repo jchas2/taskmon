@@ -79,13 +79,13 @@
     <value>Empty</value>
   </data>
   <data name="PaneControlType_Cpu" xml:space="preserve">
-    <value>Cpu</value>
+    <value>CPU</value>
   </data>
   <data name="PaneControlType_Memory" xml:space="preserve">
     <value>Memory</value>
   </data>
   <data name="PaneControlType_Gpu" xml:space="preserve">
-    <value>Gpu</value>
+    <value>GPU</value>
   </data>
   <data name="PaneControlType_Disk" xml:space="preserve">
     <value>Disk</value>
@@ -97,7 +97,7 @@
     <value>Network Received</value>
   </data>
   <data name="PaneControlType_GpuMemory" xml:space="preserve">
-    <value>Gpu Memory</value>
+    <value>GPU Memory</value>
   </data>
   <data name="PaneControlType_VirtualMemory" xml:space="preserve">
     <value>Virtual Memory</value>
@@ -109,19 +109,19 @@
     <value>Disk Space</value>
   </data>
   <data name="PaneControlType_CpuCores" xml:space="preserve">
-    <value>Cpu Cores</value>
+    <value>CPU Cores</value>
   </data>
   <data name="PaneControlType_Power" xml:space="preserve">
     <value>Power</value>
   </data>
   <data name="PaneControlType_CpuMetre" xml:space="preserve">
-    <value>Cpu Metre</value>
+    <value>CPU Metre</value>
   </data>
   <data name="PaneControlType_GpuMetre" xml:space="preserve">
-    <value>Gpu Metre</value>
+    <value>GPU Metre</value>
   </data>
   <data name="PaneControlType_GpuMemoryMetre" xml:space="preserve">
-    <value>Gpu Memory Metre</value>
+    <value>GPU Memory Metre</value>
   </data>
   <data name="PaneControlType_MemoryMetre" xml:space="preserve">
     <value>Memory Metre</value>
@@ -142,10 +142,10 @@
     <value>Fans</value>
   </data>
   <data name="PaneControlType_NpuMetre" xml:space="preserve">
-    <value>Npu Metre</value>
+    <value>NPU Metre</value>
   </data>
   <data name="PaneControlType_Npu" xml:space="preserve">
-    <value>Npu</value>
+    <value>NPU</value>
   </data>
   <data name="PaneControlType_Health" xml:space="preserve">
     <value>Health</value>
@@ -154,7 +154,7 @@
     <value>Thermal List</value>
   </data>
   <data name="PaneControlType_GpuStack" xml:space="preserve">
-    <value>Gpu Stack</value>
+    <value>GPU Stack</value>
   </data>
   <data name="PaneControlType_DiskStack" xml:space="preserve">
     <value>Disk Stack</value>
@@ -163,7 +163,7 @@
     <value>Network Stack</value>
   </data>
   <data name="PaneControlType_CpuKernelUserMetre" xml:space="preserve">
-    <value>Cpu Kernel User Metre</value>
+    <value>CPU Kernel User Metre</value>
   </data>
 
   <!-- Dialogs and footer hotkeys -->
@@ -342,15 +342,15 @@
     <comment>General setting.</comment>
   </data>
   <data name="SetupShowCpuNumerically" xml:space="preserve">
-    <value>Show Cpu chart label numerically</value>
+    <value>Show CPU chart label numerically</value>
     <comment>General setting.</comment>
   </data>
   <data name="SetupShowGpuNumerically" xml:space="preserve">
-    <value>Show Gpu chart label numerically</value>
+    <value>Show GPU chart label numerically</value>
     <comment>General setting.</comment>
   </data>
   <data name="SetupShowNpuNumerically" xml:space="preserve">
-    <value>Show Npu chart label numerically</value>
+    <value>Show NPU chart label numerically</value>
     <comment>General setting (macOS).</comment>
   </data>
   <data name="SetupShowMemoryNumerically" xml:space="preserve">
@@ -358,7 +358,7 @@
     <comment>General setting.</comment>
   </data>
   <data name="SetupShowGpuMemoryNumerically" xml:space="preserve">
-    <value>Show Gpu Memory chart label numerically</value>
+    <value>Show GPU Memory chart label numerically</value>
     <comment>General setting.</comment>
   </data>
   <data name="SetupShowVirtualMemoryNumerically" xml:space="preserve">
@@ -386,7 +386,7 @@
     <comment>General setting.</comment>
   </data>
   <data name="SetupShowSmallChartGrid" xml:space="preserve">
-    <value>Show grid on small charts (Cpu cores, Performance panels)</value>
+    <value>Show grid on small charts (CPU cores, Performance panels)</value>
     <comment>General setting.</comment>
   </data>
   <data name="SetupShowTips" xml:space="preserve">
@@ -584,7 +584,7 @@ Save it under a new name.</value>
     <comment>Colour key in the process list. &quot;nice&quot; is the Unix term; keep it.</comment>
   </data>
   <data name="HelpHighCpuProcess" xml:space="preserve">
-    <value>High Cpu usage (&gt; 1 core)</value>
+    <value>High CPU usage (&gt; 1 core)</value>
     <comment>Colour key in the process list.</comment>
   </data>
   <data name="HelpIoBoundProcess" xml:space="preserve">
@@ -1023,7 +1023,7 @@ Save it under a new name.</value>
     <comment>Header label before the IP address.</comment>
   </data>
   <data name="HeaderCpuLabel" xml:space="preserve">
-    <value>Cpu:</value>
+    <value>CPU:</value>
     <comment>Header label before the processor&apos;s name.</comment>
   </data>
   <data name="HeaderTasksLabel" xml:space="preserve">
@@ -1055,7 +1055,7 @@ Save it under a new name.</value>
     <comment>Apple super core count, abbreviated. {0} is the number.</comment>
   </data>
   <data name="HeaderGpuCores" xml:space="preserve">
-    <value>{0} Gpu</value>
+    <value>{0} GPU</value>
     <comment>GPU core count. {0} is the number.</comment>
   </data>
   <data name="HeaderIrixMode" xml:space="preserve">
@@ -1139,7 +1139,7 @@ Save it under a new name.</value>
     <comment>Layout preview: a pane that only works on macOS, seen on Windows. {0} is the pane name, e.g. Fans.</comment>
   </data>
   <data name="ChartTitleCpu" xml:space="preserve">
-    <value>Cpu</value>
+    <value>CPU</value>
     <comment>Chart title.</comment>
   </data>
   <data name="ChartTitleMemory" xml:space="preserve">
@@ -1159,11 +1159,11 @@ Save it under a new name.</value>
     <comment>Chart title.</comment>
   </data>
   <data name="ChartTitleGpu" xml:space="preserve">
-    <value>Gpu</value>
+    <value>GPU</value>
     <comment>Chart title.</comment>
   </data>
   <data name="ChartTitleGpuMemory" xml:space="preserve">
-    <value>Gpu Memory</value>
+    <value>GPU Memory</value>
     <comment>Chart title.</comment>
   </data>
   <data name="ChartTitleNetworkReceived" xml:space="preserve">
@@ -1175,7 +1175,7 @@ Save it under a new name.</value>
     <comment>Chart title for network bytes sent.</comment>
   </data>
   <data name="ChartTitleNpu" xml:space="preserve">
-    <value>Npu</value>
+    <value>NPU</value>
     <comment>Chart title.</comment>
   </data>
 
@@ -3081,7 +3081,7 @@ Save it under a new name.</value>
     <comment>Footer label for the c key, which cancels a running disk space scan.</comment>
   </data>
   <data name="CpuCoresTitle" xml:space="preserve">
-    <value>Cpu Cores</value>
+    <value>CPU Cores</value>
     <comment>Pane title.</comment>
   </data>
   <data name="CpuCoresNoData" xml:space="preserve">
@@ -3617,8 +3617,8 @@ Save it under a new name.</value>
 Usage: {0} [options]
 
 Options:
-     --gpu-only           Show Gpu Charts and sort process list by Gpu% on startup
-     --cpu-only           Show Cpu Charts and sort process list by Cpu% on startup
+     --gpu-only           Show GPU Charts and sort process list by GPU% on startup
+     --cpu-only           Show CPU Charts and sort process list by CPU% on startup
      --pid PID            Monitor the given process PID
   -u --username &lt;NAME&gt;    Only show processes for the the given user NAME
   -p --process &lt;NAME&gt;     Only show processes with matching process NAME

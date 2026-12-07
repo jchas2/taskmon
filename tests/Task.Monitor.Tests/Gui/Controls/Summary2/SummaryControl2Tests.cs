@@ -116,6 +116,23 @@ public sealed class SummaryControl2Tests
     }
 
     [Fact]
+    public void A_Process_Pane_Does_Not_Follow_The_Selected_Item()
+    {
+        // The top row stays selected as the list re-sorts, so the pane always shows its top consumer.
+        LayoutTree<SummaryPane> tree = new(new SummaryPane(PaneControlType.Process));
+
+        SummaryControl2 ctrl = new(
+            runContext.ServiceController,
+            runContext.Terminal,
+            runContext.AppConfig,
+            tree);
+
+        ProcessControl processes = Assert.IsType<ProcessControl>(ctrl.PaneControls.Values.Single());
+
+        Assert.False(processes.FollowSelectedItem);
+    }
+
+    [Fact]
     public void A_Process_Pane_Takes_Its_Columns_And_Sort_From_The_Layout()
     {
         // A SUMMARY process list takes its columns and sort from the layout ini file, The PROCESSES view's
@@ -253,7 +270,7 @@ public sealed class SummaryControl2Tests
 
         ctrl.Load();
 
-        Assert.Equal(["Gpu", "Npu"], ctrl.Controls.OfType<Chart>().Select(chart => chart.Text).Order());
+        Assert.Equal(["GPU", "NPU"], ctrl.Controls.OfType<Chart>().Select(chart => chart.Text).Order());
 
         ctrl.Unload();
     }
@@ -366,9 +383,9 @@ public sealed class SummaryControl2Tests
 
         string output = CapturedOutput();
 
-        Assert.Contains("Cpu", output);
+        Assert.Contains("CPU", output);
         Assert.Contains("Memory", output);
-        Assert.Contains("Gpu", output);
+        Assert.Contains("GPU", output);
         Assert.Contains("Top", output);
 
         ctrl.Unload();
@@ -453,7 +470,7 @@ public sealed class SummaryControl2Tests
 
         ctrl.Draw();
 
-        Assert.Contains("Cpu 30.0%", CapturedOutput());
+        Assert.Contains("CPU 30.0%", CapturedOutput());
 
         ctrl.Unload();
     }

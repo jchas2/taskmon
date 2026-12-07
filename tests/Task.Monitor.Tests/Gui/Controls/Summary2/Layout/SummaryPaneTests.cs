@@ -133,7 +133,7 @@ public sealed class SummaryPaneTests
         });
 
         Assert.Equal("13.5%", chart.LabelSeries);
-        Assert.Contains("Cpu 13.5%", terminal.Output);
+        Assert.Contains("CPU 13.5%", terminal.Output);
 
         summary.Unload();
     }
@@ -409,7 +409,7 @@ public sealed class SummaryPaneTests
 
 #if __APPLE__
         Chart chart = Assert.IsType<Chart>(Pane(PaneControlType.Npu));
-        Assert.Equal("Npu", chart.Text);
+        Assert.Equal("NPU", chart.Text);
         Assert.False(chart.AutoScale);
         Assert.IsType<MetreControl>(Pane(PaneControlType.NpuMetre));
         Assert.IsType<FansControl>(Pane(PaneControlType.Fans));

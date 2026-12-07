@@ -26,7 +26,7 @@ public sealed class ListViewTests
 
     [Fact]
     public void ListView_Canary_Test() =>
-        Assert.Equal(37, CanaryTestHelper.GetPropertyCount<ListViewControl>());
+        Assert.Equal(38, CanaryTestHelper.GetPropertyCount<ListViewControl>());
 
     [Fact]
     public void Adding_Items_Keeps_The_Current_Selection()
@@ -365,6 +365,38 @@ public sealed class ListViewTests
         Assert.Equal(listView.Width, visibleRow.TerminalWidth());
     }
 
+    [Fact]
+    public void Draw_Leaves_The_Scroll_Alone_When_Not_Following()
+    {
+        ListViewControl listView = BuildOverflowingListView(terminal);
+        listView.Draw();
+
+        listView.Items.Move(listView.Items[0], 9);
+        listView.Draw();
+
+        Assert.Equal(0, listView.SelectedIndex);
+        Assert.Equal("Item 1", listView.SelectedItem!.Text);
+        Assert.Equal(0, listView.TopIndex);
+    }
+
+    [Fact]
+    public void Draw_Scrolls_A_Followed_Item_Back_Into_View()
+    {
+        ListViewControl listView    = BuildOverflowingListView(terminal);
+        listView.FollowSelectedItem = true;
+        listView.Draw();
+
+        listView.Items.Move(listView.Items[0], 9);
+
+        terminal.Reset();
+        listView.Draw();
+
+        // Eight rows fit, so the last page starts at the third item.
+        Assert.Equal(9, listView.SelectedIndex);
+        Assert.Equal(2, listView.TopIndex);
+        Assert.Contains("Item 0", terminal.Output);
+    }
+
     private static string Fg(Color c) => ConsolePalette.ForegroundSgr(c);
 
     [Fact]
@@ -435,7 +467,35 @@ public sealed class ListViewTests
         Assert.Throws<ArgumentOutOfRangeException>(() => listView.GetItemByIndex(-1));
         Assert.Throws<ArgumentOutOfRangeException>(() => listView.GetItemByIndex(1));
     }
-    
+
+    [Fact]
+    public void Inserting_Above_The_Selection_Follows_The_Item_When_Following()
+    {
+        ListViewControl listView    = CreatePopulatedListView(terminal);
+        listView.FollowSelectedItem = true;
+        listView.SelectedIndex      = 1;
+        ListViewItem followed       = listView.Items[1];
+
+        listView.Items.InsertAt(0, new ListViewItem("New 0"));
+        listView.Items.InsertAt(2, new ListViewItem("New 1"));
+        listView.Items.Add(new ListViewItem("New 2"));
+
+        Assert.Equal(3, listView.SelectedIndex);
+        Assert.Same(followed, listView.SelectedItem);
+    }
+
+    [Fact]
+    public void Inserting_Above_The_Selection_Keeps_The_Row_When_Not_Following()
+    {
+        ListViewControl listView = CreatePopulatedListView(terminal);
+        listView.SelectedIndex   = 1;
+
+        listView.Items.InsertAt(0, new ListViewItem("New 0"));
+
+        Assert.Equal(1, listView.SelectedIndex);
+        Assert.Equal("Item 0", listView.SelectedItem!.Text);
+    }
+
     [Fact]
     public void Inserting_Into_An_Empty_List_Selects_The_First_Row()
     {
@@ -485,6 +545,39 @@ public sealed class ListViewTests
         listView.Items.Remove(item);
         
         Assert.Equal(0, listView.ItemCount);
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(0, 2)]
+    [InlineData(0, 5)]
+    [InlineData(4, 2)]
+    [InlineData(6, 0)]
+    [InlineData(6, 4)]
+    public void Moving_Another_Item_Keeps_The_Followed_Item_Selected(int from, int to)
+    {
+        ListViewControl listView    = BuildOverflowingListView(terminal);
+        listView.FollowSelectedItem = true;
+        listView.SelectedIndex      = 2;
+        ListViewItem followed       = listView.Items[2];
+
+        listView.Items.Move(listView.Items[from], to);
+
+        Assert.Same(followed, listView.SelectedItem);
+    }
+
+    [Fact]
+    public void Moving_The_Selected_Item_Moves_The_Selection_When_Following()
+    {
+        ListViewControl listView    = BuildOverflowingListView(terminal);
+        listView.FollowSelectedItem = true;
+        listView.SelectedIndex      = 2;
+        ListViewItem followed       = listView.Items[2];
+
+        listView.Items.Move(followed, 7);
+
+        Assert.Equal(7, listView.SelectedIndex);
+        Assert.Same(followed, listView.SelectedItem);
     }
 
         [Fact]
@@ -727,6 +820,34 @@ public sealed class ListViewTests
     }
 
     [Fact]
+    public void Removing_Above_The_Selection_Follows_The_Item_When_Following()
+    {
+        ListViewControl listView    = BuildOverflowingListView(terminal);
+        listView.FollowSelectedItem = true;
+        listView.SelectedIndex      = 5;
+        ListViewItem followed       = listView.Items[5];
+
+        listView.Items.RemoveAt(0);
+        listView.Items.RemoveAt(7);
+
+        Assert.Equal(4, listView.SelectedIndex);
+        Assert.Same(followed, listView.SelectedItem);
+    }
+
+    [Fact]
+    public void Removing_The_Followed_Item_Selects_The_Row_That_Takes_Its_Place()
+    {
+        ListViewControl listView    = BuildOverflowingListView(terminal);
+        listView.FollowSelectedItem = true;
+        listView.SelectedIndex      = 5;
+
+        listView.Items.RemoveAt(5);
+
+        Assert.Equal(5, listView.SelectedIndex);
+        Assert.Equal("Item 6", listView.SelectedItem!.Text);
+    }
+
+    [Fact]
     public void Removing_The_Only_Item_Leaves_No_Selection()
     {
         ListViewControl listView = GetDefaultListView();
@@ -749,6 +870,20 @@ public sealed class ListViewTests
 
         Assert.Equal(0, listView.SelectedIndex);
         Assert.Same(listView.Items[0], listView.SelectedItem);
+    }
+
+    [Fact]
+    public void Replacing_The_Selected_Item_Keeps_The_Row_When_Following()
+    {
+        ListViewControl listView    = CreatePopulatedListView(terminal);
+        listView.FollowSelectedItem = true;
+        listView.SelectedIndex      = 1;
+        ListViewItem replacement    = new("Replacement");
+
+        listView.Items[1] = replacement;
+
+        Assert.Equal(1, listView.SelectedIndex);
+        Assert.Same(replacement, listView.SelectedItem);
     }
 
     private static string RowSegment(string output, int screenRow)

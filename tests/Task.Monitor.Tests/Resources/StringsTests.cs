@@ -63,6 +63,15 @@ public sealed class StringsTests
     }
 
     [Theory]
+    [MemberData(nameof(AllCultureFiles))]
+    public void CPU_GPU_And_NPU_Are_In_Capitals_In_Every_Entry(string cultureName)
+    {
+        foreach ((string key, string text) in Entries(CultureInfo.GetCultureInfo(cultureName))) {
+            Assert.False(Regex.IsMatch(text, "Cpu|Gpu|Npu"), $"{cultureName} {key}: \"{text}\"");
+        }
+    }
+
+    [Theory]
     [InlineData("en-AU")]
     [InlineData("en-NZ")]
     [InlineData("en-IE")]
@@ -310,7 +319,7 @@ public sealed class StringsTests
     [InlineData(nameof(Strings.PerformanceUtilisationColumn), "Utilisation",     "Utilization")]
     [InlineData(nameof(Strings.LabelVirtualisation),          "Virtualisation:", "Virtualization:")]
     [InlineData(nameof(Strings.DiskSpaceCancellingStatus),    "Cancelling… {0}", "Canceling… {0}")]
-    [InlineData("PaneControlType_CpuMetre",                   "Cpu Metre",       "Cpu Meter")]
+    [InlineData("PaneControlType_CpuMetre",                   "CPU Metre",       "CPU Meter")]
     public void US_English_Overrides_The_British_Spelling(string key, string british, string american)
     {
         Assert.Equal(british,  Strings.ResourceManager.GetString(key, CultureInfo.GetCultureInfo(UiCulture.British)));

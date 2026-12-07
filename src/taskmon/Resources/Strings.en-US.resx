@@ -56,13 +56,13 @@
   </data>
 
   <data name="PaneControlType_CpuMetre" xml:space="preserve">
-    <value>Cpu Meter</value>
+    <value>CPU Meter</value>
   </data>
   <data name="PaneControlType_GpuMetre" xml:space="preserve">
-    <value>Gpu Meter</value>
+    <value>GPU Meter</value>
   </data>
   <data name="PaneControlType_GpuMemoryMetre" xml:space="preserve">
-    <value>Gpu Memory Meter</value>
+    <value>GPU Memory Meter</value>
   </data>
   <data name="PaneControlType_MemoryMetre" xml:space="preserve">
     <value>Memory Meter</value>
@@ -80,10 +80,10 @@
     <value>Network Receive Meter</value>
   </data>
   <data name="PaneControlType_NpuMetre" xml:space="preserve">
-    <value>Npu Meter</value>
+    <value>NPU Meter</value>
   </data>
   <data name="PaneControlType_CpuKernelUserMetre" xml:space="preserve">
-    <value>Cpu Kernel User Meter</value>
+    <value>CPU Kernel User Meter</value>
   </data>
 
   <data name="PerformanceUtilisationColumn" xml:space="preserve">

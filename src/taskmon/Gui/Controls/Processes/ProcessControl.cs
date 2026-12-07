@@ -109,6 +109,12 @@ public sealed partial class ProcessControl : Control
         set => filter.Text = value;
     }
 
+    public bool FollowSelectedItem
+    {
+        get => processView.FollowSelectedItem;
+        init => processView.FollowSelectedItem = value;
+    }
+
     private string FooterText =>
         CommonControl.FooterText(
             appConfig.Theme,
@@ -421,20 +427,14 @@ public sealed partial class ProcessControl : Control
         }
     }
 
-    private void SelectFollowedProcess(int? selectedPid, int selectedIndex)
+    private void SelectPendingProcess()
     {
         int index = IndexOfPid(pendingSelectionPid);
 
         pendingSelectionPid = null;
 
         if (index < 0) {
-            index = IndexOfPid(selectedPid);
-        }
-
-        if (index < 0) {
-            index = selectedIndex >= 0 && selectedIndex < processView.Items.Count
-                ? selectedIndex
-                : 0;
+            return;
         }
 
         processView.SelectedIndex = index;
@@ -491,6 +491,11 @@ public sealed partial class ProcessControl : Control
 
         Trace.WriteLine($"Sort selection = {sortColumn}, ascending = {sortAscending}.");
         SortChanged?.Invoke(this, EventArgs.Empty);
+
+        if (!FollowSelectedItem && processView.Items.Count > 0) {
+            processView.SelectedIndex = 0;
+            processView.TopIndex      = 0;
+        }
 
         mode = ControlMode.None;
         processView.SetFocus();
@@ -654,9 +659,6 @@ public sealed partial class ProcessControl : Control
                 return;
             }
 
-            int  selectedIndex = processView.SelectedIndex;
-            int? selectedPid   = (processView.SelectedItem as ProcessListViewItem)?.Pid;
-
             HashSet<int> sortedPids = new(sortedProcesses.Count);
 
             for (int i = 0; i < sortedProcesses.Count; i++) {
@@ -676,9 +678,7 @@ public sealed partial class ProcessControl : Control
             for (int i = 0; i < sortedProcesses.Count; i++) {
                 if (processLookup.TryGetValue(sortedProcesses[i].Pid, out var foundItem)) {
                     foundItem.UpdateSubItems(sortedProcesses[i], totalPhysicalMemory);
-                    int insertAt = Math.Min(i, processView.Items.Count - 1);
-                    processView.Items.Remove(foundItem);
-                    processView.Items.InsertAt(insertAt, foundItem);
+                    processView.Items.Move(foundItem, Math.Min(i, processView.Items.Count - 1));
                 }
                 else {
                     ProcessListViewItem item = new(sortedProcesses[i], totalPhysicalMemory, appConfig);
@@ -686,9 +686,7 @@ public sealed partial class ProcessControl : Control
                 }
             }
 
-            if (processView.Items.Count > 0) {
-                SelectFollowedProcess(selectedPid, selectedIndex);
-            }
+            SelectPendingProcess();
         }
     }
 

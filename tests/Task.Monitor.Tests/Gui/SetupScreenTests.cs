@@ -131,13 +131,13 @@ public sealed class SetupScreenTests
 #endif
             { "Highlight changed values",                          "generalView" },
             { "Enable multiple process selection",                 "generalView" },
-            { "Show Cpu chart label numerically",                  "generalView" },
-            { "Show Gpu chart label numerically",                  "generalView" },
+            { "Show CPU chart label numerically",                  "generalView" },
+            { "Show GPU chart label numerically",                  "generalView" },
 #if __APPLE__
-            { "Show Npu chart label numerically",                  "generalView" },
+            { "Show NPU chart label numerically",                  "generalView" },
 #endif
             { "Show Memory chart label numerically",               "generalView" },
-            { "Show Gpu Memory chart label numerically",           "generalView" },
+            { "Show GPU Memory chart label numerically",           "generalView" },
 #if __WIN32__
             { "Show Virtual memory chart label numerically",       "generalView" },
 #endif
@@ -148,7 +148,7 @@ public sealed class SetupScreenTests
             { "Show Network chart label numerically",              "generalView" },
             { "Show chart Y axis scale",                           "generalView" },
             { "Show grid on large charts",                         "generalView" },
-            { "Show grid on small charts (Cpu cores, Performance panels)", "generalView" },
+            { "Show grid on small charts (CPU cores, Performance panels)", "generalView" },
             { "Show tips in the footer",                           "generalView" },
 #if __WIN32__
             { "Use Irix mode for per-process CPU% (individual core saturation)",     "generalView" },
@@ -602,7 +602,7 @@ public sealed class SetupScreenTests
             false), ref handled);
 
         Assert.Equal(
-            new[] { "Cpu Cores", "Memory Metre", "Process", "Virtual Memory Metre" },
+            new[] { "CPU Cores", "Memory Metre", "Process", "Virtual Memory Metre" },
             setupScreen.Preview!.PaneControls.Values.Cast<EmptyPaneControl>().Select(outline => outline.Label).Order());
 
         setupScreen.Unload();

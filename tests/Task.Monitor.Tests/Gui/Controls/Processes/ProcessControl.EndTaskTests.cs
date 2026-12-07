@@ -90,14 +90,15 @@ public sealed class ProcessControlEndTaskTests : IDisposable
         ctrl.Unload();
     }
 
-    private ProcessControl CreateControl(int width = 120)
+    private ProcessControl CreateControl(int width = 120, bool followSelectedItem = false)
     {
         ProcessControl ctrl = new(
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width  = width,
-            Height = 40
+            FollowSelectedItem = followSelectedItem,
+            Width              = width,
+            Height             = 40
         };
 
         ctrl.Load();
@@ -199,10 +200,25 @@ public sealed class ProcessControlEndTaskTests : IDisposable
     }
 
     [Fact]
-    public void K_Ends_The_Selected_Process_After_The_List_Re_Sorts()
+    public void K_Ends_The_Process_On_The_Selected_Row_After_The_List_Re_Sorts_When_Not_Following()
     {
         runContext.AppConfig.ConfirmTaskDelete = false;
         ProcessControl ctrl = CreateControl();
+        RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(1111, 2222));
+
+        RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(2222, 1111));
+        Press(ctrl, EndTaskKey);
+
+        Assert.Equal([2222], processOperations.EndedPids);
+
+        ctrl.Unload();
+    }
+
+    [Fact]
+    public void K_Ends_The_Selected_Process_After_The_List_Re_Sorts()
+    {
+        runContext.AppConfig.ConfirmTaskDelete = false;
+        ProcessControl ctrl = CreateControl(followSelectedItem: true);
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(1111, 2222));
 
         RaiseSnapshotUpdated(runContext.ServiceController, BuildSnapshot(2222, 1111));

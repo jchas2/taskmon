@@ -106,7 +106,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
             }
         });
 
-        Assert.Contains("Cpu 30.0%", CapturedOutput());
+        Assert.Contains("CPU 30.0%", CapturedOutput());
 
         screen.Unload();
     }
@@ -115,7 +115,10 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     public void British_Labels_Are_The_Member_Names_Split_Into_Words()
     {
         foreach (PaneControlType type in Enum.GetValues<PaneControlType>()) {
-            Assert.Equal(Regex.Replace(type.ToString(), "(?<!^)([A-Z])", " $1"), LayoutDesignerScreen.ToDisplayLabel(type));
+            string words    = Regex.Replace(type.ToString(), "(?<!^)([A-Z])", " $1");
+            string expected = Regex.Replace(words, @"\b(Cpu|Gpu|Npu)\b", match => match.Value.ToUpperInvariant());
+
+            Assert.Equal(expected, LayoutDesignerScreen.ToDisplayLabel(type));
         }
     }
 
@@ -166,7 +169,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         screen.Draw();
 
         Assert.Equal(PaneControlType.CpuCores, screen.Tree.Nodes[screen.SelectedNodeId].Pane!.ControlType);
-        Assert.Contains("Cpu Cores", CapturedOutput());
+        Assert.Contains("CPU Cores", CapturedOutput());
 
         screen.Unload();
     }
@@ -382,9 +385,9 @@ public sealed class LayoutDesignerScreenTests : IDisposable
 
         Assert.Contains("LAYOUT DESIGNER", output);
         Assert.Contains("Untitled", output);
-        Assert.Contains("Cpu", output);
+        Assert.Contains("CPU", output);
         Assert.Contains("Memory", output);
-        Assert.Contains("Gpu", output);
+        Assert.Contains("GPU", output);
 
         screen.Unload();
         MockInvocationsHelper.WriteInvocations(runContextHelper.terminal.Invocations, outputHelper);
@@ -431,7 +434,7 @@ public sealed class LayoutDesignerScreenTests : IDisposable
         runContextHelper.terminal.Invocations.Clear();
         screen.Draw();
 
-        Assert.Contains("Cpu", CapturedOutput());
+        Assert.Contains("CPU", CapturedOutput());
 
         screen.Unload();
     }
@@ -1007,8 +1010,8 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     }
 
     [Theory]
-    [InlineData(UiCulture.British,  "Cpu Metre")]
-    [InlineData(UiCulture.American, "Cpu Meter")]
+    [InlineData(UiCulture.British,  "CPU Metre")]
+    [InlineData(UiCulture.American, "CPU Meter")]
     [InlineData(UiCulture.BrazilianPortuguese, "Medidor de CPU")]
     [InlineData(UiCulture.Danish,   "CPU-måler")]
     [InlineData(UiCulture.Dutch,    "CPU-meter")]
