@@ -24,7 +24,7 @@ control.background.highlight.focused=#1d3b53    ; editor.selectionBackground
 control.background.highlight.inactive=#708090   ; editor.selectionBackground
 control.foreground=#c792ea                      ; tokenColors: entity
 control.foreground.highlight.focused=#e2a2f433  ; editor.wordHighlightStrongBackground
-control.foreground.highlight.inactive=#e2a2f433 ; editor.wordHighlightStrongBackground
+control.foreground.highlight.inactive=#ffffff
 control.border=#c792ea
 control.border.focused=#ecc48d
 

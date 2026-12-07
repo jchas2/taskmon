@@ -358,7 +358,7 @@ control.background.highlight.focused=#3b5070
 control.background.highlight.inactive=#708090
 control.foreground=#f8f8f2
 control.foreground.highlight.focused=#ffb86c
-control.foreground.highlight.inactive=#ffb86c
+control.foreground.highlight.inactive=#ffffff
 control.border=#f8f8f2
 control.border.focused=#ff79c6
 

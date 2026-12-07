@@ -24,7 +24,7 @@ control.background.highlight.focused=#3b5070
 control.background.highlight.inactive=#708090
 control.foreground=#bae67e
 control.foreground.highlight.focused=#95e6cb
-control.foreground.highlight.inactive=#95e6cb
+control.foreground.highlight.inactive=#ffffff
 control.border=#bae67e
 control.border.focused=#ffa759
 
