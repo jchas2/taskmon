@@ -2,7 +2,7 @@ using Task.Monitor.System.Services.DiskSpace;
 
 namespace Task.Monitor.System.Services.Tests.DiskSpace;
 
-public sealed class ScanRootProviderTests
+public sealed partial class ScanRootProviderTests
 {
     [Fact]
     public void GetCandidates_Excludes_CdRom_And_Ram_And_Unknown_Drives()
@@ -31,6 +31,21 @@ public sealed class ScanRootProviderTests
         IReadOnlyList<string> candidates = ScanRootProvider.GetCandidates(drives);
 
         Assert.Equal(["C:\\"], candidates);
+    }
+
+    [Fact]
+    public void GetCandidates_Excludes_Hidden_Volumes_Even_Under_Volumes()
+    {
+        DriveCandidate[] drives = [
+            new("/", IsReady: true, DriveType.Fixed),
+            Hidden("/System/Volumes/VM"),
+            Hidden("/Volumes/Backups of Mac"),
+            new("/Volumes/USB", IsReady: true, DriveType.Removable)
+        ];
+
+        IReadOnlyList<string> candidates = ScanRootProvider.GetCandidates(drives);
+
+        Assert.Equal(["/", "/Volumes/USB"], candidates);
     }
 
     [Fact]
@@ -92,4 +107,6 @@ public sealed class ScanRootProviderTests
 
         Assert.Equal([systemRoot, "A:\\", "Z:\\"], candidates);
     }
+
+    private static DriveCandidate Hidden(string rootPath) => new(rootPath, IsReady: true, DriveType.Fixed) { IsHidden = true };
 }

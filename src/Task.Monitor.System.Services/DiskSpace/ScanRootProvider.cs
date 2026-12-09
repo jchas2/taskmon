@@ -1,11 +1,17 @@
 namespace Task.Monitor.System.Services.DiskSpace;
 
-public static class ScanRootProvider
+public static partial class ScanRootProvider
 {
     private static IEnumerable<DriveCandidate> EnumerateRealDrives()
     {
         foreach (DriveInfo drive in DriveInfo.GetDrives()) {
-            yield return new DriveCandidate(drive.RootDirectory.FullName, TryGetIsReady(drive), drive.DriveType);
+            string root = drive.RootDirectory.FullName;
+
+            yield return new DriveCandidate(
+                root,
+                TryGetIsReady(drive),
+                drive.DriveType,
+                IsHidden(root));
         }
     }
 
@@ -24,7 +30,7 @@ public static class ScanRootProvider
 
     private static bool IsScannable(DriveCandidate drive)
     {
-        if (!drive.IsReady) {
+        if (!drive.IsReady || drive.IsHidden) {
             return false;
         }
 
