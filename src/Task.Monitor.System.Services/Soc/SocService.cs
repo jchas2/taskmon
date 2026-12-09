@@ -9,29 +9,51 @@ namespace Task.Monitor.System.Services.Soc;
 
 public sealed class SocService : WorkerService
 {
-    private const string NeuralEngineDriver  = "H11ANEIn";
+    internal const string NeuralEngineDriver = "H11ANEIn";
+
+    private const string GpuStatsGroup       = "GPU Stats";
     private const string NeuralEngineDetails = "DeviceProperties";
+    private const string NeuralEngineGroup   = "ANE";
     private const string PowerManagerService = "pmgr";
 
     private static readonly string[] GpuFrequencyKeys = ["voltage-states9-sram", "voltage-states9"];
 
     private readonly IOReportSampler sampler = new(
         nameof(SocService),
-        ("GPU Stats", "GPU Performance States"),
-        ("GPU Stats", "CLTM-induced GPU Performance States"),
-        ("GPU Stats", "GPU Power Controller States"),
-        ("ANE",       "IOP State"));
+        [
+            (GpuStatsGroup,     "GPU Performance States"),
+            (GpuStatsGroup,     "CLTM-induced GPU Performance States"),
+            (GpuStatsGroup,     "GPU Power Controller States"),
+            (NeuralEngineGroup, "IOP State"),
+            ("SoC Stats",       "Cluster Power States"),
+            ("PMP",             "SOC Floor"),
+            ("PMP",             "DCS Floor"),
+            ("PMP0",            "SOC Floor"),
+            ("PMP0",            "DCS Floor"),
+            ("PMP1",            "SOC Floor"),
+            ("PMP1",            "DCS Floor"),
+        ],
+        channelFilter: (group, _, name) =>
+            group is GpuStatsGroup or NeuralEngineGroup || name.Contains(NeuralEngineGroup, StringComparison.Ordinal),
+        extraChannels: null);
 
-    private IReadOnlyList<double> gpuFrequencies = [];
-    private NpuDevice?            neuralEngine;
+    private IReadOnlyList<double>     gpuFrequencies = [];
+    private NpuDevice?                neuralEngine;
+    private PowerStateActivitySource? powerState;
+    private NeuralEngineActivity?     activity;
 
-    internal static NpuInfo BuildNpuInfo(NpuDevice device, double? activeRatio)
+    internal static NpuInfo BuildNpuInfo(NpuDevice device, NeuralEngineActivitySample? activity)
     {
         NpuInfo info = new();
         info.Specs.Devices.Add(device);
 
-        if (activeRatio is { } ratio) {
-            info.Metrics.Devices.Add(new NpuDeviceMetrics { Index = device.Index, ActiveRatio = ratio });
+        if (activity is { } sample) {
+            info.Metrics.Devices.Add(new NpuDeviceMetrics {
+                Index       = device.Index,
+                ActiveRatio = sample.Ratio,
+                Kind        = sample.Kind,
+                Source      = sample.Source
+            });
         }
 
         return info;
@@ -51,8 +73,8 @@ public sealed class SocService : WorkerService
 
         Publish(new SocInfo { Metrics = SocMetricsCalculator.Calculate(channels, gpuFrequencies) });
 
-        if (neuralEngine is not null) {
-            Publish(BuildNpuInfo(neuralEngine, SocMetricsCalculator.NeuralEngineActiveRatio(channels)));
+        if (neuralEngine is not null && activity is not null) {
+            Publish(BuildNpuInfo(neuralEngine, activity.Sample(channels)));
         }
     }
 
@@ -60,6 +82,14 @@ public sealed class SocService : WorkerService
     {
         gpuFrequencies = ReadGpuFrequencies();
         neuralEngine   = ReadNeuralEngine();
+
+        if (neuralEngine is not null) {
+            powerState = new PowerStateActivitySource();
+
+            activity = new NeuralEngineActivity(
+                ServiceName,
+                [new IopStateActivitySource(), new ClusterPowerStateActivitySource(), new PmpFloorActivitySource(), powerState]);
+        }
 
         Trace.WriteLine(gpuFrequencies.Count > 0
             ? $"{ServiceName}: GPU frequency table OK, {gpuFrequencies.Count} states"
@@ -70,7 +100,11 @@ public sealed class SocService : WorkerService
             : $"{ServiceName}: Neural Engine NOT FOUND, no {NeuralEngineDriver}");
     }
 
-    protected override void OnStop() => sampler.Dispose();
+    protected override void OnStop()
+    {
+        powerState?.Dispose();
+        sampler.Dispose();
+    }
 
     private static IReadOnlyList<double> ReadGpuFrequencies()
     {

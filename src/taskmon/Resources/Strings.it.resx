@@ -2677,6 +2677,15 @@ Salvalo con un altro nome.</value>
   <data name="NpuCores" xml:space="preserve">
     <value>{0} core</value>
   </data>
+  <data name="NpuPowered" xml:space="preserve">
+    <value>{0} accesa</value>
+  </data>
+  <data name="NpuOn" xml:space="preserve">
+    <value>Accesa</value>
+  </data>
+  <data name="NpuIdle" xml:space="preserve">
+    <value>Inattiva</value>
+  </data>
   <data name="FanOff" xml:space="preserve">
     <value>Ferma</value>
   </data>

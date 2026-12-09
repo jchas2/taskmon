@@ -18,7 +18,7 @@ public sealed partial class PowerService : WorkerService
             providers.Build(CreateProviders());
         }
 
-        Publish(new PowerInfo { Metrics = new PowerMetrics { Readings = providers.Read() } });
+        Publish(new PowerInfo { Metrics = new PowerMetrics { Readings = SelectReadings(providers.Read()) } });
     }
 
     protected override void OnStart() => providers.Build(CreateProviders());
@@ -30,4 +30,10 @@ public sealed partial class PowerService : WorkerService
     }
 
     partial void OnStopPlatform();
+
+    private partial List<PowerReading> SelectReadings(List<PowerReading> readings);
+
+#if !__APPLE__
+    private partial List<PowerReading> SelectReadings(List<PowerReading> readings) => readings;
+#endif
 }

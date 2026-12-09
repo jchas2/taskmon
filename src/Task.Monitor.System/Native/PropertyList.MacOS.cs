@@ -13,6 +13,35 @@ public static class PropertyList
     private const string UidKey   = "CF$UID";
     private const int    MaxDepth = 32;
 
+    private static unsafe nint Create(ReadOnlySpan<byte> bytes, ulong options)
+    {
+        if (bytes.IsEmpty) {
+            return nint.Zero;
+        }
+
+        nint dataRef;
+
+        fixed (byte* ptr = bytes) {
+            dataRef = CoreFoundation.CFDataCreate(nint.Zero, ptr, bytes.Length);
+        }
+
+        using CFScope data = new(dataRef);
+
+        if (data.IsNull) {
+            return nint.Zero;
+        }
+
+        return CoreFoundation.CFPropertyListCreateWithData(
+            nint.Zero,
+            data,
+            options,
+            nint.Zero,
+            nint.Zero);
+    }
+
+    public static nint CreateMutable(ReadOnlySpan<byte> bytes) =>
+        Create(bytes, CoreFoundation.kCFPropertyListMutableContainers);
+
     private static Dictionary<string, object?>? ExtractStrings(
         nint                   plist,
         IReadOnlyList<string>  keys,
@@ -335,30 +364,9 @@ public static class PropertyList
         return null;
     }
 
-    private static unsafe object? WithPropertyList(ReadOnlySpan<byte> bytes, Func<nint, object?> convert)
+    private static object? WithPropertyList(ReadOnlySpan<byte> bytes, Func<nint, object?> convert)
     {
-        if (bytes.IsEmpty) {
-            return null;
-        }
-
-        nint dataRef;
-
-        fixed (byte* ptr = bytes) {
-            dataRef = CoreFoundation.CFDataCreate(nint.Zero, ptr, bytes.Length);
-        }
-
-        using CFScope data = new(dataRef);
-
-        if (data.IsNull) {
-            return null;
-        }
-
-        using CFScope plist = new(CoreFoundation.CFPropertyListCreateWithData(
-            nint.Zero,
-            data,
-            CoreFoundation.kCFPropertyListImmutable,
-            nint.Zero,
-            nint.Zero));
+        using CFScope plist = new(Create(bytes, CoreFoundation.kCFPropertyListImmutable));
 
         return plist.IsNull ? null : convert(plist);
     }

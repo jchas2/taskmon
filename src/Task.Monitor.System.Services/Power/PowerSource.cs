@@ -9,5 +9,7 @@ public enum PowerSource
     NvmeRated,
     IOReport,
     SmartBattery,
-    Smc
+    Smc,
+    Clpc,
+    PmpEnergy
 }

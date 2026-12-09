@@ -2677,6 +2677,15 @@ Zapisz go pod nową nazwą.</value>
   <data name="NpuCores" xml:space="preserve">
     <value>{0} rdz.</value>
   </data>
+  <data name="NpuPowered" xml:space="preserve">
+    <value>{0} włączony</value>
+  </data>
+  <data name="NpuOn" xml:space="preserve">
+    <value>Włączony</value>
+  </data>
+  <data name="NpuIdle" xml:space="preserve">
+    <value>Bezczynny</value>
+  </data>
   <data name="FanOff" xml:space="preserve">
     <value>Wył.</value>
   </data>

@@ -10,8 +10,6 @@ internal static class SocMetricsCalculator
     private const string GpuPerformanceStates    = "GPU Performance States";
     private const string GpuThermalLimitStates   = "CLTM-induced GPU Performance States";
     private const string GpuPowerControllerState = "GPU Power Controller States";
-    private const string NeuralEngineGroup       = "ANE";
-    private const string NeuralEngineRunning     = "Running";
 
     private static readonly HashSet<string> GpuIdleControllerStates  = ["IDLE_OFF", "STANDBY"];
     private static readonly HashSet<string> GpuPowerControllerLimits = ["POWER", "PWR_ZONE", "PPMLIMIT"];
@@ -46,11 +44,6 @@ internal static class SocMetricsCalculator
         return metrics;
     }
 
-    public static double? NeuralEngineActiveRatio(IReadOnlyList<IOReportChannelSample> channels) =>
-        channels.FirstOrDefault(channel => channel.Group == NeuralEngineGroup) is { } channel
-            ? Share(channel.States, state => state == NeuralEngineRunning)
-            : null;
-
     // The voltage-state tables hold 8-byte entries whose first word is the frequency, in Hz on
     // M1-M3 and in kHz on later chips.
     public static List<double> ParseFrequencyTable(ReadOnlySpan<byte> data)
@@ -61,7 +54,9 @@ internal static class SocMetricsCalculator
             raw.Add(BinaryPrimitives.ReadUInt32LittleEndian(data[offset..]));
         }
 
-        double toMhz = raw.Count > 0 && raw.Max() < 10_000_000 ? 1e-3 : 1e-6;
+        double toMhz = raw.Count > 0 && raw.Max() < 10_000_000 
+            ? 1e-3 
+            : 1e-6;
 
         return raw.Select(value => value * toMhz).ToList();
     }

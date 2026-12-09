@@ -2677,6 +2677,15 @@ Enregistrez-la sous un autre nom.</value>
   <data name="NpuCores" xml:space="preserve">
     <value>{0} cœurs</value>
   </data>
+  <data name="NpuPowered" xml:space="preserve">
+    <value>{0} allumé</value>
+  </data>
+  <data name="NpuOn" xml:space="preserve">
+    <value>Allumé</value>
+  </data>
+  <data name="NpuIdle" xml:space="preserve">
+    <value>Inactif</value>
+  </data>
   <data name="FanOff" xml:space="preserve">
     <value>Arrêt</value>
   </data>

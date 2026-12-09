@@ -15,19 +15,28 @@ public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
     private static readonly double[] M3ProGpuMhz  = [0, 338, 618, 796, 832, 924, 952, 1056, 1064, 1182, 1182, 1312, 1242, 1380];
 
     [Fact]
+    public void NpuDeviceMetrics_Canary_Test() =>
+        Assert.Equal(4, CanaryTestHelper.GetPropertyCount<NpuDeviceMetrics>());
+
+    [Fact]
     public void NpuDevice_Canary_Test() =>
         Assert.Equal(6, CanaryTestHelper.GetPropertyCount<NpuDevice>());
 
     [Fact]
     public void BuildNpuInfo_Publishes_The_Specs_Even_Without_A_Reading()
     {
-        NpuDevice device = new() { Index = 0, Cores = 16 };
+        NpuDevice device = new() { Index = 1, Cores = 16 };
 
-        NpuInfo withReading    = SocService.BuildNpuInfo(device, 0.25);
+        NpuInfo withReading    = SocService.BuildNpuInfo(device, new NeuralEngineActivitySample(0.25, NpuActivityKind.Powered, "IOP State"));
         NpuInfo withoutReading = SocService.BuildNpuInfo(device, null);
 
+        NpuDeviceMetrics metrics = Assert.Single(withReading.Metrics.Devices);
+
         Assert.Same(device, Assert.Single(withReading.Specs.Devices));
-        Assert.Equal(0.25, Assert.Single(withReading.Metrics.Devices).ActiveRatio);
+        Assert.Equal(1, metrics.Index);
+        Assert.Equal(0.25, metrics.ActiveRatio);
+        Assert.Equal(NpuActivityKind.Powered, metrics.Kind);
+        Assert.Equal("IOP State", metrics.Source);
         Assert.Single(withoutReading.Specs.Devices);
         Assert.Empty(withoutReading.Metrics.Devices);
     }
@@ -65,11 +74,6 @@ public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
                 ("PERF", 60),
                 ("POWER", 30),
                 ("PPMLIMIT", 10)),
-            State(
-                "ANE",
-                "IOP State",
-                ("Off", 40),
-                ("Running", 60)),
         ];
 
         SocMetrics metrics = SocMetricsCalculator.Calculate(channels, M3ProGpuMhz);
@@ -78,13 +82,6 @@ public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
         Assert.Equal(1380, metrics.GpuMaxFrequencyMhz);
         Assert.Equal(0.25, metrics.GpuThermalLimitRatio);
         Assert.Equal(0.4, metrics.GpuPowerLimitRatio!.Value, precision: 9);
-        Assert.Equal(0.6, SocMetricsCalculator.NeuralEngineActiveRatio(channels));
-    }
-
-    [Fact]
-    public void NeuralEngineActiveRatio_Is_Null_Without_The_Ane_Channel()
-    {
-        Assert.Null(SocMetricsCalculator.NeuralEngineActiveRatio([State("GPU Stats", "GPU Performance States", ("OFF", 100))]));
     }
 
     [Fact]
@@ -148,17 +145,19 @@ public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
         SystemSnapshot? latest = snapshots.WaitForUpdates(snapshot => snapshot.Npu, count: 2);
         controller.Stop();
 
-        SocMetrics metrics = latest!.Soc!.Metrics;
-        NpuDevice  npu     = Assert.Single(latest.Npu!.Specs.Devices);
-        double     active  = Assert.Single(latest.Npu.Metrics.Devices).ActiveRatio;
+        SocMetrics metrics        = latest!.Soc!.Metrics;
+        NpuDevice  npu            = Assert.Single(latest.Npu!.Specs.Devices);
+        NpuDeviceMetrics activity = Assert.Single(latest.Npu.Metrics.Devices);
 
         output.WriteLine($"gpu {metrics.GpuFrequencyMhz}/{metrics.GpuMaxFrequencyMhz} MHz, " +
                          $"thermal {metrics.GpuThermalLimitRatio}, power {metrics.GpuPowerLimitRatio}, " +
-                         $"npu {npu.Cores} cores {npu.Architecture} {npu.Version}, active {active}");
+                         $"npu {npu.Cores} cores {npu.Architecture} {npu.Version}, " +
+                         $"active {activity.ActiveRatio} {activity.Kind} from {activity.Source}");
 
         Assert.InRange(metrics.GpuMaxFrequencyMhz ?? 0, 300, 5000);
         Assert.True(npu.Cores > 0);
-        Assert.InRange(active, 0, 1);
+        Assert.InRange(activity.ActiveRatio, 0, 1);
+        Assert.NotEmpty(activity.Source);
     }
 
     private static IOReportChannelSample State(string group, string subGroup, params (string Name, long Residency)[] states) =>

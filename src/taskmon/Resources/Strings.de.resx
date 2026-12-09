@@ -2677,6 +2677,15 @@ Speichern Sie es unter einem neuen Namen.</value>
   <data name="NpuCores" xml:space="preserve">
     <value>{0} Kerne</value>
   </data>
+  <data name="NpuPowered" xml:space="preserve">
+    <value>{0} an</value>
+  </data>
+  <data name="NpuOn" xml:space="preserve">
+    <value>An</value>
+  </data>
+  <data name="NpuIdle" xml:space="preserve">
+    <value>Leerlauf</value>
+  </data>
   <data name="FanOff" xml:space="preserve">
     <value>Aus</value>
   </data>

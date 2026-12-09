@@ -21,7 +21,9 @@ public sealed class IOReportEnergyPowerProviderTests
     [InlineData("PCPU0")]
     [InlineData("PCPUDTL42")]
     [InlineData("AMCC")]
-    public void MapChannel_Ignores_Per_Core_And_Fabric_Channels(string channel)
+    [InlineData("ANE")]
+    [InlineData("DRAM")]
+    public void MapChannel_Ignores_Per_Core_And_Fabric_Channels_And_Leaves_Blocks_To_Their_Family(string channel)
     {
         Assert.Null(IOReportEnergyPowerProvider.MapChannel(channel));
     }
@@ -33,8 +35,6 @@ public sealed class IOReportEnergyPowerProviderTests
     [InlineData("EACC_CPU",   PowerComponent.Cpu,          PowerRails.EfficiencyCores)]
     [InlineData("PACC1_CPU",  PowerComponent.Cpu,          PowerRails.PerformanceCores)]
     [InlineData("GPU Energy", PowerComponent.Gpu,          PowerRails.Gpu)]
-    [InlineData("ANE",        PowerComponent.NeuralEngine, PowerRails.NeuralEngine)]
-    [InlineData("DRAM",       PowerComponent.Memory,       PowerRails.Dram)]
     [InlineData("DISPEXT",    PowerComponent.Display,      PowerRails.Display)]
     public void MapChannel_Maps_Known_Channels(string channel, PowerComponent component, string rail)
     {
@@ -120,6 +120,25 @@ public sealed class IOReportEnergyPowerProviderTests
     public void ToReadings_Is_Empty_Without_An_Interval()
     {
         Assert.Empty(IOReportEnergyPowerProvider.ToReadings([Delta("CPU Energy", 1_000)], seconds: 0, gpuId: "0"));
+    }
+
+    // An M1 Ultra has no package ANE or DRAM channel, only one per part of each die.
+    [Fact]
+    public void ToReadings_Reads_The_Least_Detailed_Ane_And_Dram_Channels()
+    {
+        List<PowerReading> ultra = IOReportEnergyPowerProvider.ToReadings(
+            [Delta("ANE0_0", 100), Delta("ANE0_1", 200), Delta("DRAM0_0", 50), Delta("DRAM0_1", 50)],
+            seconds: 1.0,
+            gpuId: "0");
+
+        List<PowerReading> package = IOReportEnergyPowerProvider.ToReadings(
+            [Delta("ANE", 500), Delta("ANE0", 999)],
+            seconds: 1.0,
+            gpuId: "0");
+
+        Assert.Equal(0.3, ultra.Single(reading => reading.Rail == PowerRails.NeuralEngine).Watts, precision: 9);
+        Assert.Equal(0.1, ultra.Single(reading => reading.Rail == PowerRails.Dram).Watts,         precision: 9);
+        Assert.Equal(0.5, package.Single(reading => reading.Rail == PowerRails.NeuralEngine).Watts, precision: 9);
     }
 
     [Fact]

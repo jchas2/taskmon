@@ -2677,6 +2677,15 @@ Sla deze op onder een andere naam.</value>
   <data name="NpuCores" xml:space="preserve">
     <value>{0} kernen</value>
   </data>
+  <data name="NpuPowered" xml:space="preserve">
+    <value>{0} aan</value>
+  </data>
+  <data name="NpuOn" xml:space="preserve">
+    <value>Aan</value>
+  </data>
+  <data name="NpuIdle" xml:space="preserve">
+    <value>Inactief</value>
+  </data>
   <data name="FanOff" xml:space="preserve">
     <value>Uit</value>
   </data>

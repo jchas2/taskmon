@@ -2677,6 +2677,15 @@ Gem det under et nyt navn.</value>
   <data name="NpuCores" xml:space="preserve">
     <value>{0} kerner</value>
   </data>
+  <data name="NpuPowered" xml:space="preserve">
+    <value>{0} tændt</value>
+  </data>
+  <data name="NpuOn" xml:space="preserve">
+    <value>Tændt</value>
+  </data>
+  <data name="NpuIdle" xml:space="preserve">
+    <value>Inaktiv</value>
+  </data>
   <data name="FanOff" xml:space="preserve">
     <value>Fra</value>
   </data>

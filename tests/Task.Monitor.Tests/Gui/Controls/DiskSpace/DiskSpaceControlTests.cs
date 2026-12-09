@@ -73,17 +73,7 @@ public sealed class DiskSpaceControlTests : IDisposable
             false,
             false), ref handled);
 
-        // "Custom path..." always sits one row past the last real candidate.
-        int realCandidateCount = Task.Monitor.System.Services.DiskSpace.ScanRootProvider.GetCandidates().Count;
-
-        for (int i = 0; i < realCandidateCount; i++) {
-            ctrl.KeyPressed(new ConsoleKeyInfo(
-                '\0',
-                ConsoleKey.DownArrow,
-                false,
-                false,
-                false), ref handled);
-        }
+        SelectCustomPathRow(ctrl);
 
         runContextHelper.terminal.Invocations.Clear();
 
@@ -370,6 +360,22 @@ public sealed class DiskSpaceControlTests : IDisposable
         return accumulator.Snapshot(state, elapsedMilliseconds: 1500, errorMessage);
     }
 
+    // "Custom path..." sits one row past the last real drive, which is below the fold on a machine
+    // with more drives than the prompt shows.
+    private static void SelectCustomPathRow(DiskSpaceControl ctrl)
+    {
+        bool handled = false;
+
+        for (int i = 0; i < ScanRootProvider.GetCandidates().Count; i++) {
+            ctrl.KeyPressed(new ConsoleKeyInfo(
+                '\0',
+                ConsoleKey.DownArrow,
+                false,
+                false,
+                false), ref handled);
+        }
+    }
+
     [Fact]
     public void Shows_Full_Progress_Once_The_Scan_Completes()
     {
@@ -590,6 +596,8 @@ public sealed class DiskSpaceControlTests : IDisposable
             false,
             false,
             false), ref handled);
+
+        SelectCustomPathRow(ctrl);
 
         // The buttons are written a character at a time, so single characters are kept too.
         string output = string.Concat(runContextHelper.terminal.Invocations

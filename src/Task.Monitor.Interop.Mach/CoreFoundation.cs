@@ -4,11 +4,12 @@ namespace Task.Monitor.Interop.Mach;
 
 public static class CoreFoundation
 {
-    public const int   kCFStringEncodingUTF8         = 0x08000100;
-    public const int   kCFNumberSInt64Type           = 4;
-    public const int   kCFNumberDoubleType           = 13;
-    public const ulong kCFPropertyListImmutable      = 0;
-    public const long  kCFPropertyListXMLFormat_v1_0 = 100;
+    public const int   kCFStringEncodingUTF8            = 0x08000100;
+    public const int   kCFNumberSInt64Type              = 4;
+    public const int   kCFNumberDoubleType              = 13;
+    public const ulong kCFPropertyListImmutable         = 0;
+    public const ulong kCFPropertyListMutableContainers = 1;
+    public const long  kCFPropertyListXMLFormat_v1_0    = 100;
 
     [DllImport(Libraries.CoreFoundation)]
     public static unsafe extern IntPtr CFArrayCreate(
@@ -18,6 +19,9 @@ public static class CoreFoundation
         IntPtr  callBacks);
 
     [DllImport(Libraries.CoreFoundation)]
+    public static extern IntPtr CFArrayCreateMutableCopy(IntPtr allocator, long capacity, IntPtr theArray);
+
+    [DllImport(Libraries.CoreFoundation)]
     public static extern long CFArrayGetCount(IntPtr array);
 
     [DllImport(Libraries.CoreFoundation)]
@@ -25,6 +29,9 @@ public static class CoreFoundation
 
     [DllImport(Libraries.CoreFoundation)]
     public static extern IntPtr CFArrayGetValueAtIndex(IntPtr array, long index);
+
+    [DllImport(Libraries.CoreFoundation)]
+    public static extern void CFArrayRemoveValueAtIndex(IntPtr theArray, long index);
 
     [DllImport(Libraries.CoreFoundation)]
     public static extern long CFBooleanGetTypeID();
@@ -52,16 +59,16 @@ public static class CoreFoundation
     public static extern long CFDictionaryGetCount(IntPtr dict);
 
     [DllImport(Libraries.CoreFoundation)]
-    public static unsafe extern void CFDictionaryGetKeysAndValues(
-        nint* dict,
-        nint* keys,
-        nint* values);
+    public static unsafe extern void CFDictionaryGetKeysAndValues(nint* dict, nint* keys, nint* values);
 
     [DllImport(Libraries.CoreFoundation)]
     public static extern long CFDictionaryGetTypeID();
 
     [DllImport(Libraries.CoreFoundation)]
     public static extern IntPtr CFDictionaryGetValue(IntPtr dict, IntPtr key);
+
+    [DllImport(Libraries.CoreFoundation)]
+    public static extern void CFDictionarySetValue(IntPtr theDict, IntPtr key, IntPtr value);
 
     [DllImport(Libraries.CoreFoundation)]
     public static extern long CFGetRetainCount(IntPtr cf);

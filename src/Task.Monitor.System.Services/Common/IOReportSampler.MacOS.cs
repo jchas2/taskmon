@@ -14,15 +14,74 @@ internal sealed record IOReportChannelSample(
     IReadOnlyList<(string Name, long Residency)> States,
     string?                                      Unit = null);
 
-internal sealed class IOReportSampler(string owner, params (string Group, string? SubGroup)[] groups) : IDisposable
+internal sealed class IOReportSampler : IDisposable
 {
-    private readonly Lock @lock = new();
+    private const string ChannelsKey = "IOReportChannels";
+
+    private readonly Lock                                @lock = new();
+    private readonly string                              owner;
+    private readonly (string Group, string? SubGroup)[]  groups;
+    private readonly Func<string, string, string, bool>? channelFilter;
+    private readonly Func<nint>?                         extraChannels;
 
     private nint channels;
     private nint subscription;
     private nint previousSample;
     private long previousTimestamp;
     private bool subscribeFailed;
+
+    public IOReportSampler(string owner, params (string Group, string? SubGroup)[] groups)
+        : this(
+            owner,
+            groups,
+            channelFilter: null,
+            extraChannels: null)
+    {
+    }
+
+    public IOReportSampler(
+        string                              owner,
+        (string Group, string? SubGroup)[]  groups,
+        Func<string, string, string, bool>? channelFilter,
+        Func<nint>?                         extraChannels)
+    {
+        this.owner         = owner;
+        this.groups        = groups;
+        this.channelFilter = channelFilter;
+        this.extraChannels = extraChannels;
+    }
+
+    private nint CopyGroup(string group, string? subGroup)
+    {
+        using CFScope groupName    = new(CFConvert.CreateString(group));
+        using CFScope subGroupName = new(subGroup is null ? nint.Zero : CFConvert.CreateString(subGroup));
+
+        nint available = IOReport.IOReportCopyChannelsInGroup(
+            groupName,
+            subGroupName,
+            0,
+            0,
+            0);
+
+        if (available == nint.Zero || channelFilter is null) {
+            return available;
+        }
+
+        using CFScope unfiltered = new(available);
+
+        return Filter(unfiltered, channelFilter);
+    }
+
+    private static long CountChannels(nint dictionary)
+    {
+        using CFScope key = new(CFConvert.CreateString(ChannelsKey));
+
+        nint items = CoreFoundation.CFDictionaryGetValue(dictionary, key);
+
+        return items == nint.Zero 
+            ? 0 
+            : CoreFoundation.CFArrayGetCount(items);
+    }
 
     public string Diagnostic { get; private set; } = string.Empty;
 
@@ -57,29 +116,24 @@ internal sealed class IOReportSampler(string owner, params (string Group, string
                 return false;
             }
 
-            nint merged = nint.Zero;
+            nint         merged  = nint.Zero;
+            List<string> missing = [];
 
             foreach ((string group, string? subGroup) in groups) {
-                using CFScope groupName    = new(CFConvert.CreateString(group));
-                using CFScope subGroupName = new(subGroup is null ? nint.Zero : CFConvert.CreateString(subGroup));
+                using CFScope available = new(CopyGroup(group, subGroup));
 
-                using CFScope available    = new(IOReport.IOReportCopyChannelsInGroup(
-                    groupName,
-                    subGroupName,
-                    0,
-                    0,
-                    0));
-
-                if (available.IsNull) {
+                if (available.IsNull || CountChannels(available) == 0) {
+                    missing.Add(subGroup is null ? group : $"{group}/{subGroup}");
                     continue;
                 }
 
-                if (merged == nint.Zero) {
-                    merged = CoreFoundation.CFDictionaryCreateMutableCopy(nint.Zero, 0, available);
-                }
-                else {
-                    IOReport.IOReportMergeChannels(merged, available, nint.Zero);
-                }
+                merged = Merge(merged, available);
+            }
+
+            if (extraChannels?.Invoke() is { } extra && extra != nint.Zero) {
+                using CFScope extraScope = new(extra);
+
+                merged = Merge(merged, extraScope);
             }
 
             if (merged == nint.Zero) {
@@ -104,16 +158,63 @@ internal sealed class IOReportSampler(string owner, params (string Group, string
 
             channels     = merged;
             subscription = created;
-            Diagnostic   = "OK";
+            Diagnostic   = missing.Count == 0 ? "OK" : $"OK, missing {string.Join(", ", missing)}";
             return true;
         }
+    }
+
+    private static nint Filter(nint available, Func<string, string, string, bool> keep)
+    {
+        using CFScope key = new(CFConvert.CreateString(ChannelsKey));
+
+        nint all = CoreFoundation.CFDictionaryGetValue(available, key);
+
+        if (all == nint.Zero) {
+            return nint.Zero;
+        }
+
+        using CFScope items = new(CoreFoundation.CFArrayCreateMutableCopy(nint.Zero, 0, all));
+
+        for (long i = CoreFoundation.CFArrayGetCount(items) - 1; i >= 0; i--) {
+            nint item = CoreFoundation.CFArrayGetValueAtIndex(items, i);
+
+            bool kept = keep(
+                CFConvert.GetString(IOReport.IOReportChannelGetGroup(item)) ?? string.Empty,
+                CFConvert.GetString(IOReport.IOReportChannelGetSubGroup(item)) ?? string.Empty,
+                CFConvert.GetString(IOReport.IOReportChannelGetChannelName(item)) ?? string.Empty);
+
+            if (!kept) {
+                CoreFoundation.CFArrayRemoveValueAtIndex(items, i);
+            }
+        }
+
+        if (CoreFoundation.CFArrayGetCount(items) == 0) {
+            return nint.Zero;
+        }
+
+        nint filtered = CoreFoundation.CFDictionaryCreateMutableCopy(nint.Zero, 0, available);
+
+        CoreFoundation.CFDictionarySetValue(filtered, key, items);
+
+        return filtered;
+    }
+
+    private static nint Merge(nint merged, nint available)
+    {
+        if (merged == nint.Zero) {
+            return CoreFoundation.CFDictionaryCreateMutableCopy(nint.Zero, 0, available);
+        }
+
+        IOReport.IOReportMergeChannels(merged, available, nint.Zero);
+
+        return merged;
     }
 
     private static List<IOReportChannelSample> ReadChannels(nint delta)
     {
         List<IOReportChannelSample> samples = new();
 
-        if (!CFConvert.ToDictionary(delta).TryGetValue("IOReportChannels", out nint items)) {
+        if (!CFConvert.ToDictionary(delta).TryGetValue(ChannelsKey, out nint items)) {
             return samples;
         }
 

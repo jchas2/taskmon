@@ -258,8 +258,8 @@ public sealed class SummaryControl2 : Control
             PaneControlType.NpuMetre => MetrePane(Strings.MetreTitleNpu,
                 s => s.Npu?.Metrics.Devices.FirstOrDefault() is { } npu
                     ? ([npu.ActiveRatio], s.Power?.Metrics.NeuralEnginePower() is { } watts
-                        ? $"{FormatPercentage(npu.ActiveRatio)} · {watts.ToWattText()}"
-                        : FormatPercentage(npu.ActiveRatio))
+                        ? $"{npu.ToNpuActivity(FormatPercentage(npu.ActiveRatio))} · {watts.ToWattText()}"
+                        : npu.ToNpuActivity(FormatPercentage(npu.ActiveRatio)))
                     : null),
 #endif
 

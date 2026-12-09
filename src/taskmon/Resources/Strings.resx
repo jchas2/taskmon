@@ -3556,6 +3556,18 @@ Save it under a new name.</value>
     <value>{0} cores</value>
     <comment>{0} is the number of NPU cores.</comment>
   </data>
+  <data name="NpuPowered" xml:space="preserve">
+    <value>{0} powered</value>
+    <comment>The share of the time the Neural Engine was powered on, which is not how busy it was. {0} is a percentage such as 087.0%, which adds 3 characters. Max 12 characters.</comment>
+  </data>
+  <data name="NpuOn" xml:space="preserve">
+    <value>On</value>
+    <comment>Shown for a Neural Engine that only reports whether it is on. Max 15 characters.</comment>
+  </data>
+  <data name="NpuIdle" xml:space="preserve">
+    <value>Idle</value>
+    <comment>Shown for a Neural Engine that only reports whether it is on, while it is off. Max 15 characters.</comment>
+  </data>
   <data name="FanOff" xml:space="preserve">
     <value>Off</value>
     <comment>Fan speed when the fan is stopped.</comment>
