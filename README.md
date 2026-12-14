@@ -85,7 +85,7 @@ Task Monitor does not require sudo permission on MacOS for system monitoring, ho
 ### Windows on x64 and ARM64
 
 [![Chocolatey](https://img.shields.io/badge/chocolatey-blue?style=flat-square&logo=chocolatey&logoColor=white)](#windows-on-x64-and-arm64)
-The easiest way to install on Windows is using chocolately (pending):
+The easiest way to install on Windows is using Chocolatey:
 
 ```powershell
 choco install taskmon
