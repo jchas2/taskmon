@@ -1,5 +1,5 @@
-using System.Diagnostics;
 using System.Drawing;
+using Microsoft.Extensions.Time.Testing;
 using Task.Monitor.Cli.Utils;
 using Task.Monitor.Gui.Controls.Mascot;
 using Task.Monitor.System.Tests.Controls;
@@ -7,7 +7,6 @@ using State = Task.Monitor.Gui.Controls.Mascot.MascotControl.State;
 
 namespace Task.Monitor.Tests.Gui.Controls.Mascot;
 
-[Collection(MascotControlCollection.Name)]
 public sealed class MascotControlTests
 {
     // A 4 x 2 cell sprite: walks in from the left in two steps, rests, then blinks every second.
@@ -56,6 +55,7 @@ public sealed class MascotControlTests
     private static readonly string Blue = AnsiScreen.Key(Color.FromArgb(16, 16, 224));
 
     private readonly RecordingTerminal terminal = new();
+    private readonly FakeTimeProvider  time     = new();
 
     [Fact]
     public void CaptionOnly_Draws_The_Whole_Caption_From_The_Top_Without_The_Sprite()
@@ -81,7 +81,11 @@ public sealed class MascotControlTests
     }
 
     private MascotControl CreateControl(int width = ControlWidth, MascotAnimation? animation = null) =>
-        new(terminal, animation ?? MascotAnimation.Parse(Animation), new Random(0)) {
+        new(
+            terminal,
+            animation ?? MascotAnimation.Parse(Animation),
+            new Random(0),
+            time) {
             Caption          = ["Hi", "v1"],
             X                = 0,
             Y                = 0,
@@ -200,19 +204,23 @@ public sealed class MascotControlTests
     [Fact]
     public void Play_Animates_On_A_Timer()
     {
+        // The first walk step draws at once, the second at 100 ms and the rest frame at 200 ms.
         MascotControl ctrl = CreateControl();
         ctrl.Play();
+        int atStart = terminal.WriteSpanCalls;
 
-        // The walk frame draws at once, the rest frame 200 ms later, then the caption types.
-        Stopwatch waited = Stopwatch.StartNew();
+        time.Advance(TimeSpan.FromMilliseconds(99));
+        int beforeStep = terminal.WriteSpanCalls;
 
-        while (terminal.WriteSpanCalls < 3 && waited.ElapsedMilliseconds < 5000) {
-            Thread.Sleep(10);
-        }
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        int atStep = terminal.WriteSpanCalls;
+
+        time.Advance(TimeSpan.FromMilliseconds(100));
+        int atRest = terminal.WriteSpanCalls;
 
         ctrl.Stop();
 
-        Assert.True(terminal.WriteSpanCalls >= 3, $"only {terminal.WriteSpanCalls} draws in {waited.ElapsedMilliseconds} ms");
+        Assert.Equal([1, 1, 2, 3], new[] { atStart, beforeStep, atStep, atRest });
     }
 
     [Fact]
