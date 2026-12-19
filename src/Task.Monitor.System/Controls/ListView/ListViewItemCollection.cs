@@ -46,7 +46,15 @@ public sealed class ListViewItemCollection : IEnumerable<ListViewItem>
         
         owner.InsertItem(index, item);
     }
-    
+
+    public void Move(ListViewItem item, int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(index));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, owner.Items.Count, nameof(index));
+
+        owner.MoveItem(item, index);
+    }
+
     public void Remove(ListViewItem item) =>
         owner.RemoveItem(item);
 
@@ -66,8 +74,7 @@ public sealed class ListViewItemCollection : IEnumerable<ListViewItem>
         }
         set {
             ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(index));
-            owner.RemoveAt(index);
-            owner.InsertItem(index, value);
+            owner.ReplaceItem(index, value);
         }
     }
 }

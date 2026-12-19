@@ -4,9 +4,67 @@
         <OutputType>Exe</OutputType>
         <RootNamespace>Task.Monitor</RootNamespace>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <!-- The UI text in Resources\Strings.resx is British English. Strings.<culture>.resx
+             files override it, and NativeAOT compiles them into the executable. -->
+        <NeutralLanguage>en-GB</NeutralLanguage>
+        <!-- IDEs load a project by running only its compile step, so generate the Strings class
+             there as well; otherwise Rider can't see it. -->
+        <CoreCompileDependsOn>PrepareResources;$(CoreCompileDependsOn)</CoreCompileDependsOn>
     </PropertyGroup>
-    
+
     <ItemGroup>
+      <!-- Generates the Strings class at build time, with no Visual Studio custom tool. -->
+      <EmbeddedResource Update="Resources\Strings.resx">
+        <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+        <StronglyTypedNamespace>Task.Monitor.Resources</StronglyTypedNamespace>
+        <StronglyTypedClassName>Strings</StronglyTypedClassName>
+        <StronglyTypedFileName>$(IntermediateOutputPath)Strings.g.cs</StronglyTypedFileName>
+      </EmbeddedResource>
+      <None Remove="Assets\Themes\Windows XP.theme" />
+      <EmbeddedResource Include="Assets\Themes\Windows XP.theme" />
+      <None Remove="Assets\Themes\Windows 11 Dark.theme" />
+      <EmbeddedResource Include="Assets\Themes\Windows 11 Dark.theme" />
+      <None Remove="Assets\Themes\Windows 95.theme" />
+      <EmbeddedResource Include="Assets\Themes\Windows 95.theme" />
+      <None Remove="Assets\Themes\GNOME Dark.theme" />
+      <EmbeddedResource Include="Assets\Themes\GNOME Dark.theme" />
+      <None Remove="Assets\Themes\Amiga Workbench.theme" />
+      <EmbeddedResource Include="Assets\Themes\Amiga Workbench.theme" />
+      <None Remove="Assets\Themes\Ubuntu Dark.theme" />
+      <EmbeddedResource Include="Assets\Themes\Ubuntu Dark.theme" />
+      <None Remove="Assets\Themes\Winamp Classic.theme" />
+      <EmbeddedResource Include="Assets\Themes\Winamp Classic.theme" />
+      <None Remove="Assets\Themes\Fedora Light.theme" />
+      <None Remove="Assets\Layouts\Classic Monitoring 1.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Classic Monitoring 1.layout" />
+      <None Remove="Assets\Layouts\Classic Monitoring 2.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Classic Monitoring 2.layout" />
+      <None Remove="Assets\Layouts\Classic Monitoring 3.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Classic Monitoring 3.layout" />
+      <None Remove="Assets\Layouts\Classic Monitoring 4.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Classic Monitoring 4.layout" />
+      <None Remove="Assets\Layouts\Classic Monitoring 5.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Classic Monitoring 5.layout" />
+      <None Remove="Assets\Layouts\CPU Essentials.layout" />
+      <EmbeddedResource Include="Assets\Layouts\CPU Essentials.layout" />
+      <None Remove="Assets\Layouts\Disk Essentials.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Disk Essentials.layout" />
+      <None Remove="Assets\Layouts\GPU Essentials.layout" />
+      <EmbeddedResource Include="Assets\Layouts\GPU Essentials.layout" />
+      <None Remove="Assets\Layouts\Network Essentials.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Network Essentials.layout" />
+      <None Remove="Assets\Layouts\Taskmon Essentials 1.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Taskmon Essentials 1.layout" />
+      <None Remove="Assets\Layouts\Taskmon Essentials 2.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Taskmon Essentials 2.layout" />
+      <None Remove="Assets\Layouts\Taskmon Essentials 3.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Taskmon Essentials 3.layout" />
+      <None Remove="Assets\Layouts\Taskmon Essentials 4.layout" />
+      <EmbeddedResource Include="Assets\Layouts\Taskmon Essentials 4.layout" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Task.Monitor.System.Services\Task.Monitor.System.Services.csproj" />
       <ProjectReference Include="..\Task.Monitor.System\Task.Monitor.System.csproj" />
     </ItemGroup>
 
@@ -15,6 +73,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <!-- The commented taskmon.ini a new config file is created from. -->
+      <None Remove="Assets\Config\taskmon.ini" />
+      <EmbeddedResource Include="Assets\Config\taskmon.ini" />
+      <None Remove="Assets\Mascot\Mascot.anim" />
+      <EmbeddedResource Include="Assets\Mascot\Mascot.anim" />
       <None Remove="Assets\Themes\Classic HTop.theme" />
       <None Remove="Assets\Themes\MSDOS.theme" />
       <EmbeddedResource Include="Assets\Themes\MSDOS.theme" />
@@ -36,32 +99,12 @@
       <EmbeddedResource Include="Assets\Themes\Monochrome.theme" />
       <None Remove="Assets\Themes\Amber.theme" />
       <None Remove="Assets\Themes\Green.theme" />
-      <None Remove="Assets\Layouts\All Charts.layout" />
-      <EmbeddedResource Include="Assets\Layouts\All Charts.layout" />
-      <None Remove="Assets\Layouts\All Charts Large.layout" />
-      <EmbeddedResource Include="Assets\Layouts\All Charts Large.layout" />
-      <None Remove="Assets\Layouts\Cpu and Memory.layout" />
-      <EmbeddedResource Include="Assets\Layouts\Cpu and Memory.layout" />
-      <None Remove="Assets\Layouts\Cpu and Memory Large.layout" />
-      <EmbeddedResource Include="Assets\Layouts\Cpu and Memory Large.layout" />
-      <None Remove="Assets\Layouts\Disk Read and Write Bytes.layout" />
-      <EmbeddedResource Include="Assets\Layouts\Disk Read and Write Bytes.layout" />
-      <None Remove="Assets\Layouts\Disk Read and Write Bytes Large.layout" />
-      <EmbeddedResource Include="Assets\Layouts\Disk Read and Write Bytes Large.layout" />
-      <None Remove="Assets\Layouts\Gpu and Gpu Memory.layout" />
-      <EmbeddedResource Include="Assets\Layouts\Gpu and Gpu Memory.layout" />
-      <None Remove="Assets\Layouts\Gpu and Gpu Memory Large.layout" />
-      <EmbeddedResource Include="Assets\Layouts\Gpu and Gpu Memory Large.layout" />
-      <None Remove="Assets\Layouts\Network Send and Receive Bytes.layout" />
-      <EmbeddedResource Include="Assets\Layouts\Network Send and Receive Bytes.layout" />
-      <None Remove="Assets\Layouts\Network Send and Receive Bytes Large.layout" />
-      <EmbeddedResource Include="Assets\Layouts\Network Send and Receive Bytes Large.layout" />
       <None Remove="Assets\Themes\Alien Blood.theme" />
       <EmbeddedResource Include="Assets\Themes\Alien Blood.theme" />
       <None Remove="Assets\Themes\macOS Classic Light" />
       <None Remove="Assets\Themes\macOS Classic Light.theme" />
-      <None Remove="Assets\Themes\macOS Classic.theme" />
-      <EmbeddedResource Include="Assets\Themes\macOS Classic.theme" />
+      <None Remove="Assets\Themes\macOS Dark.theme" />
+      <EmbeddedResource Include="Assets\Themes\macOS Dark.theme" />
       <None Remove="Assets\Themes\Shades of Purple.theme" />
       <EmbeddedResource Include="Assets\Themes\Shades of Purple.theme" />
       <None Remove="Assets\Themes\SynthWave 84.theme" />

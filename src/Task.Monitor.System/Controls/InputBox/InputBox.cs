@@ -5,11 +5,13 @@ namespace Task.Monitor.System.Controls.InputBox;
 
 public sealed class InputBox(ISystemTerminal terminal) : Control(terminal)
 {
-    private const int MinWidth = 10;
+    private const int MinWidth  = 10;
     private const int MinHeight = 1;
 
     private readonly TextBuffer textBuffer = new();
-    private readonly Color boxColour = ConsolePalette.Gray;
+
+    public Color FieldBackgroundColour { get; set; } = ConsolePalette.Gray;
+    public Color FieldForegroundColour { get; set; } = ConsolePalette.Black;
 
     protected override void OnDraw()
     {
@@ -22,24 +24,24 @@ public sealed class InputBox(ISystemTerminal terminal) : Control(terminal)
             Y,
             Width,
             Height,
-            boxColour);
+            FieldBackgroundColour);
          
         Terminal.SetCursorPosition(X, Y);
 
         if (!string.IsNullOrEmpty(Text)) {
-            Terminal.BackgroundColor = boxColour;
-            Terminal.ForegroundColor = ConsolePalette.Black;
+            Terminal.BackgroundColor = FieldBackgroundColour;
+            Terminal.ForegroundColor = FieldForegroundColour;
             Terminal.Write(Text);
         }
     }
 
     protected override void OnKeyPressed(ConsoleKeyInfo keyInfo, ref bool handled)
     {
-        Result = InputBoxResult.None;
+        Result  = InputBoxResult.None;
         handled = true;
 
-        Terminal.BackgroundColor = boxColour;
-        Terminal.ForegroundColor = ConsolePalette.Black;
+        Terminal.BackgroundColor = FieldBackgroundColour;
+        Terminal.ForegroundColor = FieldForegroundColour;
         
         switch (keyInfo.Key) {
             case ConsoleKey.Enter:
@@ -53,7 +55,6 @@ public sealed class InputBox(ISystemTerminal terminal) : Control(terminal)
             
             case ConsoleKey.Backspace:
                 if (textBuffer.MoveBackwards()) {
-                    // Redraw the tail from the caret, plus a space to clear the vacated cell.
                     PositionCaret();
                     Terminal.Write(textBuffer.Text[textBuffer.CursorBufferPosition..] + " ");
                     PositionCaret();
@@ -103,10 +104,11 @@ public sealed class InputBox(ISystemTerminal terminal) : Control(terminal)
         }
     }
 
-    // The screen caret is always at column X + the buffer caret index on the box's row.
     private void PositionCaret() => Terminal.CursorLeft = X + textBuffer.CursorBufferPosition;
 
     public InputBoxResult Result { get; private set; } = InputBoxResult.Enter;
+
+    public void SetText(string text) => textBuffer.SetText(text);
 
     public void ShowInputBox()
     {
@@ -116,14 +118,14 @@ public sealed class InputBox(ISystemTerminal terminal) : Control(terminal)
 
     public string Text => textBuffer.Text;
 
+    public string Title { get; set; } = string.Empty;
+
     public override bool Visible
     {
         get => base.Visible;
         set {
             Terminal.CursorVisible = value;
-            base.Visible = value;
+            base.Visible           = value;
         }
     }
-
-    public string Title { get; set; } = string.Empty;
 }

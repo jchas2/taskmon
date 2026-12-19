@@ -5,27 +5,23 @@ public sealed class IntegerExtensionsTests
     public static TheoryData<long, string> ByteData()
         => new()
         {
-            { 1, "1 B" },
-            { 16, "16 B" },
-            { 32, "32 B" },
-            { 64, "64 B" },
-            { 264, "264 B" },
-            { 512, "512 B" },
-            { 1024, "1 KB" },
+            { 1, "1.0 B" },
+            { 16, "16.0 B" },
+            { 32, "32.0 B" },
+            { 64, "64.0 B" },
+            { 264, "264.0 B" },
+            { 512, "512.0 B" },
+            { 1024, "1.0 KB" },
             { 1536, "1.5 KB" },
-            { 1024 * 2, "2 KB" },
-            { 1024 * 512, "512 KB" },
-            { 1024 * 1024, "1 MB" },
-            { 1024 * 1024 * 1024, "1 GB" }
+            { 1024 * 2, "2.0 KB" },
+            { 1024 * 512, "512.0 KB" },
+            { 1024 * 1024, "1.0 MB" },
+            { 1024 * 1024 * 1024, "1.0 GB" },
+
+            { 12_878_610_432, "12.0 GB" },
+            { 17_044_301_824, "15.9 GB" },
+            { 29_922_912_256, "27.9 GB" }
         };
-    
-    [Theory]
-    [MemberData(nameof(ByteData))]
-    public void Should_Format_ByteSize(long num, string expected)
-    {
-        string value = num.ToFormattedByteSize();
-        Assert.Equal(expected, value);
-    }
 
     public static TheoryData<long, string> HexDataLong()
         => new()
@@ -41,6 +37,14 @@ public sealed class IntegerExtensionsTests
             { 9_223_372_036_854_775_807,  "0x7FFFFFFFFFFFFFFF" },
             { 18_446_744_073_709_551_615, "0xFFFFFFFFFFFFFFFF" }
         };
+
+    [Theory]
+    [MemberData(nameof(ByteData))]
+    public void Should_Format_ByteSize(long num, string expected)
+    {
+        string value = num.ToFormattedByteSize();
+        Assert.Equal(expected, value);
+    }
 
     [Theory]
     [MemberData(nameof(HexDataLong))]

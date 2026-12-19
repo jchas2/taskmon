@@ -10,11 +10,11 @@ public class ListView : Control
     // This provides a clean api for interacting with Collections on the ListView
     // control, similar to the Win32 ListView common control. 
     private readonly ListViewColumnHeaderCollection columnHeaderCollection;
-    private readonly ListViewItemCollection itemCollection;
+    private readonly ListViewItemCollection         itemCollection;
 
     // The containers holding the List<T> for rendering. We don't expose them via a public api.
     private List<ListViewColumnHeader> columnHeaders = [];
-    private List<ListViewItem> items = [];
+    private List<ListViewItem>         items         = [];
 
     private ViewPort viewPort = new();
 
@@ -23,43 +23,68 @@ public class ListView : Control
     private const int DefaultColumnWidth = 30;
     private const int DefaultHeaderWidth = 80;
 
+    private const char AnsiEscape = '\u001b';
+
     private const string CheckedText   = "[x] ";
     private const string UnCheckedText = "[ ] ";
 
     public const int CheckboxWidth = 4;
-    
+
+    public const string FooterItemGap = "   ";
+
+    private Color? borderBackgroundColour;
+
     public event EventHandler<ListViewItemEventArgs>? ItemClicked;
     public event EventHandler<ListViewItemEventArgs>? ItemSelected;
 
     public ListView(ISystemTerminal terminal)
         : base(terminal)
     {
-        itemCollection = new ListViewItemCollection(this);
+        itemCollection         = new ListViewItemCollection(this);
         columnHeaderCollection = new ListViewColumnHeaderCollection(this);
 
-        EnableRowSelect = true;
-        EnableScroll = true;
-        ShowColumnHeaders = true; 
+        EnableRowSelect   = true;
+        EnableScroll      = true;
+        ShowBorder        = true;
+        ShowColumnHeaders = true;
     }
     
     public Color BackgroundHighlightColour { get; set; } = ConsolePalette.White;
 
+    public Color BackgroundHighlightInactiveColour { get; set; } = ConsolePalette.Gray;
+
+    public Color BorderBackgroundColour
+    {
+        get => borderBackgroundColour ?? BackgroundColour;
+        set => borderBackgroundColour = value;
+    }
+
+    public override Color BorderColour
+    {
+        get => BorderForegroundColour;
+        set => BorderForegroundColour = value;
+    }
+
+    public Color BorderForegroundColour { get; set; } = ConsolePalette.White;
+
     private void CalculateViewPortBounds()
     {
-        // Bounds is the scrollable region for the ListViewItems. The value 1
-        // is added to make room for the header.
-        int y = ShowColumnHeaders 
-            ? Y + 1 
-            : Y;
-        
-        viewPort.Bounds = new Rectangle(X, y, Width, Height);
-        
-        if (viewPort.SelectedIndex >= items.Count) {
-            viewPort.SelectedIndex = Math.Max(0, items.Count - 1); 
-        }
-        if (viewPort.PreviousSelectedIndex >= items.Count) {
-            viewPort.PreviousSelectedIndex = Math.Max(0, items.Count - 1);
-        }
+        int inset = ShowBorder ? 1 : 0;
+
+        int y = ShowColumnHeaders
+            ? Y + inset + 1
+            : Y + inset;
+
+        viewPort.Bounds = new Rectangle(
+            X + inset,
+            y,
+            Width - inset * 2,
+            Height - inset * 2);
+
+        viewPort.RowCount = ShowColumnHeaders
+            ? viewPort.Bounds.Height - 1
+            : viewPort.Bounds.Height;
+
         if (viewPort.CurrentPageIndex > Math.Max(0, items.Count - viewPort.RowCount)) {
             viewPort.CurrentPageIndex = Math.Max(0, items.Count - viewPort.RowCount);
         }
@@ -94,7 +119,7 @@ public class ListView : Control
                     viewPort.SelectedIndex++;
                     
                     if (viewPort.SelectedIndex - viewPort.CurrentPageIndex >= viewPort.RowCount) {
-                        if (viewPort.CurrentPageIndex <= items.Count - viewPort.Bounds.Height + 1) {
+                        if (viewPort.CurrentPageIndex <= items.Count - viewPort.RowCount) {
                             viewPort.CurrentPageIndex++;
                             redrawAllItems = true;
                         }
@@ -120,7 +145,7 @@ public class ListView : Control
             case ConsoleKey.PageDown:
                 if (viewPort.SelectedIndex != items.Count - 1) {
                     viewPort.PreviousSelectedIndex = viewPort.SelectedIndex;
-                    viewPort.SelectedIndex += viewPort.RowCount;
+                    viewPort.SelectedIndex        += viewPort.RowCount;
                     
                     if (viewPort.SelectedIndex > items.Count - 1) {
                         viewPort.SelectedIndex = items.Count - 1;
@@ -128,7 +153,7 @@ public class ListView : Control
                     
                     if (viewPort.SelectedIndex - viewPort.CurrentPageIndex >= viewPort.RowCount) {
                         viewPort.CurrentPageIndex = Math.Min(items.Count - viewPort.RowCount, viewPort.SelectedIndex - viewPort.RowCount + 1);
-                        redrawAllItems = true;
+                        redrawAllItems            = true;
                     }
                 }
                 break;
@@ -146,16 +171,84 @@ public class ListView : Control
                     
                     if (viewPort.SelectedIndex <= viewPort.CurrentPageIndex - 1 && viewPort.CurrentPageIndex != 0) {
                         viewPort.CurrentPageIndex = Math.Max(0, viewPort.SelectedIndex);
-                        redrawAllItems = true;
+                        redrawAllItems            = true;
                     }
                 }
                 break;
         }
     }
 
+    private void DrawBorder()
+    {
+        if (Width < 2 || Height < 2) {
+            return;
+        }
+
+        int innerWidth        = Width - 2;
+        string highlightLabel = string.IsNullOrEmpty(HeaderHighlightText) ? string.Empty : $" {HeaderHighlightText} ";
+        string headerLabel    = string.IsNullOrEmpty(HeaderText) ? string.Empty : $" {HeaderText} ";
+        int highlightLabelLen = Math.Min(highlightLabel.Length, innerWidth);
+        int headerLabelLen    = Math.Min(headerLabel.Length, innerWidth - highlightLabelLen);
+        int headerLeftDashes  = (innerWidth - highlightLabelLen - headerLabelLen) / 2;
+        int headerRightDashes = innerWidth - highlightLabelLen - headerLabelLen - headerLeftDashes;
+
+        frame.MoveTo(X, Y);
+        SetBorderColour();
+        frame.Append('\u256D');
+        frame.Append('\u2500', headerLeftDashes);
+
+        if (highlightLabelLen > 0) {
+            frame.SetColour(ForegroundHighlightColour, BackgroundHighlightColour);
+            frame.Append(highlightLabelLen < highlightLabel.Length ? highlightLabel[..highlightLabelLen] : highlightLabel);
+        }
+
+        frame.SetColour(ForegroundColour, BorderBackgroundColour);
+        frame.Append(headerLabelLen < headerLabel.Length ? headerLabel[..headerLabelLen] : headerLabel);
+        SetBorderColour();
+        frame.Append('\u2500', headerRightDashes);
+        frame.Append('\u256E');
+
+        (int upRow, int downRow) = GetScrollIndicatorRows();
+
+        for (int row = 1; row < Height - 1; row++) {
+            int y = Y + row;
+
+            frame.MoveTo(X, y);
+            SetBorderColour();
+            frame.Append('\u2502');
+
+            frame.MoveTo(X + Width - 1, y);
+            frame.Append(y == upRow 
+                ? '\u25b2' 
+                : y == downRow 
+                    ? '\u25bc' 
+                    : '\u2502');
+        }
+
+        string footerLabel    = string.IsNullOrEmpty(FooterText) ? string.Empty : $" {FooterText} ";
+        int footerLabelLen    = FitFooterLabel(footerLabel, innerWidth, out int footerLabelWidth);
+        int footerLeftDashes  = (innerWidth - footerLabelWidth) / 2;
+        int footerRightDashes = innerWidth - footerLabelWidth - footerLeftDashes;
+
+        frame.MoveTo(X, Y + Height - 1);
+        SetBorderColour();
+        frame.Append('\u2570');
+        frame.Append('\u2500', footerLeftDashes);
+        frame.SetColour(ForegroundColour, BorderBackgroundColour);
+        frame.Append(footerLabel.AsSpan(0, footerLabelLen));
+
+        if (footerLabel.Contains(AnsiEscape)) {
+            frame.ResetColour();
+        }
+
+        SetBorderColour();
+        frame.Append('\u2500', footerRightDashes);
+        frame.Append('\u256F');
+    }
+
     private void DrawEmptyListView()
     {
-        for (int i = 0; i < Height - 1; i++) {
+        for (int i = 0; i < viewPort.RowCount; i++) {
             frame.MoveTo(viewPort.Bounds.X, viewPort.Bounds.Y + i);
             frame.SetColour(ForegroundColour, BackgroundColour);
             frame.Append(' ', viewPort.Bounds.Width);
@@ -165,17 +258,15 @@ public class ListView : Control
             return;
         }
 
-        if (EmptyListViewText.Length > Width) {
-            EmptyListViewText = EmptyListViewText[..Width];
-        }
-
-        Point p = new Point((X + (Width - EmptyListViewText.Length)) / 2, Y + (Height / 2));
+        int    width = Math.Max(0, viewPort.Bounds.Width);
+        string text  = EmptyListViewText.Length > width ? EmptyListViewText[..width] : EmptyListViewText;
+        Point  p     = new(viewPort.Bounds.X + (width - text.Length) / 2, Y + (Height / 2));
 
         frame.MoveTo(p.X, p.Y);
         frame.SetColour(ForegroundColour, BackgroundColour);
-        frame.Append(EmptyListViewText);
+        frame.Append(text);
     }
-    
+
     private void DrawHeader()
     {
         frame.MoveTo(viewPort.Bounds.X, viewPort.Bounds.Y - 1);
@@ -202,59 +293,50 @@ public class ListView : Control
                 break;
             }
 
-            int colWidth = columnHeaders[i].Width;
-            var text = columnHeaders[i].Text;
+            int colWidth      = columnHeaders[i].Width;
+            var text          = columnHeaders[i].Text;
             bool rightAligned = columnHeaders[i].RightAligned;
-        
-            string columnStr = string.Create(colWidth, (text, colWidth, rightAligned), static (span, state) =>
-            {
-                var (txt, width, rightAlign) = state;
-                int contentWidth = width - 1;
 
-                // Truncate if needed.
-                ReadOnlySpan<char> content = txt.Length >= width 
-                    ? txt.AsSpan(0, width - 1)
-                    : txt.AsSpan();
-
-                if (rightAlign) {
-                    int padding = contentWidth - content.Length;
-                    span.Slice(0, padding).Fill(' ');
-                    content.CopyTo(span.Slice(padding));
-                }
-                else {
-                    content.CopyTo(span);
-                    span.Slice(content.Length, contentWidth - content.Length).Fill(' ');
-                }
-
-                span[width - 1] = ' ';
-            });
+            string columnStr  = FormatColumnCell(text, colWidth, rightAligned);
             
-            Color foreground = columnHeaders[i].ForegroundColour ?? HeaderForegroundColour;
-            Color background = columnHeaders[i].BackgroundColour ?? HeaderBackgroundColour;
+            Color foreground  = columnHeaders[i].ForegroundColour ?? HeaderForegroundColour;
+            Color background  = columnHeaders[i].BackgroundColour ?? HeaderBackgroundColour;
 
             frame.SetColour(foreground, background);
-            frame.SetBold(true);
             frame.Append(columnStr);
+            
             c += colWidth;
         }
 
-        frame.SetBold(false);
         frame.SetColour(HeaderForegroundColour, HeaderBackgroundColour);
         frame.Append(' ', viewPort.Bounds.Width - c);
     }
 
     private void DrawItem(
         ListViewItem item,
-        int top,
-        bool highlight)
+        int          top,
+        bool         highlight)
     {
         frame.MoveTo(viewPort.Bounds.X, top);
+
+        bool selected = highlight && EnableRowSelect;
+        (Color selectionForeground, Color selectionBackground) = SelectionColours();
 
         int c = 0;
 
         if (ShowCheckboxes) {
-            frame.SetColour(ForegroundColour, BackgroundColour);
-            frame.Append(item.Checked ? CheckedText : UnCheckedText);
+            frame.SetColour(
+                selected 
+                    ? selectionForeground 
+                    : ForegroundColour,
+                selected 
+                    ? selectionBackground 
+                    : BackgroundColour);
+            
+            frame.Append(item.Checked 
+                ? CheckedText 
+                : UnCheckedText);
+            
             c += CheckboxWidth;
         }
 
@@ -266,68 +348,51 @@ public class ListView : Control
             ListViewSubItem subItem = item.SubItems[i];
 
             bool rightAligned = false;
-            int columnWidth = DefaultColumnWidth;
+            int columnWidth   = DefaultColumnWidth;
 
             if (i < ColumnHeaderCount) {
                 rightAligned = columnHeaders[i].RightAligned;
-                columnWidth = columnHeaders[i].Width;
+                columnWidth  = columnHeaders[i].Width;
             }
 
             if (c + columnWidth > viewPort.Bounds.Width) {
                 break;
             }
 
-            string columnStr = string.Create(columnWidth, (subItem.Text, columnWidth, rightAligned), 
-                static (span, state) =>
-            {
-                var (text, width, rightAlign) = state;
-                int contentWidth = width - 1;
+            string columnStr = FormatColumnCell(subItem.Text, columnWidth, rightAligned);
 
-                // Truncate if needed
-                ReadOnlySpan<char> content = text.Length >= width 
-                    ? text.AsSpan(0, width - 1)
-                    : text.AsSpan();
+            bool keepsOwnColours = subItem.KeepColourOnSelection || !SameColour(subItem.BackgroundColor, BackgroundColour);
 
-                if (rightAlign) {
-                    int padding = contentWidth - content.Length;
-                    span.Slice(0, padding).Fill(' ');
-                    content.CopyTo(span.Slice(padding));
-                }
-                else {
-                    content.CopyTo(span);
-                    span.Slice(content.Length, contentWidth - content.Length).Fill(' ');
-                }
+            Color foregroundColour;
+            Color backgroundColour;
 
-                span[width - 1] = ' ';
-            });
-            
-            bool selected = highlight && EnableRowSelect;
+            if (selected && !keepsOwnColours) {
+                foregroundColour = selectionForeground;
+                backgroundColour = selectionBackground;
+            }
+            else {
+                foregroundColour = subItem.ForegroundColor;
+                backgroundColour = subItem.BackgroundColor;
+            }
 
-            Color foregroundColour = selected
-                ? Focused 
-                    ? ForegroundHighlightColour 
-                    : ConsolePalette.Black
-                : subItem.ForegroundColor;
-
-            Color backgroundColour = selected
-                ? Focused 
-                    ? BackgroundHighlightColour 
-                    : ConsolePalette.Gray
-                : subItem.BackgroundColor;
-            
             frame.SetColour(foregroundColour, backgroundColour);
             frame.Append(columnStr);
+            
             c += columnWidth;
         }
 
-        frame.SetColour(ForegroundColour, item.SubItems[item.SubItemCount - 1].BackgroundColor);
+        if (selected) {
+            frame.SetColour(selectionForeground, selectionBackground);
+        }
+        else {
+            frame.SetColour(ForegroundColour, item.SubItems[item.SubItemCount - 1].BackgroundColor);
+        }
+
         frame.Append(' ', viewPort.Bounds.Width - c);
     }
 
     private void DrawItems()
     {
-        viewPort.RowCount = viewPort.Bounds.Height - 1;
-
         int n = 0;
 
         for (int i = 0; i < viewPort.RowCount; i++) {
@@ -340,10 +405,34 @@ public class ListView : Control
             }
         }
 
-        for (int i = n; i < Height - 1; i++) {
+        for (int i = n; i < viewPort.RowCount; i++) {
             frame.MoveTo(viewPort.Bounds.X, viewPort.Bounds.Y + i);
             frame.SetColour(ForegroundColour, BackgroundColour);
             frame.Append(' ', viewPort.Bounds.Width);
+        }
+    }
+
+    private void DrawScrollIndicators()
+    {
+        if (!ShowBorder || viewPort.RowCount <= 0) {
+            return;
+        }
+
+        (int upRow, int downRow) = GetScrollIndicatorRows();
+
+        int x         = X + Width - 1;
+        int topRow    = viewPort.Bounds.Y;
+        int bottomRow = viewPort.Bounds.Y + viewPort.RowCount - 1;
+
+        // A one-row list has a single indicator cell, which shows ▼ at the top as the full draw does.
+        frame.MoveTo(x, topRow);
+        SetBorderColour();
+        frame.Append(topRow == upRow ? '▲' : topRow == downRow ? '▼' : '│');
+
+        if (bottomRow != topRow) {
+            frame.MoveTo(x, bottomRow);
+            SetBorderColour();
+            frame.Append(bottomRow == downRow ? '▼' : '│');
         }
     }
 
@@ -352,15 +441,54 @@ public class ListView : Control
     public bool EnableRowSelect { get; set; }
     
     public bool EnableScroll { get; set; }
-    
+
+    internal static int FitFooterLabel(string label, int maxWidth, out int visibleWidth)
+    {
+        int length = TruncateToVisibleWidth(label, maxWidth, out visibleWidth);
+
+        if (length >= label.Length || label.AsSpan(length).IsWhiteSpace()) {
+            return length;
+        }
+
+        int searched = Math.Min(label.Length, length + FooterItemGap.Length);
+        int gap      = label.AsSpan(0, searched).LastIndexOf(FooterItemGap, StringComparison.Ordinal);
+
+        return gap <= 0
+            ? length
+            : TruncateToVisibleWidth(label[..(gap + 1)], maxWidth, out visibleWidth);
+    }
+
+    public bool FollowSelectedItem { get; set; }
+
+    public string FooterText { get; set; } = string.Empty;
+
     public Color ForegroundHighlightColour { get; set; } = ConsolePalette.Cyan;
 
-    internal ListViewColumnHeader GetColumnHeaderByIndex(int index)
+    public Color ForegroundHighlightInactiveColour { get; set; } = ConsolePalette.Black;
+
+    internal static string FormatColumnCell(string text, int width, bool rightAligned)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(index));
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, columnHeaders.Count, nameof(index));
-        
-        return columnHeaders[index];
+        int contentWidth  = width - 1;
+        int contentLength = text.TruncateToTerminalWidth(contentWidth, out int contentDisplayWidth);
+        int padding       = contentWidth - contentDisplayWidth;
+
+        return string.Create(contentLength + padding + 1, (text, contentLength, padding, rightAligned),
+            static (span, state) =>
+        {
+            var (txt, len, pad, rightAlign) = state;
+            ReadOnlySpan<char> content      = txt.AsSpan(0, len);
+
+            if (rightAlign) {
+                span.Slice(0, pad).Fill(' ');
+                content.CopyTo(span.Slice(pad));
+            }
+            else {
+                content.CopyTo(span);
+                span.Slice(len, pad).Fill(' ');
+            }
+
+            span[^1] = ' ';
+        });
     }
 
     private void FrameClear() =>
@@ -371,7 +499,15 @@ public class ListView : Control
         frame.ResetColour();
         Terminal.Write(frame.AsSpan());
     }
-    
+
+    internal ListViewColumnHeader GetColumnHeaderByIndex(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(index));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, columnHeaders.Count, nameof(index));
+        
+        return columnHeaders[index];
+    }
+
     internal ListViewItem GetItemByIndex(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(index));
@@ -380,10 +516,31 @@ public class ListView : Control
         return items[index];
     }
 
+    internal (int UpRow, int DownRow) GetScrollIndicatorRows()
+    {
+        if (!EnableScroll || viewPort.RowCount <= 0 || ItemCount <= viewPort.RowCount) {
+            return (-1, -1);
+        }
+
+        int upRow = viewPort.CurrentPageIndex > 0
+            ? viewPort.Bounds.Y
+            : -1;
+
+        int downRow = viewPort.CurrentPageIndex + viewPort.RowCount < ItemCount
+            ? viewPort.Bounds.Y + viewPort.RowCount - 1
+            : -1;
+
+        return (upRow, downRow);
+    }
+
     public Color HeaderBackgroundColour { get; set; } = ConsolePalette.Black;
     
     public Color HeaderForegroundColour { get; set; } = ConsolePalette.White;
-    
+
+    public string HeaderHighlightText { get; set; } = string.Empty;
+
+    public string HeaderText { get; set; } = string.Empty;
+
     internal int IndexOfColumnHeader(ListViewColumnHeader columnHeader)
     {
         for (int i = 0; i < columnHeaders.Count; i++) {
@@ -424,6 +581,12 @@ public class ListView : Control
 
         item.Parent = this;
         items.Insert(index, item);
+
+        if (FollowSelectedItem && viewPort.SelectedIndex >= index) {
+            viewPort.SelectedIndex++;
+        }
+
+        SelectFirstItemIfUnselected();
     }
 
     internal void InsertItems(ListViewItem[] items)
@@ -433,17 +596,59 @@ public class ListView : Control
         }
         
         this.items.AddRange(items);
+
+        SelectFirstItemIfUnselected();
     }
     
     internal int ItemCount => items.Count;
-    
+
     public ListViewItemCollection Items => itemCollection;
-    
+
+    internal void MoveItem(ListViewItem item, int index)
+    {
+        ArgumentNullException.ThrowIfNull(item, nameof(item));
+        ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(index));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, items.Count, nameof(index));
+
+        int from = IndexOfItem(item);
+
+        if (from == -1) {
+            throw new ArgumentException(null, nameof(item));
+        }
+
+        items.RemoveAt(from);
+        items.Insert(index, item);
+
+        if (!FollowSelectedItem) {
+            return;
+        }
+
+        int selected = viewPort.SelectedIndex;
+
+        if (from == selected) {
+            viewPort.SelectedIndex = index;
+        }
+        else if (from < selected && index >= selected) {
+            viewPort.SelectedIndex--;
+        }
+        else if (from > selected && index <= selected) {
+            viewPort.SelectedIndex++;
+        }
+    }
+
     protected override void OnDraw()
     {
         FrameClear();
         CalculateViewPortBounds();
-        
+
+        if (FollowSelectedItem) {
+            ScrollSelectedIntoView();
+        }
+
+        if (ShowBorder) {
+            DrawBorder();
+        }
+
         if (ShowColumnHeaders) {
             DrawHeader();
         }
@@ -479,12 +684,15 @@ public class ListView : Control
                     return;
                 }
 
+                int top = TopIndex;
+
+                ScrollSelectedIntoView();
                 DoScroll(keyInfo.Key, out bool redrawAllItems);
 
-                if (redrawAllItems) {
+                if (redrawAllItems || TopIndex != top) {
                     frame.Clear();
-                    DrawHeader();
                     DrawItems();
+                    DrawScrollIndicators();
                     frame.ResetColour();
                     Terminal.Write(frame.AsSpan());
                 }
@@ -538,6 +746,7 @@ public class ListView : Control
 
         if (viewPort.PreviousSelectedIndex != viewPort.SelectedIndex) {
             ListViewItem previousSelectedItem = items[viewPort.PreviousSelectedIndex];
+            
             DrawItem(
                 previousSelectedItem,
                 viewPort.Bounds.Y + viewPort.PreviousSelectedIndex - viewPort.CurrentPageIndex,
@@ -554,6 +763,20 @@ public class ListView : Control
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, items.Count, nameof(index));
         
         items.RemoveAt(index);
+
+        if (FollowSelectedItem && index < viewPort.SelectedIndex) {
+            viewPort.SelectedIndex--;
+        }
+
+        int last = items.Count - 1;
+
+        if (viewPort.SelectedIndex > last) {
+            viewPort.SelectedIndex = last;
+        }
+
+        if (viewPort.PreviousSelectedIndex > last) {
+            viewPort.PreviousSelectedIndex = last;
+        }
     }
 
     internal void RemoveItem(ListViewItem item)
@@ -563,6 +786,34 @@ public class ListView : Control
         
         if (index != -1) {
             RemoveAt(index);
+        }
+    }
+
+    internal void ReplaceItem(int index, ListViewItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item, nameof(item));
+        ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(index));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, items.Count, nameof(index));
+
+        item.Parent  = this;
+        items[index] = item;
+    }
+
+    private static bool SameColour(Color left, Color right) => left.ToArgb() == right.ToArgb();
+
+    public void ScrollSelectedIntoView()
+    {
+        CalculateViewPortBounds();
+
+        if (viewPort.SelectedIndex < 0) {
+            return;
+        }
+
+        if (viewPort.SelectedIndex < viewPort.CurrentPageIndex) {
+            viewPort.CurrentPageIndex = viewPort.SelectedIndex;
+        }
+        else if (viewPort.RowCount > 0 && viewPort.SelectedIndex >= viewPort.CurrentPageIndex + viewPort.RowCount) {
+            viewPort.CurrentPageIndex = viewPort.SelectedIndex - viewPort.RowCount + 1;
         }
     }
 
@@ -577,20 +828,81 @@ public class ListView : Control
         }
     }
 
-    public ListViewItem? SelectedItem
+    public ListViewItem? SelectedItem =>
+        viewPort.SelectedIndex < 0
+            ? null
+            : items[viewPort.SelectedIndex];
+
+    private void SelectFirstItemIfUnselected()
     {
-        get {
-            if (items.Count == 0) {
-                return null;
-            }
-            
-            return items[SelectedIndex];
+        if (viewPort.SelectedIndex >= 0 || items.Count == 0) {
+            return;
         }
+
+        viewPort.SelectedIndex         = 0;
+        viewPort.PreviousSelectedIndex = 0;
     }
 
+    private (Color Foreground, Color Background) SelectionColours() =>
+        Focused
+            ? (ForegroundHighlightColour, BackgroundHighlightColour)
+            : (ForegroundHighlightInactiveColour, BackgroundHighlightInactiveColour);
+
     private void SelectItemCheckbox(ListViewItem item) => item.Checked = !item.Checked;
-    
+
+    private void SetBorderColour() => frame.SetColour(DisplayBorderColour, BorderBackgroundColour);
+
+    public bool ShowBorder { get; set; }
+
     public bool ShowCheckboxes { get; set; }
-    
+
     public bool ShowColumnHeaders { get; set; }
+
+    public int TopIndex
+    {
+        get => viewPort.CurrentPageIndex;
+        set => viewPort.CurrentPageIndex = Math.Max(0, value);
+    }
+
+    internal static int TruncateToVisibleWidth(string text, int maxWidth, out int visibleWidth)
+    {
+        int index = 0;
+        visibleWidth = 0;
+
+        while (index < text.Length) {
+            if (text[index] == AnsiEscape) {
+                int end = index + 1;
+
+                if (end < text.Length && text[end] == '[') {
+                    end++;
+
+                    while (end < text.Length && text[end] is < '@' or > '~') {
+                        end++;
+                    }
+                }
+
+                index = Math.Min(end + 1, text.Length);
+                continue;
+            }
+
+            int next = text.IndexOf(AnsiEscape, index);
+
+            if (next < 0) {
+                next = text.Length;
+            }
+
+            int taken = text
+                .AsSpan(index, next - index)
+                .TruncateToTerminalWidth(maxWidth - visibleWidth, out int width);
+            
+            visibleWidth += width;
+            index        += taken;
+
+            if (index < next) {
+                break;
+            }
+        }
+
+        return index;
+    }
 }

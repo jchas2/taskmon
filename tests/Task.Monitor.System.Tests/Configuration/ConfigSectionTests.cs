@@ -5,37 +5,6 @@ namespace Task.Monitor.System.Tests.Configuration;
 public class ConfigSectionTests
 {
     [Fact]
-    public void Constructor_With_Valid_Name_Initialises_Name_Correctly()
-    {
-        ConfigSection configSection = new("MySection");
-        Assert.Equal("MySection", configSection.Name);
-    }
-
-    [Fact]
-    public void Constructor_With_Empty_Name_Throws_ArgumentNullException() =>
-        Assert.Throws<ArgumentException>(() => new ConfigSection(string.Empty));
-
-    [Fact]
-    public void Should_Set_Name_Property()
-    {
-        ConfigSection configSection = new("MySection");
-        Assert.Equal("MySection", configSection.Name);
-        
-        configSection.Name = "NewSection";
-        Assert.Equal("NewSection", configSection.Name);
-    }
-
-    [Fact]
-    public void Should_Overwrite_Value_With_Existing_Key()
-    {
-        ConfigSection configSection = new("MySection");
-        configSection.Add("key1", "value1");
-        configSection.Add("key1", "newValue");
-        
-        Assert.Equal("newValue", configSection.GetString("key1"));
-    }
-
-    [Fact]
     public void AddIfMissing_Adds_KeyValuePair_When_Key_Does_Not_Exist()
     {
         ConfigSection configSection = new("MySection");
@@ -55,37 +24,14 @@ public class ConfigSectionTests
     }
 
     [Fact]
-    public void Should_Return_True_When_Key_Exists()
-    {
-        ConfigSection configSection = new("MySection");
-        configSection.Add("key1", "value1");
-        
-        Assert.True(configSection.Contains("key1"));
-    }
+    public void Constructor_With_Empty_Name_Throws_ArgumentNullException() =>
+        Assert.Throws<ArgumentException>(() => new ConfigSection(string.Empty));
 
     [Fact]
-    public void Should_Return_False_When_Key_Does_Not_Exist()
+    public void Constructor_With_Valid_Name_Initialises_Name_Correctly()
     {
         ConfigSection configSection = new("MySection");
-        Assert.False(configSection.Contains("key1"));        
-    }
-    
-    public static TheoryData<string, string> StringData()
-        => new()
-        {
-            { "key1", "Value1" },
-            { "key2", "ksadjfhaslkjdfhkasjdhfkjsadhfkjlsadhfkjlasdhfkljasdhfkjsaldhfkajshdf" },
-            { "key3", "\n\n\n\n\n\nsome value\n\n\n\n\n\nanother\t\t\tvalue\t\t\t\n\n\n" }
-        };
-    
-    [Theory]
-    [MemberData(nameof(StringData))]
-    public void Should_Add_Section_With_Strings(string key, string value)
-    {
-        var section = new ConfigSection("Strings")
-            .Add(key, value);
-        
-        Assert.Equal(value, section.GetString(key));
+        Assert.Equal("MySection", configSection.Name);
     }
 
     public static TheoryData<string, int> IntData()
@@ -101,17 +47,7 @@ public class ConfigSectionTests
             { "key8", byte.MinValue },
             { "key9", byte.MaxValue }
         };
-    
-    [Theory]
-    [MemberData(nameof(IntData))]
-    public void Should_Add_Section_With_Signed_Integers(string key, int value)
-    {
-        var section = new ConfigSection("Value-Types")
-            .Add(key, value.ToString());
-        
-        Assert.Equal(value, section.GetInt(key));
-    }
-    
+
     [Fact]
     public void Should_Add_Section_With_Booleans()
     {
@@ -121,5 +57,99 @@ public class ConfigSectionTests
         
         Assert.True(section.GetBool("Key1"));
         Assert.False(section.GetBool("Key2"));
+    }
+
+    [Theory]
+    [MemberData(nameof(IntData))]
+    public void Should_Add_Section_With_Signed_Integers(string key, int value)
+    {
+        var section = new ConfigSection("Value-Types")
+            .Add(key, value.ToString());
+        
+        Assert.Equal(value, section.GetInt(key));
+    }
+
+    [Theory]
+    [MemberData(nameof(StringData))]
+    public void Should_Add_Section_With_Strings(string key, string value)
+    {
+        var section = new ConfigSection("Strings")
+            .Add(key, value);
+        
+        Assert.Equal(value, section.GetString(key));
+    }
+
+    [Fact]
+    public void Should_Overwrite_Value_With_Existing_Key()
+    {
+        ConfigSection configSection = new("MySection");
+        configSection.Add("key1", "value1");
+        configSection.Add("key1", "newValue");
+        
+        Assert.Equal("newValue", configSection.GetString("key1"));
+    }
+
+    [Fact]
+    public void Should_Return_False_When_Key_Does_Not_Exist()
+    {
+        ConfigSection configSection = new("MySection");
+        Assert.False(configSection.Contains("key1"));        
+    }
+
+    [Fact]
+    public void Should_Return_True_When_Key_Exists()
+    {
+        ConfigSection configSection = new("MySection");
+        configSection.Add("key1", "value1");
+        
+        Assert.True(configSection.Contains("key1"));
+    }
+
+    [Fact]
+    public void Should_Set_Name_Property()
+    {
+        ConfigSection configSection = new("MySection");
+        Assert.Equal("MySection", configSection.Name);
+        
+        configSection.Name = "NewSection";
+        Assert.Equal("NewSection", configSection.Name);
+    }
+
+    public static TheoryData<string, string> StringData()
+        => new()
+        {
+            { "key1", "Value1" },
+            { "key2", "ksadjfhaslkjdfhkasjdhfkjsadhfkjlsadhfkjlasdhfkljasdhfkjsaldhfkajshdf" },
+            { "key3", "\n\n\n\n\n\nsome value\n\n\n\n\n\nanother\t\t\tvalue\t\t\t\n\n\n" }
+        };
+
+    [Fact]
+    public void Typed_Getters_Return_A_Readable_Value_Over_The_Default()
+    {
+        ConfigSection configSection = new("MySection");
+        configSection.Add("int", "42").Add("float", "2").Add("bool", "False");
+
+        Assert.Equal(42, configSection.GetInt("int", 1500));
+        Assert.Equal(2f, configSection.GetFloat("float", 0.5f));
+        Assert.False(configSection.GetBool("bool", true));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not a value")]
+    public void Typed_Getters_Return_The_Callers_Default_For_A_Missing_Or_Unreadable_Value(string? value)
+    {
+        ConfigSection configSection = new("MySection");
+
+        if (value != null) {
+            configSection.Add("int", value).Add("float", value).Add("bool", value);
+        }
+
+        Assert.Equal(1500, configSection.GetInt("int", 1500));
+        Assert.Equal(-1, configSection.GetInt("int", -1));
+        Assert.Equal(0.5f, configSection.GetFloat("float", 0.5f));
+        Assert.True(configSection.GetBool("bool", true));
+        Assert.False(configSection.GetBool("bool", false));
     }
 }

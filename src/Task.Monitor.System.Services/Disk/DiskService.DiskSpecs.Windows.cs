@@ -1,0 +1,441 @@
+using System.Buffers.Binary;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Task.Monitor.Cli.Utils;
+using Task.Monitor.Interop.Win32;
+using Task.Monitor.System.Native;
+
+namespace Task.Monitor.System.Services.Disk;
+
+public partial class DiskService
+{
+#if __WIN32__
+    private const int MaxPhysicalDrives = 64;
+
+    private const int  ErrorFileNotFound = 2;
+    private const uint DeviceQueryAccess = 0;
+    private const uint DeviceShareMode   = FileApi.FILE_SHARE_READ | FileApi.FILE_SHARE_WRITE;
+
+    private static void AddVolume(DiskSpecs specs, string volumeName)
+    {
+        DiskVolume volume  = new();
+        volume.VolumeName  = volumeName;
+        volume.MountPoints = QueryMountPoints(volumeName);
+        volume.DriveType   = DiskDeviceParser.DecodeDriveType(FileApi.GetDriveTypeW(volumeName));
+        volume.IsReady     = TryQueryVolumeInformation(volumeName, volume);
+
+        QueryVolumeCapacity(volumeName, volume);
+        AttachVolume(specs, volumeName, volume);
+    }
+
+    private static void AttachVolume(DiskSpecs specs, string volumeName, DiskVolume volume)
+    {
+        string devicePath = volumeName.TrimEnd('\\');
+
+        using KernelHandleScope handle = OpenDevice(devicePath);
+
+        if (handle.IsInvalid) {
+            specs.UnattachedVolumes.Add(volume);
+            return;
+        }
+
+        if (!TryQueryDiskExtents(handle, out uint[] diskNumbers)) {
+            specs.UnattachedVolumes.Add(volume);
+            return;
+        }
+
+        bool attached = false;
+
+        foreach (uint diskNumber in diskNumbers) {
+            DiskDevice? device = specs.Devices.FirstOrDefault(disk => disk.Index == (int)diskNumber);
+
+            if (device == null) {
+                continue;
+            }
+
+            device.Volumes.Add(volume);
+            attached = true;
+        }
+
+        if (!attached) {
+            specs.UnattachedVolumes.Add(volume);
+        }
+    }
+
+    private static void EnumeratePhysicalDrives(DiskSpecs specs)
+    {
+        for (int index = 0; index < MaxPhysicalDrives; index++)
+        {
+            string devicePath = $@"\\.\PhysicalDrive{index}";
+
+            using KernelHandleScope handle = OpenDevice(devicePath);
+
+            if (handle.IsInvalid) {
+                int error = Marshal.GetLastPInvokeError();
+
+                if (error != ErrorFileNotFound) {
+                    Trace.WriteLine($"{nameof(DiskService)}: {devicePath} FAILED {ErrorCodes.Describe(error)}");
+                }
+
+                continue;
+            }
+
+            byte[]? descriptor = QueryDeviceDescriptor(handle, devicePath);
+
+            DiskDevice device = descriptor != null
+                ? DiskDeviceParser.Parse(descriptor)
+                : new DiskDevice();
+
+            device.Index     = index;
+            device.Capacity  = QueryCapacity(handle, devicePath);
+            device.MediaType = ResolveMediaType(handle, device);
+
+            specs.Devices.Add(device);
+        }
+    }
+
+    private static unsafe void EnumerateVolumes(DiskSpecs specs)
+    {
+        char* volumeNameBuffer = stackalloc char[Kernel32.MAX_PATH];
+        nint findHandle        = FileApi.FindFirstVolumeW(volumeNameBuffer, Kernel32.MAX_PATH);
+
+        if (findHandle == Kernel32.INVALID_HANDLE_VALUE) {
+            Trace.WriteLine(
+                $"{nameof(DiskService)}: {nameof(FileApi.FindFirstVolumeW)} FAILED " +
+                $"{ErrorCodes.Describe(Marshal.GetLastPInvokeError())}");
+
+            return;
+        }
+
+        try {
+            do {
+                AddVolume(
+                    specs,
+                    Win32StringHelper.FromNullTerminated(new ReadOnlySpan<char>(volumeNameBuffer, Kernel32.MAX_PATH)));
+            }
+            while (FileApi.FindNextVolumeW(findHandle, volumeNameBuffer, Kernel32.MAX_PATH));
+
+            int error = Marshal.GetLastPInvokeError();
+
+            if (error != FileApi.ERROR_NO_MORE_FILES) {
+                Trace.WriteLine($"{nameof(DiskService)}: {nameof(FileApi.FindNextVolumeW)} FAILED {ErrorCodes.Describe(error)}");
+            }
+        }
+        finally {
+            FileApi.FindVolumeClose(findHandle);
+        }
+    }
+
+    private unsafe void OnStartDiskSpecs(DiskSpecs specs)
+    {
+        uint previousErrorMode = 0;
+        
+        bool errorModeChanged = ErrHandlingApi.SetThreadErrorMode(
+            ErrHandlingApi.SEM_FAILCRITICALERRORS,
+            &previousErrorMode);
+
+        try {
+            EnumeratePhysicalDrives(specs);
+            EnumerateVolumes(specs);
+        }
+        finally {
+            if (errorModeChanged) {
+                ErrHandlingApi.SetThreadErrorMode(previousErrorMode, null);
+            }
+        }
+    }
+
+    private static KernelHandleScope OpenDevice(string devicePath) =>
+        new(FileApi.CreateFileW(
+            devicePath,
+            DeviceQueryAccess,
+            DeviceShareMode,
+            nint.Zero,
+            FileApi.OPEN_EXISTING,
+            0,
+            nint.Zero));
+
+    private static unsafe long QueryCapacity(nint handle, string devicePath)
+    {
+        byte* buffer = stackalloc byte[WinIoCtl.DiskGeometryExBufferSize];
+        new Span<byte>(buffer, WinIoCtl.DiskGeometryExBufferSize).Clear();
+
+        uint returned = 0;
+
+        // IOCTL_DISK_GET_DRIVE_GEOMETRY_EX does not require elevated handle.
+        if (!IoApiSet.DeviceIoControl(
+            handle,
+            WinIoCtl.IOCTL_DISK_GET_DRIVE_GEOMETRY_EX,
+            null,
+            0,
+            buffer,
+            WinIoCtl.DiskGeometryExBufferSize,
+            &returned,
+            nint.Zero)) {
+
+            PInvokeErrorHelpers.TraceOnceOnLastError(
+                $"{nameof(WinIoCtl.IOCTL_DISK_GET_DRIVE_GEOMETRY_EX)} {devicePath}",
+                $"Failed {nameof(QueryCapacity)} for {devicePath}");
+
+            return 0;
+        }
+
+        if (returned < WinIoCtl.DiskGeometryExDiskSizeOffset + sizeof(long)) {
+            return 0;
+        }
+
+        return *(long*)(buffer + WinIoCtl.DiskGeometryExDiskSizeOffset);
+    }
+
+    private static unsafe byte[]? QueryDeviceDescriptor(nint handle, string devicePath)
+    {
+        WinIoCtl.STORAGE_PROPERTY_QUERY query = new() {
+            PropertyId = WinIoCtl.StorageDeviceProperty,
+            QueryType  = WinIoCtl.PropertyStandardQuery,
+        };
+
+        uint returned = 0;
+
+        // The descriptor is variable length, so the header is fetched first for its size.
+        if (!TryQueryProperty(handle, WinIoCtl.StorageDeviceProperty, out WinIoCtl.STORAGE_DESCRIPTOR_HEADER header)) {
+            PInvokeErrorHelpers.TraceOnceOnLastError(
+                $"{nameof(WinIoCtl.IOCTL_STORAGE_QUERY_PROPERTY)} {devicePath}",
+                $"Failed {nameof(QueryDeviceDescriptor)} header for {devicePath}");
+
+            return null;
+        }
+
+        if (header.Size < WinIoCtl.StorageDeviceDescriptorMinimumLength) {
+            TraceEx.WriteLineOnce(
+                $"{nameof(QueryDeviceDescriptor)} {devicePath}",
+                $"STORAGE_DEVICE_DESCRIPTOR for {devicePath} is {header.Size} bytes, " +
+                $"expected at least {WinIoCtl.StorageDeviceDescriptorMinimumLength}");
+
+            return null;
+        }
+
+        byte[] descriptor = new byte[header.Size];
+
+        fixed (byte* buffer = descriptor) {
+            if (!IoApiSet.DeviceIoControl(
+                handle,
+                WinIoCtl.IOCTL_STORAGE_QUERY_PROPERTY,
+                &query,
+                (uint)sizeof(WinIoCtl.STORAGE_PROPERTY_QUERY),
+                buffer,
+                header.Size,
+                &returned,
+                nint.Zero)) {
+
+                PInvokeErrorHelpers.TraceOnceOnLastError(
+                    $"{nameof(WinIoCtl.IOCTL_STORAGE_QUERY_PROPERTY)} descriptor {devicePath}",
+                    $"Failed {nameof(QueryDeviceDescriptor)} for {devicePath}");
+
+                return null;
+            }
+        }
+
+        return descriptor;
+    }
+
+    private static unsafe string[] QueryMountPoints(string volumeName)
+    {
+        char* names = stackalloc char[Kernel32.MAX_PATH];
+        uint length = Kernel32.MAX_PATH;
+
+        if (FileApi.GetVolumePathNamesForVolumeNameW(
+            volumeName, 
+            names, 
+            (uint)Kernel32.MAX_PATH, 
+            &length)) {
+
+            return Win32StringHelper.ParseMultiSz(
+                new ReadOnlySpan<char>(names, (int)Math.Min(length, Kernel32.MAX_PATH)));
+        }
+
+        if (Marshal.GetLastPInvokeError() != FileApi.ERROR_MORE_DATA) {
+            PInvokeErrorHelpers.TraceOnceOnLastError(
+                $"{nameof(FileApi.GetVolumePathNamesForVolumeNameW)} {volumeName}",
+                $"Failed {nameof(QueryMountPoints)} for {volumeName}");
+
+            return [];
+        }
+
+        if (length == 0) {
+            return [];
+        }
+
+        char[] buffer = new char[length];
+
+        fixed (char* heapNames = buffer) {
+            if (!FileApi.GetVolumePathNamesForVolumeNameW(
+                volumeName, 
+                heapNames, 
+                length, 
+                &length)) {
+
+                PInvokeErrorHelpers.TraceOnceOnLastError(
+                    $"{nameof(FileApi.GetVolumePathNamesForVolumeNameW)} grown {volumeName}",
+                    $"Failed {nameof(QueryMountPoints)} for {volumeName}");
+
+                return [];
+            }
+        }
+
+        return Win32StringHelper.ParseMultiSz(buffer.AsSpan(0, (int)Math.Min(length, (uint)buffer.Length)));
+    }
+
+    private static unsafe void QueryVolumeCapacity(string volumeName, DiskVolume volume)
+    {
+        ulong freeBytesAvailable = 0;
+        ulong totalBytes         = 0;
+        ulong totalFreeBytes     = 0;
+
+        if (!FileApi.GetDiskFreeSpaceExW(
+            volumeName,
+            &freeBytesAvailable,
+            &totalBytes,
+            &totalFreeBytes)) {
+
+            return;
+        }
+
+        volume.FormattedCapacity  = (long)totalBytes;
+        volume.AvailableFreeSpace = (long)freeBytesAvailable;
+        
+        volume.UsedRatio = totalBytes > 0
+            ? 1.0 - (freeBytesAvailable / (double)totalBytes)
+            : 0.0;
+    }
+
+    private static string ResolveMediaType(nint handle, DiskDevice device)
+    {
+        bool hasSeekPenalty = TryQueryProperty(handle, WinIoCtl.StorageDeviceSeekPenaltyProperty, out WinIoCtl.DEVICE_SEEK_PENALTY_DESCRIPTOR seekPenalty);
+        bool hasTrim        = TryQueryProperty(handle, WinIoCtl.StorageDeviceTrimProperty, out WinIoCtl.DEVICE_TRIM_DESCRIPTOR trim);
+
+        return DiskDeviceParser.DecodeMediaType(
+            device.BusType,
+            device.IsRemovable,
+            hasSeekPenalty,
+            seekPenalty.IncursSeekPenalty != 0,
+            hasTrim,
+            trim.TrimEnabled != 0);
+    }
+
+    private static unsafe bool TryQueryDiskExtents(nint handle, out uint[] diskNumbers)
+    {
+        diskNumbers = [];
+        int size = WinIoCtl.VolumeDiskExtentsArrayOffset + WinIoCtl.DiskExtentSize;
+
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            byte[] buffer = new byte[size];
+            uint returned = 0;
+            bool succeeded;
+
+            fixed (byte* extents = buffer) {
+                succeeded = IoApiSet.DeviceIoControl(
+                    handle,
+                    WinIoCtl.IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS,
+                    null,
+                    0,
+                    extents,
+                    (uint)size,
+                    &returned,
+                    nint.Zero);
+            }
+
+            int error = Marshal.GetLastPInvokeError();
+
+            uint extentCount = BinaryPrimitives.ReadUInt32LittleEndian(
+                buffer.AsSpan(WinIoCtl.VolumeDiskExtentsCountOffset));
+
+            if (!succeeded) {
+                if (error != FileApi.ERROR_MORE_DATA || extentCount == 0 || attempt == 1) {
+                    return false;
+                }
+
+                size = WinIoCtl.VolumeDiskExtentsArrayOffset +
+                       ((int)extentCount * WinIoCtl.DiskExtentSize);
+
+                continue;
+            }
+
+            if (extentCount == 0) {
+                return false;
+            }
+
+            int capacity   = (buffer.Length - WinIoCtl.VolumeDiskExtentsArrayOffset) / WinIoCtl.DiskExtentSize;
+            int usable     = (int)Math.Min(extentCount, (uint)capacity);
+            uint[] numbers = new uint[usable];
+
+            for (int extent = 0; extent < usable; extent++) {
+                int offset = WinIoCtl.VolumeDiskExtentsArrayOffset +
+                             extent * WinIoCtl.DiskExtentSize +
+                             WinIoCtl.DiskExtentDiskNumberOffset;
+
+                numbers[extent] = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(offset));
+            }
+
+            diskNumbers = numbers;
+            return true;
+        }
+
+        return false;
+    }
+
+    // An IOCTL_STORAGE_QUERY_PROPERTY standard query for a fixed-size descriptor.
+    private static unsafe bool TryQueryProperty<T>(nint handle, uint propertyId, out T descriptor) where T : unmanaged
+    {
+        WinIoCtl.STORAGE_PROPERTY_QUERY query = new() {
+            PropertyId = propertyId,
+            QueryType  = WinIoCtl.PropertyStandardQuery,
+        };
+
+        T    result   = default;
+        uint returned = 0;
+
+        bool queried = IoApiSet.DeviceIoControl(
+            handle,
+            WinIoCtl.IOCTL_STORAGE_QUERY_PROPERTY,
+            &query,
+            (uint)sizeof(WinIoCtl.STORAGE_PROPERTY_QUERY),
+            &result,
+            (uint)sizeof(T),
+            &returned,
+            nint.Zero);
+
+        descriptor = result;
+        return queried;
+    }
+
+    private static unsafe bool TryQueryVolumeInformation(string volumeName, DiskVolume volume)
+    {
+        char* label      = stackalloc char[Kernel32.MAX_PATH];
+        char* fileSystem = stackalloc char[Kernel32.MAX_PATH];
+
+        uint serialNumber           = 0;
+        uint maximumComponentLength = 0;
+        uint fileSystemFlags        = 0;
+
+        if (!FileApi.GetVolumeInformationW(
+            volumeName,
+            label,
+            Kernel32.MAX_PATH,
+            &serialNumber,
+            &maximumComponentLength,
+            &fileSystemFlags,
+            fileSystem,
+            Kernel32.MAX_PATH)) {
+
+            return false;
+        }
+
+        volume.Label        = Win32StringHelper.FromNullTerminated(new ReadOnlySpan<char>(label, Kernel32.MAX_PATH));
+        volume.FileSystem   = Win32StringHelper.FromNullTerminated(new ReadOnlySpan<char>(fileSystem, Kernel32.MAX_PATH));
+        volume.SerialNumber = serialNumber;
+
+        return true;
+    }
+#endif
+}

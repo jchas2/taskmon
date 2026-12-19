@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Task.Monitor.Cli.Utils;
 using Task.Monitor.Interop.Win32;
+using Task.Monitor.System.Native;
 
 namespace Task.Monitor.System;
 
@@ -24,8 +24,17 @@ public partial class SystemTerminal
         }
     }
 
+    private static DrawingCapabilities DetectDrawingCapabilitiesInternal() =>
+        IsLegacyConsoleHostInternal()
+            ? DrawingCapabilities.All & ~DrawingCapabilities.QuadrantGlyphs
+            : DrawingCapabilities.All;
+
     private void EnableAnsiTerminalCodesInternal()
     {
+        if (Console.IsOutputRedirected) {
+            return;
+        }
+
         // Not all terminals on Windows platforms (conhost.exe as an example) support VT/ANSI escape codes.
         // We attempt to enable here to support older terminals.
         nint consoleHandle = ProcessEnv.GetStdHandle(ProcessEnv.STD_OUTPUT_HANDLE);
@@ -48,6 +57,17 @@ public partial class SystemTerminal
             PInvokeErrorHelpers.AssertOnLastError(nameof(ConsoleApi.SetConsoleMode));
             PInvokeErrorHelpers.TraceOnLastError(nameof(ConsoleApi.SetConsoleMode));
         }
+    }
+
+    private static bool IsLegacyConsoleHostInternal()
+    {
+        // conhost.exe's WindowClass - it has trouble rendering some glyphs, used for fallback logic.
+        const string LegacyConsoleWindowClass = "ConsoleWindowClass";
+
+        nint window = ConsoleApi.GetConsoleWindow();
+
+        return window != 0 &&
+               DesktopWindows.GetClassName(window) == LegacyConsoleWindowClass;
     }
 #endif
 }

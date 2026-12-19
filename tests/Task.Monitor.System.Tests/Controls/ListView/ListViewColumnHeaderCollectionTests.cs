@@ -6,14 +6,14 @@ namespace Task.Monitor.System.Tests.Controls.ListView;
 
 public sealed class ListViewColumnHeaderCollectionTests
 {
-    private readonly Mock<ISystemTerminal> terminal;
-    private readonly ListViewControl listView;
+    private readonly Mock<ISystemTerminal>          terminal;
+    private readonly ListViewControl                listView;
     private readonly ListViewColumnHeaderCollection collection;
 
     public ListViewColumnHeaderCollectionTests()
     {
-        terminal = TerminalMock.Setup();
-        listView = new ListViewControl(terminal.Object);
+        terminal   = TerminalMock.Setup();
+        listView   = new ListViewControl(terminal.Object);
         collection = new ListViewColumnHeaderCollection(listView);
     }
 

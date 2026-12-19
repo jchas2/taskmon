@@ -1,330 +1,538 @@
+using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Text;
 using Task.Monitor.Cli.Utils;
+using Task.Monitor.Configuration;
+using Task.Monitor.Extensions;
 using Task.Monitor.Gui.Controls;
-using Task.Monitor.Process;
+using Task.Monitor.Gui.Controls.Mascot;
+using Task.Monitor.Resources;
+using Task.Monitor.System;
 using Task.Monitor.System.Controls;
 using Task.Monitor.System.Controls.ListView;
-using Task.Monitor.System.Process;
 using Task.Monitor.System.Screens;
-using WorkerTask = System.Threading.Tasks.Task;
+using Task.Monitor.System.Services;
+using SysThreading = System.Threading;
 
 namespace Task.Monitor.Gui;
 
 public sealed class AboutScreen : Screen
 {
-    #if __APPLE__
-    private static readonly (string text, string hex)[] Art =
-    {
-        ("                  .,o",                       "3CC846"), // Green.
-        ("                 /gg,",                       "3CC846"), 
-        ("              (dMMb",                         "3CC846"), 
-        ("               .o,",                          "3CC846"), 
-        ("    .gggMbgg.     .,ggMMg,",                  "3CC846"), 
-        ("   dMMMMMMMMMMMMMMMMMMMMMMb",                 "E63C32"), // Red.
-        ("  dMMMMMMMMMMMMMMMMMMMMMMMMb",                "E63C32"),
-        (" dMMMMMMMMMMMMMMMMMMMMMMMMMMb",               "F08C1E"), // Orange.
-        (".MMMMMMMMMMMMMMMMMMMMMMMMMb,",                "F08C1E"), 
-        ("MMMMMMMMMMMMMMMMMMMMMMMMM`",                  "EBD228"), // Yellow.
-        ("MMMMMMMMMMMMMMMMMMMMMMMM`",                   "EBD228"), 
-        ("MMMMMMMMMMMMMMMMMMMMMMMM,",                   "3CC846"), // Green.
-        ("MMMMMMMMMMMMMMMMMMMMMMMMM.",                  "3CC846"), 
-        (".MMMMMMMMMMMMMMMMMMMMMMMMMM'",                "28C8D2"), // Cyan.
-        (" `MMMMMMMMMMMMMMMMMMMMMMMMMMd'",              "28C8D2"),
-        ("  `bMMMMMMMMMMMMMMMMMMMMMMMMd'",              "326EE6"), // Blue.
-        ("   `bMMMMMMMMMTASKMMMMMMMMMd'",               "326EE6"),
-        ("     `MbMMMMMMONITORMMMMMdM'",                "BE46C8"), // Magenta.
-        ("       `MMbgg,,,,,,,ggdMM'",                  "BE46C8"),
-        ("         `''        ''`",                     "BE46C8"),
-    };
-#endif
-#if __WIN32__
-    private static readonly (string text, string hex)[] Art =
-    {
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "FFFFFF"), // White.
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "F2F8FD"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "E4F1FA"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "D7EAF8"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "C9E3F6"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "BCDCF4"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "AED4F1"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "A1CDEF"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "94C6ED"),
-        ("",                                        "79B8E8"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "6BB1E6"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "5EAAE4"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "51A3E2"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "439CDF"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "3694DD"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "288DDB"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "1B86D9"),
-        ("MMMMMMMMMMMM  MMMMMMMMMMMM",              "0D7FD6"),
-        ("MMMMMMMMTASK  MONITORMMMMM",              "0078D4"), // Blue.
-    };    
-#endif
-    
-    private string[] colors = new string[Art.Length];
-    private readonly RunContext runContext;
-    private ProcessorEventArgs? eventArgs;
-    private readonly ListView statsView;
-    private string menubar;
-    private string version;
-    
+    private const int    ColumnGap    = 3;
+    private const string Dot          = "●";
+    private const int    DotWidth     = 2;
+    private const int    HeadingRows  = 2;
+    private const int    HintWidth    = 10;
+    private const int    LabelGap     = 2;
+    private const string Missing      = "—";
+    private const int    ReservedRows = 2;
+    private const int    SectionGap   = 1;
+    private const int    ValueWidth   = 16;
+
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(1);
+
+    private static readonly DateTime StartedUtc = ProcessStartUtc();
+
+    private readonly AnsiScreenBuffer frame = new();
+    private readonly bool             isElevated;
+    private readonly MascotControl    mascot;
+    private readonly RunContext       runContext;
+    private readonly ListView         samplersView;
+    private readonly ListView         statsView;
+
+    private string?                      copyMessage;
+    private int                          headingY;
+    private DateTime?                    lastSampleUtc;
+    private SysThreading::Timer?         refreshTimer;
+    private IReadOnlyList<ServiceHealth> samplers   = [];
+    private long?                        samples;
+    private int                          statsPairs = 2;
+
     public AboutScreen(RunContext runContext) : base(runContext.Terminal)
     {
         this.runContext = runContext;
-        menubar = "ABOUT TASK MONITOR";
-        version = $"Version {AssemblyVersionInfo.GetVersion()}";
 
-        statsView = new ListView(runContext.Terminal) {
-            EnableScroll = false,
-            EnableRowSelect = false,
-            ShowColumnHeaders = false,
-            TabStop = true,
-            TabIndex = 0,
+        isElevated = SystemInfo.IsRunningAsRoot();
+
+        mascot = new MascotControl(runContext.Terminal, MascotAnimation.LoadEmbedded()) {
+            Caption = [
+                Strings.AboutProductName,
+                string.Format(CultureInfo.CurrentCulture, Strings.AboutVersion, AssemblyVersionInfo.GetVersion()),
+                RunningAsText(isElevated)
+            ],
             Visible = true
         };
 
-        statsView.ColumnHeaders
-            .Add(new ListViewColumnHeader(""))
-            .Add(new ListViewColumnHeader(""));
-        
+        statsView    = CreateTable(runContext.Terminal);
+        samplersView = CreateTable(runContext.Terminal);
+
+        Controls.Add(mascot);
         Controls.Add(statsView);
+        Controls.Add(samplersView);
     }
 
-    private void DrawInternal()
+    private ListViewSubItem Cell(string text, Color foreground) => new(
+        null!, 
+        text, 
+        runContext.AppConfig.Theme.Background, 
+        foreground);
+
+    private static string ColoursText()
     {
-        AnsiScreenBuffer frame = new();
-        frame.MoveTo(X, Y);
-        
-        frame.SetColour(
-            runContext.AppConfig.DefaultTheme.MenubarForeground, 
-            runContext.AppConfig.DefaultTheme.MenubarBackground);
-        
-        int offsetX = Terminal.WindowWidth / 2 - menubar.Length / 2;
+        string mode = ConsolePalette.PreferIndexedColours 
+            ? Strings.AboutColoursIndexed 
+            : Strings.AboutColoursTrue;
 
-        frame.Append(' ', offsetX);
-        frame.Append(menubar.ToBold());
-        frame.Append(' ', Width - offsetX - menubar.Length);
-        
-        frame.SetColour(
-            runContext.AppConfig.DefaultTheme.Foreground, 
-            runContext.AppConfig.DefaultTheme.Background);
-        
-        offsetX = Terminal.WindowWidth / 2 - version.Length / 2;
-        
-        frame.Append(' ', offsetX);
-        frame.Append(version.ToBold());
-        frame.Append(' ', Width - offsetX - version.Length);
-        
-        int offsetY = 2;
+        return TerminalCapabilities.IsColorModeOverriddenByEnvironment(Environment.GetEnvironmentVariable)
+            ? string.Format(
+                CultureInfo.CurrentCulture, 
+                Strings.AboutColoursFromEnvironment, 
+                mode, 
+                TerminalCapabilities.ColourModeEnvVar)
+            : mode;
+    }
 
-        for (int i = 0; i < offsetY; i++) {
-            frame.Append(' ', Width);
+    private void CopyDetails()
+    {
+        AppConfig     appConfig = runContext.AppConfig;
+        StringBuilder text      = new();
+
+        void Section(string heading, IEnumerable<(string Label, string Value)> rows)
+        {
+            text.Append(heading).Append('\n');
+
+            foreach ((string label, string value) in rows) {
+                text.Append("  ").Append(label.Length > 0 ? $"{label}: " : string.Empty).Append(value).Append('\n');
+            }
+
+            text.Append('\n');
         }
 
-        int logoX = 4;
+        Section(Strings.AboutProductName, [
+            (Strings.AboutLabelVersion, AssemblyVersionInfo.GetVersion()),
+            (Strings.AboutLabelRuntime, RuntimeText()),
+            (Strings.AboutLabelSystem,  SystemInfo.GetOsVersion()),
+            (string.Empty,              RunningAsText(isElevated))
+        ]);
 
-        for (int i = 0; i < Art.Length; i++) {
-            var (text, _) = Art[i];
-            Color colour = ConsolePalette.FromHex(colors[i], ConsolePalette.Black);
-            string colourCode = ConsolePalette.ForegroundSgr(colour);
-            frame.Append(' ', logoX);
-            frame.Append(colourCode + text + "\u001b[K");
-            frame.Append(Environment.NewLine);
-        }
+        Section(Strings.AboutSectionTerminal, [
+            (Strings.AboutLabelSize,     $"{Width} × {Height}"),
+            (Strings.AboutLabelColours,  ColoursText()),
+            (Strings.AboutLabelDrawing,  DrawingText()),
+            (Strings.FooterKeyTheme,     appConfig.Theme.Name),
+            (Strings.AboutLabelLanguage, CultureInfo.CurrentUICulture.NativeName)
+        ]);
 
-        frame.ResetColour();
-        Terminal.Write(frame.AsSpan());
+        Section(Strings.AboutSamplingEngine, [
+            .. EngineRows(),
+            .. samplers.Select(sampler => (SamplerName(sampler.Name), sampler.Status.ToDisplayText()))
+        ]);
+
+        Section(Strings.AboutSectionFiles, [
+            (Strings.AboutLabelSettings,      appConfig.DefaultConfigPath ?? Missing),
+            (Strings.AboutLabelHealthHistory, appConfig.DefaultEventsPath ?? Missing),
+            (Strings.AboutLabelLogs,          AppConfig.GetDefaultLogPath(runContext.FileSystem) ?? Missing)
+        ]);
+
+        copyMessage = CopyToClipboard(text.ToString().TrimEnd('\n') + "\n") ? Strings.AboutCopied : Strings.AboutCopyFailed;
+        DrawHints();
+    }
+
+    internal Func<string, bool> CopyToClipboard { get; set; } = SystemClipboard.SetText;
+
+    private static ListView CreateTable(ISystemTerminal terminal) =>
+        new(terminal) {
+            EnableRowSelect   = false,
+            EnableScroll      = false,
+            ShowBorder        = false,
+            ShowColumnHeaders = false,
+            TabStop           = false,
+            Visible           = false
+        };
+
+    private void DrawHints()
+    {
+        Theme theme = runContext.AppConfig.Theme;
+        int   y     = Y + Height - 1;
+        int   x     = X;
+
+        x += CommonControl.DrawKeyBind(
+            "ESC", 
+            Strings.KeyBindExit,  
+            x, 
+            y, 
+            HintWidth, 
+            theme, 
+            enabled: true, 
+            Terminal) + 1;
         
-        string last = colors[^1];
+        x += CommonControl.DrawKeyBind(
+            "C",   
+            Strings.AboutKeyCopy, 
+            x, 
+            y, 
+            HintWidth, 
+            theme, 
+            enabled: true, 
+            Terminal) + 1;
 
-        for (int i = colors.Length - 1; i > 0; i--) {
-            colors[i] = colors[i - 1];
-        }
+        int room = X + Width - x;
 
-        colors[0] = last;
-
-        if (eventArgs == null) {
+        if (room <= 0) {
             return;
         }
 
-        statsView.Items[0].SubItems[1].Text = eventArgs.Statistics.MachineName;
-        statsView.Items[1].SubItems[1].Text = eventArgs.Statistics.OsVersion;
-        statsView.Items[2].SubItems[1].Text = eventArgs.Statistics.CpuName;
-        statsView.Items[3].SubItems[1].Text = $"{eventArgs.Statistics.CpuCores} Cores";
-#if __APPLE__
-        statsView.Items[3].SubItems[1].Text +=
-            $" · {eventArgs.Statistics.CpuEfficiencyCores} Efficiency · {eventArgs.Statistics.CpuPerformanceCores} Performance";
-#endif
-        statsView.Items[4].SubItems[1].Text = $"{eventArgs.Statistics.CpuFrequency / 1000.0:0.00} GHz";
-        statsView.Items[5].SubItems[1].Text = $"{eventArgs.Statistics.GpuCores} Cores";
-        statsView.Items[6].SubItems[1].Text =
-            (eventArgs.Statistics.TotalPhysical - eventArgs.Statistics.AvailablePhysical).ToFormattedByteSize() + "/" +
-            eventArgs.Statistics.TotalPhysical.ToFormattedByteSize();
-        statsView.Items[7].SubItems[1].Text =
-            (eventArgs.Statistics.TotalPageFile - eventArgs.Statistics.AvailablePageFile).ToFormattedByteSize() + "/" +
-            eventArgs.Statistics.TotalPageFile.ToFormattedByteSize();
+        string message = copyMessage ?? string.Empty;
 
-        statsView.Items[9].SubItems[1].Text = $"{eventArgs.Statistics.CpuPercentKernelTime + eventArgs.Statistics.CpuPercentUserTime:000.0%}";
-        statsView.Items[10].SubItems[1].Text = $"{eventArgs.Statistics.CpuPercentUserTime:000.0%}";
-        statsView.Items[11].SubItems[1].Text = $"{eventArgs.Statistics.CpuPercentKernelTime:000.0%}";
-        statsView.Items[12].SubItems[1].Text = $"{eventArgs.Statistics.GpuPercentTime:000.0%}";
-        statsView.Items[13].SubItems[1].Text =
-            (eventArgs.Statistics.TotalGpuMemory - eventArgs.Statistics.AvailableGpuMemory).ToFormattedByteSize() + "/" +
-            eventArgs.Statistics.TotalGpuMemory.ToFormattedByteSize();
+        frame.Clear();
+        frame.MoveTo(x, y);
+        frame.SetColour(theme.Foreground, theme.Background);
+        frame.Append(' ');
+        frame.Append(message.AsSpan(0, Math.Min(message.Length, room - 1)));
+        frame.Append(' ', Math.Max(0, room - 1 - message.Length));
+        frame.ResetColour();
+        Terminal.Write(frame.AsSpan());
+    }
 
-        statsView.Items[15].SubItems[1].Text = 
-            "\u2191 " + eventArgs.Statistics.NetworkBytesSendTime.ToFormattedByteSize() + " " +
-            "\u2193 " + eventArgs.Statistics.NetworkBytesReceiveTime.ToFormattedByteSize();
-        statsView.Items[16].SubItems[1].Text = 
-            "\u2191 " + eventArgs.Statistics.NetworkPacketsSendTime + " " +
-            "\u2193 " + eventArgs.Statistics.NetworkPacketsReceiveTime;
+    private static string DrawingText() =>
+        !DrawingCapabilities.HasFlag(DrawingCapabilities.QuadrantGlyphs)      ? Strings.AboutDrawingSquareCorners
+      : !DrawingCapabilities.HasFlag(DrawingCapabilities.SeamlessBlockGlyphs) ? Strings.AboutDrawingWholeCells
+                                                                              : Strings.AboutDrawingFull;
 
-        statsView.Items[18].SubItems[1].Text =
-            (eventArgs.Statistics.TotalDiskReadBytes + eventArgs.Statistics.TotalDiskWriteBytes).ToString("N0");
-        statsView.Items[19].SubItems[1].Text = eventArgs.Statistics.DiskUsage.ToMbpsFromBytes() + " MB/s";
+    private void DrawLine(
+        int    y,
+        string text,
+        Color  foreground,
+        Color  background)
+    {
+        int left  = Math.Max(0, (Width - text.Length) / 2);
+        int shown = Math.Min(text.Length, Width - left);
 
-        ProcessorInfo? topCpuAvgProc = null;
-        ProcessorInfo? topGpuAvgProc = null;
-        ProcessorInfo? topMemAvgProc = null;
-        ProcessorInfo? topDskAvgProc = null;
+        frame.Clear();
+        frame.MoveTo(X, y);
+        frame.SetColour(foreground, background);
+        frame.Append(' ', left);
+        frame.Append(text.AsSpan(0, shown));
+        frame.Append(' ', Width - left - shown);
+        frame.ResetColour();
+        Terminal.Write(frame.AsSpan());
+    }
 
-        ProcessorInfo? topCpuMaxProc = null;
-        ProcessorInfo? topGpuMaxProc = null;
-        ProcessorInfo? topMemMaxProc = null;
-        ProcessorInfo? topDskMaxProc = null;
+    private (string Label, string Value)[] EngineRows()
+    {
+        TimeSpan? age = lastSampleUtc is { } sampled ? DateTime.UtcNow - sampled : null;
 
-        List<ProcessorInfo> processInfos = eventArgs.ProcessInfos;
+        string ago = age is not { } value ? Missing
+            : string.Format(CultureInfo.CurrentCulture, Strings.AboutAgo, value.TotalMinutes < 1.0
+                ? string.Format(CultureInfo.CurrentCulture, Strings.HealthDurationSeconds, Math.Round(value.TotalSeconds, 1))
+                : value.ToDurationText());
 
-        for (int i = 0; i < processInfos.Count; i++) {
-            ProcessorInfo p = processInfos[i];
+        return [
+            (Strings.AboutLabelUptime,     (DateTime.UtcNow - StartedUtc).ToDurationText()),
+            (Strings.AboutLabelInterval,   string.Format(CultureInfo.CurrentCulture, Strings.HealthDurationSeconds, runContext.ServiceController.Delay / 1000.0)),
+            (Strings.AboutLabelSamples,    samples?.ToString("N0", CultureInfo.CurrentCulture) ?? Missing),
+            (Strings.AboutLabelLastSample, ago)
+        ];
+    }
 
-            if (topCpuAvgProc is null || p.CpuTimePercentAvg > topCpuAvgProc.CpuTimePercentAvg) topCpuAvgProc = p;
-            if (topGpuAvgProc is null || p.GpuTimePercentAvg > topGpuAvgProc.GpuTimePercentAvg) topGpuAvgProc = p;
-            if (topMemAvgProc is null || p.UsedMemoryAvg     > topMemAvgProc.UsedMemoryAvg)     topMemAvgProc = p;
-            if (topDskAvgProc is null || p.DiskUsageAvg      > topDskAvgProc.DiskUsageAvg)      topDskAvgProc = p;
+    private void FillSamplers(int columns, int rows, int nameWidth)
+    {
+        Theme theme = runContext.AppConfig.Theme;
 
-            if (topCpuMaxProc is null || p.CpuTimePercentMax > topCpuMaxProc.CpuTimePercentMax) topCpuMaxProc = p;
-            if (topGpuMaxProc is null || p.GpuTimePercentMax > topGpuMaxProc.GpuTimePercentMax) topGpuMaxProc = p;
-            if (topMemMaxProc is null || p.UsedMemoryMax     > topMemMaxProc.UsedMemoryMax)     topMemMaxProc = p;
-            if (topDskMaxProc is null || p.DiskUsageMax      > topDskMaxProc.DiskUsageMax)      topDskMaxProc = p;
+        samplersView.ColumnHeaders.Clear();
+
+        for (int column = 0; column < columns; column++) {
+            samplersView.ColumnHeaders
+                .Add(new ListViewColumnHeader(string.Empty) { Width = DotWidth })
+                .Add(new ListViewColumnHeader(string.Empty) { Width = nameWidth });
         }
 
-        statsView.Items[21].SubItems[1].Text = topCpuAvgProc is null ? string.Empty : $"{topCpuAvgProc.CpuTimePercentAvg:000.0%} Pid {topCpuAvgProc.Pid} {topCpuAvgProc.FileDescription}";
-        statsView.Items[22].SubItems[1].Text = topGpuAvgProc is null ? string.Empty : $"{topGpuAvgProc.GpuTimePercentAvg:000.0%} Pid {topGpuAvgProc.Pid} {topGpuAvgProc.FileDescription}";
-        statsView.Items[23].SubItems[1].Text = topMemAvgProc is null ? string.Empty : $"{topMemAvgProc.UsedMemoryAvg.ToFormattedByteSize()} Pid {topMemAvgProc.Pid} {topMemAvgProc.FileDescription}";
-        statsView.Items[24].SubItems[1].Text = topDskAvgProc is null ? string.Empty : $"{topDskAvgProc.DiskUsageAvg.ToMbpsFromBytes()} MB/s Pid {topDskAvgProc.Pid} {topDskAvgProc.FileDescription}";
+        samplersView.Items.Clear();
 
-        statsView.Items[26].SubItems[1].Text = topCpuMaxProc is null ? string.Empty : $"{topCpuMaxProc.CpuTimePercentMax:000.0%} Pid {topCpuMaxProc.Pid} {topCpuMaxProc.FileDescription}";
-        statsView.Items[27].SubItems[1].Text = topGpuMaxProc is null ? string.Empty : $"{topGpuMaxProc.GpuTimePercentMax:000.0%} Pid {topGpuMaxProc.Pid} {topGpuMaxProc.FileDescription}";
-        statsView.Items[28].SubItems[1].Text = topMemMaxProc is null ? string.Empty : $"{topMemMaxProc.UsedMemoryMax.ToFormattedByteSize()} Pid {topMemMaxProc.Pid} {topMemMaxProc.FileDescription}";
-        statsView.Items[29].SubItems[1].Text = topDskMaxProc is null ? string.Empty : $"{topDskMaxProc.DiskUsageMax.ToMbpsFromBytes()} MB/s Pid {topDskMaxProc.Pid} {topDskMaxProc.FileDescription}";
-        
-        statsView.Draw();
+        for (int row = 0; row < rows; row++) {
+            List<ListViewSubItem> cells = [];
 
-        KeyBindControl.Draw(
-            "ESC",
-            "Exit",
-            X,
-            Height - 1,
-            10,
-            runContext.AppConfig.DefaultTheme,
-            enabled: true,
-            runContext.Terminal);
+            for (int column = 0; column < columns; column++) {
+                int index = column * rows + row;
+
+                if (index >= samplers.Count) {
+                    cells.Add(Cell(string.Empty, theme.Foreground));
+                    cells.Add(Cell(string.Empty, theme.Foreground));
+                    continue;
+                }
+
+                ServiceHealth sampler = samplers[index];
+
+                Color dot = sampler.Status switch {
+                    ServiceStatus.Running => theme.StatusbarStatusOk,
+                    ServiceStatus.Errored => theme.StatusbarStatusError,
+                                        _ => theme.StatusbarStatusWarning
+                };
+
+                cells.Add(Cell(Dot, dot));
+                cells.Add(Cell(SamplerText(sampler), theme.Foreground));
+            }
+
+            samplersView.Items.Add(new ListViewItem([.. cells]));
+        }
     }
-    
+
+    private void FillStats()
+    {
+        Theme theme = runContext.AppConfig.Theme;
+        
+        (string Label, string Value)[] rows = EngineRows();
+
+        int labelWidth = rows.Max(row => row.Label.Length) + LabelGap;
+        int lines      = rows.Length / statsPairs;
+
+        statsView.ColumnHeaders.Clear();
+
+        for (int pair = 0; pair < statsPairs; pair++) {
+            statsView.ColumnHeaders
+                .Add(new ListViewColumnHeader(string.Empty) { Width = labelWidth })
+                .Add(new ListViewColumnHeader(string.Empty) { Width = ValueWidth });
+        }
+
+        statsView.Items.Clear();
+
+        for (int line = 0; line < lines; line++) {
+            List<ListViewSubItem> cells = [];
+
+            for (int pair = 0; pair < statsPairs; pair++) {
+                (string label, string value) = rows[pair * lines + line];
+
+                cells.Add(Cell(label, theme.PropertyKey));
+                cells.Add(Cell(value, theme.PropertyValue));
+            }
+
+            statsView.Items.Add(new ListViewItem([.. cells]));
+        }
+    }
+
     protected override void OnDraw()
     {
-        try {
-            Control.DrawingLockAcquire();
-            DrawInternal();    
+        Theme theme = runContext.AppConfig.Theme;
+
+        DrawLine(
+            Y, 
+            Title, 
+            theme.MenubarForeground, 
+            theme.MenubarBackground);
+        
+        mascot.Draw();
+
+        if (statsView.Visible) {
+            DrawLine(
+                headingY, 
+                Strings.AboutSamplingEngine, 
+                theme.PropertyKey, 
+                theme.Background);
+            
+            statsView.Draw();
         }
-        finally {
-            Control.DrawingLockRelease();
+
+        samplersView.Draw();
+        DrawHints();
+    }
+
+    protected override void OnKeyPressed(ConsoleKeyInfo keyInfo, ref bool handled)
+    {
+        if (mascot.IsIntroPlaying && keyInfo.Key is not (ConsoleKey.Escape or ConsoleKey.F10)) {
+            mascot.Skip();
+            handled = true;
+            return;
         }
+
+        if (keyInfo.Key == ConsoleKey.C) {
+            CopyDetails();
+            handled = true;
+            return;
+        }
+
+        base.OnKeyPressed(keyInfo, ref handled);
     }
 
     protected override void OnLoad()
     {
-        for (int i = 0; i < Art.Length; i++) {
-            colors[i] = Art[i].hex;
-        }
+        Theme theme = runContext.AppConfig.Theme;
 
-        BackgroundColour = runContext.AppConfig.DefaultTheme.Background;
-        ForegroundColour = runContext.AppConfig.DefaultTheme.Foreground;
-        
-        statsView.BackgroundColour = BackgroundColour;
-        statsView.ForegroundColour = ForegroundColour;
-        
-        statsView.Items.Add(new ListViewItem(new[] { "Machine:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Operating System:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "CPU:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "CPU Cores:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Frequency:", ""}));
-        statsView.Items.Add(new ListViewItem(new[] { "GPU:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Memory:", "" }));
-#if __APPLE__        
-        statsView.Items.Add(new ListViewItem(new[] { "Swap:", "" }));
-#elif __WIN32__
-        statsView.Items.Add(new ListViewItem(new[] { "Virtual:", "" }));
-#endif
-        statsView.Items.Add(new ListViewItem(new[] { "", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "CPU Usage:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "CPU User Usage:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "CPU Kernel Usage:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "GPU Usage:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "GPU Memory:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Network Bytes:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Network Packets:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Disk R+W Total Bytes:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Disk Usage:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Top CPU Avg:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Top GPU Avg:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Top Memory Avg:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Top Disk Avg:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Max CPU:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Max GPU:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Max Memory:", "" }));
-        statsView.Items.Add(new ListViewItem(new[] { "Max Disk:", "" }));
+        BackgroundColour        = theme.Background;
+        ForegroundColour        = theme.Foreground;
+        mascot.BackgroundColour = theme.Background;
+        mascot.ForegroundColour = theme.Foreground;
+        mascot.TitleColour      = theme.PropertyKey;
 
-        runContext.Terminal.CursorVisible = false;
-        runContext.Processor.ProcessorUpdated += ProcessorOnProcessorUpdated;
-        
+        statsView.BackgroundColour    = theme.Background;
+        statsView.ForegroundColour    = theme.Foreground;
+        samplersView.BackgroundColour = theme.Background;
+        samplersView.ForegroundColour = theme.Foreground;
+
+        samplers = runContext.ServiceController.GetServiceHealth();
+
+        runContext.Terminal.CursorVisible                   = false;
+        runContext.ServiceController.SystemSnapshotUpdated += OnSnapshotUpdated;
+
+        refreshTimer = new SysThreading::Timer(
+            OnRefreshTick,
+            null,
+            RefreshInterval,
+            RefreshInterval);
+
         base.OnLoad();
+    }
+
+    internal void OnRefreshTick(object? state)
+    {
+        lock (DrawingLock) {
+            IReadOnlyList<ServiceHealth> latest = runContext.ServiceController.GetServiceHealth();
+
+            if (!latest.SequenceEqual(samplers)) {
+                samplers = latest;
+                Resize();
+                Clear();
+                Draw();
+                return;
+            }
+
+            if (statsView.Visible) {
+                FillStats();
+                statsView.Draw();
+            }
+        }
     }
 
     protected override void OnResize()
     {
-        runContext.Terminal.BackgroundColor = runContext.AppConfig.DefaultTheme.Background;
+        lock (DrawingLock) {
+            runContext.Terminal.BackgroundColor = runContext.AppConfig.Theme.Background;
 
-        statsView.Y = Y + 3;
-        statsView.X = X + Art.Max(arr => arr.text.Length) + 12;
-        statsView.Width = runContext.Terminal.WindowWidth - statsView.X - 2;
-        statsView.Height = statsView.Items.Count + 1;
+            int available   = Math.Max(0, Height - ReservedRows);
+            bool robotFits  = Width >= mascot.MinimumWidth && available >= mascot.PreferredHeight;
+            int robotHeight = robotFits ? mascot.PreferredHeight : Math.Min(mascot.CaptionHeight, available);
 
-        statsView.ColumnHeaders[0].Width = 25;
-        statsView.ColumnHeaders[1].Width = statsView.Width - statsView.ColumnHeaders[0].Width;
-        
-        base.OnResize();
+            (string Label, string Value)[] figures = EngineRows();
+
+            int labelWidth  = figures.Max(row => row.Label.Length) + LabelGap;
+            statsPairs      = Width >= 2 * (labelWidth + ValueWidth) ? 2 : 1;
+            int statsLines  = figures.Length / statsPairs;
+            int statsHeight = HeadingRows + statsLines;
+            bool showStats  = robotFits && available >= robotHeight + SectionGap + statsHeight;
+
+            int nameWidth  = samplers.Select(sampler => SamplerText(sampler).Length).DefaultIfEmpty(0).Max() + ColumnGap;
+            int entryWidth = DotWidth + nameWidth;
+            int listSpace  = available - robotHeight - SectionGap - statsHeight - SectionGap;
+            int columns    = 0;
+            int rows       = 0;
+
+            if (samplers.Count > 0 && listSpace > 0) {
+                int needed = (samplers.Count + listSpace - 1) / listSpace;
+
+                columns = Math.Min(Width / entryWidth, Math.Max(Math.Min(2, samplers.Count), needed));
+                rows    = columns > 0 ? (samplers.Count + columns - 1) / columns : 0;
+            }
+
+            bool showList = showStats && columns > 0 && rows <= listSpace;
+
+            int block = robotHeight
+                      + (showStats ? SectionGap + statsHeight : 0)
+                      + (showList  ? SectionGap + rows        : 0);
+
+            int top = Y + 1 + Math.Max(0, (available - block) / 2);
+
+            mascot.CaptionOnly = !robotFits;
+            mascot.X           = X;
+            mascot.Y           = top;
+            mascot.Width       = Width;
+            mascot.Height      = robotHeight;
+
+            headingY = top + robotHeight + SectionGap;
+
+            int statsWidth = statsPairs * (labelWidth + ValueWidth);
+
+            statsView.X       = X + Math.Max(0, (Width - statsWidth) / 2);
+            statsView.Y       = headingY + HeadingRows;
+            statsView.Width   = Math.Min(statsWidth, Width);
+            statsView.Height  = statsLines;
+            statsView.Visible = showStats;
+            FillStats();
+
+            int listWidth = columns * entryWidth;
+
+            samplersView.X       = X + Math.Max(0, (Width - listWidth) / 2);
+            samplersView.Y       = headingY + statsHeight + SectionGap;
+            samplersView.Width   = listWidth;
+            samplersView.Height  = rows;
+            samplersView.Visible = showList;
+            FillSamplers(columns, rows, nameWidth);
+
+            base.OnResize();
+        }
+    }
+
+    protected override void OnShown() => mascot.Play();
+
+    private void OnSnapshotUpdated(object? sender, SystemSnapshotEventArgs e)
+    {
+        lock (DrawingLock) {
+            samples       = e.Snapshot.Sequence;
+            lastSampleUtc = e.Snapshot.TimestampUtc;
+        }
     }
 
     protected override void OnUnload()
     {
-        statsView.Items.Clear();
-        
-        runContext.Terminal.CursorVisible = true;
-        runContext.Processor.ProcessorUpdated -= ProcessorOnProcessorUpdated;
-        
+        if (refreshTimer is { } timer) {
+            using SysThreading::ManualResetEvent disposed = new(false);
+            timer.Dispose(disposed);
+            disposed.WaitOne();
+            refreshTimer = null;
+        }
+
+        runContext.ServiceController.SystemSnapshotUpdated -= OnSnapshotUpdated;
+        runContext.Terminal.CursorVisible                   = true;
+
         base.OnUnload();
     }
-    
-    private void ProcessorOnProcessorUpdated(object? sender, ProcessorEventArgs e)
+
+    private static DateTime ProcessStartUtc()
     {
-        eventArgs = e;
-        Draw();
+        try {
+            using Process process = Process.GetCurrentProcess();
+            return process.StartTime.ToUniversalTime();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or global::System.ComponentModel.Win32Exception) {
+            ExceptionHelper.LogException(ex);
+            return DateTime.UtcNow;
+        }
     }
+
+    private static string RunningAsText(bool elevated) =>
+        !elevated                   ? Strings.AboutRunningAsStandardUser
+      : OperatingSystem.IsWindows() ? Strings.AboutRunningAsAdministrator
+                                    : Strings.AboutRunningAsRoot;
+
+    private static string RuntimeText() =>
+        string.Join(
+            ", ",
+            RuntimeInformation.FrameworkDescription,
+            RuntimeFeature.IsDynamicCodeSupported ? "JIT" : "NativeAOT",
+            RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant());
+
+    private static string SamplerName(string name) =>
+        Strings.ResourceManager.GetString($"ServiceName{name}", CultureInfo.CurrentUICulture) ?? name;
+
+    private static string SamplerText(ServiceHealth sampler) =>
+        sampler.Status == ServiceStatus.Running
+            ? SamplerName(sampler.Name)
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.AboutSamplerStatus,
+                SamplerName(sampler.Name),
+                sampler.Status.ToDisplayText());
+
+    private static string Title => Strings.AboutTitle;
 }

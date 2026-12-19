@@ -4,14 +4,14 @@ using Task.Monitor.System.Screens;
 
 namespace Task.Monitor.System.Controls.MessageBox;
 
-public sealed class MessageBox : Control
+public sealed class MessageBox : Dialog
 {
-    private const int MinWidth = 40;
-    private const int MinHeight = 11;
-    private const int MaxTextLines = 3;
-    private const int ButtonWidth = 10;
-    private const int ButtonHeight = 1;
-    private const int ButtonGap = 6;
+    public const int PreferredHeight = 11;
+
+    private const int MinWidth       = 40;
+    private const int MaxTextLines   = 3;
+    private const int MinButtonWidth = 10;
+    private const int ButtonGap      = 6;
 
     private bool okFocused = true;
     
@@ -19,105 +19,53 @@ public sealed class MessageBox : Control
 
     public MessageBoxButtons Buttons { get; set; } = MessageBoxButtons.OkCancel;
 
-    public Color DialogBackgroundColour { get; set; } = ConsolePalette.Gray;
-    public Color DialogBorderColour { get; set; } = ConsolePalette.Black;
+    private int ButtonWidth => Math.Max(MinButtonWidth, Math.Max(OkText.Length, CancelText.Length) + 2);
+
+    public string CancelText { get; set; } = string.Empty;
+
     public Color DialogButtonBackgroundColour { get; set; } = ConsolePalette.DarkGray;
+    public Color DialogButtonFocusColour      { get; set; } = ConsolePalette.Red;
     public Color DialogButtonForegroundColour { get; set; } = ConsolePalette.Black;
-    public Color DialogForegroundColour { get; set; } = ConsolePalette.Black;
-    
+
     private void DrawButton(
-        int x,
-        int y,
-        int width,
-        int height,
+        int    x,
+        int    y,
         string text,
-        bool selected)
-    {
-        DrawRectangle(
+        bool   selected) =>
+        base.DrawButton(
             x,
             y,
-            width,
-            height,
-            DialogBackgroundColour);
-        
-        string centredText = text.CentreWithLength(width);
-        Terminal.BackgroundColor = DialogButtonBackgroundColour;
-        Terminal.ForegroundColor = DialogButtonForegroundColour;
-        
-        Terminal.SetCursorPosition(x, y);
+            ButtonWidth,
+            text,
+            selected,
+            DialogButtonBackgroundColour,
+            DialogButtonForegroundColour,
+            DialogButtonFocusColour);
 
-        bool isHighlightChar = true;
-        
-        foreach (char ch in centredText) {
-            
-            if (char.IsWhiteSpace(ch)) {
-                Terminal.Write(ch);                
-            }
-            else {
-                
-                if (isHighlightChar && selected) {
-                    Terminal.ForegroundColor = ConsolePalette.Red;
-                    Terminal.Write(ch);
-                    Terminal.ForegroundColor = DialogButtonForegroundColour;
-                    isHighlightChar = false;
-                    continue;
-                }
-                
-                Terminal.Write(ch);
-            }
-        }
-    }
-    
+    public string HelpText { get; set; } = string.Empty;
+    public string OkText   { get; set; } = string.Empty;
+
     protected override void OnDraw()
     {
-        if (Width < MinWidth || Height < MinHeight) {
+        if (Width < MinWidth || Height < PreferredHeight) {
             return;
         }
     
-        DrawRectangle(
-            X,
-            Y,
-            Width,
-            Height,
-            DialogBackgroundColour);
-        
+        DrawBackground();
+
         int y = Y;
 
-        int dialogWidth = Width - 2;
-        string title = Title.Length > 0 ? $" {Title} " : string.Empty;
-        int titleLen = Math.Min(title.Length, dialogWidth);
-        int leftDashes = (dialogWidth - titleLen) / 2;
-        int rightDashes = dialogWidth - titleLen - leftDashes;
+        DrawTopLine();
+        DrawRow(++y, string.Empty);
 
-        Terminal.BackgroundColor = DialogBackgroundColour;
-        Terminal.ForegroundColor = DialogForegroundColour;
-        Terminal.SetCursorPosition(X, y);
-        Terminal.Write('\u256D');
-        Terminal.Write('\u2500', leftDashes);
-        Terminal.Write(titleLen < title.Length ? title[..titleLen] : title);
-        Terminal.Write('\u2500', rightDashes);
-        Terminal.Write('\u256E');
-        
-        string spacer = new(' ', dialogWidth);
-        Terminal.SetCursorPosition(X, ++y);
-        Terminal.Write($"\u2502{spacer}\u2502");
-        
         string[] lines = Text.Split('\n');
-        
-        for (int n = 0; n < MaxTextLines; n++) { 
-            Terminal.SetCursorPosition(X, ++y);
-         
-            if (n < lines.Length) { 
-                Terminal.Write($"\u2502{lines[n].CentreWithLength(dialogWidth)}\u2502");
-                continue;
-            }
-         
-            Terminal.Write($"\u2502{spacer}\u2502");
+
+        for (int n = 0; n < MaxTextLines; n++) {
+            DrawRow(++y, n < lines.Length ? lines[n] : string.Empty);
         }
 
         for (int n = 0; n < 2; n++) {
-            Terminal.SetCursorPosition(X, ++y);
-            Terminal.Write($"\u2502{spacer}\u2502");
+            DrawRow(++y, string.Empty);
         }
 
         int buttonX = Buttons == MessageBoxButtons.Ok
@@ -125,47 +73,32 @@ public sealed class MessageBox : Control
             : X + (Width / 2 - (ButtonWidth + ButtonGap + ButtonWidth) / 2);
 
         int buttonY = ++y;
-        Terminal.SetCursorPosition(X, buttonY);
-        Terminal.Write($"\u2502{spacer}\u2502");
-         
+        DrawRow(buttonY, string.Empty);
+
         if (Buttons == MessageBoxButtons.Ok || Buttons == MessageBoxButtons.OkCancel) {
             DrawButton(
                 buttonX,
                 buttonY,
-                ButtonWidth,
-                ButtonHeight,
-                "OK", 
+                OkText,
                 selected: okFocused);
         }
-         
+
         if (Buttons == MessageBoxButtons.OkCancel) {
             DrawButton(
                 buttonX + ButtonWidth + ButtonGap,
-                buttonY, 
-                ButtonWidth,
-                ButtonHeight,
-                "Cancel",
+                buttonY,
+                CancelText,
                 selected: !okFocused);
         }
 
-        Terminal.BackgroundColor = DialogBackgroundColour;
-        Terminal.ForegroundColor = DialogForegroundColour;
-        Terminal.SetCursorPosition(X, ++y);
-        Terminal.Write($"\u2502{spacer}\u2502");
-
-        string help = "Use \u2190 \u2192 and \u21B5 to select";
-        Terminal.SetCursorPosition(X, ++y);
-        Terminal.Write($"\u2502{help.CentreWithLength(dialogWidth)}\u2502");
-        
-        Terminal.SetCursorPosition(X, ++y);
-        Terminal.Write('\u2570');
-        Terminal.Write('\u2500', dialogWidth);
-        Terminal.Write('\u256F');
+        DrawRow(++y, string.Empty);
+        DrawRow(++y, HelpText);
+        DrawBottomLine(++y);
     }
 
     protected override void OnKeyPressed(ConsoleKeyInfo keyInfo, ref bool handled)
     {
-        Result = MessageBoxResult.None;
+        Result  = MessageBoxResult.None;
         handled = true;
         
         switch (keyInfo.Key) {
@@ -188,6 +121,14 @@ public sealed class MessageBox : Control
             case ConsoleKey.Escape:
                 Result = MessageBoxResult.Cancel;
                 break;
+
+            case var _ when StartsWithKey(OkText, keyInfo):
+                okFocused = true;
+                break;
+
+            case var _ when StartsWithKey(CancelText, keyInfo):
+                okFocused = Buttons == MessageBoxButtons.Ok;
+                break;
         }
 
         OnDraw();
@@ -201,6 +142,10 @@ public sealed class MessageBox : Control
         OnDraw();
     }
     
+    private static bool StartsWithKey(string label, ConsoleKeyInfo keyInfo) =>
+        label.Length > 0 &&
+        keyInfo.KeyChar != '\0' &&
+        char.ToUpperInvariant(label[0]) == char.ToUpperInvariant(keyInfo.KeyChar);
+
     public string Text { get; set; } = string.Empty;
-    public string Title { get; set; } = string.Empty;
 }

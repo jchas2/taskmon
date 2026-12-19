@@ -1,8 +1,9 @@
 using System.Drawing;
-using System.Text;
 using Task.Monitor.Cli.Utils;
 using Task.Monitor.Configuration;
 using Task.Monitor.Gui.Controls;
+using Task.Monitor.Resources;
+using Task.Monitor.System.Controls;
 using Task.Monitor.System.Controls.ListView;
 using Task.Monitor.System.Screens;
 
@@ -10,60 +11,107 @@ namespace Task.Monitor.Gui;
 
 public class HelpScreen : Screen
 {
-    private readonly RunContext runContext;
-    private readonly ListView helpView;
-    private StringBuilder colourHelpText = new();
-    private StringBuilder functionHelpText = new();
+    private const int KeyColumnWidth      = 10;
+    private const int KeyDescriptionWidth = 41;
+    private const int LabelColumnWidth    = 28;
+    private const int SwatchWidth         = 4;
+    private const int UserColumnWidth     = 16;
+    private const int WideSwatchWidth     = 5;
+
+    private readonly AnsiScreenBuffer frame = new();
+    private readonly RunContext       runContext;
+
+    private readonly ListView chartView;
+    private readonly ListView functionKeysView;
+    private readonly ListView keysView;
+    private readonly ListView otherKeysView;
+    private readonly ListView processView;
+
+    private readonly ListView[] sections;
 
     public HelpScreen(RunContext runContext) : base(runContext.Terminal)
     {
         this.runContext = runContext;
-        
-        helpView = new(runContext.Terminal) {
-            EnableScroll = false,
-            EnableRowSelect = false,
-            ShowColumnHeaders = false,
-            ShowCheckboxes = false,
+
+        chartView        = NewSection(Strings.HelpChartColoursSection,   columns: 4);
+        processView      = NewSection(Strings.HelpProcessColoursSection, columns: 6);
+        keysView         = NewSection(Strings.HelpKeysSection,           columns: 4);
+        functionKeysView = NewSection(Strings.HelpFunctionKeysSection,   columns: 2);
+        otherKeysView    = NewSection(Strings.HelpOtherKeysSection,      columns: 2);
+
+        sections = [
+            chartView, 
+            processView, 
+            keysView, 
+            functionKeysView, 
+            otherKeysView];
+
+        foreach (ListView section in sections) {
+            Controls.Add(section);
+        }
+    }
+
+    private static ListViewSubItem Cell(string text, Color foreground, Color background) =>
+        new(
+            null!,
+            text,
+            background,
+            foreground);
+
+    private static int FitWidth(int minimum, params string[] texts) =>
+        Math.Max(minimum, texts.Max(text => text.Length) + 1);
+
+    private static ListViewItem KeyRow(Theme theme, params string[] cells) =>
+        new(cells
+            .Select((text, i) => Cell(
+                text,
+                i % 2 == 0 ? theme.HotKey : theme.ListViewForeground,
+                theme.ListViewBackground))
+            .ToArray());
+
+    private ListView NewSection(string title, int columns)
+    {
+        ListView section = new(runContext.Terminal) {
+            EnableScroll      = false,
+            EnableRowSelect   = false,
+            HeaderText        = title,
+            ShowBorder        = true,
+            ShowCheckboxes    = false,
+            ShowColumnHeaders = false
         };
 
-        helpView.ColumnHeaders
-            .Add(new ListViewColumnHeader(""))
-            .Add(new ListViewColumnHeader(""))
-            .Add(new ListViewColumnHeader(""))
-            .Add(new ListViewColumnHeader(""));
-        
-        Controls.Add(helpView);
-    } 
+        for (int i = 0; i < columns; i++) {
+            section.ColumnHeaders.Add(new ListViewColumnHeader(""));
+        }
+
+        return section;
+    }
 
     protected override void OnDraw()
     {
-        Terminal.SetCursorPosition(X, Y);
-        Terminal.BackgroundColor = runContext.AppConfig.DefaultTheme.MenubarBackground;
-        Terminal.ForegroundColor = runContext.AppConfig.DefaultTheme.MenubarForeground;
+        Theme theme  = runContext.AppConfig.Theme;
+        int   offset = Math.Max(0, (Width - Title.Length) / 2);
 
-        string menubar = "TASK MONITOR HELP";
-        int offsetX = Terminal.WindowWidth / 2 - menubar.Length / 2;
-        
-        Terminal.WriteEmptyLineTo(offsetX);
-        Terminal.Write(menubar.ToBold());
-        Terminal.WriteEmptyLineTo(Width - offsetX - menubar.Length);
-        Terminal.WriteLine(colourHelpText.ToString());
-        
-        helpView.Draw();
-        
-        Terminal.SetCursorPosition(0, helpView.Y + helpView.Height);
-        Terminal.BackgroundColor = runContext.AppConfig.DefaultTheme.Background;
-        Terminal.ForegroundColor = runContext.AppConfig.DefaultTheme.Foreground;
-        Terminal.WriteEmptyLine();
-        Terminal.WriteLine(functionHelpText.ToString());
-        
-        KeyBindControl.Draw(
+        frame.Clear();
+        frame.MoveTo(X, Y);
+        frame.SetColour(theme.MenubarForeground, theme.MenubarBackground);
+        frame.Append(' ', offset);
+        frame.Append(Title.AsSpan(0, Math.Min(Title.Length, Math.Max(0, Width - offset))));
+        frame.Append(' ', Width - offset - Title.Length);
+        frame.ResetColour();
+        Terminal.Write(frame.AsSpan());
+
+        foreach (ListView section in sections) {
+            section.Draw();
+        }
+
+        CommonControl.DrawKeyBind(
             "ESC",
-            "Exit",
+            Strings.KeyBindExit,
             X,
             Height - 1,
             10,
-            runContext.AppConfig.DefaultTheme,
+            theme,
             enabled: true,
             runContext.Terminal);
     }
@@ -71,96 +119,287 @@ public class HelpScreen : Screen
     protected override void OnLoad()
     {
         Terminal.CursorVisible = false;
-        
-        Color bg = runContext.AppConfig.DefaultTheme.Background;
-        Color fg = runContext.AppConfig.DefaultTheme.Foreground;
-        Color keyColour = runContext.AppConfig.DefaultTheme.RangeLowBackground;
-        Theme theme = runContext.AppConfig.DefaultTheme;
 
-        BackgroundColour = bg;
-        ForegroundColour = fg;
+        Theme theme  = runContext.AppConfig.Theme;
+        Color listBg = theme.ListViewBackground;
+        Color listFg = theme.ListViewForeground;
 
-        helpView.BackgroundColour = bg;
-        helpView.ForegroundColour = fg;
+        BackgroundColour = theme.Background;
+        ForegroundColour = theme.Foreground;
 
-        helpView.ColumnHeaders[0].RightAligned = true;
-        helpView.ColumnHeaders[1].RightAligned = false;
-        helpView.ColumnHeaders[2].RightAligned = true;
-        helpView.ColumnHeaders[3].RightAligned = false;
-
-        colourHelpText.Append("Chart Colours: ".ToColour(fg, bg));
-        colourHelpText.Append("Low ".ToColour(theme.RangeLowBackground, bg));
-        colourHelpText.Append("Mid ".ToColour(theme.RangeMidBackground, bg));
-        colourHelpText.AppendLine("High".ToColour(theme.RangeHighBackground, bg));
-        colourHelpText.AppendLine();
-        colourHelpText.AppendLine("Process and Path Colours:".ToColour(fg, bg));
-        colourHelpText.AppendLine("Normal process".ToColour(theme.ColumnCommandNormalUserSpace, bg));
-        colourHelpText.AppendLine("Low priority (nice) process".ToColour(theme.ColumnCommandLowPriority, bg));
-        colourHelpText.AppendLine("High Cpu usage (> 1 core)".ToColour(theme.ColumnCommandHighCpu, bg));
-        colourHelpText.AppendLine("I/O bound process".ToColour(theme.ColumnCommandIoBound, bg));
-        colourHelpText.Append("Metric ".ToColour(fg, bg));
-        colourHelpText.Append("Low ".ToColour(theme.RangeLowForeground, theme.RangeLowBackground));
-        colourHelpText.Append("Mid ".ToColour(theme.RangeMidForeground, theme.RangeMidBackground));
-        colourHelpText.AppendLine("High".ToColour(theme.RangeHighForeground, theme.RangeHighBackground));
-        colourHelpText.AppendLine("Metric changed".ToColour(theme.DeltaHighlightColour, bg));
-        
-        helpView.Items.Add(new ListViewItem(new[] { "", "", "", "" }));
-        helpView.Items.Add(new ListViewItem(new[] { "\u2190:", "Move left to next screen component",  "\u2191:", "Arrow to scroll up" }));
-        helpView.Items.Add(new ListViewItem(new[] { "\u2192:", "Move right to next screen component", "\u2193:", "Arrow to scroll down" }));
-        helpView.Items.Add(new ListViewItem(new[] { "Pg Up:", "Move up one page in list",             "\u21B5:", "ENTER to select item" }));
-        helpView.Items.Add(new ListViewItem(new[] { "Pg Down:", "Move down one page in list",         "ESC:", "Exit current screen or dialog" }));
-        helpView.Items.Add(new ListViewItem(new[] { "a:", "Sort processes ascending",                 "d:", "Sort processes descending" }));
-        helpView.Items.Add(new ListViewItem(new[] { "F3:", "Select sort column",                      "p g m:", "Sort processes on CPU%, GPU%, Memory" }));
-        helpView.Items.Add(new ListViewItem(new[] { "F4:", "Filter by Process, User, Pid, Path",      "x:", "Toggle multiple process selection" }));
-        helpView.Items.Add(new ListViewItem(new[] { "u:", "Uncheck all selected processes",           "\u2423:", "Space-bar to check/uncheck items" }));
-        helpView.Items.Add(new ListViewItem(new[] { "F6:", "Kill process/selected processes",         "F5:", "Show process info" }));
-        helpView.Items.Add(new ListViewItem(new[] { "f z:", "Freeze process updates",                 "i:", "Toggle Irix mode CPU reporting" }));
-        
-        for (int i = 0; i < helpView.Items.Count; i++) {
-            helpView.Items[i].SubItems[0].ForegroundColor = keyColour;
-            helpView.Items[i].SubItems[0].BackgroundColor = bg;
-            helpView.Items[i].SubItems[2].ForegroundColor = keyColour;
-            helpView.Items[i].SubItems[2].BackgroundColor = bg;
+        foreach (ListView section in sections) {
+            section.BackgroundColour       = listBg;
+            section.ForegroundColour       = listFg;
+            section.BorderForegroundColour = theme.ListViewBorderForeground;
+            section.BorderBackgroundColour = theme.ListViewBorderBackground;
         }
 
-        functionHelpText.AppendLine(
-            @$"Function Keys:
-{"F2:".ToColour(theme.RangeLowBackground, bg)}{"  Show setup screen, where you can configure metre display options, choose visible columns, select colour themes and other settings.".ToColour(fg, bg)}
-{"F3:".ToColour(theme.RangeLowBackground, bg)}{"  Prompt to sort process list by one of the visible columns. Press ENTER to accept selection or ESC to abandon.".ToColour(fg, bg)}
-{"F4:".ToColour(theme.RangeLowBackground, bg)}{"  Filter the current process list: Enter a partial name and processes with partial matching names, paths, PIDs or user names will show. To cancel filtering, enter F4 again and clear or ESC. If --pid, --username or --process used on start, filter is applied to existing filters.".ToColour(fg, bg)}
-{"F5:".ToColour(theme.RangeLowBackground, bg)}{"  Show detailed process info, including threads, cpu time, loaded modules and handles (OS specific).".ToColour(fg, bg)}
-{"F6:".ToColour(theme.RangeLowBackground, bg)}{"  Terminate the selected task in the process list. If checkboxes are enabled in F2 Setup, all checked processes will be terminated.".ToColour(fg, bg)}
-{"F7:".ToColour(theme.RangeLowBackground, bg)}{"  Cycle between themes.".ToColour(fg, bg)}
-{"F8:".ToColour(theme.RangeLowBackground, bg)}{"  Cycle between layouts.".ToColour(fg, bg)}
-{"F9:".ToColour(theme.RangeLowBackground, bg)}{"  Show information about this app and the system.".ToColour(fg, bg)}");
+        keysView.ColumnHeaders[0].RightAligned         = true;
+        keysView.ColumnHeaders[2].RightAligned         = true;
+        functionKeysView.ColumnHeaders[0].RightAligned = true;
+        otherKeysView.ColumnHeaders[0].RightAligned    = true;
+
+        chartView.Items.Add(new ListViewItem([
+            Cell(Strings.HelpRangeLow,  theme.RangeLowBackground,  theme.ChartBackground),
+            Cell(Strings.HelpRangeMid,  theme.RangeMidBackground,  theme.ChartBackground),
+            Cell(Strings.HelpRangeHigh, theme.RangeHighBackground, theme.ChartBackground),
+            Cell("",     listFg,                    listBg)
+        ]));
+
+        processView.Items.Add(ProcessRow(
+            Strings.HelpNormalProcess,
+            theme.ColumnCommandNormalUserSpace,
+            Strings.HelpUserCurrent,
+            theme.ColumnUserCurrentNonRoot));
+
+        processView.Items.Add(ProcessRow(
+            Strings.HelpLowPriorityProcess,
+            theme.ColumnCommandLowPriority,
+            Strings.HelpUserOther,
+            theme.ColumnUserOtherNonRoot));
+
+        processView.Items.Add(ProcessRow(
+            Strings.HelpHighCpuProcess,
+            theme.ColumnCommandHighCpu,
+            Strings.HelpUserSystem,
+            theme.ColumnUserSystem));
+
+        processView.Items.Add(ProcessRow(
+            Strings.HelpIoBoundProcess,
+            theme.ColumnCommandIoBound,
+            Strings.HelpUserRoot,
+            theme.ColumnUserRoot));
+
+        processView.Items.Add(new ListViewItem([
+            Cell(Strings.HelpMetric,      listFg,                    listBg),
+            Cell(Strings.HelpRangeLow,    theme.RangeLowForeground,  theme.RangeLowBackground),
+            Cell(Strings.HelpRangeMid,    theme.RangeMidForeground,  theme.RangeMidBackground),
+            Cell(Strings.HelpRangeHigh,   theme.RangeHighForeground, theme.RangeHighBackground),
+            Cell("",                      listFg,                    listBg),
+            Cell("",                      listFg,                    listBg)
+        ]));
+
+        processView.Items.Add(new ListViewItem([Cell(Strings.HelpMetricChanged, theme.DeltaHighlightColour, listBg)]));
+
+        processView.Items.Add(new ListViewItem([
+            Cell(Strings.HelpStatus,        listFg,              listBg),
+            Cell(Strings.HelpStatusOk,      theme.StatusOk,      listBg),
+            Cell(Strings.HelpStatusWarning, theme.StatusWarning, listBg),
+            Cell(Strings.HelpStatusError,   theme.StatusError,   listBg),
+            Cell("",                        listFg,              listBg),
+            Cell("",                        listFg,              listBg)
+        ]));
+
+        ListViewItem ProcessRow(
+            string label,
+            Color  labelColour,
+            string user,
+            Color  userColour) =>
+            new([
+                Cell(label, labelColour, listBg),
+                Cell("",    listFg,      listBg),
+                Cell("",    listFg,      listBg),
+                Cell("",    listFg,      listBg),
+                Cell(user,  userColour,  listBg),
+                Cell("",    listFg,      listBg)
+            ]);
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "←:",
+            Strings.HelpKeyMoveLeft,
+            "↑:",
+            Strings.HelpKeyScrollUp));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "→:",
+            Strings.HelpKeyMoveRight,
+            "↓:",
+            Strings.HelpKeyScrollDown));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "Pg Up:",
+            Strings.HelpKeyPageUp,
+            "↵:",
+            Strings.HelpKeyEnter));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "Pg Down:",
+            Strings.HelpKeyPageDown,
+            "ESC:",
+            Strings.HelpKeyEscape));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "a:",
+            Strings.HelpKeySortAscending,
+            "d:",
+            Strings.HelpKeySortDescending));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "s:",
+            Strings.HelpKeySortColumn,
+            "p g m:",
+            Strings.HelpKeySortProcesses));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "f:",
+            Strings.HelpKeyFilter,
+            "x:",
+            Strings.HelpKeyMultiSelect));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "u:",
+            Strings.HelpKeyUncheckAll,
+            "␣:",
+            SpaceHelpText));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "k:",
+            Strings.HelpKeyEndTask,
+            "r F5:",
+            Strings.HelpKeyRefresh));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "z:",
+            Strings.HelpKeyFreeze,
+            "i:",
+            Strings.HelpKeyIrix));
+
+        keysView.Items.Add(KeyRow(
+            theme,
+            "t:",
+            Strings.HelpKeyNextTip,
+            "",
+            ""));
+
+        functionKeysView.Items.Add(KeyRow(theme, "F1:",  Strings.HelpF1Description));
+        functionKeysView.Items.Add(KeyRow(theme, "F2:",  Strings.HelpF2Description));
+        functionKeysView.Items.Add(KeyRow(theme, "F3:",  Strings.HelpF3Description));
+        functionKeysView.Items.Add(KeyRow(theme, "F4:",  Strings.HelpF4Description));
+        functionKeysView.Items.Add(KeyRow(theme, "F5:",  Strings.HelpF5Description));
+        functionKeysView.Items.Add(KeyRow(theme, "F10:", Strings.HelpF10Description));
+        functionKeysView.Items.Add(KeyRow(theme, "F12:", Strings.HelpF12Description));
+
+        otherKeysView.Items.Add(KeyRow(theme, "k:", Strings.HelpOtherKeyEndTask));
 
         base.OnLoad();
     }
 
     protected override void OnResize()
     {
-        runContext.Terminal.BackgroundColor = runContext.AppConfig.DefaultTheme.Background;
+        runContext.Terminal.BackgroundColor = runContext.AppConfig.Theme.Background;
 
-        helpView.Y = 10; // Room for colourHelpText.
-        helpView.X = 0;
-        helpView.Width = runContext.Terminal.WindowWidth - helpView.X - 2;
-        helpView.Height = helpView.Items.Count + 1;
+        int width  = Math.Max(0, Width - 2);
+        int inner  = Math.Max(0, width - 2);
+        int keyRow = Y + Height - 1;
+        int y      = Y + 1;
 
-        helpView.ColumnHeaders[0].Width = 10;
-        helpView.ColumnHeaders[1].Width = 40;
-        helpView.ColumnHeaders[2].Width = 10;
-        helpView.ColumnHeaders[3].Width = 40;
+        foreach (ListView section in sections) {
+            section.X       = X;
+            section.Y       = y;
+            section.Width   = width;
+            section.Height  = section.Items.Count + 2;
+            section.Visible = y + section.Height <= keyRow;
+
+            y += section.Height;
+        }
+
+        int lowWidth   = FitWidth(SwatchWidth,     Strings.HelpRangeLow,  Strings.HelpStatusOk);
+        int midWidth   = FitWidth(SwatchWidth,     Strings.HelpRangeMid,  Strings.HelpStatusWarning);
+        int highWidth  = FitWidth(WideSwatchWidth, Strings.HelpRangeHigh, Strings.HelpStatusError);
         
+        int userWidth  = FitWidth(
+            UserColumnWidth,
+            Strings.HelpUserCurrent,
+            Strings.HelpUserOther,
+            Strings.HelpUserSystem,
+            Strings.HelpUserRoot);
+        
+        int labelWidth = FitWidth(
+            LabelColumnWidth,
+            Strings.HelpNormalProcess,
+            Strings.HelpLowPriorityProcess,
+            Strings.HelpHighCpuProcess,
+            Strings.HelpIoBoundProcess,
+            Strings.HelpMetric,
+            Strings.HelpMetricChanged,
+            Strings.HelpStatus);
+        
+        int descriptionWidth = FitWidth(
+            KeyDescriptionWidth,
+            Strings.HelpKeyMoveLeft,
+            Strings.HelpKeyMoveRight,
+            Strings.HelpKeyPageUp,
+            Strings.HelpKeyPageDown,
+            Strings.HelpKeySortAscending,
+            Strings.HelpKeySortColumn,
+            Strings.HelpKeyFilter,
+            Strings.HelpKeyUncheckAll,
+            Strings.HelpKeyEndTask,
+            Strings.HelpKeyFreeze,
+            Strings.HelpKeyNextTip);
+
+        SetColumnWidths(
+            chartView,
+            lowWidth,
+            midWidth,
+            highWidth);
+
+        SetColumnWidths(
+            processView,
+            labelWidth,
+            lowWidth,
+            midWidth,
+            highWidth,
+            userWidth);
+
+        SetColumnWidths(
+            keysView,
+            KeyColumnWidth,
+            descriptionWidth,
+            KeyColumnWidth);
+
+        SetColumnWidths(functionKeysView, KeyColumnWidth                                                        );
+        SetColumnWidths(otherKeysView,    KeyColumnWidth                                                        );
+
+        void SetColumnWidths(ListView section, params int[] leading)
+        {
+            for (int i = 0; i < leading.Length; i++) {
+                section.ColumnHeaders[i].Width = leading[i];
+            }
+
+            section.ColumnHeaders[leading.Length].Width = Math.Max(0, inner - leading.Sum());
+        }
+
         base.OnResize();
     }
 
     protected override void OnUnload()
     {
-        helpView.Items.Clear();
-        colourHelpText.Clear();
-        functionHelpText.Clear();
-        
+        foreach (ListView section in sections) {
+            section.Items.Clear();
+        }
+
         base.OnUnload();
         Terminal.CursorVisible = true;
     }
+
+#if __WIN32__
+    private static string SpaceHelpText => Strings.HelpKeySpaceWindows;
+#elif __APPLE__
+    private static string SpaceHelpText => Strings.HelpKeySpaceMacOS;
+#else
+    private static string SpaceHelpText => Strings.HelpKeySpace;
+#endif
+
+    private static string Title => Strings.HelpTitle;
 }

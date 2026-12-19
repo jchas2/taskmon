@@ -14,7 +14,7 @@ public sealed class EnumExtensionsTests
     [Fact]
     public void Should_GetDescription()
     {
-        var value = TestEnum.Value0;
+        var value          = TestEnum.Value0;
         string description = value.GetDescription();
         Assert.Equal("Value0 Description", description);
     }
@@ -22,7 +22,7 @@ public sealed class EnumExtensionsTests
     [Fact]
     public void Should_Not_GetDescription_If_Not_Attributted()
     {
-        var value = TestEnum.Value1;
+        var value          = TestEnum.Value1;
         string description = value.GetDescription();
         Assert.Equal("Value1", description);
     }

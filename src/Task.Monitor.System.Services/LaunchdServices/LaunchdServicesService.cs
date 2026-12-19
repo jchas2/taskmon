@@ -1,0 +1,60 @@
+using System.Diagnostics;
+
+namespace Task.Monitor.System.Services.LaunchdServices;
+
+public sealed partial class LaunchdServicesService : WorkerService
+{
+    private const int RescanEveryCycles = 40;
+
+    private LaunchdServicesSpecs servicesSpecs = new();
+
+    private int cyclesSinceScan;
+
+    private readonly List<string> scanNotes = new();
+
+#if __APPLE__
+    private readonly LaunchdScanCache cache = new();
+#endif
+
+    protected override void OnDoWork(CancellationToken cancellationToken)
+    {
+        if (RescanDue(ref cyclesSinceScan, RescanEveryCycles)) {
+            servicesSpecs = ScanServices();
+        }
+
+        Publish(new LaunchdServicesInfo { Specs = servicesSpecs });
+    }
+
+    protected override void OnStart()
+    {
+        servicesSpecs = ScanServices();
+
+        foreach (string note in scanNotes) {
+            Trace.WriteLine($"{ServiceName}: {note}");
+        }
+
+        Trace.WriteLine(servicesSpecs.Services.Count > 0
+            ? $"{ServiceName}: {servicesSpecs.Services.Count} launchd services"
+            : $"{ServiceName}: launchd services FAILED, none read, see the error above");
+    }
+
+    private LaunchdServicesSpecs ScanServices()
+    {
+        LaunchdServicesSpecs specs = new();
+
+        scanNotes.Clear();
+#if __APPLE__
+        specs.Services.AddRange(LaunchdServiceLookup.GetServices(cache, scanNotes));
+#endif
+
+        specs.Services.Sort(static (left, right) => {
+            int byGroup = string.Compare(left.Group, right.Group, StringComparison.OrdinalIgnoreCase);
+
+            return byGroup != 0
+                ? byGroup
+                : string.Compare(left.Label, right.Label, StringComparison.OrdinalIgnoreCase);
+        });
+
+        return specs;
+    }
+}

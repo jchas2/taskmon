@@ -4,8 +4,8 @@
         <ReleaseVersion Condition="'$(RELEASE_VERSION)' != ''">$(RELEASE_VERSION)</ReleaseVersion>
 
         <!-- Dynamic versioning for development builds -->
-        <MajorVersion>1</MajorVersion>
-        <MinorVersion>2</MinorVersion>
+        <MajorVersion>2</MajorVersion>
+        <MinorVersion>0</MinorVersion>
         <BaseDate>$([System.DateTime]::Parse('2000-01-01'))</BaseDate>
         <Now>$([System.DateTime]::Now)</Now>
         <BuildDays>$([System.DateTime]::Now.Subtract($(BaseDate)).Days)</BuildDays>

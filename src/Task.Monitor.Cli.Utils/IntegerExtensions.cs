@@ -8,23 +8,13 @@ public static class IntegerExtensions
 
     public static long PackFloat(this float value)
     {
-        long integralPart = (long)value;
+        long integralPart    = (long)value;
         float fractionalPart = value - integralPart;
-        uint fractionalBits = (uint)(fractionalPart * uint.MaxValue);
+        uint fractionalBits  = (uint)(fractionalPart * uint.MaxValue);
 
         return (integralPart << 32) | (fractionalBits & 0xFFFFFFFFL);
     }
-    
-    public static double UnpackToDouble(this long packed)
-    {
-        long integralPart = packed >> 32;
 
-        uint fractionalBits = (uint)(packed & 0xFFFFFFFF);
-        double fractionalPart = (double)fractionalBits / uint.MaxValue;
-
-        return integralPart + fractionalPart;
-    }
-    
     public static string ToFormattedByteSize(this int num) => ToFormattedByteSize((long)num);
 
     public static string ToFormattedByteSize(this long num) =>
@@ -36,7 +26,8 @@ public static class IntegerExtensions
     private static string ToFormattedByteSizeInternal(this ulong num)
     {
         string[] byteFormatters = ["B", "KB", "MB", "GB", "TB"];
-        int index = 0;
+        
+        int    index = 0;
         double count = num;
 
         while (count >= 1024 && index < byteFormatters.Length - 1) {
@@ -44,7 +35,7 @@ public static class IntegerExtensions
             count /= 1024;
         }
 
-        return $"{count:0.#} {byteFormatters[index]}";
+        return $"{count:0.0} {byteFormatters[index]}";
     }
     
     public static string ToFormattedMbpsFromBytes(this long num)
@@ -53,6 +44,12 @@ public static class IntegerExtensions
         return string.Format(null, MbpsFormat, mbps);
     }
     
+    public static string ToFormattedMbpsFromBytes(this double num)
+    {
+        double mbps = ToMbpsFromBytes(num);
+        return string.Format(null, MbpsFormat, mbps);
+    }
+
     public static string ToHexadecimal(this long num) =>
         ((ulong)num).ToHexadecimal();
     
@@ -68,4 +65,16 @@ public static class IntegerExtensions
     
     public static double ToMbpsFromBytes(this long num) =>
          Math.Ceiling((double)num / 1000000.0 * 10.0) / 10.0;
+
+    public static double ToMbpsFromBytes(this double num) =>
+         Math.Ceiling(num / 1000000.0 * 10.0) / 10.0;
+
+    public static double UnpackToDouble(this long packed)
+    {
+        long integralPart     = packed >> 32;
+        uint fractionalBits   = (uint)(packed & 0xFFFFFFFF);
+        double fractionalPart = (double)fractionalBits / uint.MaxValue;
+
+        return integralPart + fractionalPart;
+    }
 }

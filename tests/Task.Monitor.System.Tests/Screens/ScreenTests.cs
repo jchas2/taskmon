@@ -1,10 +1,10 @@
-﻿using Moq;
+﻿using System.Drawing;
+using Moq;
+using Task.Monitor.Cli.Utils;
+using Task.Monitor.System.Controls;
 using Task.Monitor.System.Screens;
 using Task.Monitor.System.Tests.Controls;
 using Task.Monitor.Tests.Common;
-
-using System.Drawing;
-using Task.Monitor.Cli.Utils;
 namespace Task.Monitor.System.Tests.Screens;
 
 public sealed class ScreenTests
@@ -12,24 +12,53 @@ public sealed class ScreenTests
     public class TestScreen1(ISystemTerminal systemTerminal) : Screen(systemTerminal);
     public class TestScreen2(ISystemTerminal systemTerminal) : Screen(systemTerminal);
 
+    private sealed class SelectiveLoadScreen(ISystemTerminal systemTerminal) : Screen(systemTerminal)
+    {
+        protected override void OnLoad() { }
+    }
+
+    private sealed class DrawCountingControl(ISystemTerminal terminal) : Control(terminal)
+    {
+        public int DrawCount { get; private set; }
+
+        protected override void OnDraw() => DrawCount++;
+    }
+
     [Fact]
-    public void InputBox_Canary_Test() =>
-        Assert.Equal(17, CanaryTestHelper.GetPropertyCount<TestScreen1>());
+    public void Screen_Canary_Test() =>
+        Assert.Equal(15, CanaryTestHelper.GetPropertyCount<TestScreen1>());
+
+    [Fact]
+    public void Close_Drops_Focus_So_The_Next_Show_Does_Not_Redraw_The_Control_That_Had_It()
+    {
+        Mock<ISystemTerminal> terminalMock = TerminalMock.Setup();
+        SelectiveLoadScreen   screen       = new(terminalMock.Object);
+        DrawCountingControl   first        = new(terminalMock.Object) { TabStop = true, TabIndex = 1 };
+        DrawCountingControl   second       = new(terminalMock.Object) { TabStop = true, TabIndex = 2 };
+
+        screen.Controls.Add(first).Add(second);
+        screen.Show();
+        second.SetFocus();
+
+        screen.Close();
+
+        Assert.False(second.Focused);
+
+        int drawsBeforeShow = second.DrawCount;
+        screen.Show();
+
+        Assert.Equal(drawsBeforeShow, second.DrawCount);
+        Assert.True(first.Focused);
+    }
 
     [Fact]
     public void Should_Construct_Default()
     {
         Mock<ISystemTerminal> terminalMock = TerminalMock.Setup();
-        TestScreen1 testScreen = new(terminalMock.Object);
+        TestScreen1 testScreen             = new(terminalMock.Object);
 
         Assert.Equal(ConsolePalette.Black, testScreen.BackgroundColour);
         Assert.Empty(testScreen.Controls);
-        Assert.True(testScreen.CursorVisible);
-        Assert.Equal(ConsolePalette.Gray, testScreen.DialogBackgroundColour);
-        Assert.Equal(ConsolePalette.Black, testScreen.DialogBorderColour);
-        Assert.Equal(ConsolePalette.DarkGray, testScreen.DialogButtonBackgroundColour);
-        Assert.Equal(ConsolePalette.Black, testScreen.DialogButtonForegroundColour);
-        Assert.Equal(ConsolePalette.Gray, testScreen.DialogBackgroundColour);
         Assert.Equal(ConsolePalette.White, testScreen.ForegroundColour);
         Assert.Equal(0, testScreen.Height);
         Assert.NotNull(testScreen.Name);

@@ -14,28 +14,37 @@ public sealed class Chart : Control
     //   3/4  ⣶  U+28F6  0xF6  dots 2,3,5,6,7,8
     //   4/4  ⣿  U+28FF  0xFF  all dots        (full)
     private static readonly char[] BrailleChars = ['\u2800', '\u28C0', '\u28E4', '\u28F6', '\u28FF'];
-    private static readonly char BarChar = '|';
-    private static readonly char BlockChar = ' ';
+    private static readonly char   BarChar      = '|';
+    private static readonly char   BlockChar    = ' ';
+    private static readonly char   GridChar     = '.';
 
-    private const int DefaultScaleWidth = 5;
+    internal const int DefaultScaleWidth = 5;
     
-    private double[] data = [];
-    private int dataHead  = 0;
-    private int dataCount = 0;
-    private double dataMax = 0.0;
-    private bool showYAxisScale = true;
-    private readonly object dataLock = new();
-    private readonly AnsiScreenBuffer frame = new();
+    private double[] data           = [];
+    private int      dataHead       = 0;
+    private int      dataCount      = 0;
+    private double   dataMax        = 0.0;
+    private bool     showYAxisScale = true;
     
+    private readonly object           dataLock        = new();
+    private readonly AnsiScreenBuffer frame           = new();
+
+    private Color? borderBackgroundColour;
+    private Color? titleColour;
+
     public Chart(ISystemTerminal terminal) : base(terminal) { }
 
     public void Add(double value)
     {
+        AddData(value);
+        Draw();
+    }
+
+    public void AddData(double value)
+    {
         lock (dataLock) {
             AddInternal(value);
         }
-
-        Draw();
     }
 
     private void AddInternal(double value)
@@ -51,8 +60,9 @@ public sealed class Chart : Control
         }
         else {
             double evicted = data[dataHead];
+            
             data[dataHead] = value;
-            dataHead = (dataHead + 1) % data.Length;
+            dataHead       = (dataHead + 1) % data.Length;
 
             if (value >= dataMax) {
                 dataMax = value;
@@ -69,8 +79,33 @@ public sealed class Chart : Control
 
     public bool AutoScale { get; set; } = true;
 
-    public Color BorderColour { get; set; } = ConsolePalette.White;
-    
+    public Color BorderBackgroundColour
+    {
+        get => borderBackgroundColour ?? BackgroundColour;
+        set => borderBackgroundColour = value;
+    }
+
+    public override Color BorderColour
+    {
+        get => BorderForegroundColour;
+        set => BorderForegroundColour = value;
+    }
+
+    public Color BorderForegroundColour { get; set; } = ConsolePalette.White;
+
+    public void ClearData()
+    {
+        lock (dataLock) {
+            dataHead  = 0;
+            dataCount = 0;
+            dataMax   = 0.0;
+
+            if (data.Length > 0) {
+                Array.Clear(data);
+            }
+        }
+    }
+
     public Color ColourHigh { get; set; } = ConsolePalette.Red;
 
     public Color ColourLow { get; set; } = ConsolePalette.DarkGreen;
@@ -83,10 +118,31 @@ public sealed class Chart : Control
 
     private int DataCapacity => Math.Max(0, Width - 2 - ScaleWidth);
 
-    public static string FormatYScalePercentage(double value)
+    public int DataCount
     {
-        int pct = (int)Math.Round(value * 100.0);
-        return $"{pct}%";
+        get {
+            lock (dataLock) {
+                return dataCount;
+            }
+        }
+    }
+
+    private string FormatScaleValue(double value, double maxVal)
+    {
+        if (CustomYAxisScaleFormatter == null) {
+            return FormatYScaleCompact(value);
+        }
+        
+        return CustomYAxisScaleFormatter(value);
+    }
+
+    public static string FormatYScaleByteRate(double bytesPerSecond)
+    {
+        if (bytesPerSecond < 1.0) {
+            return "0";
+        }
+
+        return FormatYScaleScaled(bytesPerSecond, 1024.0, ["", "K", "M", "G", "T"]);
     }
 
     public static string FormatYScaleCompact(double value)
@@ -95,12 +151,8 @@ public sealed class Chart : Control
             return "0";
         }
 
-        if (value >= 1000000) {
-            return $"{value / 1000000.0:0.#}M";
-        }
-
         if (value >= 1000) {
-            return $"{value / 1000.0:0.#}k";
+            return FormatYScaleScaled(value, 1000.0, ["", "k", "M", "G", "T"]);
         }
 
         if (value >= 100) {
@@ -113,24 +165,39 @@ public sealed class Chart : Control
 
         return $"{value:0.##}";
     }
-    
-    private string FormatScaleValue(double value, double maxVal)
+
+    public static string FormatYScalePercentage(double value)
     {
-        if (CustomYAxisScaleFormatter == null) {
-            return FormatYScaleCompact(value);
-        }
-        
-        return CustomYAxisScaleFormatter(value);
+        int pct = (int)Math.Round(value * 100.0);
+        return $"{pct}%";
     }
-    
-    private bool IsYAxisScaleVisible => ShowYAxisScale && (Height - 2) > 6;
+
+    private static string FormatYScaleScaled(double value, double step, string[] units)
+    {
+        int index = 0;
+
+        while (value >= step && index < units.Length - 1) {
+            index++;
+            value /= step;
+        }
+
+        return index == 0 || value >= 100.0
+            ? $"{value:0}{units[index]}"
+            : $"{value:0.#}{units[index]}";
+    }
+
+    public Color GridColour { get; set; } = Color.DarkGray;
+
+    private bool IsYAxisScaleVisible =>ShowYAxisScale && (Height - 2) > 6;
 
     public string LabelSeries { get; set; } = string.Empty;
-    
+
+    public MetreControlStyle MetreStyle { get; set; } = MetreControlStyle.Dots;
+
     protected override void OnDraw()
     {
         double[] samples;
-        double snapshotMax;
+        double   snapshotMax;
 
         lock (dataLock) {
             samples = new double[dataCount];
@@ -142,13 +209,13 @@ public sealed class Chart : Control
             snapshotMax = dataMax;
         }
 
-        int chartHeight = Math.Max(0, Height - 2);
-        bool showScale = ShowYAxisScale && chartHeight > 6;
-        int scaleWidth = showScale ? DefaultScaleWidth : 0;
+        int chartHeight     = Math.Max(0, Height - 2);
+        bool showScale      = ShowYAxisScale && chartHeight > 6;
+        int scaleWidth      = showScale ? DefaultScaleWidth : 0;
         int totalInnerWidth = Math.Max(0, Width - 2);
-        int chartWidth = Math.Max(0, totalInnerWidth - scaleWidth);
-        int totalSubRows = chartHeight * 4;
-        int sampleCount = samples.Length;
+        int chartWidth      = Math.Max(0, totalInnerWidth - scaleWidth);
+        int totalSubRows    = chartHeight * 4;
+        int sampleCount     = samples.Length;
 
         double displayScale = AutoScale
             ? (snapshotMax > 0.0 ? 1.0 / snapshotMax : 1.0)
@@ -156,14 +223,14 @@ public sealed class Chart : Control
 
         frame.Clear();
         frame.MoveTo(X, Y);
-        frame.SetColour(BorderColour, BackgroundColour);
+        SetBorderColour();
         frame.Append('\u256D');
         frame.Append('\u2500', totalInnerWidth);
         frame.Append('\u256E');
-        
+
         for (int row = 0; row < chartHeight; row++) {
             frame.MoveTo(X, Y + 1 + row);
-            frame.SetColour(BorderColour, BackgroundColour);
+            SetBorderColour();
             frame.Append('\u2502');
 
             int rowFromBottom = chartHeight - 1 - row;
@@ -173,17 +240,17 @@ public sealed class Chart : Control
                 int sampleIndex = sampleCount - chartWidth + col;
 
                 if (sampleIndex < 0) {
-                    frame.SetColour(BorderColour, BackgroundColour);
+                    frame.SetColour(ForegroundColour, BackgroundColour);
                     frame.Append('\u2800');
                     continue;
                 }
 
-                double value = Math.Clamp(samples[sampleIndex] * displayScale, 0.0, 1.0);
-                int barSubRows = (int)(value * totalSubRows);
-                int fullRows = barSubRows / 4;
+                double value    = Math.Clamp(samples[sampleIndex] * displayScale, 0.0, 1.0);
+                int barSubRows  = (int)(value * totalSubRows);
+                int fullRows    = barSubRows / 4;
                 int partialDots = barSubRows % 4;
 
-                double ratio = (double)barSubRows / (double)totalSubRows;
+                double ratio    = (double)barSubRows / (double)totalSubRows;
 
                 Color chartColour;
 
@@ -198,9 +265,9 @@ public sealed class Chart : Control
                 }
 
                 char ch = MetreStyle switch {
-                    MetreControlStyle.Bars => BarChar,
+                    MetreControlStyle.Bars   => BarChar,
                     MetreControlStyle.Blocks => BlockChar,
-                    _ => BrailleChars[4]
+                                           _ => BrailleChars[4]
                 };
 
                 if (rowFromBottom < fullRows) {
@@ -218,8 +285,14 @@ public sealed class Chart : Control
                     SetCellColour(chartColour);
                 }
                 else {
-                    frame.SetColour(BorderColour, BackgroundColour);
-                    ch = '\u2800';
+                    frame.SetColour(GridColour, BackgroundColour);
+
+                    if (col % 2 == 0 && ShowGrid) {
+                        ch = GridChar;
+                    }
+                    else {
+                        ch = '\u2800';
+                    }
                 }
 
                 frame.Append(ch);
@@ -227,12 +300,11 @@ public sealed class Chart : Control
 
             if (showScale) {
                 bool isIndexRow = (row % 2 == 0) || (row == chartHeight - 1);
-                frame.SetColour(BorderColour, BackgroundColour);
 
                 if (isIndexRow) {
-                    double ratio = chartHeight > 1 ? (double)rowFromBottom / (chartHeight - 1) : 0.0;
+                    double ratio      = chartHeight > 1 ? (double)rowFromBottom / (chartHeight - 1) : 0.0;
                     double scaleValue = (AutoScale ? snapshotMax : 1.0) * ratio;
-                    string formatted = FormatScaleValue(scaleValue, snapshotMax);
+                    string formatted  = FormatScaleValue(scaleValue, snapshotMax);
                     
                     if (formatted.Length > scaleWidth) {
                         formatted = formatted[..scaleWidth];
@@ -240,16 +312,18 @@ public sealed class Chart : Control
 
                     frame.SetColour(YAxisColour, BackgroundColour);
                     frame.Append(formatted.PadLeft(scaleWidth));
-                    frame.SetColour(BorderColour, BackgroundColour);
+                    SetBorderColour();
                     frame.Append('\u2524');
                 }
                 else {
+                    frame.SetColour(ForegroundColour, BackgroundColour);
                     frame.Append(' ', scaleWidth);
+                    SetBorderColour();
                     frame.Append('\u2502');
                 }
             }
             else {
-                frame.SetColour(BorderColour, BackgroundColour);
+                SetBorderColour();
                 frame.Append('\u2502');
             }
         }
@@ -261,38 +335,36 @@ public sealed class Chart : Control
             : $"{Text} {LabelSeries}";
 
         string labelPadded = label.Length > 0 ? $" {label} " : string.Empty;
-        int labelLen = Math.Min(labelPadded.Length, totalInnerWidth);
-        int leftDashes = (totalInnerWidth - labelLen) / 2;
-        int rightDashes = totalInnerWidth - labelLen - leftDashes;
+        int labelLen       = Math.Min(labelPadded.Length, totalInnerWidth);
+        int leftDashes     = (totalInnerWidth - labelLen) / 2;
+        int rightDashes    = totalInnerWidth - labelLen - leftDashes;
 
-        frame.SetColour(BorderColour, BackgroundColour);
+        SetBorderColour();
         frame.Append('\u2570');
         frame.Append('\u2500', leftDashes);
-        frame.SetColour(ForegroundColour, BackgroundColour);
+        frame.SetColour(TitleColour, BorderBackgroundColour);
         frame.Append(labelLen < labelPadded.Length ? labelPadded[..labelLen] : labelPadded);
-        frame.SetColour(BorderColour, BackgroundColour);
+        SetBorderColour();
         frame.Append('\u2500', rightDashes);
         frame.Append('\u256F');
 
         frame.ResetColour();
         Terminal.Write(frame.AsSpan());
     }
-    
-    public MetreControlStyle MetreStyle { get; set; } = MetreControlStyle.Dots;
-    
+
     protected override void OnResize()
     {
         lock (dataLock) {
             if (data.Length != DataCapacity) {
                 double[] newData = new double[DataCapacity];
-                int toCopy = Math.Min(dataCount, DataCapacity);
+                int toCopy       = Math.Min(dataCount, DataCapacity);
 
                 for (int i = 0; i < toCopy; i++) {
                     newData[i] = DataAt(dataCount - toCopy + i);
                 }
 
-                data = newData;
-                dataHead = 0;
+                data      = newData;
+                dataHead  = 0;
                 dataCount = toCopy;
 
                 // Recompute max — older samples may have been dropped during truncation.
@@ -307,9 +379,13 @@ public sealed class Chart : Control
 
     private int ScaleWidth => IsYAxisScaleVisible ? DefaultScaleWidth : 0;
 
+    private void SetBorderColour() => frame.SetColour(DisplayBorderColour, BorderBackgroundColour);
+
     private void SetCellColour(Color chartColour) => frame.SetColour(
         MetreStyle == MetreControlStyle.Blocks ? ForegroundColour : chartColour,
         MetreStyle == MetreControlStyle.Blocks ? chartColour : BackgroundColour);
+    
+    public bool ShowGrid { get; set; } = true;
     
     public bool ShowYAxisScale
     {
@@ -324,6 +400,12 @@ public sealed class Chart : Control
     }
 
     public string Text { get; set; } = string.Empty;
-    
+
+    public Color TitleColour
+    {
+        get => titleColour ?? ForegroundColour;
+        set => titleColour = value;
+    }
+
     public Color YAxisColour { get; set; } = ConsolePalette.White;
 }

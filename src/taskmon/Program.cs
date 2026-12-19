@@ -1,29 +1,25 @@
 ﻿using System.Diagnostics;
 using System.Reflection;
-using Task.Monitor.System;
 using Task.Monitor.Cli.Utils;
 using Task.Monitor.Configuration;
 using Task.Monitor.Internal.Abstractions;
-using Task.Monitor.System.Process;
-using Processor = Task.Monitor.Process.Processor;
+using Task.Monitor.Resources;
+using Task.Monitor.System;
+using Task.Monitor.System.Services;
 
 namespace Task.Monitor;
 
 class Program
 {
-    internal const int ExitSuccess = 0;
-    internal const int ExitFailure = 1;
-    private const int UnhandledExceptionExitCode = 2;
-    private const int DebugWait = 3000;
-    
-    private static void RestoreConsole()
-    {
-        Console.CursorVisible = true;
-        ConsoleEx.RestoreScreenBuffer();
-    }
+    internal const int ExitSuccess                = 0;
+    internal const int ExitFailure                = 1;
+    private const int  UnhandledExceptionExitCode = 2;
+    private const int  DebugWait                  = 3000;
 
     private static int Main(string[] args)
     {
+        UiLanguage.Apply();
+
         AppDomain.CurrentDomain.ProcessExit += (sender, eventArgs) => {
             RestoreConsole();
         };
@@ -55,30 +51,26 @@ class Program
         }
         
         // CI tooling relies on this switch, resolve early.
-        if (args.Any(arg => arg.Equals("--version", StringComparison.CurrentCultureIgnoreCase))) {
+        if (args.Any(arg => arg == "-v" || arg.Equals("--version", StringComparison.CurrentCultureIgnoreCase))) {
             var version = Assembly.GetExecutingAssembly()
                 .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
                 ?.InformationalVersion ?? "Unknown";
-            Console.WriteLine($"{Constants.AppName} version {version}");
+            Console.WriteLine($"{Configuration.Constants.AppName} version {version}");
             return ExitSuccess;
         }
 
-        ProcessService processService = new();
-        SystemTerminal terminal = new();
-        ModuleService moduleService = new();
-        ThreadService threadService = new();
-        FileSystem fileSystem = new();
-        Processor processor = new(processService);
-        AppConfig appConfig = new(fileSystem);
-
         try {
+            ServiceController serviceController = new();
+            FileSystem fileSystem               = new();
+            SystemTerminal terminal             = new();
+
+            TaskMonApp.InitialiseLog(fileSystem);
+            AppConfig appConfig = new(fileSystem);
+
             RunContext runContext = new(
+                serviceController,
                 fileSystem,
                 terminal,
-                processService,
-                moduleService,
-                threadService,
-                processor,
                 appConfig);
 
             TaskMonApp app = new(runContext);
@@ -90,5 +82,20 @@ class Program
         }
         
         return ExitSuccess;
+    }
+
+    private static void RestoreConsole()
+    {
+        if (Console.IsOutputRedirected) {
+            return;
+        }
+
+        try {
+            Console.CursorVisible = true;
+            ConsoleEx.RestoreScreenBuffer();
+        }
+        catch (IOException ex) {
+            ExceptionHelper.LogException(ex);
+        }
     }
 }

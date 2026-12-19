@@ -1,53 +1,125 @@
-﻿;=============================================================================
+;=============================================================================
 ; Task Monitor (taskmon) - Built-in Theme
 ;=============================================================================
 ; IMPORTANT:
-; Any modifications to default/shipped theme files will be reset automatically
-; when taskmon runs or updates.
+; This is a reference copy of a theme built into taskmon. taskmon doesn't
+; load it, and puts it back as shipped each time it starts, so any changes
+; made here are lost.
 ;
 ; How to create a custom theme:
-;   Step 1: Copy this file to a new name (e.g. "Tokyo Night Custom.theme").
-;   Step 2: Rename the header "[Tokyo Night]" to "[Tokyo Night Custom]".
-;   Step 3: Customize color hex values (#RRGGBB).
+;   Step 1: Copy this file into the themes folder, one level up, under a new
+;           name (e.g. "Tokyo Night Custom.theme").
+;   Step 2: Rename the header "[Tokyo Night]" to "[Tokyo Night Custom]". A
+;           custom theme can't use the name of a built-in theme.
+;   Step 3: Change the colours (#RRGGBB, or transparent).
+;   Step 4: Keep "version=2". A theme file without it, or with another
+;           version, is skipped.
 ;=============================================================================
 [One Dark Pro]
+version=2
 colour-mode=indexed
 
-background=transparent
-background-highlight=##3b5070
+control.background=transparent
+control.background.highlight.focused=#3b5070
+control.background.highlight.inactive=#708090
+control.foreground=#98c379
+control.foreground.highlight.focused=#e06c75
+control.foreground.highlight.inactive=#ffffff
+control.border=#98c379
+control.border.focused=#d19a66
 
-chart-border=#98c379
-chart-y-axis=#61afef
+chart.background=transparent
+chart.borderforeground=#98c379
+chart.borderbackground=transparent
+chart.yaxis=#61afef
+chart.title=#98c379
+chart.grid=#A9A9A9
+chart.range.low.background=#98c379
+chart.range.low.foreground=#222222
+chart.range.mid.background=#d19a66
+chart.range.mid.foreground=#222222
+chart.range.high.background=#c678dd
+chart.range.high.foreground=#222222
 
-col-cmd-normal-user-space=#61afef
-col-cmd-low-priority=#0000FF
-col-cmd-high-cpu=#c678dd
-col-cmd-io-bound=#2b7489
-col-cmd-script=#e3b341
-col-user-current-non-root=#61afef
-col-user-other-non-root=#98c379
-col-user-system=#c678dd
-col-user-root=#e06c75
+metre.background=transparent
+metre.foreground=#98c379
+metre.borderforeground=#98c379
+metre.borderbackground=transparent
 
-command-foreground=#98c379
-command-background=#282c34
+listview.background=transparent
+listview.foreground=#98c379
+listview.borderforeground=#98c379
+listview.borderbackground=transparent
+listview.header.background=#282c34
+listview.header.foreground=#98c379
 
-delta-highlight-colour=#d19a66
+dialog.background=#282c34
+dialog.foreground=#98c379
+dialog.border=#98c379
+dialog.button.background=#00FFFF
+dialog.button.foreground=#e06c75
+dialog.button.focus=#ff0000
+dialog.list.background=#1a1c21
+dialog.list.foreground=#98c379
 
-error=#db61a2
+performance.panel.background=transparent
+performance.panel.foreground=#98c379
+performance.panel.titlebar.background=#282c34
+performance.panel.titlebar.foreground=#98c379
+performance.cpu.kernel=#c678dd
+performance.cpu.user=#61afef
+performance.memory.inuse=#c678dd
+performance.memory.modified=#61afef
+performance.memory.standby=#d19a66
+performance.memory.free=#98c379
 
-foreground=#98c379
-foreground-highlight=#e06c75
+property.key=#98c379
+property.value=#c678dd
 
-menubar-foreground=#98c379
-menubar-background=#282c34
+process.list.normaluserspace=#61afef
+process.list.lowpriority=#0000FF
+process.list.highcpu=#c678dd
+process.list.iobound=#2b7489
+process.list.script=#e3b341
+process.list.user.currentnonroot=#61afef
+process.list.user.othernonroot=#98c379
+process.list.user.system=#c678dd
+process.list.user.root=#e06c75
+process.list.deltahighlight=#d19a66
 
-range-high-background=#c678dd
-range-low-background=#98c379
-range-mid-background=#d19a66
-range-high-foreground=#222222
-range-low-foreground=#222222
-range-mid-foreground=#222222
+heatmap.state.scanning=#d19a66
+heatmap.state.completed=#98c379
+heatmap.state.faulted=#c678dd
 
-header-background=#282c34
-header-foreground=#98c379
+app.error=#db61a2
+
+status.ok=#98c379
+status.warning=#d19a66
+status.error=#c678dd
+
+menubar.foreground=#98c379
+menubar.background=#282c34
+
+command.foreground=#98c379
+command.background=#282c34
+command.foreground.disabled=#808080
+
+statusbar.banner.background=#3b5070
+statusbar.banner.foreground=#e06c75
+statusbar.status.ok=#008000
+statusbar.status.warning=#ffa500
+statusbar.status.error=#ff4500
+statusbar.pulse=#00bfff
+statusbar.health.ok.background=#98c379
+statusbar.health.ok.foreground=#000000
+statusbar.health.warning.background=#d19a66
+statusbar.health.warning.foreground=#000000
+statusbar.health.critical.background=#c678dd
+statusbar.health.critical.foreground=#000000
+statusbar.health.unknown.background=#808080
+statusbar.health.unknown.foreground=#000000
+
+hotkey.key=#00BFFF
+hotkey.name=#98c379
+
+tip.glyph=#FFA500

@@ -5,17 +5,23 @@ namespace Task.Monitor.Interop.Win32;
 
 public static class ProcessThreadsApi
 {
+    public const uint PF_VIRT_FIRMWARE_ENABLED = 21;
+
     [DllImport(Libraries.Kernel32, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern unsafe bool GetSystemTimes(
         MinWinBase.FILETIME* lpIdleTime,
         MinWinBase.FILETIME* lpKernelTime,
         MinWinBase.FILETIME* lpUserTime);
+
+    [DllImport(Libraries.Kernel32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool IsProcessorFeaturePresent(uint processorFeature);
     
     [DllImport(Libraries.Advapi32, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool OpenProcessToken(
-        SafeProcessHandle processHandle,
-        uint desiredAccess,
+        SafeProcessHandle     processHandle,
+        uint                  desiredAccess,
         out SafeProcessHandle tokenHandle);
 }

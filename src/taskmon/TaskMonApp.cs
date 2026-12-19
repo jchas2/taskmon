@@ -1,44 +1,54 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using Task.Monitor.Actions;
 using Task.Monitor.Cli.Utils;
 using Task.Monitor.Configuration;
+using Task.Monitor.Internal.Abstractions;
+using Task.Monitor.Resources;
 using Task.Monitor.System;
+using Task.Monitor.System.Services;
+using Task.Monitor.System.Services.Cpu;
 
 namespace Task.Monitor;
 
 public sealed class TaskMonApp(RunContext runContext)
 {
-    private void InitialiseProcess()
+    private static string CultureName(CultureInfo culture) =>
+        string.IsNullOrEmpty(culture.Name) ? "invariant" : culture.Name;
+
+    internal static void InitialiseLog(IFileSystem fileSystem)
     {
-        string? logPath = runContext.AppConfig.DefaultLogPath;
-        
+        string? logPath = AppConfig.GetDefaultLogPath(fileSystem);
+
         if (!string.IsNullOrEmpty(logPath)) {
-            if (runContext.FileSystem.DirectoryExists(logPath)) {
+            if (fileSystem.DirectoryExists(logPath)) {
                 FormattedTextWriterTraceListener.Initialise(
-                    logPath, 
-                    maxBytes: 2 * 1024 * 1024, 
+                    logPath,
+                    maxBytes: 2 * 1024 * 1024,
                     maxFiles: 16,
-                    Constants.AppName);
+                    Configuration.Constants.AppName);
             }
         }
 
-        SystemStatistics stats = new();
-        _ = SystemInfo.GetSystemInfo(ref stats);
-        
-        Trace.WriteLine($"{Constants.AppName} started.");
-        Trace.WriteLine($"{Constants.AppName} version = {AssemblyVersionInfo.GetVersion()}");
+        Trace.WriteLine($"{Configuration.Constants.AppName} started.");
+        Trace.WriteLine($"{Configuration.Constants.AppName} version = {AssemblyVersionInfo.GetVersion()}");
         Trace.WriteLine($"Running as root = {SystemInfo.IsRunningAsRoot()}");
-        Trace.WriteLine($"CPU = {stats.CpuName}");
-        Trace.WriteLine($"OS Version = {stats.OsVersion}");
+        Trace.WriteLine($"CPU = {CpuService.GetCpuName()}");
+        Trace.WriteLine($"OS Version = {SystemInfo.GetOsVersion()}");
         Trace.WriteLine($"Log Path = {logPath ?? string.Empty}");
         Trace.WriteLine(new string('-', 10));
+    }
 
+    private void InitialiseProcess()
+    {
         Trace.WriteLine($"{TerminalCapabilities.ColourModeEnvVar} = {Environment.GetEnvironmentVariable(TerminalCapabilities.ColourModeEnvVar)}");
-        
+        Trace.WriteLine($"{UiLanguage.UiLanguageEnvVar} = {Environment.GetEnvironmentVariable(UiLanguage.UiLanguageEnvVar) ?? string.Empty}");
+
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
             Trace.WriteLine($"WT_SESSION = {Environment.GetEnvironmentVariable("WT_SESSION") ?? string.Empty}");
+            Trace.WriteLine($"Host is legacy conhost window = {SystemTerminal.IsLegacyConsoleHost}");
         }
         else {
             Trace.WriteLine($"TERM = {Environment.GetEnvironmentVariable("TERM") ?? string.Empty}");
@@ -47,6 +57,7 @@ public sealed class TaskMonApp(RunContext runContext)
         }
 
         Trace.WriteLine($"Host is modern terminal = {TerminalCapabilities.IsModernTerminal(Environment.GetEnvironmentVariable)}");
+        Trace.WriteLine($"Drawing capabilities = {SystemTerminal.DetectDrawingCapabilities()}");
         Trace.WriteLine(new string('-', 10));
             
         string? configPath = runContext.AppConfig.DefaultConfigFilePath;
@@ -55,7 +66,11 @@ public sealed class TaskMonApp(RunContext runContext)
         if (!string.IsNullOrEmpty(configPath)) {
             if (runContext.FileSystem.FileExists(configPath)) {
                 Trace.WriteLine($"Loading config from {configPath}.");
-                _ = runContext.AppConfig.TryLoad(configPath);
+
+                // Nothing has changed yet, so this save can only add keys the file doesn't have.
+                if (runContext.AppConfig.TryLoad(configPath)) {
+                    _ = runContext.AppConfig.TrySave(configPath);
+                }
             }
             else {
                 Trace.WriteLine($"Saving initial config to {configPath}.");
@@ -68,6 +83,11 @@ public sealed class TaskMonApp(RunContext runContext)
         else {
             Trace.WriteLine($"Unresolved config path, running with default in-memory AppConfig.");
         }
+
+        UiLanguage.Apply(runContext.AppConfig.UiLanguage);
+
+        Trace.WriteLine($"{Configuration.Constants.Keys.UiLanguage} = {runContext.AppConfig.UiLanguage}");
+        Trace.WriteLine($"UI culture = {CultureName(CultureInfo.CurrentUICulture)}, region culture = {CultureName(CultureInfo.CurrentCulture)}");
     }
     
     internal bool ProcessArgs(string[] args, out List<IAction> actions)
@@ -84,18 +104,16 @@ public sealed class TaskMonApp(RunContext runContext)
         string? pidArg     = ExtractArg(arg => arg == "--pid");
         string? userArg    = ExtractArg(arg => arg == "-u" || arg == "--username");
         string? processArg = ExtractArg(arg => arg == "-p" || arg == "--process");
-        string? sortArg    = ExtractArg(arg => arg == "-s" || arg == "--sort");
         string? delayArg   = ExtractArg(arg => arg == "-d" || arg == "--delay");
-        string? limitArg   = ExtractArg(arg => arg == "-l" || arg == "--limit");
-        string? nprocsArg  = ExtractArg(arg => arg == "--nprocs");
         string? themeArg   = ExtractArg(arg => arg == "-t" || arg == "--theme");
+        string? langArg    = ExtractArg(arg => arg == "--lang");
 
         if (!string.IsNullOrEmpty(pidArg)) {
             if (int.TryParse(pidArg, out int pid)) {
                 runContext.AppConfig.FilterPid = pid;
             }
             else {
-                OutputWriter.Error.WriteLine($"{Constants.AppName}: bad pid arg: {pidArg}");
+                OutputWriter.Error.WriteLine($"{Configuration.Constants.AppName}: bad pid arg: {pidArg}");
                 result = false;
             }
         }
@@ -108,46 +126,16 @@ public sealed class TaskMonApp(RunContext runContext)
             runContext.AppConfig.FilterProcess = processArg;
         }
 
-        if (!string.IsNullOrEmpty(sortArg)) {
-            if (Enum.TryParse(sortArg, out Statistics sortCol)) {
-                runContext.AppConfig.SortColumn = sortCol;
-                runContext.AppConfig.VisibleColumns |= sortCol;
-            }
-            else {
-                OutputWriter.Error.WriteLine($"{Constants.AppName}: bad sort arg: {sortArg}");
-                result = false;
-            }
-        }
-        
         if (!string.IsNullOrEmpty(delayArg)) {
-            if (int.TryParse(delayArg, out int delay) && delay >= 500) {
+            if (int.TryParse(delayArg, out int delay) && delay >= WorkerService.MinimumDelayInMilliseconds) {
                 runContext.AppConfig.DelayInMilliseconds = delay;
             }
             else {
-                OutputWriter.Error.WriteLine($"{Constants.AppName}: bad delay arg: {delayArg}");
+                OutputWriter.Error.WriteLine($"{Configuration.Constants.AppName}: bad delay arg: {delayArg}");
                 result = false;
             }
         }
 
-        if (!string.IsNullOrEmpty(limitArg)) {
-            if (int.TryParse(limitArg, out int limit) && limit >= 0) {
-                runContext.AppConfig.IterationLimit = limit;
-            }
-            else {
-                OutputWriter.Error.WriteLine($"{Constants.AppName}: bad limit arg: {limitArg}");
-                result = false;
-            }
-        }
-
-        if (!string.IsNullOrEmpty(nprocsArg)) {
-            if (int.TryParse(nprocsArg, out int nprocs) && nprocs > 0) {
-                runContext.AppConfig.NumberOfProcesses = nprocs;
-            }
-            else {
-                OutputWriter.Error.WriteLine($"{Constants.AppName}: bad nprocs arg: {nprocsArg}");
-                result = false;
-            }
-        }
 
         if (!string.IsNullOrEmpty(themeArg)) {
             Theme? defaultTheme =
@@ -155,10 +143,21 @@ public sealed class TaskMonApp(RunContext runContext)
                     t.Name.Equals(themeArg, StringComparison.CurrentCultureIgnoreCase));
 
             if (defaultTheme != null) {
-                runContext.AppConfig.DefaultTheme = defaultTheme;
+                runContext.AppConfig.Theme = defaultTheme;
             }
             else {
-                OutputWriter.Error.WriteLine($"{Constants.AppName}: bad theme arg: {themeArg}");
+                OutputWriter.Error.WriteLine($"{Configuration.Constants.AppName}: bad theme arg: {themeArg}");
+                result = false;
+            }
+        }
+
+        // Ensures usage text and the app are both in the chosen language.
+        if (!string.IsNullOrEmpty(langArg)) {
+            if (UiLanguage.Find(langArg) is { } choice) {
+                actions.Add(new SetLanguageAction(choice.Code));
+            }
+            else {
+                OutputWriter.Error.WriteLine($"{Configuration.Constants.AppName}: bad lang arg: {langArg}");
                 result = false;
             }
         }
@@ -167,19 +166,18 @@ public sealed class TaskMonApp(RunContext runContext)
         bool isCpuOnly = !isGpuOnly && args.Contains("--cpu-only");
         
         if (isGpuOnly || isCpuOnly) {
-            var (layoutName, sortCol) = isGpuOnly
-                ? (Constants.Sections.LayoutGpuAndGpuMemoryLarge, Statistics.Gpu)
-                : (Constants.Sections.LayoutCpuAndMemoryLarge, Statistics.Cpu);
-            
-            Layout? defaultLayout = runContext.AppConfig.Layouts.FirstOrDefault(l =>
+            string layoutName = isGpuOnly
+                ? Configuration.Constants.Sections.LayoutGpuOnly
+                : Configuration.Constants.Sections.LayoutCpuOnly;
+
+            SummaryControlLayout? layout = runContext.AppConfig.Layouts.FirstOrDefault(l =>
                     l.Name.Equals(layoutName, StringComparison.CurrentCultureIgnoreCase));
 
-            if (defaultLayout != null) {
-                runContext.AppConfig.DefaultLayout = defaultLayout;
-                runContext.AppConfig.SortColumn = sortCol;
+            if (layout != null) {
+                runContext.AppConfig.DefaultLayout = layout;
             }
             else {
-                OutputWriter.Error.WriteLine($"{Constants.AppName}: Layout {layoutName} not found");
+                OutputWriter.Error.WriteLine($"{Configuration.Constants.AppName}: Layout {layoutName} not found");
                 result = false;
             }
         }
@@ -189,24 +187,30 @@ public sealed class TaskMonApp(RunContext runContext)
             return result;
         }
 
-        if (result && args.Any(arg => arg == "--sort-help")) {
-            actions.Add(new SortHelpAction());
-        }
-
         if (result && args.Any(arg => arg == "--theme-help")) {
             actions.Add(new ThemeHelpAction(runContext));
         }
 
-        if (result && !actions.Any()) {
-            actions.Add(new RunAppAction(runContext));
+        if (result && args.Any(arg => arg == "--lang-help")) {
+            actions.Add(new LanguageHelpAction());
         }
-        
+
+        if (result && actions.All(action => action is SetLanguageAction)) {
+            if (!runContext.Terminal.IsRedirected) {
+                actions.Add(new RunAppAction(runContext));
+            }
+            else {
+                OutputWriter.Error.WriteLine($"{Configuration.Constants.AppName}: interactive view needs a terminal; run it without redirecting stdin/stdout");
+                result = false;
+            }
+        }
+
         return result;
     }
     
     public int Run(string[] args)
     {
-        int exitCode = Program.ExitSuccess;
+        int exitCode               = Program.ExitSuccess;
         string? terminalColourMode = Environment.GetEnvironmentVariable(TerminalCapabilities.ColourModeEnvVar);
 
         if (string.IsNullOrEmpty(terminalColourMode)) {

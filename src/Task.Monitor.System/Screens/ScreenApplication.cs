@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Task.Monitor.Cli.Utils;
 using Task.Monitor.System.Controls;
 using Task.Monitor.System.Controls.MessageBox;
 
@@ -9,7 +10,15 @@ public class ScreenApplication
     public sealed class ScreenApplicationContext(ISystemTerminal terminal)
     {
         private Stack<Screen> screenStack = new();
-        private Lock @lock = new();
+        private Lock          @lock       = new();
+
+        private void FitScreenToConsole(Screen screen)
+        {
+            screen.X      = 0;
+            screen.Y      = 0;
+            screen.Width  = terminal.WindowWidth;
+            screen.Height = terminal.WindowHeight;
+        }
 
         internal Screen? OwnerScreen
         {
@@ -38,21 +47,13 @@ public class ScreenApplication
             }
         }
 
-        private void FitScreenToConsole(Screen screen)
-        {
-            screen.X = 0;
-            screen.Y = 0;
-            screen.Width = terminal.WindowWidth;
-            screen.Height = terminal.WindowHeight;
-        }
-        
         public void RunApplicationLoop()
         {
-            var consoleKey = ConsoleKey.None;
-            int screenWidth = terminal.WindowWidth;
-            int screenHeight = terminal.WindowHeight;
-            bool inResize = false;
-            bool running = true;
+            ConsoleKey consoleKey   = ConsoleKey.None;
+            int        screenWidth  = terminal.WindowWidth;
+            int        screenHeight = terminal.WindowHeight;
+            bool       inResize     = false;
+            bool       running      = true;
 
             // Main application loop.
             // Blocks the main thread and dispatches events to the loaded screen.
@@ -66,9 +67,11 @@ public class ScreenApplication
                         currScreen.Clear();
                         currScreen.Resize();
                         currScreen.Draw();
-                        screenWidth = terminal.WindowWidth;
+                        
+                        screenWidth  = terminal.WindowWidth;
                         screenHeight = terminal.WindowHeight;
-                        inResize = true;
+                        inResize     = true;
+                        
                         continue;
                     }
 
@@ -84,8 +87,9 @@ public class ScreenApplication
                     // Key Events.
                     if (terminal.KeyAvailable) {
                         ConsoleKeyInfo consoleKeyInfo = terminal.ReadKey();
+                        bool           handled        = false;
+                        
                         consoleKey = consoleKeyInfo.Key;
-                        bool handled = false;
                         currScreen.KeyPressed(consoleKeyInfo, ref handled);
 
                         if (!handled && consoleKey == ConsoleKey.Escape && screenStack.Count == 1) {
@@ -129,14 +133,24 @@ public class ScreenApplication
 
     private readonly Dictionary<Type, Screen> registeredScreens;
     private readonly ScreenApplicationContext applicationContext;
+    
     private int invocationCount = 0;
 
     public ScreenApplication(ISystemTerminal terminal)
     {
-        registeredScreens = new Dictionary<Type, Screen>();
+        registeredScreens  = new Dictionary<Type, Screen>();
         applicationContext = new ScreenApplicationContext(terminal);
     }
-    
+
+    public T GetScreen<T>() where T : Screen
+    {
+        if (!registeredScreens.TryGetValue(typeof(T), out Screen? screen)) {
+            throw new InvalidOperationException($"Screen {typeof(T)} is not registered.");
+        }
+
+        return (T)screen;
+    }
+
     public ScreenApplication RegisterScreen(Screen screen)
     {
         if (registeredScreens.ContainsKey(screen.GetType())) {
@@ -168,9 +182,10 @@ public class ScreenApplication
         if (!registeredScreens.ContainsKey(typeof(T))) {
             throw new InvalidOperationException($"Screen {typeof(T)} is not registered.");
         }
+
+        Trace.WriteLine($"ShowScreen {typeof(T)}");
         
         Screen screen = (T)registeredScreens[typeof(T)];
-        
         applicationContext.OwnerScreen = screen;
     }
 }

@@ -5,8 +5,8 @@ namespace Task.Monitor.Interop.Mach;
 public static class DyLib
 {
     [DllImport(Libraries.LibSystemDyLib)]
-    public static extern uint _dyld_image_count();
+    public static extern IntPtr _dyld_get_image_name(uint imageIndex);
 
     [DllImport(Libraries.LibSystemDyLib)]
-    public static extern IntPtr _dyld_get_image_name(uint imageIndex);
+    public static extern uint _dyld_image_count();
 }
