@@ -5,12 +5,16 @@ This document describes how to create and publish a new release of Task Monitor.
 ## Overview
 
 Releases are fully automated via GitHub Actions. When you push a git tag, the workflow:
-1. Builds binaries for all platforms (macOS ARM64, Windows x64)
+1. Builds binaries for all platforms (macOS ARM64, Windows x64, Windows ARM64)
 2. Creates a GitHub Release with all artifacts and SHA256 checksums
 3. Automatically updates the Homebrew formula with the new version
-4. Users can install/upgrade via Homebrew or direct download
+4. Pushes the new version to the Chocolatey Community Repository
+5. Users can install/upgrade via Homebrew, Chocolatey, or direct download
 
-## Prerequisites
+The winget job (`publish-winget`) is disabled because the winget deploy does not work yet.
+See [packaging/README.md](../packaging/README.md).
+
+## Steps
 
 ### 1. Choose a Version Number
 
@@ -21,7 +25,30 @@ Use [Semantic Versioning](https://semver.org/):
 
 Examples: `1.3.0`, `2.0.0`, `1.3.1`
 
-### 2. Create and Push the Tag
+**Important**: Do not use a pre-release suffix such as `1.3.0-rc1`. `eng/Version.props` puts
+the version into `AssemblyVersion`, which only accepts numbers, so the build fails with CS7034.
+
+### 2. Test the Release Build Locally
+
+The CI build (`build-dotnet.yml`) never runs the AOT publish, so the release workflow is the
+first place it runs. Publish locally with the release version before tagging:
+
+macOS:
+```bash
+RELEASE_VERSION=1.3.0 ./eng/build.sh --restore --publish --config Release --runtime osx-arm64
+```
+
+Windows:
+```powershell
+$env:RELEASE_VERSION = "1.3.0"
+.\eng\build.ps1 -restore -publish -config Release -runtime win-x64
+Remove-Item Env:RELEASE_VERSION
+```
+
+Then run the published binary in `src/taskmon/bin/Release/net10.0/<runtime>/publish/` with
+`--version` and check that it shows `taskmon version 1.3.0`.
+
+### 3. Create and Push the Tag
 
 Create an annotated tag with a release message:
 
@@ -35,17 +62,17 @@ git push origin v1.3.0
 
 **Important**: The tag must start with `v` followed by the version number (e.g., `v1.3.0`).
 
-### 3. Monitor the Release Workflow
+### 4. Monitor the Release Workflow
 
 1. Go to the [Actions tab](https://github.com/jchas2/taskmon/actions)
 2. Find the "Release" workflow run for your tag
 3. Monitor the progress of all jobs:
    - `create-release` - Creates the GitHub Release
    - `build-macos` - Builds macOS ARM64 binary
-   - `build-windows` - Builds Windows binary
+   - `build-windows` - Builds Windows x64 and ARM64 binaries (one job per architecture)
    - `update-homebrew` - Updates Homebrew formula
-
-The entire process takes approximately 1-3 minutes.
+   - `publish-chocolatey` - Builds and pushes the Chocolatey package
+   - `publish-winget` - Skipped (disabled)
 
 ### 5. Verify the Release
 
@@ -58,13 +85,21 @@ After the workflow completes successfully:
      - `taskmon-{version}-macos-arm64.tar.gz.sha256`
      - `taskmon-{version}-windows-x64.zip`
      - `taskmon-{version}-windows-x64.zip.sha256`
+     - `taskmon-{version}-windows-arm64.zip`
+     - `taskmon-{version}-windows-arm64.zip.sha256`
 
 2. **Check Homebrew Formula**:
    - Go to [homebrew-taskmon](https://github.com/jchas2/homebrew-taskmon)
    - Verify the formula was updated with the new version
-   - Check that SHA256 checksums were updated
+   - Check that the SHA256 checksum was updated
 
-3. **Test Installation**:
+3. **Check Chocolatey Package**:
+   - Go to [taskmon on Chocolatey](https://community.chocolatey.org/packages/taskmon)
+   - Verify the new version is listed. It goes through moderation before it is published:
+     the first submission of a package can take days to weeks, and later versions are
+     usually approved automatically.
+
+4. **Test Installation**:
 
    macOS (Homebrew):
    ```bash
@@ -74,17 +109,26 @@ After the workflow completes successfully:
    # Should show: taskmon version {version}
    ```
 
+   Windows (Chocolatey, once the version is approved):
+   ```powershell
+   choco upgrade taskmon -y
+   taskmon --version
+   # Should show: taskmon version {version}
+   ```
+
 ## Manual Release (Alternative)
 
 If you need to trigger a release manually without creating a tag:
 
-1. Go to [Actions](https://github.com/jchas2/taskmon-cli/actions)
+1. Go to [Actions](https://github.com/jchas2/taskmon/actions)
 2. Select the "Release" workflow
 3. Click "Run workflow"
 4. Enter the version (without the `v` prefix, e.g., `1.3.0`)
 5. Click "Run workflow"
 
-Note: This will create both the tag and the release.
+Note: This will create both the tag and the release, but it does **not** update Homebrew or
+push to Chocolatey. Those jobs only run when a tag is pushed, and a tag created by the
+workflow does not start a new run. To publish to the package managers, push a tag instead.
 
 ## Troubleshooting
 
@@ -94,7 +138,8 @@ Note: This will create both the tag and the release.
 
 **Solutions**:
 - Check the logs in GitHub Actions for specific error messages
-- Verify the code builds locally on your machine
+- Verify the release build publishes locally (see step 2)
+- If the error is CS7034, the version has a pre-release suffix (see step 1)
 
 ### Homebrew Update Fails
 
@@ -113,6 +158,28 @@ Note: This will create both the tag and the release.
 3. **Check repository access**:
    - Ensure the token has access to `jchas2/homebrew-taskmon`
 
+### Chocolatey Push Fails
+
+**Symptom**: The `publish-chocolatey` job fails
+
+**Solutions**:
+- Go to repository Settings → Secrets and variables → Actions
+- Ensure `CHOCO_API_KEY` exists and matches the API key on your Chocolatey account
+
+### Chocolatey Package Rejected
+
+**Symptom**: Chocolatey moderation rejects the new version
+
+**Solutions**:
+Fix the package in `packaging/choco`, then resubmit the same version (requires `choco` installed):
+
+```powershell
+./packaging/choco/resubmit-choco.ps1 -Version 1.3.0
+```
+
+The script downloads the published checksums from the GitHub Release, rebuilds the package,
+and pushes it using `CHOCO_API_KEY` (or `-ApiKey`).
+
 ### Wrong Version Number
 
 **Symptom**: You pushed a tag with the wrong version
@@ -129,6 +196,13 @@ git push origin :refs/tags/v1.3.0
 # Then recreate with correct version
 ```
 
+If `update-homebrew` or `publish-chocolatey` already ran, deleting the tag and release does not
+undo them:
+- Revert the formula commit in `jchas2/homebrew-taskmon`.
+- The Chocolatey package downloads the archives from the GitHub Release, so deleting the
+  release breaks that version. Chocolatey does not take a new push of a version it has
+  already approved, so release the fix under a new version number.
+
 ### Release Artifacts Missing
 
 **Symptom**: Some artifacts didn't upload
@@ -138,27 +212,16 @@ git push origin :refs/tags/v1.3.0
 - Verify the artifact paths in the workflow match the actual build output
 - Re-run the workflow if needed
 
-## Testing a Release Locally
-
-Before creating an official release, you can test the build process locally:
-
-### Test Build with Release Version
-
-```bash
-# macOS
-RELEASE_VERSION=1.3.0-rc1 ./eng/build.sh --restore --publish --config Release --runtime osx-arm64
-
-# Windows
-$env:RELEASE_VERSION="1.3.0-rc1"
-.\eng\build.ps1 -restore -publish -config Release -runtime win-x64
-```
+## Testing Packages Locally
 
 ### Test Archive Creation
 
+After the local publish in step 2:
+
 ```bash
 cd src/taskmon/bin/Release/net10.0/osx-arm64/publish
-tar -czf taskmon-1.3.0-rc1-macos-arm64.tar.gz taskmon
-shasum -a 256 taskmon-1.3.0-rc1-macos-arm64.tar.gz
+tar -czf taskmon-1.3.0-macos-arm64.tar.gz taskmon
+shasum -a 256 taskmon-1.3.0-macos-arm64.tar.gz
 ```
 
 ### Test Homebrew Formula Locally
@@ -169,8 +232,13 @@ shasum -a 256 taskmon-1.3.0-rc1-macos-arm64.tar.gz
 brew install --build-from-source homebrew-tap/Formula/taskmon.rb
 ```
 
+### Test Chocolatey Package Locally
+
+See the Chocolatey local testing steps in [packaging/README.md](../packaging/README.md).
+
 ## Version History
 
 Releases are tracked in:
 - [GitHub Releases](https://github.com/jchas2/taskmon/releases)
 - [Homebrew Formula](https://github.com/jchas2/homebrew-taskmon/commits/main/Formula/taskmon.rb)
+- [Chocolatey Package](https://community.chocolatey.org/packages/taskmon)
