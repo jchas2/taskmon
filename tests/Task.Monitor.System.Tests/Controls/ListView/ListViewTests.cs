@@ -967,6 +967,127 @@ public sealed class ListViewTests
         Assert.Equal("NAME", header);
     }
 
+    // A key that cannot move the selection once repainted a stale previous row outside the page.
+    [Fact]
+    public void Scrolling_Past_Either_End_Writes_Only_Inside_The_List_Rows()
+    {
+        ListViewControl listView   = BuildOverflowingListView(terminal, itemCount: 15);
+        listView.ShowColumnHeaders = true;
+        listView.Y                 = 3;
+        listView.Draw();
+
+        ConsoleKey[] keys = [
+            ConsoleKey.PageDown,
+            ConsoleKey.PageDown,
+            ConsoleKey.PageDown,
+            ConsoleKey.DownArrow,
+            ConsoleKey.PageUp,
+            ConsoleKey.PageUp,
+            ConsoleKey.PageUp,
+            ConsoleKey.UpArrow
+        ];
+
+        bool handled = false;
+
+        foreach (ConsoleKey key in keys) {
+            terminal.Reset();
+            listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(key), ref handled);
+
+            Assert.All(WrittenRows(terminal.Output), row => Assert.InRange(row, listView.Y + 2, listView.Y + listView.Height - 2));
+        }
+    }
+
+    [Fact]
+    public void Scrolling_Past_The_First_Row_Keeps_The_Bottom_Border()
+    {
+        ListViewControl listView   = BuildOverflowingListView(terminal, itemCount: 15);
+        listView.ShowColumnHeaders = true;
+        listView.Draw();
+
+        bool handled = false;
+
+        // From row 7 of 7 visible rows, PageUp lands on row 0 and leaves row 7 just below the page.
+        listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.PageDown), ref handled);
+        listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.PageUp), ref handled);
+        listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.PageUp), ref handled);
+
+        Assert.Equal(0, listView.SelectedIndex);
+
+        AnsiScreen screen = new(terminal.Output);
+        int        bottom = listView.Height - 1;
+
+        Assert.Equal('╰', screen[0, bottom].Glyph);
+        Assert.All(Enumerable.Range(1, listView.Width - 2), x => Assert.Equal('─', screen[x, bottom].Glyph));
+        Assert.Equal('╯', screen[listView.Width - 1, bottom].Glyph);
+    }
+
+    [Fact]
+    public void Scrolling_Past_The_Last_Row_After_A_Rebuild_Keeps_The_Header_Row()
+    {
+        ListViewControl listView       = BuildOverflowingListView(terminal, itemCount: 8);
+        listView.ShowColumnHeaders     = true;
+        listView.ColumnHeaders[0].Text = "NAME";
+        listView.Draw();
+
+        bool handled = false;
+        listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.PageDown), ref handled);
+
+        // A caller that rebuilds the items and restores the row leaves the previous row at 0, above the page.
+        int top      = listView.TopIndex;
+        int selected = listView.SelectedIndex;
+
+        listView.Items.Clear();
+
+        for (int i = 0; i < 8; i++) {
+            listView.Items.Add(new ListViewItem($"Item {i}"));
+        }
+
+        listView.TopIndex      = top;
+        listView.SelectedIndex = selected;
+        listView.ScrollSelectedIntoView();
+        listView.Draw();
+
+        listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.DownArrow), ref handled);
+
+        Assert.Equal(1, listView.TopIndex);
+
+        AnsiScreen screen = new(terminal.Output);
+        string     header = string.Concat(Enumerable.Range(1, 4).Select(x => screen[x, 1].Glyph));
+
+        Assert.Equal("NAME", header);
+    }
+
+    [Theory]
+    [InlineData(ConsoleKey.DownArrow)]
+    [InlineData(ConsoleKey.PageDown)]
+    public void Scrolling_Past_The_Last_Row_Keeps_The_Header_Row(ConsoleKey key)
+    {
+        ListViewControl listView       = BuildOverflowingListView(terminal, itemCount: 15);
+        listView.ShowColumnHeaders     = true;
+        listView.ColumnHeaders[0].Text = "NAME";
+        listView.Draw();
+
+        bool handled = false;
+
+        // Two pages of 7 rows land on row 14 from row 7, which leaves row 7 just above the page.
+        listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.PageDown), ref handled);
+        listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.PageDown), ref handled);
+
+        Assert.Equal(14, listView.SelectedIndex);
+        Assert.Equal(8, listView.TopIndex);
+
+        listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(key), ref handled);
+
+        for (int i = 0; i < 14; i++) {
+            listView.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.UpArrow), ref handled);
+        }
+
+        AnsiScreen screen = new(terminal.Output);
+        string     header = string.Concat(Enumerable.Range(1, 4).Select(x => screen[x, 1].Glyph));
+
+        Assert.Equal("NAME", header);
+    }
+
     [Fact]
     public void ScrollSelectedIntoView_Leaves_An_Empty_List_At_The_Top()
     {

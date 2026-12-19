@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Drawing;
 using Task.Monitor.Cli.Utils;
 using Task.Monitor.System;
@@ -17,23 +16,29 @@ public sealed class MascotControl : Control
     private readonly AnsiScreenBuffer          frame = new();
     private readonly IReadOnlyList<MascotStep> intro;
     private readonly Random                    random;
+    private readonly TimeProvider              timeProvider;
 
     private readonly long[] stepEnds;
 
     private readonly List<long> blinkStarts = [];
-    private readonly Stopwatch  clock       = new();
 
-    private long   clockOffset;
-    private State? drawnState;
-    private bool   playRequested;
-    private Timer? timer;
+    private long    clockOffset;
+    private State?  drawnState;
+    private bool    playRequested;
+    private long    startTimestamp;
+    private ITimer? timer;
 
     internal readonly record struct State(string Frame, int OffsetX, int CaptionChars);
 
-    public MascotControl(ISystemTerminal terminal, MascotAnimation animation, Random? random = null) : base(terminal)
+    public MascotControl(
+        ISystemTerminal terminal,
+        MascotAnimation animation,
+        Random?         random       = null,
+        TimeProvider?   timeProvider = null) : base(terminal)
     {
-        this.animation = animation;
-        this.random    = random ?? Random.Shared;
+        this.animation    = animation;
+        this.random       = random ?? Random.Shared;
+        this.timeProvider = timeProvider ?? TimeProvider.System;
 
         intro    = animation.GetTimeline(IntroTimeline);
         stepEnds = new long[intro.Count];
@@ -133,7 +138,7 @@ public sealed class MascotControl : Control
         drawnState = state;
     }
 
-    private long Elapsed => clock.ElapsedMilliseconds + clockOffset;
+    private long Elapsed => (long)timeProvider.GetElapsedTime(startTimestamp).TotalMilliseconds + clockOffset;
 
     public bool Fits => Width >= animation.Width && Height >= animation.Height;
 
@@ -258,16 +263,15 @@ public sealed class MascotControl : Control
     private void Start()
     {
         blinkStarts.Clear();
-        clockOffset = 0;
-        drawnState  = null;
+        clockOffset    = 0;
+        drawnState     = null;
+        startTimestamp = timeProvider.GetTimestamp();
 
-        clock.Restart();
-
-        timer = new Timer(
+        timer = timeProvider.CreateTimer(
             OnTick,
             null,
-            Timeout.Infinite,
-            Timeout.Infinite);
+            Timeout.InfiniteTimeSpan,
+            Timeout.InfiniteTimeSpan);
 
         Update();
     }
@@ -312,6 +316,8 @@ public sealed class MascotControl : Control
 
         long next = NextChangeAfter(elapsed);
 
-        timer!.Change(next < 0 ? Timeout.Infinite : Math.Max(1, next - Elapsed), Timeout.Infinite);
+        TimeSpan dueTime = next < 0 ? Timeout.InfiniteTimeSpan : TimeSpan.FromMilliseconds(Math.Max(1, next - Elapsed));
+
+        timer!.Change(dueTime, Timeout.InfiniteTimeSpan);
     }
 }

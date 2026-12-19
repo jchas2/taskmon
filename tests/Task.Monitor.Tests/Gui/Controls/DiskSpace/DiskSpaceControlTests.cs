@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Text.RegularExpressions;
 using Moq;
 using Task.Monitor.Cli.Utils;
 using Task.Monitor.Gui.Controls.DiskSpace;
@@ -14,6 +15,9 @@ namespace Task.Monitor.Tests.Gui.Controls.DiskSpace;
 public sealed class DiskSpaceControlTests : IDisposable
 {
     private static readonly string Root = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "Root");
+
+    private static readonly Regex ColumnHeaderMove = new(@"\x1b\[(\d+);\d+H(?:\x1b\[[0-9;]*m)*FILE", RegexOptions.Compiled);
+    private static readonly Regex MoveToEscape     = new(@"\x1b\[(\d+);\d+H", RegexOptions.Compiled);
 
     private readonly ITestOutputHelper outputHelper;
     private readonly RunContextHelper  runContextHelper;
@@ -360,8 +364,42 @@ public sealed class DiskSpaceControlTests : IDisposable
         return accumulator.Snapshot(state, elapsedMilliseconds: 1500, errorMessage);
     }
 
-    // "Custom path..." sits one row past the last real drive, which is below the fold on a machine
-    // with more drives than the prompt shows.
+    [Fact]
+    public void Scrolling_The_File_List_Past_Its_Last_Row_Keeps_The_Column_Headers()
+    {
+        DiskSpaceControl ctrl = CreateControl();
+        ctrl.Draw();
+
+        string drawn     = CapturedOutput();
+        int    headerRow = int.Parse(ColumnHeaderMove.Match(drawn).Groups[1].Value) - 1;
+        int    bottomRow = WrittenRows(drawn).Max();
+        int    pageRows  = bottomRow - headerRow - 1;
+
+        DiskSpaceAccumulator accumulator = new(Root);
+
+        for (int i = 0; i <= pageRows * 2; i++) {
+            accumulator.AddFile(Root, UnderRoot($"file{i}.bin"), (i + 1) * 1_000);
+        }
+
+        ctrl.Sample(SnapshotWith(accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 1000)));
+        ctrl.Draw();
+        runContextHelper.terminal.Invocations.Clear();
+
+        bool handled = false;
+
+        for (int i = 0; i < 3; i++) {
+            ctrl.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.PageDown), ref handled);
+        }
+
+        for (int i = 0; i < pageRows * 2; i++) {
+            ctrl.KeyPressed(ControlHelper.GetConsoleKeyInfo(ConsoleKey.UpArrow), ref handled);
+        }
+
+        Assert.All(WrittenRows(CapturedOutput()), row => Assert.InRange(row, headerRow + 1, bottomRow - 1));
+
+        ctrl.Unload();
+    }
+
     private static void SelectCustomPathRow(DiskSpaceControl ctrl)
     {
         bool handled = false;
@@ -632,4 +670,9 @@ public sealed class DiskSpaceControlTests : IDisposable
     }
 
     private static string UnderRoot(params string[] parts) => Path.Combine([Root, .. parts]);
+
+    private static IEnumerable<int> WrittenRows(string output) =>
+        MoveToEscape
+            .Matches(output)
+            .Select(move => int.Parse(move.Groups[1].Value) - 1);
 }

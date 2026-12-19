@@ -110,12 +110,12 @@ public class ListView : Control
     
     private void DoScroll(ConsoleKey consoleKey, out bool redrawAllItems)
     {
-        redrawAllItems = false;
-        
+        redrawAllItems                 = false;
+        viewPort.PreviousSelectedIndex = viewPort.SelectedIndex;
+
         switch (consoleKey) {
             case ConsoleKey.DownArrow:
                 if (viewPort.SelectedIndex != items.Count - 1) {
-                    viewPort.PreviousSelectedIndex = viewPort.SelectedIndex;
                     viewPort.SelectedIndex++;
                     
                     if (viewPort.SelectedIndex - viewPort.CurrentPageIndex >= viewPort.RowCount) {
@@ -129,23 +129,18 @@ public class ListView : Control
             
             case ConsoleKey.UpArrow:
                 if (viewPort.SelectedIndex != 0) {
-                    viewPort.PreviousSelectedIndex = viewPort.SelectedIndex;
                     viewPort.SelectedIndex--;
-                    
+
                     if (viewPort.SelectedIndex <= viewPort.CurrentPageIndex - 1 && viewPort.CurrentPageIndex != 0) {
                         viewPort.CurrentPageIndex--;
                         redrawAllItems = true;
                     }
                 }
-                else {
-                    viewPort.PreviousSelectedIndex = viewPort.SelectedIndex;
-                }
                 break;
             
             case ConsoleKey.PageDown:
                 if (viewPort.SelectedIndex != items.Count - 1) {
-                    viewPort.PreviousSelectedIndex = viewPort.SelectedIndex;
-                    viewPort.SelectedIndex        += viewPort.RowCount;
+                    viewPort.SelectedIndex += viewPort.RowCount;
                     
                     if (viewPort.SelectedIndex > items.Count - 1) {
                         viewPort.SelectedIndex = items.Count - 1;
@@ -160,8 +155,6 @@ public class ListView : Control
             
             case ConsoleKey.PageUp:
                 if (viewPort.SelectedIndex != 0) {
-                    viewPort.PreviousSelectedIndex = viewPort.SelectedIndex;
-                    
                     if (viewPort.SelectedIndex > viewPort.RowCount) {
                         viewPort.SelectedIndex -= viewPort.RowCount;
                     }
@@ -599,7 +592,10 @@ public class ListView : Control
 
         SelectFirstItemIfUnselected();
     }
-    
+
+    private bool IsOnPage(int index) =>
+        index >= viewPort.CurrentPageIndex && index < viewPort.CurrentPageIndex + viewPort.RowCount;
+
     internal int ItemCount => items.Count;
 
     public ListViewItemCollection Items => itemCollection;
@@ -737,19 +733,21 @@ public class ListView : Control
     private void RedrawItem()
     {
         frame.Clear();
-        ListViewItem selectedItem = items[viewPort.SelectedIndex];
-        
-        DrawItem(
-            selectedItem,
-            viewPort.Bounds.Y + viewPort.SelectedIndex - viewPort.CurrentPageIndex,
-            highlight: true);
 
-        if (viewPort.PreviousSelectedIndex != viewPort.SelectedIndex) {
-            ListViewItem previousSelectedItem = items[viewPort.PreviousSelectedIndex];
-            
+        int selected = viewPort.SelectedIndex;
+        int previous = viewPort.PreviousSelectedIndex;
+
+        if (IsOnPage(selected)) {
             DrawItem(
-                previousSelectedItem,
-                viewPort.Bounds.Y + viewPort.PreviousSelectedIndex - viewPort.CurrentPageIndex,
+                items[selected],
+                viewPort.Bounds.Y + selected - viewPort.CurrentPageIndex,
+                highlight: true);
+        }
+
+        if (previous != selected && IsOnPage(previous)) {
+            DrawItem(
+                items[previous],
+                viewPort.Bounds.Y + previous - viewPort.CurrentPageIndex,
                 highlight: false);
         }
 

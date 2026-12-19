@@ -7,7 +7,8 @@ namespace Task.Monitor.System.Services.Tests.Startup;
 
 public sealed partial class StartupServiceTests
 {
-    private const string ProbeLabel = "com.example.taskmon-toggle-probe";
+    private const int    OverrideTimeoutMs = 5000;
+    private const string ProbeLabel        = "com.example.taskmon-toggle-probe";
 
     [Fact]
     public void BuildSetEnabledArguments_Names_The_Subcommand_And_The_Service()
@@ -147,11 +148,11 @@ public sealed partial class StartupServiceTests
         try {
             Assert.Equal(StartupToggleResult.Succeeded, service.SetEnabled(entry, enabled: false));
             Assert.Equal(StartupEntryState.Disabled, entry.State);
-            Assert.True(LaunchdOverrides.ReadUser(uid).IsDisabled(ProbeLabel, plistDisabled: null));
+            Assert.True(WaitForUserOverrides(uid, static overrides => overrides.IsDisabled(ProbeLabel, plistDisabled: null)));
 
             Assert.Equal(StartupToggleResult.Succeeded, service.SetEnabled(entry, enabled: true));
             Assert.Equal(StartupEntryState.Enabled, entry.State);
-            Assert.False(LaunchdOverrides.ReadUser(uid).IsDisabled(ProbeLabel, plistDisabled: true));
+            Assert.True(WaitForUserOverrides(uid, static overrides => !overrides.IsDisabled(ProbeLabel, plistDisabled: true)));
         }
         finally {
             Launchctl.Run(Launchctl.BuildSetEnabledArguments($"user/{uid}/{ProbeLabel}", enabled: true));
@@ -188,5 +189,21 @@ public sealed partial class StartupServiceTests
     [InlineData(Launchctl.NotRun, StartupToggleResult.Failed)]
     public void ToToggleResult_Maps_The_Launchctl_Exit_Code(int exitCode, StartupToggleResult expected) =>
         Assert.Equal(expected, StartupService.ToToggleResult(exitCode));
+
+    // SetEnabled waits only 250 ms for launchd to write its override file, and the CI virtual machine can take longer.
+    private static bool WaitForUserOverrides(uint uid, Func<LaunchdOverrides, bool> condition)
+    {
+        long deadline = Environment.TickCount64 + OverrideTimeoutMs;
+
+        while (!condition(LaunchdOverrides.ReadUser(uid))) {
+            if (Environment.TickCount64 >= deadline) {
+                return false;
+            }
+
+            Thread.Sleep(10);
+        }
+
+        return true;
+    }
 }
 #endif
