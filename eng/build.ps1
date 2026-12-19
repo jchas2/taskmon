@@ -31,7 +31,7 @@ function Invoke-Dotnet {
 
 function Publish([string] $config, [string] $rid) {
     Write-Host "🛠️ Publishing project with configuration: $config, runtime: $rid"
-    Invoke-Dotnet publish $ProjectPath -c $config -r $rid --self-contained -p:PublishAot=true
+    Invoke-Dotnet publish $ProjectPath -c $config -r $rid --self-contained '-p:PublishAot=true'
 }
 
 # Runs every check before failing, so one run reports all style problems. See docs/CODING_STYLE.md.
