@@ -1,5 +1,4 @@
 #if __APPLE__
-using System.Runtime.InteropServices;
 using Task.Monitor.Interop.Mach;
 using Task.Monitor.System.Native;
 using Task.Monitor.System.Services.Common;
@@ -13,7 +12,7 @@ public sealed class IOReportSamplerTests
     [SkippableFact]
     public void EnsureSubscribed_Fails_When_The_Filter_Rejects_Everything()
     {
-        Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.Arm64, "Needs Apple Silicon");
+        Skip.IfNot(AppleSiliconHardware.IsPresent, AppleSiliconHardware.SkipReason);
 
         using IOReportSampler sampler = new(
             nameof(IOReportSamplerTests),
@@ -28,7 +27,7 @@ public sealed class IOReportSamplerTests
     [SkippableFact]
     public void EnsureSubscribed_Keeps_Only_The_Channels_The_Filter_Accepts()
     {
-        Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.Arm64, "Needs Apple Silicon");
+        Skip.IfNot(AppleSiliconHardware.IsPresent, AppleSiliconHardware.SkipReason);
 
         using IOReportSampler sampler = new(
             nameof(IOReportSamplerTests),
@@ -43,7 +42,7 @@ public sealed class IOReportSamplerTests
     [SkippableFact]
     public void EnsureSubscribed_Merges_The_Extra_Channels()
     {
-        Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.Arm64, "Needs Apple Silicon");
+        Skip.IfNot(AppleSiliconHardware.IsPresent, AppleSiliconHardware.SkipReason);
 
         static nint CopyEnergyModel()
         {
@@ -70,7 +69,7 @@ public sealed class IOReportSamplerTests
     [SkippableFact]
     public void EnsureSubscribed_Names_The_Missing_Groups()
     {
-        Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.Arm64, "Needs Apple Silicon");
+        Skip.IfNot(AppleSiliconHardware.IsPresent, AppleSiliconHardware.SkipReason);
 
         using IOReportSampler sampler = new(nameof(IOReportSamplerTests), (EnergyModel, null), ("No Such Group", "Nothing"));
 

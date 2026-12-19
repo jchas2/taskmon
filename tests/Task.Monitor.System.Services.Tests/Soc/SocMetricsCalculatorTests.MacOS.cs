@@ -1,6 +1,5 @@
 #if __APPLE__
 using System.Buffers.Binary;
-using System.Runtime.InteropServices;
 using Task.Monitor.System.Services.Common;
 using Task.Monitor.System.Services.Npu;
 using Task.Monitor.System.Services.Soc;
@@ -134,7 +133,7 @@ public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
     [SkippableFact]
     public void SocService_Publishes_Gpu_Clocks_And_The_Npu()
     {
-        Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.Arm64, "Needs Apple Silicon");
+        Skip.IfNot(AppleSiliconHardware.IsPresent, AppleSiliconHardware.SkipReason);
 
         ServiceController controller = new() { Delay = MinimumDelay };
         using SnapshotRecorder snapshots = new(controller);

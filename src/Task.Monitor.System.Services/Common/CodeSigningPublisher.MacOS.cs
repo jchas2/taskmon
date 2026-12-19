@@ -24,7 +24,7 @@ public static partial class CodeSigningPublisher
 
         string summary = subjectSummary.Trim();
 
-        if (summary == "Software Signing") {
+        if (summary is "Software Signing" or "macOS Software Signing") {
             return ApplePublisher;
         }
 

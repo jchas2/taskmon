@@ -5,16 +5,26 @@ namespace Task.Monitor.System.Services.Tests.Common;
 
 public sealed class CodeSigningPublisherTests
 {
+    [Theory]
+    [InlineData("Acme Software Signing")]
+    [InlineData("macOS Software Signing Tools")]
+    public void Does_Not_Map_Look_Alike_Summaries_To_Apple(string summary)
+    {
+        Assert.Equal(summary, CodeSigningPublisher.Parse(summary));
+    }
+
     [Fact]
     public void Keeps_A_Summary_With_No_Certificate_Type_Prefix()
     {
         Assert.Equal("Some Vendor", CodeSigningPublisher.Parse("Some Vendor"));
     }
 
-    [Fact]
-    public void Maps_Apple_Platform_Signing_To_Apple()
+    [Theory]
+    [InlineData("Software Signing")]
+    [InlineData("macOS Software Signing")]
+    public void Maps_Apple_Platform_Signing_To_Apple(string summary)
     {
-        Assert.Equal("Apple Inc.", CodeSigningPublisher.Parse("Software Signing"));
+        Assert.Equal("Apple Inc.", CodeSigningPublisher.Parse(summary));
     }
 
     [Fact]

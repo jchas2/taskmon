@@ -5,14 +5,17 @@ namespace Task.Monitor.System.Tests.Native;
 
 public sealed class CodeSignatureTests
 {
-    // Every macOS install ships these; Apple's own binaries are signed "Software Signing".
+    // Every macOS install ships these; Apple's own binaries are signed "Software Signing",
+    // or "macOS Software Signing" depending on the macOS release.
     private const string AppleBinary = "/bin/ls";
     private const string AppleBundle = "/System/Applications/Calculator.app";
+
+    private static readonly string[] ApplePlatformSummaries = ["Software Signing", "macOS Software Signing"];
 
     [Fact]
     public void Reads_The_Signing_Certificate_Of_An_Apple_Binary()
     {
-        Assert.Equal("Software Signing", CodeSignature.GetSigningCertificateSummary(AppleBinary));
+        Assert.Contains(CodeSignature.GetSigningCertificateSummary(AppleBinary), ApplePlatformSummaries);
     }
 
     [SkippableFact]
@@ -20,7 +23,7 @@ public sealed class CodeSignatureTests
     {
         Skip.IfNot(Directory.Exists(AppleBundle), $"{AppleBundle} is not installed");
 
-        Assert.Equal("Software Signing", CodeSignature.GetSigningCertificateSummary(AppleBundle));
+        Assert.Contains(CodeSignature.GetSigningCertificateSummary(AppleBundle), ApplePlatformSummaries);
     }
 
     [Fact]
@@ -49,7 +52,7 @@ public sealed class CodeSignatureTests
     {
         // An over-release (wrapping a borrowed reference) tends to crash on reuse, not first use.
         for (int i = 0; i < 200; i++) {
-            Assert.Equal("Software Signing", CodeSignature.GetSigningCertificateSummary(AppleBinary));
+            Assert.Contains(CodeSignature.GetSigningCertificateSummary(AppleBinary), ApplePlatformSummaries);
         }
     }
 }

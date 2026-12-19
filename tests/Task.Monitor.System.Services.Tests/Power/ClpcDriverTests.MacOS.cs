@@ -1,5 +1,4 @@
 #if __APPLE__
-using System.Runtime.InteropServices;
 using Task.Monitor.System.Native;
 using Task.Monitor.System.Services.Power.Providers.MacOS;
 using Xunit.Abstractions;
@@ -52,7 +51,7 @@ public sealed class ClpcDriverTests(ITestOutputHelper output)
     [SkippableFact]
     public void Current_Finds_The_Installed_Driver()
     {
-        Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.Arm64, "Needs Apple Silicon");
+        Skip.IfNot(AppleSiliconHardware.IsPresent, AppleSiliconHardware.SkipReason);
 
         ClpcDriver driver = ClpcDriver.Current!;
 

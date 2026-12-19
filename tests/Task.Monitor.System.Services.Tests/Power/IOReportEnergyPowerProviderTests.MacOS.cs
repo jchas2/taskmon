@@ -41,9 +41,11 @@ public sealed class IOReportEnergyPowerProviderTests
         Assert.Equal((component, rail), IOReportEnergyPowerProvider.MapChannel(channel));
     }
 
-    [Fact]
+    [SkippableFact]
     public void Read_Reports_Cpu_And_Gpu_Power_From_The_Second_Sample()
     {
+        Skip.IfNot(AppleSiliconHardware.IsPresent, AppleSiliconHardware.SkipReason);
+
         using IOReportSampler sampler = new(nameof(IOReportEnergyPowerProviderTests), ("Energy Model", null));
         IOReportEnergyPowerProvider provider = new(sampler, () => []);
 

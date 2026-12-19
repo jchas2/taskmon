@@ -21,7 +21,7 @@ public sealed class PowerStateActivitySourceTests(ITestOutputHelper output)
     [SkippableFact]
     public void Ratio_Reads_The_Driver_Power_State()
     {
-        Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.Arm64, "Needs Apple Silicon");
+        Skip.IfNot(AppleSiliconHardware.IsPresent, AppleSiliconHardware.SkipReason);
 
         using PowerStateActivitySource source = new();
 

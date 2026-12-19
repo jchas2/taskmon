@@ -297,7 +297,10 @@ public sealed class SystemInfoControlTests
         string output = AnsiTestHelper.StripColours(CapturedOutput());
 
         Assert.Contains("↑ ↓ pgup pgdn Scroll", output);
-        Assert.Contains(Environment.MachineName.ToUpper(), output);
+        Assert.Contains("Machine Name:", output);
+
+        // A long host name (CI runners use UUIDs) is cut to the column width, so check the row, not the screen.
+        Assert.Contains(ctrl.SummaryItemsForTests, item => item.SubItems[1].Text == Environment.MachineName.ToUpper());
 
         ctrl.Unload();
     }
@@ -648,13 +651,15 @@ public sealed class SystemInfoControlTests
         SystemInfoControl ctrl = CreateControl();
         ctrl.Sample(BuildSnapshot());
 
+        Assert.Contains(ctrl.SummaryItemsForTests, item => item.SubItems[1].Text == Environment.MachineName.ToUpper());
+
         foreach (int navIndex in AllSections) {
             runContextHelper.terminal.Invocations.Clear();
 
             ctrl.SelectSectionForTests(navIndex);
             ctrl.Draw();
 
-            Assert.Contains(Environment.MachineName.ToUpper(), CapturedOutput());
+            Assert.Contains("Machine Name:", CapturedOutput());
         }
 
         ctrl.Unload();
