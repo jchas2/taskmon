@@ -22,6 +22,10 @@ contains a single portable `taskmon.exe`, so winget uses a `zip` installer with 
 
 ## How it ships
 
+> The `publish-winget` job is currently **disabled** (`if: false` in
+> `.github/workflows/release.yml`) because the winget deploy does not work yet. The steps
+> below describe the job once it is re-enabled.
+
 Unlike Chocolatey, winget has no per-project feed to push to — a new version is published
 by opening a pull request against `microsoft/winget-pkgs`. On a `v*.*.*` tag, the
 `publish-winget` job:
