@@ -5,7 +5,7 @@ Distribution packaging for `taskmon`. Each package manager lives in its own subf
 | Folder   | Manager                | Status      |
 |----------|------------------------|-------------|
 | `choco`  | Chocolatey (Windows)   | Implemented |
-| `winget` | winget (Windows)       | Implemented |
+| `winget` | winget (Windows)       | Disabled    |
 
 The macOS Homebrew formula is published to a separate tap repository
 (`jchas2/homebrew-taskmon`) and is updated directly by the release workflow.
@@ -64,13 +64,17 @@ winget/
   build-winget.ps1           Stamps version + checksums into dist/ for submission
 ```
 
-The package is published to the [Windows Package Manager Community
+The manifests target the [Windows Package Manager Community
 Repository](https://github.com/microsoft/winget-pkgs) under the identifier
 `jchas2.taskmon`, reusing the same GitHub Release archives and SHA256 checksums as the
 Chocolatey package. Because winget has no per-project feed, releases are shipped by
 opening a PR to `microsoft/winget-pkgs` via `wingetcreate`.
 
-On a `v*.*.*` tag, the `publish-winget` job stamps the manifests and submits the PR using
-the `WINGET_TOKEN` secret. The **first** version of a new package must be bootstrapped
-manually. See [`winget/README.md`](winget/README.md) for setup, secrets, and local
-testing.
+> The `publish-winget` job is **disabled** (`if: false` in `.github/workflows/release.yml`)
+> because the winget deploy does not work yet, so tagged releases are not submitted to
+> winget. To re-enable it, restore the job's tag condition.
+
+When enabled, the `publish-winget` job stamps the manifests on a `v*.*.*` tag and submits
+the PR using the `WINGET_TOKEN` secret. The **first** version of a new package must be
+bootstrapped manually. See [`winget/README.md`](winget/README.md) for setup, secrets, and
+local testing.

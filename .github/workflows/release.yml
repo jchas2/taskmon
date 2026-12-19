@@ -64,11 +64,6 @@ jobs:
             choco install taskmon
             ```
 
-            **Windows (winget):**
-            ```powershell
-            winget install jchas2.taskmon
-            ```
-
             **Direct Download:**
             Download the appropriate binary for your platform below (Windows x64 and ARM64 available).
 
@@ -287,11 +282,12 @@ jobs:
           Write-Host "Pushing $($nupkg.Name)"
           choco push $nupkg.FullName --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY
 
+  # Disabled: the winget deploy does not work yet. Restore the tag condition to re-enable.
   publish-winget:
     name: Publish winget Manifest
     needs: [create-release, build-windows]
     runs-on: windows-latest
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: false
     env:
       VERSION: ${{ needs.create-release.outputs.version }}
     steps:
