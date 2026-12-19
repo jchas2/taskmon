@@ -61,6 +61,11 @@ $content = $content.Replace('__CHECKSUM_X64__', $X64Sha256)
 $content = $content.Replace('__CHECKSUM_ARM64__', $Arm64Sha256)
 Set-Content -Path $installPath -Value $content -Encoding UTF8
 
+# The icon and screenshot URLs are pinned to the release tag.
+$nuspecPath = Join-Path $staging 'taskmon.nuspec'
+$nuspec = Get-Content $nuspecPath -Raw -Encoding UTF8
+Set-Content -Path $nuspecPath -Value $nuspec.Replace('__VERSION__', $Version) -Encoding UTF8
+
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 
 choco pack (Join-Path $staging 'taskmon.nuspec') --version $Version --outputdirectory $OutputDirectory

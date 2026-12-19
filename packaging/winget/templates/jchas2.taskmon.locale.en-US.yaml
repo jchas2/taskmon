@@ -12,54 +12,129 @@ PackageUrl: https://github.com/jchas2/taskmon
 License: MIT
 LicenseUrl: https://github.com/jchas2/taskmon/blob/main/LICENSE
 Copyright: Copyright (c) 2026 Jason Chase
-ShortDescription: A powerful, cross-platform terminal-based task monitor.
-Description: >-
-A modern, powerful cross-platform terminal-based task monitor providing real-time monitoring and management of a computer's performance, 
-active processes, and resource utilization. Perfect for Homelab and local LLM monitoring. Originally inspired by tools like top, htop and 
-the Windows Task Manager, it provides performance monitoring at-a-glance for system resources (including CPU, GPU, Memory, Swap, Disk and 
-Network) and process management functions.
+ShortDescription: System and process monitoring for the terminal, with CPU, GPU, memory, disk, health and thermal views.
+Description: |-
+  System and process monitoring for the terminal. A modern TUI task monitor for macOS and Windows, with 24-bit color charts, GPU metrics and deep process analysis: a terminal replacement for Task Manager and Activity Monitor. Free and open source, with no Pro tier and no account.
 
-Features
-- Perfect for HomeLab and Local LLM monitoring
-- No sudo or administrator privilege required
-- Real-Time System Monitoring - Live updates of CPU, GPU, memory, swap, disk I/O and Network I/O.
-- High resolution charts in 24-bit colour.
-- Switch layouts (`F8`) to focus charts on specific system metrics. 
-- Real-Time Process Monitoring - View Process, Pid, CPU%, Avg CPU%, Max CPU%, Threads, GPU%, Avg GPU%, Max GPU%, Memory, Avg Memory, Max Memory, Disk MB/s, Avg Disk MB/s, Max Disk MB/s and Command Path.
-- Process list formatted similar to the original htop and top. 
-- Process CPU% defaults to Irix mode (individual core saturation) for *nix systems (`i` to toggle on/off).
-- Process deep dive (`F5`) to view live thread times and loaded libraries (system and user).
-- Module Analysis - Full dynamic and static library enumeration for selected process.
-- Customise update interval (default 1500ms).
-- Customise top number of processes to display (default unlimited).
-- Customise number of process iteration loops.
-- Freeze process list updates (`f` or `z`).
-- Windows Services - Show service names and startup parameters, not just generic `svchost.exe` entries.
-- Multiple process selection (`x` toggle show checkboxes, `spacebar` for selection, `u` to uncheck all selections)
-- Select and terminate multiple processes simultaneously (`F6`).
-- Filter by process name, username, command path or PID (`F4`).
-- Sort the process list by any visible column (`F3`).
-- Quick sort by CPU%, GPU% or Memory (`p`, `g` or `m` respectively). 
-- Toggle process sorting between ascending (using the `a` key) and descending (using the `d` key).
-- Navigate scrollable lists using the `Up` and `Down` arrow keys and `Page Up` and `Page Down` keys.  
-- Multiple Themes - Ships with dozens of popular, modern 24-bit colour themes.
-- Modern terminal detection to support colour desaturation.
-- Customise Configuration - Manage configuration settings using the (`F2`) Setup function. Interactive UI for modifying and saving settings.
-- System profile - Display machine name, OS name and version, CPU name and clock speed, top resource consumers (Avg and Max) (using the `F9` function).
+  New in 2.0 - HEALTH, THERMALS, DISK SPACE, STARTUP, APPS, SERVICES, DRIVERS and SYSTEM INFO views, a Layout Designer for the SUMMARY screen, and 10 languages.
 
-Cross-Platform Native Performance
-- Platform-specific optimizations using C APIs (Win32,  Mach kernel). 
-- .net native build with small memory footprint.
-- Zero third-party dependencies on libraries such as ncurses.
+  Features
 
-Package Notes
-This package installs a self-contained, natively compiled (AOT) single-file executable.
-It automatically selects the x64 or ARM64 build to match your machine. The `taskmon`
-command is shimmed onto your PATH by WinGet.
+  Highlights
+  - Perfect for HomeLab and Local LLM monitoring
+  - No sudo or administrator privilege required
 
-taskmon does not require elevated permission for system monitoring, however some system
-process detail won't be available unless run as Administrator.
+  Real-Time System Monitoring
+  - Live updates of CPU, GPU, memory, swap, disk I/O and Network I/O.
+  - High resolution charts in 24-bit color.
+  - Switch layouts (`F4`) to focus charts on specific system metrics.
+  - Ships with 13 built-in layouts. Design custom layouts using the Layout Designer (`F2` Setup function).
+  - Customize update interval (default 1500ms).
 
+  Real-Time Process Monitoring
+  - View Process, Pid, User, Priority, CPU%, Avg CPU%, Max CPU%, Threads, GPU%, Avg GPU%, Max GPU%, Memory, Avg Memory, Max Memory, Disk MB/s, Avg Disk MB/s, Max Disk MB/s, Power and Command Path.
+  - Process list formatted similar to the original htop and top.
+  - Process CPU% defaults to Irix mode (individual core saturation) for *nix systems (`i` to toggle on/off).
+  - Process deep dive (`→`) to view process detail, live thread times, loaded libraries (system and user) and handles.
+  - Module Analysis: Full dynamic and static library enumeration for selected process.
+  - Freeze process list updates (`z`).
+
+  Process Management
+  - Filter by process name, description, username, command path or PID (`f`).
+  - Sort the process list by any visible column (`s`).
+  - Quick sort by CPU%, GPU% or Memory (`p`, `g` or `m` respectively).
+  - Toggle process sorting between ascending (using the `a` key) and descending (using the `d` key).
+  - Multiple process selection (`x` toggle show checkboxes, `spacebar` for selection, `u` to uncheck all selections).
+  - Select and terminate multiple processes simultaneously, including child processes (`k`).
+  - Navigate scrollable lists using the ↓, ↑ arrow keys and `Pg Up` and `Pg Down` keys.
+
+  Health
+  - Show which system resource is under pressure and why (`HEALTH` menu).
+  - Resource status of OK, Warning or Critical, based on utilization, saturation and errors.
+  - Show the processes most likely causing the issue (`Enter` to open the process).
+  - History of recent health events.
+  - Detect application windows that stop responding (Windows).
+  - List crashes, hangs and hardware errors recorded by the system in the last 24 hours.
+  - Footer status showing the highest `HEALTH` level (OK, Warning or Critical) in its status color.
+  - Customize all health thresholds in `taskmon.ini`.
+
+  Thermals
+  - Live temperature charts for NVMe / SATA drives (SMART), NVIDIA (NVAPI) and AMD (ADL) GPUs and ACPI thermal zones (`THERMALS` menu).
+  - No kernel driver required.
+  - Current temperature shown on the CPU, GPU and Disk performance panels.
+  - CPU die temperature is not read (requires a signed kernel helper driver).
+
+  Power
+  - GPU power draw (NVIDIA via NVML, AMD via ADL) and NVMe drive rated peak power on the performance panels.
+  - Whole-system power while on battery.
+  - Process power usage rating (`Very Low` to `Very High`, similar to Task Manager) as a process list column.
+  - Per-process watts and CPU package power are not read (requires a kernel driver).
+
+  Disk Space
+  - Scan a drive or folder for a heat map of the biggest folders and a list of the largest files (`DISK SPACE` menu).
+  - Choose a drive or custom path and start scanning (`s`), or cancel a running scan (`c`).
+  - Read-only scan. Nothing is changed, moved or deleted.
+  - Disk Space pane for SUMMARY layouts.
+
+  Startup
+  - List applications configured to run at logon, with publisher, type, enabled/disabled state and command (`STARTUP` menu).
+  - Windows: `Run` / `RunOnce` registry keys, per-user and all-users Startup folders, and scheduled tasks that run at logon or boot.
+  - macOS: Open at Login items, app login helpers, and launch agents and daemons.
+  - Enable or disable the selected entry immediately (`spacebar`), similar to Task Manager.
+  - Windows machine-wide entries and most scheduled tasks require administrator privilege. `RunOnce` entries can't be disabled.
+  - macOS changes are made as launchd overrides (`launchctl enable` / `disable`) and take effect at the next login or boot.
+  - macOS launch daemons require sudo. Open at Login items are changed in System Settings, and items with Allow in the Background switched off must be allowed there first.
+  - System Settings doesn't show launchd overrides, so its switch stays on for items disabled by taskmon.
+
+  Apps
+  - List installed applications, with version, publisher, install date, size, scope and location (`APPS` menu).
+  - Windows: programs registered under the Uninstall registry keys, for all users (Machine) and the current user (User).
+  - macOS: application bundles in `/Applications`, `/System/Applications` and `~/Applications`.
+  - Filter (`f`), sort (`s`) and refresh (`r` or `F5`) the list.
+  - Read-only. Nothing is installed, updated or removed.
+
+  Windows Services
+  - Show service names and startup parameters, not just generic `svchost.exe` entries.
+  - Start or stop the selected service immediately (`spacebar` in the `SERVICES` menu).
+  - Checked services are running or starting, unchecked services are stopped or stopping.
+  - Most services require administrator privilege. Services with running dependents, or that refuse a stop request, are left running with the reason shown.
+
+  Drivers
+  - List drivers, with version, status, start type and path (`DRIVERS` menu).
+  - Windows: kernel and file system drivers, with running status and start type (Boot Start, System Start, Automatic, Manual or Disabled).
+  - macOS: kernel extensions (`.kext`) in `/System/Library/Extensions` and `/Library/Extensions`, with loaded status.
+  - Filter (`f`), sort (`s`) and refresh (`r` or `F5`) the list.
+  - Read-only. Nothing is loaded, unloaded or changed.
+
+  System Info
+  - Display full hardware and OS specifications, including machine, OS, CPU, every memory module, GPU, Neural Engine (macOS), physical disks (with volumes) and network adapters (`SYSTEM INFO` menu).
+
+  Themes and Configuration
+  - Multiple Themes: Ships with 25 popular, modern 24-bit color themes.
+  - Switch to the next theme (`F3`).
+  - Modern terminal detection to support color desaturation.
+  - Customize Configuration: Manage configuration settings using the (`F2`) Setup function. Interactive UI for modifying and saving settings.
+
+  Languages
+  - British English (default), US English, Brazilian Portuguese, Danish, Dutch, French, German, Italian, Polish and Spanish.
+  - Language selected from system settings, or using the (`F2`) Setup function (see https://taskmon.io/docs/setup/#language).
+
+  Cross-Platform Native Performance
+  - Platform-specific optimizations using C APIs (Win32, Mach kernel).
+  - .net native build with small memory footprint.
+  - Zero third-party dependencies on libraries such as ncurses.
+
+  Package Notes
+  This package installs a self-contained, natively compiled (AOT) single-file executable.
+  It automatically selects the x64 or ARM64 build to match your machine. The `taskmon`
+  command is shimmed onto your PATH by WinGet.
+
+  taskmon does not require elevated permission for system monitoring, however some system
+  process detail won't be available unless run as Administrator.
+
+  Upgrading from version 1 - Version 2 starts with default settings, and doesn't read or change version 1 settings, themes or layouts. See https://taskmon.io/docs/getting-started/#upgrading
+
+  Docs - https://taskmon.io/docs/
 Moniker: taskmon
 Tags:
   - cli

@@ -9,54 +9,77 @@
     <title>Task Monitor (taskmon)</title>
     <authors>jchas2</authors>
     <projectUrl>https://github.com/jchas2/taskmon</projectUrl>
-    <iconUrl>https://raw.githubusercontent.com/jchas2/taskmon/main/docs/images/app_icon.png</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/jchas2/taskmon@v__VERSION__/docs/images/app_icon.png</iconUrl>
     <licenseUrl>https://github.com/jchas2/taskmon/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <projectSourceUrl>https://github.com/jchas2/taskmon</projectSourceUrl>
     <docsUrl>https://github.com/jchas2/taskmon/blob/main/README.md</docsUrl>
     <bugTrackerUrl>https://github.com/jchas2/taskmon/issues</bugTrackerUrl>
     <tags>taskmon task-monitor cli htop top task-manager process-monitor cpu gpu memory disk network system-monitor admin foss</tags>
-    <summary>A powerful, cross-platform terminal-based task monitor.</summary>
+    <summary>System and process monitoring for the terminal, with CPU, GPU, memory, disk, health and thermal views.</summary>
     <description>
-A modern, powerful cross-platform terminal-based task monitor providing real-time monitoring and management of a computer's performance, 
-active processes, and resource utilization. Perfect for Homelab and local LLM monitoring. Originally inspired by tools like top, htop and 
-the Windows Task Manager, it provides performance monitoring at-a-glance for system resources (including CPU, GPU, Memory, Swap, Disk and 
-Network) and process management functions.
+System and process monitoring for the terminal. A modern TUI task monitor for macOS and Windows, with 24-bit color charts, GPU metrics and deep process analysis: a terminal replacement for Task Manager and Activity Monitor. Free and open source, with no Pro tier and no account.
 
-![Task Monitor](https://raw.githubusercontent.com/jchas2/taskmon/refs/heads/main/docs/images/taskmon_win32.png)
+**New in 2.0**: HEALTH, THERMALS, DISK SPACE, STARTUP, APPS, SERVICES, DRIVERS and SYSTEM INFO views, a Layout Designer for the SUMMARY screen, and 10 languages.
+
+![Task Monitor](https://cdn.jsdelivr.net/gh/jchas2/taskmon@v__VERSION__/docs/images/taskmon_main_win32.jpg)
 
 ### Features
+
+**Highlights**
 - **Perfect for HomeLab and Local LLM monitoring**
-- **No sudo or administrator privilege required** 
-- **Real-Time System Monitoring**: Live updates of CPU, GPU, memory, swap, disk I/O and Network I/O.
-- High resolution charts in 24-bit color.
-- Switch layouts (`F8`) to focus charts on specific system metrics. 
-- **Real-Time Process Monitoring**: View Process, Pid, CPU%, Avg CPU%, Max CPU%, Threads, GPU%, Avg GPU%, Max GPU%, Memory, Avg Memory, Max Memory, Disk MB/s, Avg Disk MB/s, Max Disk MB/s and Command Path.
-- Process list formatted similar to the original **htop** and **top**. 
-- Process CPU% defaults to Irix mode (individual core saturation) for *nix systems (`i` to toggle on/off).
-- Process deep dive (`F5`) to view live thread times and loaded libraries (system and user).
-- **Module Analysis**: Full dynamic and static library enumeration for selected process.
-- Customize update interval (default 1500ms).
-- Customize top number of processes to display (default unlimited).
-- Customize number of process iteration loops.
-- Freeze process list updates (`f` or `z`).
-- **Windows Services**: Show service names and startup parameters, not just generic `svchost.exe` entries.
-- Multiple process selection (`x` toggle show checkboxes, `spacebar` for selection, `u` to uncheck all selections)
-- Select and terminate multiple processes simultaneously (`F6`).
-- Filter by process name, username, command path or PID (`F4`).
-- Sort the process list by any visible column (`F3`).
-- Quick sort by CPU%, GPU% or Memory (`p`, `g` or `m` respectively). 
-- Toggle process sorting between ascending (using the `a` key) and descending (using the `d` key).
-- Navigate scrollable lists using the &#x2193;, &#x2191; arrow keys and `Pg Up` and `Pg Down` keys.  
-- **Multiple Themes**: Ships with dozens of popular, modern 24-bit color themes.
-- Modern terminal detection to support color desaturation.
+- **No sudo or administrator privilege required**
+
+**Real-Time System Monitoring**
+- Live updates of CPU, GPU, memory, swap, disk I/O and Network I/O.
+- Switch layouts (`F4`) to focus charts on specific system metrics.
+
+**Real-Time Process Monitoring**
+- View Process, Pid, User, Priority, CPU%, Avg CPU%, Max CPU%, Threads, GPU%, Avg GPU%, Max GPU%, Memory, Avg Memory, Max Memory, Disk MB/s, Avg Disk MB/s, Max Disk MB/s, Power and Command Path.
+- Process deep dive (`→`) to view process detail, live thread times, loaded libraries (system and user) and handles.
+
+**Process Management**
+- Filter by process name, description, username, command path or PID (`f`).
+- Select and terminate multiple processes simultaneously, including child processes (`k`).
+
+**Health**
+- Show which system resource is under pressure and why (`HEALTH` menu).
+- List crashes, hangs and hardware errors recorded by the system in the last 24 hours.
+
+**Thermals**
+- Live temperature charts for NVMe / SATA drives (SMART), NVIDIA (NVAPI) and AMD (ADL) GPUs and ACPI thermal zones (`THERMALS` menu).
+
+**Power**
+- Process power usage rating (`Very Low` to `Very High`, similar to Task Manager) as a process list column.
+
+**Disk Space**
+- Scan a drive or folder for a heat map of the biggest folders and a list of the largest files (`DISK SPACE` menu).
+
+**Startup**
+- List applications configured to run at logon, with publisher, type, enabled/disabled state and command (`STARTUP` menu).
+
+**Apps**
+- List installed applications, with version, publisher, install date, size, scope and location (`APPS` menu).
+
+**Windows Services**
+- Show service names and startup parameters, not just generic `svchost.exe` entries.
+
+**Drivers**
+- List drivers, with version, status, start type and path (`DRIVERS` menu).
+
+**Themes and Configuration**
+- **Multiple Themes**: Ships with 25 popular, modern 24-bit color themes.
 - **Customize Configuration**: Manage configuration settings using the (`F2`) Setup function. Interactive UI for modifying and saving settings.
-- **System profile**: Display machine name, OS name and version, CPU name and clock speed, top resource consumers (Avg and Max) (using the `F9` function).
+
+**Languages**
+- British English (default), US English, Brazilian Portuguese, Danish, Dutch, French, German, Italian, Polish and Spanish.
 
 **Cross-Platform Native Performance**
-- Platform-specific optimizations using C APIs (Win32,  Mach kernel). 
+- Platform-specific optimizations using C APIs (Win32, Mach kernel).
 - .net native build with small memory footprint.
 - Zero third-party dependencies on libraries such as ncurses.
+
+Full feature list: [README](https://github.com/jchas2/taskmon#features). Docs: [taskmon.io/docs](https://taskmon.io/docs/)
 
 ### Package notes
 This package installs a self-contained, natively compiled (AOT) single-file executable.
@@ -65,6 +88,8 @@ command is shimmed onto your PATH by Chocolatey.
 
 taskmon does not require elevated permission for system monitoring, however some system
 process detail won't be available unless run as Administrator.
+
+**Upgrading from version 1**: Version 2 starts with default settings, and doesn't read or change version 1 settings, themes or layouts. See [Upgrading from version 1](https://taskmon.io/docs/getting-started/#upgrading).
     </description>
     <releaseNotes>https://github.com/jchas2/taskmon/releases</releaseNotes>
   </metadata>
