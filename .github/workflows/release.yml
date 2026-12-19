@@ -56,6 +56,7 @@ jobs:
             **macOS (Homebrew):**
             ```bash
             brew tap jchas2/taskmon
+            brew trust jchas2/taskmon
             brew install taskmon
             ```
 
