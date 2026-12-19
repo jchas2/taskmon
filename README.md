@@ -394,6 +394,7 @@ or behaviors can't be reproduced in IDE consoles, or are specific to the termina
 
 *   **Interop Layer**: All native OS calls are declared in `Task.Monitor.Interop.Mach` (macOS) and `Task.Monitor.Interop.Win32` (Windows): P/Invoke signatures, native structs and constants only. If you need to add a new OS metric, define the signatures here and put any managed wrapper over them in `Task.Monitor.System/Native`.
 *   **System Abstraction**: The `Task.Monitor.System` project consumes the Interop layer to provide cross-platform models (e.g., `SystemStatistics`, `ProcessInfo`). The TUI rendering framework also lives in this library.
+*   **System Services**: The `Task.Monitor.System.Services` components run in the background, monitoring system resources and sensors and publishing updated snapshots to the UI layer.
 *   **UI/CLI**: The `taskmon` project contains the main application logic, rendering, and terminal UI layouts.
 *   **Themes/Layouts**: Custom terminal themes and layouts are stored as embedded resources in `src/taskmon/Assets/`.
 *   **Test Projects**: There is a matching test project for every application project.
@@ -406,5 +407,6 @@ a number of libraries and the memory footprint for the tool quickly climbed to s
 
 - The original `htop` https://github.com/htop-dev/htop
 - MacOS `top` https://github.com/apple-open-source/macos/tree/master/top
+- `macmon` https://github.com/vladkens/macmon - used as a reference for power metrics across Apple Silicon implementations.
 - The .net framework authors https://github.com/dotnet
 - The WinForms authors: the TUI framework design in this project was modeled on the WinForms object and eventing models, to provide a clean, simple API for working with the underlying terminal. 
