@@ -7,6 +7,7 @@ using State = Task.Monitor.Gui.Controls.Mascot.MascotControl.State;
 
 namespace Task.Monitor.Tests.Gui.Controls.Mascot;
 
+[Collection(MascotControlCollection.Name)]
 public sealed class MascotControlTests
 {
     // A 4 x 2 cell sprite: walks in from the left in two steps, rests, then blinks every second.
