@@ -167,8 +167,6 @@ public sealed class ListViewColourTests
 
     private ProcessInfoControl LoadProcessInfoControl()
     {
-        Skip.If(OperatingSystem.IsLinux(), "TODO: Linux - process samples aren't read yet (/proc/<pid>/stat, status, cmdline).");
-
         ProcessSample? sample = new ProcessService().Operations.GetProcessSample(Environment.ProcessId);
         Assert.NotNull(sample);
 
@@ -231,7 +229,7 @@ public sealed class ListViewColourTests
         host.Unload();
     }
 
-    [SkippableFact]
+    [Fact]
     public void ProcessInfoControl_Detail_Rows_Use_The_Property_Colours()
     {
         Color propertyKey   = ConsolePalette.Cyan;
@@ -254,7 +252,7 @@ public sealed class ListViewColourTests
         control.Unload();
     }
 
-    [SkippableFact]
+    [Fact]
     public void ProcessInfoControl_ListViews_And_Rows_Use_The_ListView_Colours()
     {
         ProcessInfoControl control = LoadProcessInfoControl();

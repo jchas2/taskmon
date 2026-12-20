@@ -23,6 +23,23 @@ public sealed class ProcessServiceModulesTests
     }
 
     [SkippableFact]
+    [SupportedOSPlatform("linux")]
+    public void Should_Enumerate_Module_Properties_For_Current_Process_Linux()
+    {
+        using SysDiag::Process currentProcess = SysDiag::Process.GetCurrentProcess();
+        List<ModuleInfo> modules = new ProcessService().Operations.GetModules(currentProcess.Id);
+
+        foreach (ModuleInfo moduleInfo in modules) {
+            Assert.NotEmpty(moduleInfo.FileName);
+            Assert.NotEmpty(moduleInfo.ModuleName);
+            Assert.Equal(Path.GetFileName(moduleInfo.FileName), moduleInfo.ModuleName);
+        }
+
+        Assert.Contains(modules, m => m.ModuleName.StartsWith("libc.so", StringComparison.Ordinal));
+        Assert.Equal(modules.Select(m => m.FileName).Distinct().Count(), modules.Count);
+    }
+
+    [SkippableFact]
     [SupportedOSPlatform("macos")]
     public void Should_Enumerate_Module_Properties_For_Current_Process_MacOS()
     {
