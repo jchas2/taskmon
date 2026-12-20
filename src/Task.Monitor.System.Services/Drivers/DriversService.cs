@@ -44,7 +44,7 @@ public sealed partial class DriversService : WorkerService
 #elif __WIN32__
         specs.Drivers.AddRange(DriverLookup.GetDrivers());
 #elif __LINUX__
-        specs.Drivers.AddRange(DriverLookup.GetDrivers());
+        specs.Drivers.AddRange(DriverLookup.GetDrivers(scanNotes));
 #endif
 
         specs.Drivers.Sort(static (left, right) =>

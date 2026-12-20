@@ -6,9 +6,11 @@ public sealed partial class ProcessServiceTests
 {
     private const int MinimumDelay = 500;
 
-    [Fact]
+    [SkippableFact]
     public void Should_Not_Grow_Its_Retained_State_Across_Cycles()
     {
+        Skip.If(OperatingSystem.IsLinux(), "TODO: Linux - processes aren't enumerated yet (/proc/<pid>/stat, status, cmdline).");
+
         // The per pid state map is swept every cycle. If the sweep regressed, the map would keep a
         // state for every process that has ever been seen, and a recycled pid would inherit the
         // previous process's mean and max.
@@ -32,9 +34,11 @@ public sealed partial class ProcessServiceTests
         Assert.True(Math.Abs(late - early) < early / 2);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Should_Publish_Process_Metrics_Through_The_Controller()
     {
+        Skip.If(OperatingSystem.IsLinux(), "TODO: Linux - processes aren't enumerated yet (/proc/<pid>/stat, status, cmdline).");
+
         ServiceController controller = new() { Delay = MinimumDelay };
         using SnapshotRecorder snapshots = new(controller);
 

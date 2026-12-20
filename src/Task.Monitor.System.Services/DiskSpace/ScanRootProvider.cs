@@ -19,7 +19,7 @@ public static partial class ScanRootProvider
 
     internal static IReadOnlyList<string> GetCandidates(IEnumerable<DriveCandidate> drives)
     {
-        string systemRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
+        string systemRoot = SystemInfo.GetSystemRoot();
 
         return [.. drives
             .Where(IsScannable)

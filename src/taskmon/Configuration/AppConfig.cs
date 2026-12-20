@@ -119,6 +119,12 @@ public sealed class AppConfig
                     userPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                         Constants.AppName, Constants.ConfigVersionDirectory);
                 }
+                else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {
+                    userPath = Path.Combine(
+                        XdgBaseDirectory(Environment.GetEnvironmentVariable("XDG_CONFIG_HOME"), ".config"),
+                        Constants.AppName,
+                        Constants.ConfigVersionDirectory);
+                }
 
                 return DefaultPath(fileSystem, userPath);
             }
@@ -146,6 +152,13 @@ public sealed class AppConfig
                 else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
                     eventsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                         Constants.AppName, Constants.EventsFolder);
+                }
+                else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {
+                    // Lowercase, like the rest of a Linux home folder.
+                    eventsPath = Path.Combine(
+                        XdgBaseDirectory(Environment.GetEnvironmentVariable("XDG_STATE_HOME"), Path.Combine(".local", "state")),
+                        Constants.AppName,
+                        "events");
                 }
 
                 if (eventsPath.Length == 0 ||
@@ -288,6 +301,12 @@ public sealed class AppConfig
             else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
                 logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     Constants.AppName, "Logs");
+            }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {
+                logPath = Path.Combine(
+                    XdgBaseDirectory(Environment.GetEnvironmentVariable("XDG_STATE_HOME"), Path.Combine(".local", "state")),
+                    Constants.AppName,
+                    "logs");
             }
 
             return DefaultPath(fileSystem, logPath);
@@ -1014,4 +1033,11 @@ public sealed class AppConfig
 
         PathPermissions.EnsureUserOwnership(path);
     }
+
+    // The XDG base directory spec: a variable holding an absolute path wins; an unset, empty or
+    // relative one means the default folder under home.
+    internal static string XdgBaseDirectory(string? variableValue, string homeDefault) =>
+        variableValue is { } path && Path.IsPathRooted(path)
+            ? path
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), homeDefault);
 }

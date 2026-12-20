@@ -24,9 +24,11 @@ public sealed partial class DeviceChangeNotifierTests
         notifier.Dispose();
     }
 
-    [Fact]
+    [SkippableFact]
     public void Start_Logs_The_Registrations()
     {
+        Skip.If(OperatingSystem.IsLinux(), "TODO: Linux - device changes aren't watched yet (udev over netlink).");
+
         using TraceCapture capture = new();
 
         DeviceChangeNotifier notifier = new();

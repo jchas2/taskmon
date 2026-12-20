@@ -264,12 +264,13 @@ This section covers everything you need to know to build, test, debug, and contr
 *   A compatible OS and Architecture:
     *   **macOS**: Apple Silicon (`osx-arm64`). *Intel Macs (`osx-x64`) are not supported.*
     *   **Windows**: x64 (`win-x64`).
+    *   **Linux**: x64 (`linux-x64`) or ARM64 (`linux-arm64`). taskmon builds and runs, but most metrics aren't implemented yet. Publishing a native executable also needs `clang` and the zlib headers (`sudo apt install clang zlib1g-dev` on Debian and Ubuntu).
 
 ### Building the Project
 
 The repository includes cross-platform build scripts in the root directory that wrap the underlying .NET CLI commands and engineering scripts (`eng/`).
 
-**macOS (Bash):**
+**macOS and Linux (Bash):**
 ```bash
 ./build.sh
 ```
@@ -292,7 +293,7 @@ The project uses **xUnit** and **Moq** for testing. Test projects are located in
 
 To run the full test suite:
 
-**macOS:**
+**macOS and Linux:**
 ```bash
 ./test.sh
 ```
@@ -307,7 +308,7 @@ To run the full test suite:
 
 To check the whole solution against [docs/CODING_STYLE.md](docs/CODING_STYLE.md):
 
-**macOS:**
+**macOS and Linux:**
 ```bash
 ./style.sh
 ```
@@ -323,6 +324,18 @@ It runs two checks and reports every problem before failing:
 *   `eng/tools/reorder-members.cs --check`: member ordering in `src/`, `tests/` and `eng/tools/`.
 
 To fix member ordering, run `dotnet run eng/tools/reorder-members.cs -- <file-or-directory>`.
+
+### Checking Other Platforms
+
+A normal build only compiles the code for the OS it runs on. To compile the Windows, macOS and Linux code paths together, whatever your OS:
+
+**macOS and Linux:**
+```bash
+./check-platforms.sh
+```
+*(This is equivalent to running `./eng/build.sh --check-platforms`)*
+
+Each platform builds into its own folder under `artifacts/platform-check`, so your normal build is left alone. From PowerShell, `./build-win32.ps1` and `./build-linux.ps1` check one platform each. These are compile checks: the output isn't meant to run. See [Platform-specific code](docs/CODING_STYLE.md#platform-specific-code).
 
 ### Stress Testing
 

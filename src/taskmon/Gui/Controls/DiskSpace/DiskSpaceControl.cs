@@ -362,7 +362,7 @@ public sealed partial class DiskSpaceControl : Control
 
     private void ShowScanPathPrompt()
     {
-        string defaultRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
+        string defaultRoot = SystemInfo.GetSystemRoot();
         
         Control.RedrawEnabled = false;
 

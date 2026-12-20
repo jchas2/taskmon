@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Moq;
 using Task.Monitor.Cli.Utils;
 using Task.Monitor.Gui.Controls.DiskSpace;
+using Task.Monitor.System;
 using Task.Monitor.System.Controls;
 using Task.Monitor.System.Services;
 using Task.Monitor.System.Services.DiskSpace;
@@ -88,7 +89,7 @@ public sealed class DiskSpaceControlTests : IDisposable
             false,
             false), ref handled);
 
-        string defaultRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
+        string defaultRoot = SystemInfo.GetSystemRoot();
         Assert.Contains(defaultRoot, CapturedOutput());
 
         ctrl.Unload();
@@ -610,7 +611,7 @@ public sealed class DiskSpaceControlTests : IDisposable
 
         Assert.True(handled);
 
-        string defaultRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
+        string defaultRoot = SystemInfo.GetSystemRoot();
         string output      = CapturedOutput();
 
         Assert.Contains("Select a drive", output);

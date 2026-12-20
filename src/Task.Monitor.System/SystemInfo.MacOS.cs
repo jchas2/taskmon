@@ -33,6 +33,8 @@ public static partial class SystemInfo
         return $"{name} {version}";
     }
 
+    private static string GetSystemRootInternal() => Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
+
     private static bool IsRunningAsRootInternal() =>
         UniStd.geteuid() == 0;
 #endif

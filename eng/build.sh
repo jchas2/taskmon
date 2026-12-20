@@ -7,19 +7,21 @@ set -e
 set -o pipefail
 
 configuration="Debug"
-runtime="osx-arm64"
+runtime=""
 
 usage() {
     echo "Usage: $0 [OPTIONS]"
     echo ""
     echo "Options:"
     echo "  -c, --config <config>   Specify the build configuration (e.g., Release). Default: Debug"
-    echo "  -r, --runtime <rid>     Specify the runtime identifier. Default: osx-arm64 (Intel macOS not supported)"
+    echo "  -r, --runtime <rid>     Specify the runtime identifier. Default: the host's, osx-arm64 on macOS (Intel macOS"
+    echo "                          not supported), linux-x64 or linux-arm64 on Linux"
     echo "  --clean                 Clean the solution."
     echo "  --restore               Restore NuGet packages."
     echo "  --build                 Build the solution."
     echo "  --test                  Run tests."
     echo "  --style                 Check code style (dotnet format style, member ordering, parameter and call wrapping, column alignment)."
+    echo "  --check-platforms       Compile the Windows, macOS and Linux code paths, whatever the host (a compile check only)."
     echo "  --publish               Publish the project."
     echo "  --deploy                Publish the project with 'Release' configuration (overrides --config)."
     echo "  -h, --help              Display this help message."
@@ -53,6 +55,9 @@ while [[ "$#" -gt 0 ]]; do
         --style)
             style=true
             ;;
+        --check-platforms)
+            check_platforms=true
+            ;;
         --publish)
             publish=true
             ;;
@@ -69,6 +74,27 @@ while [[ "$#" -gt 0 ]]; do
     esac
     shift # Move to next argument/value
 done
+
+# --- Default Runtime ---
+# Publish for the host when no runtime is given. Only publishing needs one, so an unknown host
+# fails only then.
+if [[ -z "$runtime" && ( "$publish" == true || "$deploy" == true ) ]]; then
+    case "$(uname -s)-$(uname -m)" in
+        Darwin-*)
+            runtime="osx-arm64"
+            ;;
+        Linux-x86_64)
+            runtime="linux-x64"
+            ;;
+        Linux-aarch64)
+            runtime="linux-arm64"
+            ;;
+        *)
+            echo "Error: no default runtime for $(uname -s) $(uname -m). Pass one with --runtime."
+            exit 1
+            ;;
+    esac
+fi
 
 # --- Validate Runtime ---
 if [[ "$runtime" == "osx-x64" ]]; then
@@ -129,6 +155,30 @@ function check_style() {
     echo "Style check passed."
 }
 
+# eng/Preprocessor.props defines one platform symbol, from the build host, so a normal build never
+# compiles the other platforms' #if blocks. This builds once per symbol, each into its own folder
+# under artifacts/ so the normal bin and obj folders keep the host's build. The other platforms'
+# binaries are not meant to run here. Runs every build before failing, to report every platform.
+function check_platforms() {
+    local failed=false
+
+    for symbol in __WIN32__ __APPLE__ __LINUX__; do
+        echo "Compiling the $symbol code paths..."
+        if ! dotnet build "$SolutionPath" --configuration "$configuration" /p:buildtests=true \
+                "-p:DefineConstants=$symbol" --artifacts-path "$RepoRoot/artifacts/platform-check/$symbol"; then
+            echo "The $symbol build failed."
+            failed=true
+        fi
+    done
+
+    if [[ "$failed" == true ]]; then
+        echo "Platform check failed."
+        exit 1
+    fi
+
+    echo "Platform check passed."
+}
+
 if [[ "$clean" == true ]]; then
     echo "Cleaning solution..."
     dotnet clean "$SolutionPath"
@@ -152,6 +202,10 @@ fi
 
 if [[ "$style" == true ]]; then
     check_style
+fi
+
+if [[ "$check_platforms" == true ]]; then
+    check_platforms
 fi
 
 if [[ "$publish" == true ]]; then

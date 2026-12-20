@@ -6,9 +6,11 @@ public sealed class DiskServiceTests
 {
     private const int MinimumDelay = 500;
 
-    [Fact]
+    [SkippableFact]
     public void Should_Publish_Each_Disk_In_Index_Order_With_The_Busiest_As_The_Active_Time()
     {
+        Skip.If(OperatingSystem.IsLinux(), "TODO: Linux - disks aren't enumerated or sampled yet (/sys/block, /proc/diskstats).");
+
         ServiceController controller = new() { Delay = MinimumDelay };
         using SnapshotRecorder snapshots = new(controller);
 

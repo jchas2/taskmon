@@ -36,7 +36,7 @@ public sealed partial class HealthService : WorkerService
 
     private static bool IsSystemVolume(string name) =>
         name is MacRootVolume or MacDataVolume ||
-        string.Equals(Path.GetPathRoot(Environment.SystemDirectory), name, StringComparison.OrdinalIgnoreCase);
+        string.Equals(SystemInfo.GetSystemRoot(), name, StringComparison.OrdinalIgnoreCase);
 
     internal static bool IsTracked(bool isSystem, bool isReadOnly) => isSystem || !isReadOnly;
 

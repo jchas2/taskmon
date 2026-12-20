@@ -18,6 +18,15 @@ public sealed class SystemInfoTests
     }
 
     [Fact]
+    public void GetSystemRoot_Is_The_Root_Of_A_Path()
+    {
+        string root = SystemInfo.GetSystemRoot();
+
+        Assert.False(string.IsNullOrEmpty(root));
+        Assert.Equal(root, Path.GetPathRoot(root));
+    }
+
+    [Fact]
     public void Should_Get_Is_Running_As_Root()
     {
         // Just invoke the function call for now. Need to determine an alternate way to

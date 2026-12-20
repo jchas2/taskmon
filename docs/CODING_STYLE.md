@@ -10,7 +10,7 @@ When in doubt, make new code look like it.
 
 ## Tooling
 
-- **`./style.sh`** (macOS) or **`.\style.ps1`** (Windows) at the repo root checks the whole
+- **`./style.sh`** (macOS and Linux) or **`.\style.ps1`** (Windows) at the repo root checks the whole
   solution: `dotnet format style` plus the member-ordering, wrapping and column-alignment checks
   below. Run it before opening a pull request; CI runs it too.
 - **`.editorconfig`** at the repo root covers line endings (LF), encoding (UTF-8), indentation
@@ -117,8 +117,8 @@ Details:
 - Comments, attributes and `#if` lines directly above a member move with it.
 - Local functions stay inside the member that uses them.
 - In partial types, each file is ordered on its own. Members never move between files.
-- Two platform variants of the same member (`#if __APPLE__` / `#if __WIN32__`) stay together as one
-  unit at that member's position.
+- Platform variants of the same member (`#if __APPLE__` / `#if __WIN32__` / `#if __LINUX__`) stay
+  together as one unit at that member's position.
 - In a test class, a [canary test](#canary-tests) (`<Type>_Canary_Test`) comes first in region 4,
   ahead of the A–Z list.
 
@@ -295,21 +295,32 @@ native SDK names (`PDH_CSTATUS_NEW_DATA`), so they can be checked against the pl
 
 ## Platform-specific code
 
-taskmon builds on macOS (Apple Silicon) and Windows. The symbols `__APPLE__` and `__WIN32__` are
-defined per OS in [`eng/Preprocessor.props`](../eng/Preprocessor.props).
+taskmon builds on macOS (Apple Silicon), Windows and Linux. The symbols `__APPLE__`, `__WIN32__` and
+`__LINUX__` are defined per OS in [`eng/Preprocessor.props`](../eng/Preprocessor.props). A build with
+none of them stops at the `#error` in
+[`PlatformGuard.cs`](../src/Task.Monitor.Cli.Utils/PlatformGuard.cs).
+
+Linux support is in progress. Its implementations are stubs that return empty or not-supported
+results, each marked `// TODO: Linux - ...` with the `/proc` or `/sys` source to read.
 
 - Native calls are declared only in `Task.Monitor.Interop.Mach` (macOS) and
   `Task.Monitor.Interop.Win32` (Windows): `[DllImport]` signatures, structs and enums that match
   native layouts, and the constants passed to them. A COM or NVAPI method reached through a function
   pointer is declared there as a one-line stub that makes the call. Nothing else goes in Interop: no
-  parsing, conversion, caching, retries, range checks, logging or diagnostic text.
+  parsing, conversion, caching, retries, range checks, logging or diagnostic text. Linux has no
+  Interop project yet. Its native calls will go in a new `Task.Monitor.Interop.Linux`, not
+  `Interop.Mach`: the libc structs there have macOS layouts.
 - Managed wrappers over those calls, such as `CFConvert`, `PropertyList` or `WmiClient`, live in
   `Task.Monitor.System/Native`, namespace `Task.Monitor.System.Native`, with the platform suffixes.
   The ownership scopes (`CFScope`, `KernelHandleScope` and the rest) and the error helpers
   (`ErrorCodes`, `PInvokeErrorHelpers`) live there too. A wrapper with a single caller that encodes
   that caller's own rules goes with the caller instead. `Task.Monitor.Cli.Utils` has no native code.
-- Platform implementations go in partial files suffixed `.MacOS.cs` or `.Windows.cs`, with the whole
-  body wrapped in `#if __APPLE__` / `#if __WIN32__`.
+- Platform implementations go in partial files suffixed `.MacOS.cs`, `.Windows.cs` or `.Linux.cs`,
+  with the whole body wrapped in `#if __APPLE__`, `#if __WIN32__` or `#if __LINUX__`.
+- Name every platform explicitly. Don't pick a platform with `#else` or a negated condition
+  (`#if !__WIN32__`), and don't share a condition between platforms (`#if __WIN32__ || __LINUX__`).
+  When two platforms need the same code, write it in each branch. A platform with no code then fails
+  to compile instead of quietly running another platform's.
 - Logic that two or more services share goes in `Task.Monitor.System.Services/Common`, namespace
   `Task.Monitor.System.Services.Common`, with the same platform suffixes. Examples are `PdhQuery`
   on Windows, `AppBundle` on macOS, and the platform-neutral `CounterRate`. Code that belongs to one
@@ -317,20 +328,32 @@ defined per OS in [`eng/Preprocessor.props`](../eng/Preprocessor.props).
   Manager calls live in `WindowsServices`, and Drivers uses them from there. Logic one service shares between its own platforms goes in that service's shared
   file instead (e.g. `DiskService.cs`).
 - Keep `#if` blocks around whole members. Inside a method body, keep them short.
-- When only one platform implements a feature, declare a `partial` method in the shared file and put
-  the fallback stub at the end of the class:
+- When only one platform implements a feature that shared code calls, declare a `partial` method in
+  the shared file and put each other platform's fallback stub in its own platform file. From
+  `WindowsServicesService`:
 
 ```csharp
-private partial DriversSpecs ScanDrivers();
+// WindowsServicesService.cs
+private partial WindowsServicesSpecs ScanServices();
 
-#if !__WIN32__
-private partial DriversSpecs ScanDrivers() => new();
+// WindowsServicesService.Linux.cs (and likewise WindowsServicesService.MacOS.cs)
+#if __LINUX__
+private partial WindowsServicesSpecs ScanServices() => new();
 #endif
 ```
 
-A normal build only compiles the host platform's code. On macOS, `./build-win32.ps1` compiles the
-`__WIN32__` code paths as a check (the output isn't runnable). CI builds and tests both platforms, so
-check the `build-windows` and `build-macos` jobs before merging.
+- A feature only one platform has, and that shared code doesn't call (NPU, fans, launchd), needs no
+  stub on the other platforms.
+- Give every platform an implementation of a `partial void` hook, even an empty one with a TODO.
+  C# silently drops calls to a `partial void` method that has no implementation, so a missing
+  platform compiles and does nothing.
+
+A normal build only compiles the host platform's code. On macOS and Linux, `./check-platforms.sh`
+compiles all three platforms' code paths, each into its own folder under `artifacts/platform-check`,
+leaving the normal build alone. From PowerShell, `./build-win32.ps1` and `./build-linux.ps1` compile
+one platform's code paths into the normal output folders. Either way it's a compile check: the output
+isn't runnable on the host. CI builds and tests all three platforms, so check the `build-windows`,
+`build-macos` and `build-linux` jobs before merging.
 
 ## Logging
 
@@ -379,6 +402,11 @@ Native AOT binary low is a core design goal; see the README's
   under test, so A–Z keeps each member's tests together. Don't group tests with section-header
   comments (`// ---- Scrolling ----`); if a group needs its own setup, give it its own test class.
 - Comments in tests explain the behaviour being guarded, not the mechanics of the assertion.
+- A test of one platform's code goes in a `.Windows.cs`, `.MacOS.cs` or `.Linux.cs` partial, or is a
+  `[SkippableFact]` with `[SupportedOSPlatform("...")]`, which skips it on the other platforms.
+- A shared test that needs data a Linux stub doesn't provide yet starts with
+  `Skip.If(OperatingSystem.IsLinux(), "TODO: Linux - ...")`, naming what's missing. Remove the skip
+  when the stub is replaced.
 
 ### Canary tests
 
@@ -394,7 +422,7 @@ public void HealthEvent_Canary_Test() =>
 - **Add one beside any test that covers every property of a type**: a defaults or set/get test, a
   round trip through a file, a parser that fills every field, or settings read from and written to
   the config file. Put it in the same test class, named `<Type>_Canary_Test`, and keep it in a
-  `.Windows.cs` or `.MacOS.cs` file when the test it guards is there. It is the first test in the
+  `.Windows.cs`, `.MacOS.cs` or `.Linux.cs` file when the test it guards is there. It is the first test in the
   class: the reorder tool puts it ahead of the A–Z list, after the fields and constructors.
 - **Don't add one** where a test checks only the fields one source fills, such as a parser for a
   type whose other properties are set elsewhere; it would fail for properties the test was never
