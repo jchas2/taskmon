@@ -58,10 +58,10 @@ foreach (string input in inputs) {
 files.Sort(StringComparer.Ordinal);
 
 string[][] symbolSets = [
-    ["__WIN32__", "__APPLE__", "DEBUG"],
+    ["__WIN32__", "__APPLE__", "__LINUX__", "DEBUG"],
     ["__APPLE__"],
     ["__WIN32__"],
-    []
+    ["__LINUX__"]
 ];
 
 int changedFiles = 0, changedLists = 0, errors = 0;

@@ -682,11 +682,16 @@ public sealed class StartupControlTests : IDisposable
         { StartupToggleResult.AccessDenied,     false, "It needs root.\nRun taskmon with sudo." },
         { StartupToggleResult.AccessDenied,     true,  "macOS refused the change." },
         { StartupToggleResult.Failed,           false, "macOS couldn't change it." },
-#else
+#elif __WIN32__
         { StartupToggleResult.AccessDenied,     false, "It needs administrator rights.\nRun taskmon as administrator." },
         { StartupToggleResult.AccessDenied,     true,  "Windows refused the change." },
         { StartupToggleResult.NotSupported,     false, $"{StartupTestSources.PrimaryText} items can't be disabled." },
         { StartupToggleResult.Failed,           false, "Windows couldn't change it." },
+#elif __LINUX__
+        { StartupToggleResult.AccessDenied,     false, "It needs root.\nRun taskmon with sudo." },
+        { StartupToggleResult.AccessDenied,     true,  "Linux refused the change." },
+        { StartupToggleResult.NotSupported,     false, $"{StartupTestSources.PrimaryText} items can't be disabled." },
+        { StartupToggleResult.Failed,           false, "Linux couldn't change it." },
 #endif
         { StartupToggleResult.NotFound,         false, "It no longer exists." },
         { StartupToggleResult.RequiresApproval, false, "Allow it in System Settings,\nGeneral > Login Items." }

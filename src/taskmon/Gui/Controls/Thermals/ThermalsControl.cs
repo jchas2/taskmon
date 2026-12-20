@@ -90,7 +90,9 @@ public sealed class ThermalsControl : Control
     {
 #if __APPLE__
         return new FansControl(serviceController, Terminal, appConfig) { TabStop = false };
-#else
+#elif __WIN32__
+        return null;
+#elif __LINUX__
         return null;
 #endif
     }
@@ -102,11 +104,16 @@ public sealed class ThermalsControl : Control
             Strings.ThermalsNoSensors,
             Strings.ThermalsMacUnreadable,
         ];
-#else
+#elif __WIN32__
         string[] lines = [
             Strings.ThermalsNoSensors,
             Strings.ThermalsWindowsAppearHere,
             Strings.ThermalsWindowsNeedsDriver,
+        ];
+#elif __LINUX__
+        // TODO: Linux - say where hwmon sensors come from once ThermalService reads them.
+        string[] lines = [
+            Strings.ThermalsNoSensors,
         ];
 #endif
 

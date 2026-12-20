@@ -33,7 +33,7 @@ public sealed partial class PowerService : WorkerService
 
     private partial List<PowerReading> SelectReadings(List<PowerReading> readings);
 
-#if !__APPLE__
+#if __WIN32__
     private partial List<PowerReading> SelectReadings(List<PowerReading> readings) => readings;
 #endif
 }

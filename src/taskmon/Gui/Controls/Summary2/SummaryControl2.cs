@@ -35,7 +35,9 @@ public sealed class SummaryControl2 : Control
 
 #if __APPLE__
     internal static readonly PaneControlType[] UnavailableControlTypes = [];
-#else
+#elif __WIN32__
+    internal static readonly PaneControlType[] UnavailableControlTypes = [PaneControlType.Fans, PaneControlType.NpuMetre, PaneControlType.Npu];
+#elif __LINUX__
     internal static readonly PaneControlType[] UnavailableControlTypes = [PaneControlType.Fans, PaneControlType.NpuMetre, PaneControlType.Npu];
 #endif
 
@@ -150,11 +152,17 @@ public sealed class SummaryControl2 : Control
                 false, 
                 Chart.FormatYScalePercentage, 
                 () => appConfig.ShowMetreSwapNumerically,
-#else
+#elif __WIN32__
             PaneControlType.VirtualMemory   => ChartPane(
                 Strings.ChartTitleVirtualMemory, 
                 false, 
                 Chart.FormatYScalePercentage, 
+                () => appConfig.ShowMetreSwapNumerically,
+#elif __LINUX__
+            PaneControlType.VirtualMemory   => ChartPane(
+                Strings.ChartTitleSwap,
+                false,
+                Chart.FormatYScalePercentage,
                 () => appConfig.ShowMetreSwapNumerically,
 #endif
                 s => s.Memory?.Metrics is { } memory 
@@ -236,9 +244,12 @@ public sealed class SummaryControl2 : Control
 #if __APPLE__
             PaneControlType.VirtualMemoryMetre  => MetrePane(
                 Strings.MetreTitleSwap,
-#else
+#elif __WIN32__
             PaneControlType.VirtualMemoryMetre  => MetrePane(
                 Strings.MetreTitleVirtual,
+#elif __LINUX__
+            PaneControlType.VirtualMemoryMetre  => MetrePane(
+                Strings.MetreTitleSwap,
 #endif
                 s => s.Memory?.Metrics is { } memory 
                     ? ([memory.ToPageFileMemoryRatio()], memory.ToPageFileMemoryRatioFormattedBytes()) 

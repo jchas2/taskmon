@@ -4,7 +4,7 @@ namespace Task.Monitor.System.Services.InstalledApps;
 
 public sealed partial class InstalledAppSizeCache
 {
-#if !__APPLE__
+#if __WIN32__
     // Hidden files count towards a bundle's size, and unreadable folders are skipped, not fatal.
     private static readonly EnumerationOptions WalkOptions = new() {
         AttributesToSkip   = 0,
@@ -55,7 +55,7 @@ public sealed partial class InstalledAppSizeCache
 
     private static partial long? MeasureBytes(string path, CancellationToken cancellationToken);
 
-#if !__APPLE__
+#if __WIN32__
     private static partial long? MeasureBytes(string path, CancellationToken cancellationToken)
     {
         long          bytes   = 0;

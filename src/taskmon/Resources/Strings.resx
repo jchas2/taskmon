@@ -401,6 +401,10 @@
     <value>Use Irix mode for per-process CPU% (Activity Monitor)</value>
     <comment>General setting (macOS). Irix mode and Activity Monitor are names; keep them.</comment>
   </data>
+  <data name="SetupIrixModeLinux" xml:space="preserve">
+    <value>Use Irix mode for per-process CPU% (as in top)</value>
+    <comment>General setting (Linux). Irix mode and top are names; keep them.</comment>
+  </data>
   <data name="MetreControlStyle_Blocks" xml:space="preserve">
     <value>Blocks</value>
     <comment>Metre style.</comment>
@@ -1199,6 +1203,10 @@ Save it under a new name.</value>
   <data name="ProcessColumnPriorityMacOS" xml:space="preserve">
     <value>NI</value>
     <comment>Process list column header: nice value (macOS). Max 3 characters.</comment>
+  </data>
+  <data name="ProcessColumnPriorityLinux" xml:space="preserve">
+    <value>NI</value>
+    <comment>Process list column header: nice value (Linux). Max 3 characters.</comment>
   </data>
   <data name="ProcessColumnCpu" xml:space="preserve">
     <value>CPU%</value>
@@ -2239,6 +2247,14 @@ Save it under a new name.</value>
   <data name="StartupTypeLaunchAgent" xml:space="preserve">
     <value>Launch Agent</value>
     <comment>Startup item type (macOS). Max 15 characters.</comment>
+  </data>
+  <data name="StartupTypeAutostart" xml:space="preserve">
+    <value>Autostart</value>
+    <comment>Startup item type (Linux): an XDG autostart entry. Max 15 characters.</comment>
+  </data>
+  <data name="StartupTypeSystemdUnit" xml:space="preserve">
+    <value>systemd Unit</value>
+    <comment>Startup item type (Linux): an enabled systemd unit. systemd is a name and stays lower case. Max 15 characters.</comment>
   </data>
   <data name="StartupTypeLaunchDaemon" xml:space="preserve">
     <value>Launch Daemon</value>

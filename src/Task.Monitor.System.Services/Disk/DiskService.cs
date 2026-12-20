@@ -13,6 +13,10 @@ public sealed partial class DiskService : WorkerService
 
     private DiskSpecs diskSpecs = new();
 
+#if __LINUX__
+    // TODO: Linux - DiskService.DiskMetrics.Linux.cs doesn't fill these yet; remove with the stub.
+#pragma warning disable CS0649
+#endif
     private sealed class DiskState
     {
         public int Index;
@@ -33,6 +37,9 @@ public sealed partial class DiskService : WorkerService
         public double  PercentActiveTime;
         public double? LatencyMs { get; set; }
     }
+#if __LINUX__
+#pragma warning restore CS0649
+#endif
 
     private void BuildMetrics(DiskMetrics metrics)
     {

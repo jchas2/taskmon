@@ -32,6 +32,8 @@ public sealed class AppConfig
     private bool useIrixMode = false;
 #elif __APPLE__
     private bool useIrixMode = true;
+#elif __LINUX__
+    private bool useIrixMode = true;
 #endif
 
     private ConfigSection? filterSection;

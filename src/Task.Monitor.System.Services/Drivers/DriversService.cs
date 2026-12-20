@@ -41,7 +41,9 @@ public sealed partial class DriversService : WorkerService
         scanNotes.Clear();
 #if __APPLE__
         specs.Drivers.AddRange(DriverLookup.GetDrivers(scanNotes));
-#else
+#elif __WIN32__
+        specs.Drivers.AddRange(DriverLookup.GetDrivers());
+#elif __LINUX__
         specs.Drivers.AddRange(DriverLookup.GetDrivers());
 #endif
 

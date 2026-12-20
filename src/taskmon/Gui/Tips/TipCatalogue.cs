@@ -60,6 +60,8 @@ public static class TipCatalogue
 #elif __APPLE__
         Strings.TipDaemons,
         Strings.TipStartupToggle,
+#elif __LINUX__
+        // TODO: Linux - tips for the startup and services toggles once they work on Linux.
 #endif
     ];
 

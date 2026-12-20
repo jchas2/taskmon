@@ -54,6 +54,8 @@ public sealed class MemoryPerformanceControl : Control, IPerformanceDetail
             .Add(new ListViewColumnHeader(Strings.PerformanceCommittedColumn))
 #elif __APPLE__
             .Add(new ListViewColumnHeader(Strings.PerformanceSwapFileColumn))
+#elif __LINUX__
+            .Add(new ListViewColumnHeader(Strings.PerformanceSwapFileColumn))
 #endif
             .Add(new ListViewColumnHeader(Strings.PerformanceAvailableColumn));
 
@@ -95,6 +97,8 @@ public sealed class MemoryPerformanceControl : Control, IPerformanceDetail
 #if __WIN32__
         pageFileChart.Text = string.Format(CultureInfo.CurrentCulture, Strings.PerformanceCommittedMemoryChart, memoryInfo.Metrics.ToPageFileMemoryPercentage());
 #elif __APPLE__
+        pageFileChart.Text = string.Format(CultureInfo.CurrentCulture, Strings.PerformanceSwapFileChart, memoryInfo.Metrics.ToPageFileMemoryPercentage());
+#elif __LINUX__
         pageFileChart.Text = string.Format(CultureInfo.CurrentCulture, Strings.PerformanceSwapFileChart, memoryInfo.Metrics.ToPageFileMemoryPercentage());
 #endif
         pageFileChart.Draw();
@@ -192,7 +196,9 @@ public sealed class MemoryPerformanceControl : Control, IPerformanceDetail
         
 #if __APPLE__
         ListViewItem memoryMetricsItem = new(new[] { "0.0 GB", "0.0 GB", "0.0 GB", "0.0 GB", Strings.CommonNotAvailable, Strings.CommonNotAvailable });
-#else
+#elif __WIN32__
+        ListViewItem memoryMetricsItem = new(new[] { "0.0 GB", "0.0 GB", "0.0 GB", "0.0 GB" });
+#elif __LINUX__
         ListViewItem memoryMetricsItem = new(new[] { "0.0 GB", "0.0 GB", "0.0 GB", "0.0 GB" });
 #endif
         memoryMetricsListView.Items.Add(memoryMetricsItem);

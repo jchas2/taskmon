@@ -129,6 +129,9 @@ public sealed class SetupScreenTests
 #if __APPLE__
             { "Highlight daemons",                                 "generalView" },
 #endif
+#if __LINUX__
+            { "Highlight daemons",                                 "generalView" },
+#endif
             { "Highlight changed values",                          "generalView" },
             { "Enable multiple process selection",                 "generalView" },
             { "Show CPU chart label numerically",                  "generalView" },
@@ -144,6 +147,9 @@ public sealed class SetupScreenTests
 #if __APPLE__
             { "Show Swap memory chart label numerically",          "generalView" },
 #endif
+#if __LINUX__
+            { "Show Swap memory chart label numerically",          "generalView" },
+#endif
             { "Show Disk chart label numerically",                 "generalView" },
             { "Show Network chart label numerically",              "generalView" },
             { "Show chart Y axis scale",                           "generalView" },
@@ -155,6 +161,9 @@ public sealed class SetupScreenTests
 #endif
 #if __APPLE__
             { "Use Irix mode for per-process CPU% (Activity Monitor)",               "generalView" },
+#endif
+#if __LINUX__
+            { "Use Irix mode for per-process CPU% (as in top)",                      "generalView" },
 #endif
             { Constants.Sections.ThemeTaskmonDefault,              "themeView" },
             { Constants.Sections.ThemeMsDos,                       "themeView" },

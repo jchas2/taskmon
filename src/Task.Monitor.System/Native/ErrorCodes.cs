@@ -34,14 +34,12 @@ public static unsafe partial class ErrorCodes
         return message.Length == 0
             ? number
             : $"{number} ({message})";
-#else
+#elif __WIN32__
+        return number;
+#elif __LINUX__
         return number;
 #endif
     }
-
-#if !__WIN32__ && !__APPLE__
-    private static string? DescribeLarge(uint code) => null;
-#endif
 
     private static string Normalise(string text)
     {

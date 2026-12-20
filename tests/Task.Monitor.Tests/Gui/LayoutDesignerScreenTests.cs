@@ -501,7 +501,9 @@ public sealed class LayoutDesignerScreenTests : IDisposable
     {
 #if __APPLE__
         Assert.Contains(type, LayoutDesignerScreen.AssignableControlTypes);
-#else
+#elif __WIN32__
+        Assert.DoesNotContain(type, LayoutDesignerScreen.AssignableControlTypes);
+#elif __LINUX__
         Assert.DoesNotContain(type, LayoutDesignerScreen.AssignableControlTypes);
 #endif
     }

@@ -14,4 +14,8 @@ public enum StartupEntrySource
     LaunchAgent,
     LaunchDaemon,
 #endif
+#if __LINUX__
+    Autostart,
+    SystemdUnit,
+#endif
 }

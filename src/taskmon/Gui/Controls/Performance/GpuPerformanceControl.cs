@@ -21,7 +21,9 @@ public sealed class GpuPerformanceControl : Control, IPerformanceDetail
 {
 #if __APPLE__
     private const int SpecsRowCount = 6;
-#else
+#elif __WIN32__
+    private const int SpecsRowCount = 5;
+#elif __LINUX__
     private const int SpecsRowCount = 5;
 #endif
 
@@ -150,7 +152,10 @@ public sealed class GpuPerformanceControl : Control, IPerformanceDetail
         gpuSpecsListView.Items[3].SubItems[1].Text = gpuInfo.Specs.GpuCores > 0 ? gpuInfo.Specs.GpuCores.ToString() : Constants.NotAvailable;
         gpuSpecsListView.Items[4].SubItems[1].Text = specRows?.DriverVersion ?? Constants.NotAvailable;
         gpuSpecsListView.Items[5].SubItems[1].Text = specRows?.DriverDate    ?? Constants.NotAvailable;
-#else
+#elif __WIN32__
+        gpuSpecsListView.Items[3].SubItems[1].Text = specRows?.DriverVersion ?? Constants.NotAvailable;
+        gpuSpecsListView.Items[4].SubItems[1].Text = specRows?.DriverDate    ?? Constants.NotAvailable;
+#elif __LINUX__
         gpuSpecsListView.Items[3].SubItems[1].Text = specRows?.DriverVersion ?? Constants.NotAvailable;
         gpuSpecsListView.Items[4].SubItems[1].Text = specRows?.DriverDate    ?? Constants.NotAvailable;
 #endif
@@ -169,7 +174,9 @@ public sealed class GpuPerformanceControl : Control, IPerformanceDetail
         
 #if __APPLE__
         ListViewItem memoryMetricsItem = new(new[] { "0.0%", "0.0/0.0 GB", "0.0/0.0 GB", "0.0/0.0 GB", Strings.CommonNotAvailable, Strings.CommonNotAvailable, Strings.CommonNotAvailable });
-#else
+#elif __WIN32__
+        ListViewItem memoryMetricsItem = new(new[] { "0.0%", "0.0/0.0 GB", "0.0/0.0 GB", "0.0/0.0 GB", Strings.CommonNotAvailable });
+#elif __LINUX__
         ListViewItem memoryMetricsItem = new(new[] { "0.0%", "0.0/0.0 GB", "0.0/0.0 GB", "0.0/0.0 GB", Strings.CommonNotAvailable });
 #endif
         gpuMetricsListView.Items.Add(memoryMetricsItem);

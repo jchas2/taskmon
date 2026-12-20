@@ -314,6 +314,9 @@
   <data name="SetupIrixModeMacOS" xml:space="preserve">
     <value>Użyj trybu Irix dla CPU% procesów (jak Monitor aktywności)</value>
   </data>
+  <data name="SetupIrixModeLinux" xml:space="preserve">
+    <value>Użyj trybu Irix dla CPU% procesów (jak top)</value>
+  </data>
   <data name="MetreControlStyle_Blocks" xml:space="preserve">
     <value>Bloki</value>
   </data>
@@ -917,6 +920,9 @@ Zapisz go pod nową nazwą.</value>
     <value>PRI</value>
   </data>
   <data name="ProcessColumnPriorityMacOS" xml:space="preserve">
+    <value>NI</value>
+  </data>
+  <data name="ProcessColumnPriorityLinux" xml:space="preserve">
     <value>NI</value>
   </data>
   <data name="ProcessColumnCpu" xml:space="preserve">
@@ -1695,6 +1701,12 @@ Zapisz go pod nową nazwą.</value>
   </data>
   <data name="StartupTypeLaunchAgent" xml:space="preserve">
     <value>Launch Agent</value>
+  </data>
+  <data name="StartupTypeAutostart" xml:space="preserve">
+    <value>Autostart</value>
+  </data>
+  <data name="StartupTypeSystemdUnit" xml:space="preserve">
+    <value>Usługa systemd</value>
   </data>
   <data name="StartupTypeLaunchDaemon" xml:space="preserve">
     <value>Launch Daemon</value>

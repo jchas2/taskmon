@@ -5,4 +5,7 @@
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('MacOS'))">
       <DefineConstants>$(DefineConstants);__APPLE__</DefineConstants>
   </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+      <DefineConstants>$(DefineConstants);__LINUX__</DefineConstants>
+  </PropertyGroup>
 </Project>

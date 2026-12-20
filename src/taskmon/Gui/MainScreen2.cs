@@ -13,6 +13,9 @@ using Task.Monitor.Gui.Controls.Processes;
 using Task.Monitor.Gui.Controls.Services;
 using Task.Monitor.Gui.Controls.Startup;
 using Task.Monitor.Gui.Controls.Summary2;
+#if __LINUX__
+using Task.Monitor.Gui.Controls.Summary2.Layout;
+#endif
 using Task.Monitor.Gui.Controls.SystemInformation;
 using Task.Monitor.Gui.Controls.Thermals;
 using Task.Monitor.Resources;
@@ -141,15 +144,28 @@ public sealed class MainScreen2 : Screen
 
 #if __APPLE__
         servicesControl = new LaunchdServicesControl(
-#else
-        servicesControl = new ServicesControl(
-#endif
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
             TabStop  = true,
             TabIndex = 2
         };
+#elif __WIN32__
+        servicesControl = new ServicesControl(
+            runContext.ServiceController,
+            runContext.Terminal,
+            runContext.AppConfig) {
+            TabStop  = true,
+            TabIndex = 2
+        };
+#elif __LINUX__
+        // TODO: Linux - a systemd services control.
+        servicesControl = new EmptyPaneControl(runContext.Terminal) {
+            Label    = Strings.CommonNotAvailable,
+            TabStop  = true,
+            TabIndex = 2
+        };
+#endif
 
         driversControl = new DriversControl(
             runContext.ServiceController,

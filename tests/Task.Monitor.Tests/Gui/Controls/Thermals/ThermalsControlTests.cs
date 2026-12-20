@@ -196,8 +196,10 @@ public sealed class ThermalsControlTests
         Assert.Contains("No thermal sensors detected", output);
 #if __APPLE__
         Assert.Contains("SMC and HID temperature sensors", output);
-#else
+#elif __WIN32__
         Assert.Contains("kernel helper driver", output);
+#elif __LINUX__
+        Assert.Contains("No thermal sensors detected.", output);
 #endif
 
         ctrl.Unload();
@@ -466,7 +468,10 @@ public sealed class ThermalsControlTests
 
         Assert.True(Press(ConsoleKey.LeftArrow));
         Assert.True(power.Focused);
-#else
+#elif __WIN32__
+        Assert.False(Press(ConsoleKey.RightArrow));
+        Assert.True(power.Focused);
+#elif __LINUX__
         Assert.False(Press(ConsoleKey.RightArrow));
         Assert.True(power.Focused);
 #endif

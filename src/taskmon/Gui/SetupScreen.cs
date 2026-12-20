@@ -299,6 +299,12 @@ public class SetupScreen : Screen
             Constants.Keys.HighlightDaemons,
             runContext.AppConfig.HighlightDaemons);
 #endif
+#if __LINUX__
+        AddGeneralItem(
+            Strings.SetupHighlightDaemons,
+            Constants.Keys.HighlightDaemons,
+            runContext.AppConfig.HighlightDaemons);
+#endif
         AddGeneralItem(
             Strings.SetupHighlightChangedValues,
             Constants.Keys.HighlightStatsColUpdate,
@@ -347,6 +353,12 @@ public class SetupScreen : Screen
             Constants.Keys.ShowMetreSwapNumerically,
             runContext.AppConfig.ShowMetreSwapNumerically);
 #endif
+#if __LINUX__
+        AddGeneralItem(
+            Strings.SetupShowSwapNumerically,
+            Constants.Keys.ShowMetreSwapNumerically,
+            runContext.AppConfig.ShowMetreSwapNumerically);
+#endif
         AddGeneralItem(
             Strings.SetupShowDiskNumerically,
             Constants.Keys.ShowMetreDiskNumerically,
@@ -383,6 +395,9 @@ public class SetupScreen : Screen
 #endif
 #if __APPLE__
             Strings.SetupIrixModeMacOS,
+#endif
+#if __LINUX__
+            Strings.SetupIrixModeLinux,
 #endif
             Constants.Keys.UseIrixCpuReporting,
             runContext.AppConfig.UseIrixReporting);

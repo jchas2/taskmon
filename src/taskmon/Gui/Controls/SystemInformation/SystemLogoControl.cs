@@ -83,6 +83,43 @@ public sealed class SystemLogoControl : Control
     private static readonly Color BottomRightColour = ConsolePalette.FromHex("FFB900", ConsolePalette.White);
     private static readonly Color BottomLeftColour  = ConsolePalette.FromHex("00A4EF", ConsolePalette.White);
 #endif
+#if __LINUX__
+    // Tux, from neofetch's Linux logo (MIT licence, Copyright (c) 2015-2021 Dylan Araps), with the
+    // TASK MONITOR wordmark set into its belly.
+    private static readonly string[] Lines =
+    {
+        "        #####",
+        "       #######",
+        "       ##O#O##",
+        "       #######",
+        "     ###########",
+        "    #############",
+        "   ###############",
+        "   #####TASK#######",
+        "  #####MONITOR#####",
+        "#####################",
+        "#####################",
+        "  #################",
+    };
+
+    // The colour of each character in Lines, as neofetch draws it: G gray (colour 8), W white (37)
+    // and Y yellow (33).
+    private static readonly string[] Shades =
+    {
+        "        GGGGG",
+        "       GGGGGGG",
+        "       GGWGWGG",
+        "       GYYYYYG",
+        "     GGWWYYYWWGG",
+        "    GWWWWWWWWWWGG",
+        "   GWWWWWWWWWWWWGG",
+        "   GWWWWWWWWWWWWGGG",
+        "  YYGWWWWWWWWWWWGGY",
+        "YYYYYYGWWWWWWWGYYYYYY",
+        "YYYYYYYGWWWWWGYYYYYYY",
+        "  YYYYYGGGGGGGYYYYY",
+    };
+#endif
 
     private readonly AnsiScreenBuffer frame = new();
 
@@ -107,6 +144,31 @@ public sealed class SystemLogoControl : Control
         frame.Append(Lines[row].AsSpan(0, SplitIndex[row]));
         frame.SetColour(row < BottomRightFirstRow ? TopRightColour : BottomRightColour, BackgroundColour);
         frame.Append(Lines[row].AsSpan(SplitIndex[row]));
+    }
+#endif
+#if __LINUX__
+    // Draws each run of one shade in its colour.
+    private void DrawRow(int row)
+    {
+        string line  = Lines[row];
+        string shade = Shades[row];
+        int    start = 0;
+
+        for (int end = 1; end <= line.Length; end++) {
+            if (end < line.Length && shade[end] == shade[start]) {
+                continue;
+            }
+
+            Color colour = shade[start] switch {
+                'G' => ConsolePalette.DarkGray,
+                'Y' => ConsolePalette.Yellow,
+                  _ => ConsolePalette.White
+            };
+
+            frame.SetColour(colour, BackgroundColour);
+            frame.Append(line.AsSpan(start, end - start));
+            start = end;
+        }
     }
 #endif
 

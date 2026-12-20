@@ -75,7 +75,9 @@ public sealed partial class WindowsServicesService : WorkerService
     public static bool SupportsControl { get; } =
 #if __WIN32__
         true;
-#else
+#elif __APPLE__
+        false;
+#elif __LINUX__
         false;
 #endif
 
@@ -96,13 +98,4 @@ public sealed partial class WindowsServicesService : WorkerService
             }
         }
     }
-
-#if !__WIN32__
-    private partial ServiceControlOutcome ApplyControl(string serviceName, bool start) =>
-        new(ServiceControlResult.NotSupported);
-
-    private partial IReadOnlyList<(string ServiceName, WindowsServiceStatus Status, int ProcessId)> QueryStatuses() => [];
-
-    private partial WindowsServicesSpecs ScanServices() => new();
-#endif
 }

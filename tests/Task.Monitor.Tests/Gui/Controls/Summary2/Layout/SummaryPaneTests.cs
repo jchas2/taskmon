@@ -390,7 +390,9 @@ public sealed class SummaryPaneTests
         runContext.AppConfig.ShowMetreNpuNumerically = false;
         Publish(NpuSnapshot(0.5, watts: 1.3));
         Assert.Equal(string.Empty, chart.LabelSeries);
-#else
+#elif __WIN32__
+        Assert.IsType<EmptyPaneControl>(pane);
+#elif __LINUX__
         Assert.IsType<EmptyPaneControl>(pane);
 #endif
 
@@ -413,7 +415,11 @@ public sealed class SummaryPaneTests
         Assert.False(chart.AutoScale);
         Assert.IsType<MetreControl>(Pane(PaneControlType.NpuMetre));
         Assert.IsType<FansControl>(Pane(PaneControlType.Fans));
-#else
+#elif __WIN32__
+        Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.Npu));
+        Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.NpuMetre));
+        Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.Fans));
+#elif __LINUX__
         Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.Npu));
         Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.NpuMetre));
         Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.Fans));
@@ -432,7 +438,10 @@ public sealed class SummaryPaneTests
 
         Publish(NpuSnapshot(0, watts: null));
         Assert.Equal("NPU% 0.0%", metre.Text);
-#else
+#elif __WIN32__
+        (SummaryControl2 summary, Control pane) = Shown(PaneControlType.NpuMetre);
+        Assert.IsType<EmptyPaneControl>(pane);
+#elif __LINUX__
         (SummaryControl2 summary, Control pane) = Shown(PaneControlType.NpuMetre);
         Assert.IsType<EmptyPaneControl>(pane);
 #endif
@@ -507,8 +516,10 @@ public sealed class SummaryPaneTests
 
 #if __APPLE__
         Assert.Equal($"Swap {metrics.ToPageFileMemoryRatioFormattedBytes()}", metre.Text);
-#else
+#elif __WIN32__
         Assert.Equal($"Virtual {metrics.ToPageFileMemoryRatioFormattedBytes()}", metre.Text);
+#elif __LINUX__
+        Assert.Equal($"Swap {metrics.ToPageFileMemoryRatioFormattedBytes()}", metre.Text);
 #endif
         Assert.Equal(0.25, metre.Series[0].Value, precision: 9);
 

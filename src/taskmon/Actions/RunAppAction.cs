@@ -44,6 +44,8 @@ public sealed class RunAppAction(RunContext runContext) : IAction
             .AddService(new WindowsServicesService())
 #elif __APPLE__
             .AddService(new LaunchdServicesService())
+#elif __LINUX__
+            // TODO: Linux - a systemd services service.
 #endif
             .AddService(new DriversService())
 #if __APPLE__

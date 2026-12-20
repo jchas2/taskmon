@@ -16,4 +16,10 @@ internal static class StartupTestSources
     public const StartupEntrySource Secondary     = StartupEntrySource.LoginHelper;
     public const string             SecondaryText = "Login Helper";
 #endif
+#if __LINUX__
+    public const StartupEntrySource Primary       = StartupEntrySource.Autostart;
+    public const string             PrimaryText   = "Autostart";
+    public const StartupEntrySource Secondary     = StartupEntrySource.SystemdUnit;
+    public const string             SecondaryText = "systemd Unit";
+#endif
 }

@@ -54,8 +54,10 @@ public partial class ProcessControl
         Columns.User        => Strings.ProcessColumnUser,
 #if __APPLE__
         Columns.Priority    => Strings.ProcessColumnPriorityMacOS,
-#else
+#elif __WIN32__
         Columns.Priority    => Strings.ProcessColumnPriorityWindows,
+#elif __LINUX__
+        Columns.Priority    => Strings.ProcessColumnPriorityLinux,
 #endif
         Columns.Cpu         => Strings.ProcessColumnCpu,
         Columns.AvgCpu      => Strings.ProcessColumnAvgCpu,

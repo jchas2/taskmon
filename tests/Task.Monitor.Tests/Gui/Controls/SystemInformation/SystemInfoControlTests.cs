@@ -33,7 +33,12 @@ public sealed class SystemInfoControlTests
     private const int Network = 5;
 
     private static readonly int[] AllSections = [Cpu, Memory, Gpu, Npu, Disk, Network];
-#else
+#elif __WIN32__
+    private const int Disk    = 3;
+    private const int Network = 4;
+
+    private static readonly int[] AllSections = [Cpu, Memory, Gpu, Disk, Network];
+#elif __LINUX__
     private const int Disk    = 3;
     private const int Network = 4;
 
@@ -364,7 +369,20 @@ public sealed class SystemInfoControlTests
 
         ctrl.Unload();
     }
-#else
+#elif __WIN32__
+    [Fact]
+    public void Gpu_Section_Has_No_Cores_Row()
+    {
+        SystemInfoControl ctrl = CreateControl();
+        ctrl.Sample(BuildSnapshot());
+        ctrl.SelectSectionForTests(Gpu);
+        ctrl.Draw();
+
+        Assert.Empty(ValuesOf(ctrl, "Cores:"));
+
+        ctrl.Unload();
+    }
+#elif __LINUX__
     [Fact]
     public void Gpu_Section_Has_No_Cores_Row()
     {
@@ -478,7 +496,9 @@ public sealed class SystemInfoControlTests
 
 #if __APPLE__
         Assert.Contains("NPU", output);
-#else
+#elif __WIN32__
+        Assert.DoesNotContain("NPU", output);
+#elif __LINUX__
         Assert.DoesNotContain("NPU", output);
 #endif
 
