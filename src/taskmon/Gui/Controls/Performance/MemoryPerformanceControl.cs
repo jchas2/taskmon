@@ -63,6 +63,10 @@ public sealed class MemoryPerformanceControl : Control, IPerformanceDetail
         memoryMetricsListView.ColumnHeaders
             .Add(new ListViewColumnHeader(Strings.PerformanceSwapInColumn))
             .Add(new ListViewColumnHeader(Strings.PerformanceSwapOutColumn));
+#elif __LINUX__
+        memoryMetricsListView.ColumnHeaders
+            .Add(new ListViewColumnHeader(Strings.PerformanceSwapInColumn))
+            .Add(new ListViewColumnHeader(Strings.PerformanceSwapOutColumn));
 #endif
         
         memorySpecsListView = new ListView(terminal) {
@@ -114,6 +118,9 @@ public sealed class MemoryPerformanceControl : Control, IPerformanceDetail
         memoryMetricsListView.Items[0].SubItems[2].Text = memoryInfo.Metrics.ToPageFileMemoryRatioFormattedBytes();
         memoryMetricsListView.Items[0].SubItems[3].Text = memoryInfo.Metrics.ToPageFileMemoryAvailableFormattedBytes();
 #if __APPLE__
+        memoryMetricsListView.Items[0].SubItems[4].Text = memoryInfo.Metrics.SwapInBytesPerSecond.ToFormattedByteRate();
+        memoryMetricsListView.Items[0].SubItems[5].Text = memoryInfo.Metrics.SwapOutBytesPerSecond.ToFormattedByteRate();
+#elif __LINUX__
         memoryMetricsListView.Items[0].SubItems[4].Text = memoryInfo.Metrics.SwapInBytesPerSecond.ToFormattedByteRate();
         memoryMetricsListView.Items[0].SubItems[5].Text = memoryInfo.Metrics.SwapOutBytesPerSecond.ToFormattedByteRate();
 #endif
@@ -199,7 +206,7 @@ public sealed class MemoryPerformanceControl : Control, IPerformanceDetail
 #elif __WIN32__
         ListViewItem memoryMetricsItem = new(new[] { "0.0 GB", "0.0 GB", "0.0 GB", "0.0 GB" });
 #elif __LINUX__
-        ListViewItem memoryMetricsItem = new(new[] { "0.0 GB", "0.0 GB", "0.0 GB", "0.0 GB" });
+        ListViewItem memoryMetricsItem = new(new[] { "0.0 GB", "0.0 GB", "0.0 GB", "0.0 GB", Strings.CommonNotAvailable, Strings.CommonNotAvailable });
 #endif
         memoryMetricsListView.Items.Add(memoryMetricsItem);
         

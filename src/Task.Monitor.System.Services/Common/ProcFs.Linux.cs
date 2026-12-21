@@ -55,7 +55,7 @@ internal static class ProcFs
     }
 
     // The index-th (0-based) word of text, where words are separated by spaces, tabs or newlines.
-    private static ReadOnlySpan<byte> GetWord(ReadOnlySpan<byte> text, int index)
+    internal static ReadOnlySpan<byte> GetWord(ReadOnlySpan<byte> text, int index)
     {
         int position = 0;
 

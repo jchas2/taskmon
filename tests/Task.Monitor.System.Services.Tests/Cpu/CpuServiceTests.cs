@@ -2,17 +2,13 @@ using Task.Monitor.System.Services.Cpu;
 
 namespace Task.Monitor.System.Services.Tests.Cpu;
 
-public sealed class CpuServiceTests
+public sealed partial class CpuServiceTests
 {
     private const int MinimumDelay = 500;
 
-    [SkippableFact]
-    public void GetCpuName_Returns_A_Name()
-    {
-        Skip.If(OperatingSystem.IsLinux(), "TODO: Linux - the CPU name isn't read yet (\"model name\" in /proc/cpuinfo).");
-
+    [Fact]
+    public void GetCpuName_Returns_A_Name() =>
         Assert.False(string.IsNullOrWhiteSpace(CpuService.GetCpuName()));
-    }
 
     [Fact]
     public void Published_Specs_Carry_The_Name_GetCpuName_Returns()

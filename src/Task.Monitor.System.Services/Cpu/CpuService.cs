@@ -34,6 +34,9 @@ public sealed partial class CpuService : WorkerService
 #if __WIN32__
         Trace.WriteLine(
             $"{ServiceName}: virtualisation firmware {(specs.CpuVirtualizationFirmwareEnabled ? "enabled" : "disabled")}");
+#elif __LINUX__
+        Trace.WriteLine(
+            $"{ServiceName}: virtualisation firmware {(specs.CpuVirtualizationFirmwareEnabled ? "enabled" : "disabled")}");
 #endif
     }
 

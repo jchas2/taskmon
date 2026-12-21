@@ -210,6 +210,15 @@ public sealed class HeaderControl2 : Control
         if (gpuCores > 0) {
             coreBreakdown += " · " + string.Format(CultureInfo.CurrentCulture, Strings.HeaderGpuCores, gpuCores);
         }
+#elif __LINUX__
+        // Hybrid Intel processors only.
+        if (cpuSpecs.CpuPerformanceCores > 0) {
+            coreBreakdown += " · " + string.Format(CultureInfo.CurrentCulture, Strings.HeaderPerformanceCores, cpuSpecs.CpuPerformanceCores);
+        }
+
+        if (cpuSpecs.CpuEfficiencyCores > 0) {
+            coreBreakdown += " · " + string.Format(CultureInfo.CurrentCulture, Strings.HeaderEfficiencyCores, cpuSpecs.CpuEfficiencyCores);
+        }
 #endif
         string cpuName = cpuSpecs.CpuName ?? string.Empty;
 

@@ -9,7 +9,6 @@ namespace Task.Monitor.System.Services.Memory;
 public partial class MemoryService
 {
 #if __WIN32__
-    private const int  BytesPerMegabyte      = 1024 * 1024;
     private const uint RawSmbiosProvider     = 0x5253_4D42;
     private const int  RawSmbiosHeaderLength = 8;
 
@@ -93,20 +92,6 @@ public partial class MemoryService
 
         return table;
     }
-
-    internal static MemoryDevice SystemMemoryDevice(ulong totalBytes) => new() {
-        SizeInMegabytes      = (uint)(totalBytes / BytesPerMegabyte),
-        Speed                = 0,
-        ConfiguredClockSpeed = 0,
-        Slot                 = 0,
-        MemoryType           = "Unknown",
-        FormFactor           = "Unknown",
-        DeviceLocator        = "System Memory",
-        BankLocator          = Constants.NotAvailable,
-        Manufacturer         = Constants.NotAvailable,
-        SerialNumber         = Constants.NotAvailable,
-        PartNumber           = Constants.NotAvailable
-    };
 
     private static unsafe bool TryGetTotalPhysicalMemory(out ulong totalBytes)
     {

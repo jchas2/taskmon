@@ -1,4 +1,3 @@
-#if __WIN32__
 using Task.Monitor.System.Services.Memory;
 
 namespace Task.Monitor.System.Services.Tests.Memory;
@@ -18,4 +17,3 @@ public sealed partial class MemoryServiceTests
         Assert.Equal(0, device.Speed);
     }
 }
-#endif

@@ -4,6 +4,8 @@ namespace Task.Monitor.System.Services.Memory;
 
 public sealed partial class MemoryService : WorkerService
 {
+    private const int BytesPerMegabyte = 1024 * 1024;
+
     private MemorySpecs memorySpecs = new();
 
     private void LogDevices(MemorySpecs specs)
@@ -41,4 +43,19 @@ public sealed partial class MemoryService : WorkerService
         OnStopPressureMetrics();
 
     partial void OnStopPressureMetrics();
+
+    // Stands in for the memory devices when the firmware lists none, showing the total alone.
+    internal static MemoryDevice SystemMemoryDevice(ulong totalBytes) => new() {
+        SizeInMegabytes      = (uint)(totalBytes / BytesPerMegabyte),
+        Speed                = 0,
+        ConfiguredClockSpeed = 0,
+        Slot                 = 0,
+        MemoryType           = "Unknown",
+        FormFactor           = "Unknown",
+        DeviceLocator        = "System Memory",
+        BankLocator          = Constants.NotAvailable,
+        Manufacturer         = Constants.NotAvailable,
+        SerialNumber         = Constants.NotAvailable,
+        PartNumber           = Constants.NotAvailable
+    };
 }
