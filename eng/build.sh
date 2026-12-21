@@ -155,18 +155,21 @@ function check_style() {
     echo "Style check passed."
 }
 
-# eng/Preprocessor.props defines one platform symbol, from the build host, so a normal build never
-# compiles the other platforms' #if blocks. This builds once per symbol, each into its own folder
+# eng/Preprocessor.props defines the platform symbols from the build host, so a normal build never
+# compiles the other platforms' #if blocks. This builds once per platform, each into its own folder
 # under artifacts/ so the normal bin and obj folders keep the host's build. The other platforms'
 # binaries are not meant to run here. Runs every build before failing, to report every platform.
 function check_platforms() {
     local failed=false
 
-    for symbol in __WIN32__ __APPLE__ __LINUX__; do
-        echo "Compiling the $symbol code paths..."
+    # The same symbols eng/Preprocessor.props defines: macOS and Linux add __UNIX__. %3B is an
+    # escaped ';', since a bare ';' or ',' splits the -p value into separate properties.
+    for defines in __WIN32__ __APPLE__%3B__UNIX__ __LINUX__%3B__UNIX__; do
+        local platform=${defines%%\%3B*}
+        echo "Compiling the $platform code paths..."
         if ! dotnet build "$SolutionPath" --configuration "$configuration" /p:buildtests=true \
-                "-p:DefineConstants=$symbol" --artifacts-path "$RepoRoot/artifacts/platform-check/$symbol"; then
-            echo "The $symbol build failed."
+                "-p:DefineConstants=$defines" --artifacts-path "$RepoRoot/artifacts/platform-check/$platform"; then
+            echo "The $platform build failed."
             failed=true
         fi
     done

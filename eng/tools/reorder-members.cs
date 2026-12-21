@@ -51,7 +51,7 @@ foreach (string input in inputs) {
 files.Sort(StringComparer.Ordinal);
 
 var parseOptions = new CSharpParseOptions(LanguageVersion.Preview,
-    preprocessorSymbols: ["__WIN32__", "__APPLE__", "__LINUX__"]);
+    preprocessorSymbols: ["__WIN32__", "__APPLE__", "__LINUX__", "__UNIX__"]);
 
 int changed = 0, errors = 0;
 

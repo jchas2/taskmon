@@ -41,7 +41,8 @@ Follow [docs/CODING_STYLE.md](../docs/CODING_STYLE.md). The short version:
   Don't run a whole-file reformat (`dotnet format whitespace`, IDE "Reformat Code"), because it
   removes it.
 - Native calls belong in the `Task.Monitor.Interop.Mach` and `Task.Monitor.Interop.Win32` projects,
-  and platform code goes in `.MacOS.cs` / `.Windows.cs` partial files.
+  and platform code goes in `.MacOS.cs` / `.Windows.cs` / `.Linux.cs` partial files, with code that
+  macOS and Linux share in `.Unix.cs`.
 
 ## Dependencies
 

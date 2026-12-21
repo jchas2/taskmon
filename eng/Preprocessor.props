@@ -1,11 +1,14 @@
 <Project>
+  <!-- __UNIX__ marks the code macOS and Linux share (.Unix.cs files and #elif __UNIX__ arms). It is
+       named in the macOS and Linux groups, never derived from "not Windows", so another OS gets no
+       shared code until it is added here. -->
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
       <DefineConstants>$(DefineConstants);__WIN32__</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('MacOS'))">
-      <DefineConstants>$(DefineConstants);__APPLE__</DefineConstants>
+      <DefineConstants>$(DefineConstants);__APPLE__;__UNIX__</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
-      <DefineConstants>$(DefineConstants);__LINUX__</DefineConstants>
+      <DefineConstants>$(DefineConstants);__LINUX__;__UNIX__</DefineConstants>
   </PropertyGroup>
 </Project>

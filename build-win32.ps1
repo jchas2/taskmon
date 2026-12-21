@@ -13,7 +13,8 @@
 
     This script overrides DefineConstants with __WIN32__ (a global MSBuild property, which
     replaces the host-selected value) so the Windows surface of every project is actually
-    compiled. __APPLE__ and __LINUX__ are left undefined, so their partials are excluded.
+    compiled. __APPLE__, __LINUX__ and __UNIX__ are left undefined, so their partials are
+    excluded.
 
     This is a COMPILE CHECK only. Windows-only BCL types (Registry, SecurityIdentifier,
     PDH/DXGI interop, ...) resolve at compile time on net10.0 but are runtime-guarded for
