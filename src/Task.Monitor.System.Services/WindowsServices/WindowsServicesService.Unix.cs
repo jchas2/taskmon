@@ -1,7 +1,7 @@
-#if __LINUX__
+#if __UNIX__
 namespace Task.Monitor.System.Services.WindowsServices;
 
-// Linux has no Windows Service Control Manager, so the Windows services list is empty.
+// macOS and Linux have no Windows Service Control Manager, so the Windows services list is empty.
 public partial class WindowsServicesService
 {
     private partial ServiceControlOutcome ApplyControl(string serviceName, bool start) =>

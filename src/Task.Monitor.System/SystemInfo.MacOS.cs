@@ -6,9 +6,6 @@ namespace Task.Monitor.System;
 public static partial class SystemInfo
 {
 #if __APPLE__
-    private static bool GetCpuHighCoreUsageInternal(double processUsagePercent) =>
-        processUsagePercent >= 100.0;
-
     private static string GetOsVersionInternal()
     {
         string? version = Sysctl.GetString("kern.osproductversion");

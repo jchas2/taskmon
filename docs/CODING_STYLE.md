@@ -339,15 +339,15 @@ results, each marked `// TODO: Linux - ...` with the `/proc` or `/sys` source to
   file instead (e.g. `DiskService.cs`).
 - Keep `#if` blocks around whole members. Inside a method body, keep them short.
 - When only one platform implements a feature that shared code calls, declare a `partial` method in
-  the shared file and put each other platform's fallback stub in its own platform file. From
-  `WindowsServicesService`:
+  the shared file and put each other platform's fallback stub in its own platform file, or in one
+  `.Unix.cs` file when macOS and Linux share the stub. From `WindowsServicesService`:
 
 ```csharp
 // WindowsServicesService.cs
 private partial WindowsServicesSpecs ScanServices();
 
-// WindowsServicesService.Linux.cs (and likewise WindowsServicesService.MacOS.cs)
-#if __LINUX__
+// WindowsServicesService.Unix.cs (one stub for macOS and Linux)
+#if __UNIX__
 private partial WindowsServicesSpecs ScanServices() => new();
 #endif
 ```
