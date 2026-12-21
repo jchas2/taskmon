@@ -292,14 +292,7 @@ public class SetupScreen : Screen
             Strings.SetupHighlightWindowsServices,
             Constants.Keys.HighlightDaemons,
             runContext.AppConfig.HighlightDaemons);
-#endif
-#if __APPLE__
-        AddGeneralItem(
-            Strings.SetupHighlightDaemons,
-            Constants.Keys.HighlightDaemons,
-            runContext.AppConfig.HighlightDaemons);
-#endif
-#if __LINUX__
+#elif __UNIX__
         AddGeneralItem(
             Strings.SetupHighlightDaemons,
             Constants.Keys.HighlightDaemons,
@@ -346,14 +339,7 @@ public class SetupScreen : Screen
             Strings.SetupShowVirtualMemoryNumerically,
             Constants.Keys.ShowMetreSwapNumerically,
             runContext.AppConfig.ShowMetreSwapNumerically);
-#endif
-#if __APPLE__
-        AddGeneralItem(
-            Strings.SetupShowSwapNumerically,
-            Constants.Keys.ShowMetreSwapNumerically,
-            runContext.AppConfig.ShowMetreSwapNumerically);
-#endif
-#if __LINUX__
+#elif __UNIX__
         AddGeneralItem(
             Strings.SetupShowSwapNumerically,
             Constants.Keys.ShowMetreSwapNumerically,

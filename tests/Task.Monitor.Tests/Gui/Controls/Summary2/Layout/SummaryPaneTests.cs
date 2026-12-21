@@ -514,12 +514,10 @@ public sealed class SummaryPaneTests
 
         Publish(new SystemSnapshot { Memory = new MemoryInfo { Metrics = metrics } });
 
-#if __APPLE__
+#if __UNIX__
         Assert.Equal($"Swap {metrics.ToPageFileMemoryRatioFormattedBytes()}", metre.Text);
 #elif __WIN32__
         Assert.Equal($"Virtual {metrics.ToPageFileMemoryRatioFormattedBytes()}", metre.Text);
-#elif __LINUX__
-        Assert.Equal($"Swap {metrics.ToPageFileMemoryRatioFormattedBytes()}", metre.Text);
 #endif
         Assert.Equal(0.25, metre.Series[0].Value, precision: 9);
 

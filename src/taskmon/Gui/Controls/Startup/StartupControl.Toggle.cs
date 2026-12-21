@@ -64,12 +64,10 @@ public sealed partial class StartupControl
         Control.RedrawEnabled = true;
     }
 
-#if __APPLE__
+#if __UNIX__
     private static string[] ElevationReason => [Strings.StartupNeedsRoot, Strings.StartupRunWithSudo];
 #elif __WIN32__
     private static string[] ElevationReason => [Strings.CommonNeedsAdministrator, Strings.CommonRunAsAdministrator];
-#elif __LINUX__
-    private static string[] ElevationReason => [Strings.StartupNeedsRoot, Strings.StartupRunWithSudo];
 #endif
 
 #if __APPLE__

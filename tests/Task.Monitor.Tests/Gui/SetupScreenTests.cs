@@ -125,11 +125,7 @@ public sealed class SetupScreenTests
             { "Confirm Task delete",                               "generalView" },
 #if __WIN32__
             { "Highlight Windows Services",                        "generalView" },
-#endif
-#if __APPLE__
-            { "Highlight daemons",                                 "generalView" },
-#endif
-#if __LINUX__
+#elif __UNIX__
             { "Highlight daemons",                                 "generalView" },
 #endif
             { "Highlight changed values",                          "generalView" },
@@ -143,11 +139,7 @@ public sealed class SetupScreenTests
             { "Show GPU Memory chart label numerically",           "generalView" },
 #if __WIN32__
             { "Show Virtual memory chart label numerically",       "generalView" },
-#endif
-#if __APPLE__
-            { "Show Swap memory chart label numerically",          "generalView" },
-#endif
-#if __LINUX__
+#elif __UNIX__
             { "Show Swap memory chart label numerically",          "generalView" },
 #endif
             { "Show Disk chart label numerically",                 "generalView" },

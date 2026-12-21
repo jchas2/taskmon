@@ -30,9 +30,7 @@ public sealed class AppConfig
     
 #if __WIN32__
     private bool useIrixMode = false;
-#elif __APPLE__
-    private bool useIrixMode = true;
-#elif __LINUX__
+#elif __UNIX__
     private bool useIrixMode = true;
 #endif
 

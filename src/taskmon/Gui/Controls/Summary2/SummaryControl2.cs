@@ -146,7 +146,7 @@ public sealed class SummaryControl2 : Control
                 s => s.Memory?.Metrics is { } memory 
                     ? (memory.ToMemoryRatio(), memory.ToMemoryRatioFormattedBytes()) 
                     : null),
-#if __APPLE__
+#if __UNIX__
             PaneControlType.VirtualMemory   => ChartPane(
                 Strings.ChartTitleSwap, 
                 false, 
@@ -157,12 +157,6 @@ public sealed class SummaryControl2 : Control
                 Strings.ChartTitleVirtualMemory, 
                 false, 
                 Chart.FormatYScalePercentage, 
-                () => appConfig.ShowMetreSwapNumerically,
-#elif __LINUX__
-            PaneControlType.VirtualMemory   => ChartPane(
-                Strings.ChartTitleSwap,
-                false,
-                Chart.FormatYScalePercentage,
                 () => appConfig.ShowMetreSwapNumerically,
 #endif
                 s => s.Memory?.Metrics is { } memory 
@@ -241,15 +235,12 @@ public sealed class SummaryControl2 : Control
                 s => s.Memory?.Metrics is { } memory 
                     ? ([memory.ToMemoryRatio()], memory.ToMemoryRatioFormattedBytes()) 
                     : null),
-#if __APPLE__
+#if __UNIX__
             PaneControlType.VirtualMemoryMetre  => MetrePane(
                 Strings.MetreTitleSwap,
 #elif __WIN32__
             PaneControlType.VirtualMemoryMetre  => MetrePane(
                 Strings.MetreTitleVirtual,
-#elif __LINUX__
-            PaneControlType.VirtualMemoryMetre  => MetrePane(
-                Strings.MetreTitleSwap,
 #endif
                 s => s.Memory?.Metrics is { } memory 
                     ? ([memory.ToPageFileMemoryRatio()], memory.ToPageFileMemoryRatioFormattedBytes()) 
