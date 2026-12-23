@@ -1,9 +1,9 @@
 #if __LINUX__
 using System.Globalization;
 using System.IO.Enumeration;
-using System.Runtime.InteropServices;
 using System.Text;
 using Task.Monitor.Interop.Unix;
+using Task.Monitor.System.Native;
 using Task.Monitor.System.Services.Common;
 
 namespace Task.Monitor.System.Services.Process;
@@ -18,7 +18,6 @@ internal sealed class ProcessSampleReader
     private const long KilobyteBytes       = 1024;
     private const int  KernelNameMaxBytes  = 15;
     private const long PF_KTHREAD          = 0x00200000;
-    private const int  UserNameBufferSize  = 1024;
 
     // proc_pid_stat(5) field numbers.
     private const int StatFlags     = 9;
@@ -59,24 +58,14 @@ internal sealed class ProcessSampleReader
         return end < 0 ? cmdLine : cmdLine[..end];
     }
 
-    private unsafe string GetUserName(uint uid)
+    private string GetUserName(uint uid)
     {
         if (userNames.TryGetValue(uid, out string? name)) {
             return name;
         }
 
-        byte* passwdBuffer = stackalloc byte[UserNameBufferSize];
-
-        int error = Pwd.GetPwUidR(
-            uid,
-            out Pwd.Passwd passwd,
-            passwdBuffer,
-            UserNameBufferSize);
-
         // ps shows the number for a uid with no account.
-        name = error == 0 && passwd.Name != null
-            ? Marshal.PtrToStringUTF8((nint)passwd.Name) ?? string.Empty
-            : uid.ToString(CultureInfo.InvariantCulture);
+        name = UserAccounts.GetUserName(uid) ?? uid.ToString(CultureInfo.InvariantCulture);
 
         userNames[uid] = name;
         return name;

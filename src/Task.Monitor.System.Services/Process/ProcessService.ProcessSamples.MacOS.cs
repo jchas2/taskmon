@@ -1,9 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using Task.Monitor.Interop.Mach;
-#if __APPLE__
-using Task.Monitor.Interop.Unix;
-#endif
+using Task.Monitor.System.Native;
 
 namespace Task.Monitor.System.Services.Process;
 
@@ -168,24 +166,8 @@ public partial class ProcessService
         return samples;
     }
 
-    private static unsafe string GetProcessUserName(ref ProcInfo.proc_taskallinfo procTaskInfo)
-    {
-        uint uid = procTaskInfo.pbsd.pbi_uid;
-        const int bufferSize = 256;
-        byte* buf = stackalloc byte[bufferSize];
-
-        int error = Pwd.GetPwUidR(
-            uid,
-            out Pwd.Passwd passwd,
-            buf,
-            bufferSize);
-
-        if (error == 0 && passwd.Name != null) {
-            return Marshal.PtrToStringUTF8((IntPtr)passwd.Name) ?? string.Empty;
-        }
-
-        return string.Empty;
-    }
+    private static string GetProcessUserName(ref ProcInfo.proc_taskallinfo procTaskInfo) =>
+        UserAccounts.GetUserName(procTaskInfo.pbsd.pbi_uid) ?? string.Empty;
 
     private static unsafe string GetProcPidPath(int pid)
     {
