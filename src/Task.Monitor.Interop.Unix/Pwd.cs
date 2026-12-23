@@ -1,13 +1,13 @@
+#if __UNIX__
 using System.Runtime.InteropServices;
 
-namespace Task.Monitor.Interop.Mach;
+namespace Task.Monitor.Interop.Unix;
 
 public sealed class Pwd
 {
+    // The shim's own passwd layout, the same on macOS and Linux, not libc's struct passwd.
     public unsafe struct Passwd
     {
-        public const int InitialBufferSize = 256;
-
         public byte* Name;
         public byte* Password;
         public uint  UserId;
@@ -19,8 +19,9 @@ public sealed class Pwd
 
     [DllImport(Libraries.LibSystemNative, EntryPoint = "SystemNative_GetPwUidR", SetLastError = false)]
     public static extern unsafe int GetPwUidR(
-        uint       uid, 
-        out Passwd pwd, 
-        byte*      buf, 
+        uint       uid,
+        out Passwd pwd,
+        byte*      buf,
         int        bufLen);
 }
+#endif

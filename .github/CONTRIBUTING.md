@@ -40,9 +40,10 @@ Follow [docs/CODING_STYLE.md](../docs/CODING_STYLE.md). The short version:
   shouldn't share a column. `dotnet run eng/tools/align-columns.cs -- <path>` fixes the alignment.
   Don't run a whole-file reformat (`dotnet format whitespace`, IDE "Reformat Code"), because it
   removes it.
-- Native calls belong in the `Task.Monitor.Interop.Mach` and `Task.Monitor.Interop.Win32` projects,
-  and platform code goes in `.MacOS.cs` / `.Windows.cs` / `.Linux.cs` partial files, with code that
-  macOS and Linux share in `.Unix.cs`.
+- Native calls belong in the `Task.Monitor.Interop.Mach`, `Task.Monitor.Interop.Win32` and
+  `Task.Monitor.Interop.Linux` projects, with calls that work the same on macOS and Linux in
+  `Task.Monitor.Interop.Unix`. Platform code goes in `.MacOS.cs` / `.Windows.cs` / `.Linux.cs`
+  partial files, with code that macOS and Linux share in `.Unix.cs`.
 
 ## Dependencies
 

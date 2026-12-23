@@ -1,6 +1,7 @@
 #if __APPLE__
 using System.Runtime.InteropServices;
 using Task.Monitor.Interop.Mach;
+using Task.Monitor.Interop.Unix;
 using Task.Monitor.System.Native;
 
 namespace Task.Monitor.System.Services.Common;

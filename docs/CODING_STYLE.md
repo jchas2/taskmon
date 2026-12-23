@@ -304,13 +304,19 @@ and Linux also define `__UNIX__` for the code they share. A build with no platfo
 Linux support is in progress. Its implementations are stubs that return empty or not-supported
 results, each marked `// TODO: Linux - ...` with the `/proc` or `/sys` source to read.
 
-- Native calls are declared only in `Task.Monitor.Interop.Mach` (macOS) and
-  `Task.Monitor.Interop.Win32` (Windows): `[DllImport]` signatures, structs and enums that match
-  native layouts, and the constants passed to them. A COM or NVAPI method reached through a function
-  pointer is declared there as a one-line stub that makes the call. Nothing else goes in Interop: no
-  parsing, conversion, caching, retries, range checks, logging or diagnostic text. Linux has no
-  Interop project yet. Its native calls will go in a new `Task.Monitor.Interop.Linux`, not
-  `Interop.Mach`: the libc structs there have macOS layouts.
+- Native calls are declared only in the Interop projects: `Task.Monitor.Interop.Mach` (macOS),
+  `Task.Monitor.Interop.Win32` (Windows), `Task.Monitor.Interop.Linux` (Linux) and
+  `Task.Monitor.Interop.Unix` (macOS and Linux). They hold `[DllImport]` signatures, structs and
+  enums that match native layouts, and the constants passed to them. A COM or NVAPI method reached
+  through a function pointer is declared there as a one-line stub that makes the call. Nothing else
+  goes in Interop: no parsing, conversion, caching, retries, range checks, logging or diagnostic
+  text.
+- A call goes in `Interop.Unix` when it works the same on macOS and Linux. In practice that means
+  the runtime's `libSystem.Native` exports (`SystemNative_*`), which take the shim's own structs and
+  `PAL_` constants rather than libc's. Its files are wrapped in `#if __UNIX__`, so only macOS and
+  Linux code can use it. A call only Linux makes goes in `Interop.Linux`. A call only macOS makes
+  stays in `Interop.Mach`: macOS libraries, libc calls whose structs have macOS layouts, and shim
+  exports that only work there, such as `SystemNative_Sysctl`, which fails with `ENOTSUP` on Linux.
 - Managed wrappers over those calls, such as `CFConvert`, `PropertyList` or `WmiClient`, live in
   `Task.Monitor.System/Native`, namespace `Task.Monitor.System.Native`, with the platform suffixes.
   The ownership scopes (`CFScope`, `KernelHandleScope` and the rest) and the error helpers

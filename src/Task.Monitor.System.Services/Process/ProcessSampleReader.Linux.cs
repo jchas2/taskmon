@@ -3,7 +3,7 @@ using System.Globalization;
 using System.IO.Enumeration;
 using System.Runtime.InteropServices;
 using System.Text;
-using Task.Monitor.Interop.Linux;
+using Task.Monitor.Interop.Unix;
 using Task.Monitor.System.Services.Common;
 
 namespace Task.Monitor.System.Services.Process;

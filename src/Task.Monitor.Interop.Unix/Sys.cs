@@ -1,6 +1,7 @@
+#if __UNIX__
 using System.Runtime.InteropServices;
 
-namespace Task.Monitor.Interop.Linux;
+namespace Task.Monitor.Interop.Unix;
 
 // libc calls through the runtime's shim. The flag and name values are the shim's own numbering
 // (its PAL_ constants), not libc's.
@@ -25,3 +26,4 @@ public sealed class Sys
     [DllImport(Libraries.LibSystemNative, EntryPoint = "SystemNative_SysConf", SetLastError = true)]
     public static extern long SysConf(int name);
 }
+#endif

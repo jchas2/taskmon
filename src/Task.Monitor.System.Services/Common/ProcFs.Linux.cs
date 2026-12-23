@@ -1,7 +1,7 @@
 #if __LINUX__
 using System.Buffers.Text;
 using System.Runtime.InteropServices;
-using Task.Monitor.Interop.Linux;
+using Task.Monitor.Interop.Unix;
 
 namespace Task.Monitor.System.Services.Common;
 

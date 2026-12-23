@@ -405,7 +405,7 @@ or behaviors can't be reproduced in IDE consoles, or are specific to the termina
 
 ### Writing Code / Project Structure
 
-*   **Interop Layer**: All native OS calls are declared in `Task.Monitor.Interop.Mach` (macOS) and `Task.Monitor.Interop.Win32` (Windows): P/Invoke signatures, native structs and constants only. If you need to add a new OS metric, define the signatures here and put any managed wrapper over them in `Task.Monitor.System/Native`.
+*   **Interop Layer**: All native OS calls are declared in `Task.Monitor.Interop.Mach` (macOS), `Task.Monitor.Interop.Win32` (Windows), `Task.Monitor.Interop.Linux` (Linux) and `Task.Monitor.Interop.Unix` (calls that work the same on macOS and Linux): P/Invoke signatures, native structs and constants only. If you need to add a new OS metric, define the signatures here and put any managed wrapper over them in `Task.Monitor.System/Native`.
 *   **System Abstraction**: The `Task.Monitor.System` project consumes the Interop layer to provide cross-platform models (e.g., `SystemStatistics`, `ProcessInfo`). The TUI rendering framework also lives in this library.
 *   **System Services**: The `Task.Monitor.System.Services` components run in the background, monitoring system resources and sensors and publishing updated snapshots to the UI layer.
 *   **UI/CLI**: The `taskmon` project contains the main application logic, rendering, and terminal UI layouts.
