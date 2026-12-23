@@ -1,3 +1,4 @@
+#if __WIN32__
 namespace Task.Monitor.System.Services.WindowsServices;
 
 public sealed class WindowsServiceInfo
@@ -18,3 +19,4 @@ public sealed class WindowsServiceInfo
         or WindowsServiceStatus.ContinuePending
         or WindowsServiceStatus.PausePending;
 }
+#endif

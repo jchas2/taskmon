@@ -14,7 +14,9 @@ using Task.Monitor.System.Services.Process;
 using Task.Monitor.System.Services.Soc;
 using Task.Monitor.System.Services.Startup;
 using Task.Monitor.System.Services.Thermal;
+#if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
+#endif
 
 namespace Task.Monitor.System.Services;
 
@@ -35,7 +37,9 @@ public sealed record SystemSnapshot
     public ThermalInfo?                 Thermal         { get; init; }
     public PowerInfo?                   Power           { get; init; }
     public SocInfo?                     Soc             { get; init; }
+#if __WIN32__
     public WindowsServicesInfo?         WindowsServices { get; init; }
+#endif
     public LaunchdServicesInfo?         LaunchdServices { get; init; }
     public DriversInfo?                 Drivers         { get; init; }
     public HealthInfo?                  Health          { get; init; }

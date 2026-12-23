@@ -1,3 +1,4 @@
+#if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
 
 namespace Task.Monitor.System.Services.Tests.WindowsServices;
@@ -172,3 +173,4 @@ public sealed class ServiceControlQueueTests
         Assert.Equal(200, audio.ProcessId);
     }
 }
+#endif

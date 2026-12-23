@@ -17,7 +17,9 @@ using Task.Monitor.System.Services.Power;
 using Task.Monitor.System.Services.Soc;
 using Task.Monitor.System.Services.Startup;
 using Task.Monitor.System.Services.Thermal;
+#if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
+#endif
 using ProcessService = Task.Monitor.System.Services.Process.ProcessService;
 
 namespace Task.Monitor.Actions;

@@ -1,3 +1,4 @@
+#if __WIN32__
 using Task.Monitor.Configuration;
 using Task.Monitor.Resources;
 using Task.Monitor.System;
@@ -47,7 +48,7 @@ public sealed partial class ServicesControl : Control
         servicesView = new ListView(terminal) {
             EnableScroll      = true,
             EnableRowSelect   = true,
-            ShowCheckboxes    = WindowsServicesService.SupportsControl,
+            ShowCheckboxes    = true,
             ShowColumnHeaders = true,
             ShowBorder        = true,
             TabStop           = true,
@@ -309,3 +310,4 @@ public sealed partial class ServicesControl : Control
         }
     }
 }
+#endif

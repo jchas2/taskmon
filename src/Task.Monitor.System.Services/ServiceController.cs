@@ -17,7 +17,9 @@ using Task.Monitor.System.Services.Process;
 using Task.Monitor.System.Services.Soc;
 using Task.Monitor.System.Services.Startup;
 using Task.Monitor.System.Services.Thermal;
+#if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
+#endif
 
 namespace Task.Monitor.System.Services;
 
@@ -79,7 +81,9 @@ public sealed class ServiceController
             Processes       = GetLatestInfo<ProcessInfo>(),
             Startup         = GetLatestInfo<StartupInfo>(),
             InstalledApps   = GetLatestInfo<InstalledAppsInfo>(),
+#if __WIN32__
             WindowsServices = GetLatestInfo<WindowsServicesInfo>(),
+#endif
             LaunchdServices = GetLatestInfo<LaunchdServicesInfo>(),
             Drivers         = GetLatestInfo<DriversInfo>(),
             Thermal         = GetLatestInfo<ThermalInfo>(),

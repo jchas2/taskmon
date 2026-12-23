@@ -1,3 +1,4 @@
+#if __WIN32__
 using System.Drawing;
 using System.Globalization;
 using Task.Monitor.Configuration;
@@ -208,3 +209,4 @@ public sealed partial class ServicesControl
             ? start ? Strings.ServicesStarting : Strings.ServicesStopping
             : DescribeStatus(service.Status);
 }
+#endif

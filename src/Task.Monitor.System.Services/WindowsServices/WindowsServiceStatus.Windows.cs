@@ -1,3 +1,4 @@
+#if __WIN32__
 namespace Task.Monitor.System.Services.WindowsServices;
 
 public enum WindowsServiceStatus
@@ -10,3 +11,4 @@ public enum WindowsServiceStatus
     PausePending,
     Paused
 }
+#endif

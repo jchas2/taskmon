@@ -1,3 +1,4 @@
+#if __WIN32__
 using Task.Monitor.Cli.Utils;
 using Task.Monitor.Gui.Controls.Services;
 using Task.Monitor.System.Controls;
@@ -850,3 +851,4 @@ public sealed class ServicesControlTests : IDisposable
         ctrl.Unload();
     }
 }
+#endif

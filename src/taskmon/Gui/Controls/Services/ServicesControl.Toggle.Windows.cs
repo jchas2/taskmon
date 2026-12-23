@@ -1,3 +1,4 @@
+#if __WIN32__
 using System.Globalization;
 using Task.Monitor.Resources;
 using Task.Monitor.System;
@@ -202,3 +203,4 @@ public sealed partial class ServicesControl
         Draw();
     }
 }
+#endif

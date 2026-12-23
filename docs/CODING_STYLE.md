@@ -340,8 +340,11 @@ results, each marked `// TODO: Linux - ...` with the `/proc` or `/sys` source to
 - Keep `#if` blocks around whole members. Inside a method body, keep them short.
 - When only one platform implements a feature that shared code calls, declare a `partial` method in
   the shared file and put each other platform's fallback stub in its own platform file.
-- A feature only one platform has, and that shared code doesn't call (NPU, fans, launchd), needs no
-  stub on the other platforms.
+- A feature only one platform has, such as Windows services, is compiled only on that platform. Its
+  types, service, controls and tests go in files with that platform's suffix, each wrapped in its
+  symbol, with no stubs on the other platforms. Shared code that names any of them does so inside
+  the same `#if`, `using` lines included, because the namespace doesn't exist on the other
+  platforms. Don't keep it compiling elsewhere with stubs or a `SupportsX` flag.
 - Give every platform an implementation of a `partial void` hook, even an empty one with a TODO.
   C# silently drops calls to a `partial void` method that has no implementation, so a missing
   platform compiles and does nothing.

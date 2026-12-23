@@ -10,7 +10,9 @@ using Task.Monitor.Gui.Controls.InstalledApps;
 using Task.Monitor.Gui.Controls.LaunchdServices;
 using Task.Monitor.Gui.Controls.Performance;
 using Task.Monitor.Gui.Controls.Processes;
+#if __WIN32__
 using Task.Monitor.Gui.Controls.Services;
+#endif
 using Task.Monitor.Gui.Controls.Startup;
 using Task.Monitor.Gui.Controls.Summary2;
 #if __LINUX__

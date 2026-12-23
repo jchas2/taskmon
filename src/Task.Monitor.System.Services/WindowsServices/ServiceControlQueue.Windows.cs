@@ -1,3 +1,4 @@
+#if __WIN32__
 using System.Collections.Concurrent;
 using Task.Monitor.Cli.Utils;
 
@@ -84,3 +85,4 @@ internal sealed class ServiceControlQueue
                                                 _ => ServiceControlResult.Succeeded
     };
 }
+#endif

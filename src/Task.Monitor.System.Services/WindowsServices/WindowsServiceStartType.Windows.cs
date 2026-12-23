@@ -1,3 +1,4 @@
+#if __WIN32__
 namespace Task.Monitor.System.Services.WindowsServices;
 
 public enum WindowsServiceStartType
@@ -8,3 +9,4 @@ public enum WindowsServiceStartType
     ManualStart,
     Disabled
 }
+#endif

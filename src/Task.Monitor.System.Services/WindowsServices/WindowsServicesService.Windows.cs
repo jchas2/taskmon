@@ -1,12 +1,11 @@
 #if __WIN32__
+using System.Diagnostics;
 using Task.Monitor.Interop.Win32;
-#endif
 
 namespace Task.Monitor.System.Services.WindowsServices;
 
-public partial class WindowsServicesService
+public sealed class WindowsServicesService : WorkerService
 {
-#if __WIN32__
     private const int ERROR_ACCESS_DENIED               = 5;
     private const int ERROR_DEPENDENT_SERVICES_RUNNING  = 1051;
     private const int ERROR_INVALID_SERVICE_CONTROL     = 1052;
@@ -19,7 +18,17 @@ public partial class WindowsServicesService
     private const int ERROR_SERVICE_DEPENDENCY_FAIL     = 1068;
     private const int ERROR_SERVICE_DEPENDENCY_DELETED  = 1075;
 
-    private partial ServiceControlOutcome ApplyControl(string serviceName, bool start)
+    private const int RescanEveryCycles = 40;
+    private const int StatusEveryCycles = 10;
+
+    private readonly ServiceControlQueue controlQueue = new();
+
+    private WindowsServicesSpecs servicesSpecs = new();
+
+    private int cyclesSinceScan;
+    private int cyclesSinceStatus;
+
+    private ServiceControlOutcome ApplyControl(string serviceName, bool start)
     {
         int error = start
             ? ServiceControlManager.StartService(serviceName)
@@ -32,13 +41,65 @@ public partial class WindowsServicesService
             : new ServiceControlOutcome(result, error);
     }
 
-    private partial IReadOnlyList<(string ServiceName, WindowsServiceStatus Status, int ProcessId)> QueryStatuses() =>
+    internal static Dictionary<int, WindowsServiceInfo> MapProcesses(IEnumerable<WindowsServiceInfo> services)
+    {
+        Dictionary<int, WindowsServiceInfo> map = new();
+
+        foreach (WindowsServiceInfo service in services) {
+            if (service.ProcessId != 0 &&
+                service.Status is WindowsServiceStatus.Running
+                               or WindowsServiceStatus.StartPending
+                               or WindowsServiceStatus.StopPending
+                               or WindowsServiceStatus.PausePending
+                               or WindowsServiceStatus.Paused) {
+
+                map[service.ProcessId] = service;
+            }
+        }
+
+        return map;
+    }
+
+    protected override void OnDoWork(CancellationToken cancellationToken)
+    {
+        bool rescan = controlQueue.Apply(ApplyControl, servicesSpecs, DateTime.UtcNow);
+
+        if (RescanDue(ref cyclesSinceScan, RescanEveryCycles) || rescan) {
+            servicesSpecs     = ScanServices();
+            cyclesSinceScan   = 0;
+            cyclesSinceStatus = 0;
+        }
+        else if (controlQueue.IsFollowing || ++cyclesSinceStatus >= StatusEveryCycles) {
+            UpdateStatuses(servicesSpecs, QueryStatuses());
+            cyclesSinceStatus = 0;
+        }
+
+        controlQueue.Settle(servicesSpecs, DateTime.UtcNow);
+
+        Publish(new WindowsServicesInfo { Specs = servicesSpecs });
+    }
+
+    protected override void OnStart()
+    {
+        servicesSpecs = ScanServices();
+        Trace.WriteLine(servicesSpecs.Services.Count > 0
+            ? $"{ServiceName}: {servicesSpecs.Services.Count} services"
+            : $"{ServiceName}: services FAILED, none read, see the service manager error above");
+    }
+
+    private IReadOnlyList<(string ServiceName, WindowsServiceStatus Status, int ProcessId)> QueryStatuses() =>
         ServiceControlManager.EnumerateServices(
             WinService.SERVICE_WIN32,
             nameof(QueryStatuses),
             (_, entry) => (entry.ServiceName, entry.Status, entry.ProcessId));
 
-    private partial WindowsServicesSpecs ScanServices()
+    public void RequestControl(string serviceName, bool start, Action<ServiceControlOutcome> completed)
+    {
+        controlQueue.Enqueue(serviceName, start, completed);
+        Wake();
+    }
+
+    private WindowsServicesSpecs ScanServices()
     {
         WindowsServicesSpecs specs = new();
 
@@ -65,5 +126,23 @@ public partial class WindowsServicesService
         ERROR_SERVICE_REQUEST_TIMEOUT     => ServiceControlResult.TimedOut,
                                         _ => ServiceControlResult.Failed
     };
-#endif
+
+    internal static void UpdateStatuses(
+        WindowsServicesSpecs                                                            specs,
+        IReadOnlyList<(string ServiceName, WindowsServiceStatus Status, int ProcessId)> statuses)
+    {
+        Dictionary<string, (WindowsServiceStatus Status, int ProcessId)> byName = new(StringComparer.OrdinalIgnoreCase);
+
+        foreach ((string serviceName, WindowsServiceStatus status, int processId) in statuses) {
+            byName[serviceName] = (status, processId);
+        }
+
+        foreach (WindowsServiceInfo service in specs.Services) {
+            if (byName.TryGetValue(service.ServiceName, out (WindowsServiceStatus Status, int ProcessId) current)) {
+                service.Status    = current.Status;
+                service.ProcessId = current.ProcessId;
+            }
+        }
+    }
 }
+#endif

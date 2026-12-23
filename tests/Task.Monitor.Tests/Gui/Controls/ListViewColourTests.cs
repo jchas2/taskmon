@@ -7,7 +7,9 @@ using Task.Monitor.Gui.Controls.Drivers;
 using Task.Monitor.Gui.Controls.InstalledApps;
 using Task.Monitor.Gui.Controls.Performance;
 using Task.Monitor.Gui.Controls.Processes;
+#if __WIN32__
 using Task.Monitor.Gui.Controls.Services;
+#endif
 using Task.Monitor.Gui.Controls.Startup;
 using Task.Monitor.Gui.Controls.SystemInformation;
 using Task.Monitor.System;
@@ -115,7 +117,9 @@ public sealed class ListViewColourTests
         nameof(MemoryPerformanceControl),
         nameof(NetworkPerformanceControl),
         nameof(ProcessControl),
+#if __WIN32__
         nameof(ServicesControl),
+#endif
         nameof(StartupControl),
         nameof(SystemInfoControl),
         nameof(HelpScreen),
@@ -136,7 +140,9 @@ public sealed class ListViewColourTests
             nameof(MemoryPerformanceControl)  => new MemoryPerformanceControl(Terminal, runContext.AppConfig),
             nameof(NetworkPerformanceControl) => new NetworkPerformanceControl(Terminal, runContext.AppConfig),
             nameof(ProcessControl)            => new ProcessControl(runContext.ServiceController, Terminal, runContext.AppConfig),
+#if __WIN32__
             nameof(ServicesControl)           => new ServicesControl(runContext.ServiceController, Terminal, runContext.AppConfig),
+#endif
             nameof(StartupControl)            => new StartupControl(runContext.ServiceController, Terminal, runContext.AppConfig),
             nameof(SystemInfoControl)         => new SystemInfoControl(runContext.ServiceController, Terminal, runContext.AppConfig),
             nameof(HelpScreen)                => new HelpScreen(runContext),

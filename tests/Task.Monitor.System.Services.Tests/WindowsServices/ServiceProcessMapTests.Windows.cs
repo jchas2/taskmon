@@ -1,3 +1,4 @@
+#if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
 
 namespace Task.Monitor.System.Services.Tests.WindowsServices;
@@ -54,3 +55,4 @@ public sealed class ServiceProcessMapTests
     private static WindowsServiceInfo Service(string name, WindowsServiceStatus status, int processId) =>
         new() { ServiceName = name, DisplayName = name, Status = status, ProcessId = processId };
 }
+#endif

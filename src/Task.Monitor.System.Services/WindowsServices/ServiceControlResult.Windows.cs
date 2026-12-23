@@ -1,3 +1,4 @@
+#if __WIN32__
 namespace Task.Monitor.System.Services.WindowsServices;
 
 public enum ServiceControlResult
@@ -17,3 +18,4 @@ public enum ServiceControlResult
     StoppedAfterStarting,
     TimedOut
 }
+#endif

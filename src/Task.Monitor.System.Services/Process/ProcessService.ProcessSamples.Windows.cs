@@ -6,7 +6,9 @@ using Task.Monitor.Cli.Utils;
 using Task.Monitor.Interop.Win32;
 using Task.Monitor.System.Native;
 using Task.Monitor.System.Services.Common;
+#if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
+#endif
 using SysDiag = System.Diagnostics;
 
 namespace Task.Monitor.System.Services.Process;
