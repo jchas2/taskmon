@@ -5,7 +5,7 @@ namespace Task.Monitor.Interop.Unix;
 
 public sealed class Pwd
 {
-    // The shim's own passwd layout, the same on macOS and Linux, not libc's struct passwd.
+    // The .net native shim def.
     public unsafe struct Passwd
     {
         public byte* Name;

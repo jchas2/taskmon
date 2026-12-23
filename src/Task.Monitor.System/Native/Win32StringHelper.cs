@@ -6,7 +6,6 @@ namespace Task.Monitor.System.Native;
 
 public static class Win32StringHelper
 {
-    // String from a fixed size wide char buffer, terminated on the first \0 or the end of the buffer.
     public static string FromNullTerminated(ReadOnlySpan<char> buffer)
     {
         int terminator = buffer.IndexOf('\0');
@@ -16,7 +15,6 @@ public static class Win32StringHelper
             : buffer.ToString();
     }
 
-    // As FromNullTerminated, for a single byte (ANSI) buffer. 
     public static string FromNullTerminatedAnsi(ReadOnlySpan<byte> buffer)
     {
         int terminator = buffer.IndexOf((byte)0);

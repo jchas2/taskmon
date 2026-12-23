@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace Task.Monitor.Interop.Win32;
 
-// The clipboard functions from winuser.h and the global memory they hand over, from winbase.h.
 public static class ClipboardApi
 {
     public const uint CF_UNICODETEXT = 13;

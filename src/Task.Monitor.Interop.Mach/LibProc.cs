@@ -2,8 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace Task.Monitor.Interop.Mach;
 
-// Following declarations are found in the Mach Kernel header file mach_host.h
-
 public sealed class LibProc
 {
     [DllImport(Libraries.LibProcDyLib, SetLastError = true)]

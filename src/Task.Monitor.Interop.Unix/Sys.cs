@@ -3,8 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace Task.Monitor.Interop.Unix;
 
-// libc calls through the runtime's shim. The flag and name values are the shim's own numbering
-// (its PAL_ constants), not libc's.
+// The .net native shim def.
 public sealed class Sys
 {
     public const int PAL_O_CLOEXEC  = 0x0010;

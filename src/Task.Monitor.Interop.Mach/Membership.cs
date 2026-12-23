@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace Task.Monitor.Interop.Mach;
 
-// membership.h: the uid to directory services GeneratedUID mapping.
 public static class Membership
 {
     [DllImport(Libraries.LibSystemDyLib)]

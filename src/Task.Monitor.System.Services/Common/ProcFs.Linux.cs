@@ -18,7 +18,6 @@ internal static class ProcFs
     private static DateTime bootTimeUtc;
     private static long     clockTicksPerSecond;
 
-    // When the machine booted, from the btime line of /proc/stat. Process start times count from it.
     internal static DateTime BootTimeUtc
     {
         get {
@@ -39,14 +38,13 @@ internal static class ProcFs
         }
     }
 
-    // USER_HZ, the unit of the CPU times in /proc. It is 100 on every architecture .NET runs on,
-    // but read rather than assumed.
     internal static long ClockTicksPerSecond
     {
         get {
             if (clockTicksPerSecond == 0) {
+                // USER_HZ, the unit of the CPU times in /proc. It is 100 on every architecture .NET runs on,
+                // but read rather than assumed.
                 long ticks = Sys.SysConf(Sys.PAL_SC_CLK_TCK);
-
                 clockTicksPerSecond = ticks > 0 ? ticks : FallbackClockTicksPerSecond;
             }
 
@@ -54,7 +52,6 @@ internal static class ProcFs
         }
     }
 
-    // The index-th (0-based) word of text, where words are separated by spaces, tabs or newlines.
     internal static ReadOnlySpan<byte> GetWord(ReadOnlySpan<byte> text, int index)
     {
         int position = 0;

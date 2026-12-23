@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace Task.Monitor.Interop.Mach;
 
-// Spotlight (Metadata framework) attributes, read from the Spotlight index rather than the disk.
 public static class Metadata
 {
     public const string kMDItemLogicalSize = "kMDItemLogicalSize";

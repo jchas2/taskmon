@@ -21,8 +21,8 @@ public static unsafe class Dxgi
 
     public enum DXGI_MEMORY_SEGMENT_GROUP
     {
-        LOCAL     = 0,     // Dedicated VRAM.
-        NON_LOCAL = 1  // Shared System RAM.
+        LOCAL     = 0,      // Dedicated VRAM.
+        NON_LOCAL = 1       // Shared System RAM.
     }
 
     [StructLayout(LayoutKind.Sequential)]

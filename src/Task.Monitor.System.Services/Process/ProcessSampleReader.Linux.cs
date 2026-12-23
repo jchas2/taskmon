@@ -10,7 +10,7 @@ namespace Task.Monitor.System.Services.Process;
 
 // Builds process samples from /proc/<pid>. What doesn't change while a process runs (its paths,
 // command line, executable and name) is kept between cycles, so a cycle reads only stat, status
-// and io. Not thread safe: the worker keeps one, and a one-off read from the UI makes its own.
+// and io. Not thread safe: the worker keeps one, and a one-off read from the UI news-up its own.
 internal sealed class ProcessSampleReader
 {
     private const int  BufferSize          = 4096;
@@ -119,7 +119,9 @@ internal sealed class ProcessSampleReader
         // A new process on a recycled pid has another start time, and one that called exec has
         // another name: read their command line and executable again. name points into the
         // buffer, which the reads below reuse, so a new one is copied.
-        byte[]? changedName = process.StartTime != startTime || !name.SequenceEqual(process.Name) ? name.ToArray() : null;
+        byte[]? changedName = process.StartTime != startTime || !name.SequenceEqual(process.Name) 
+            ? name.ToArray() 
+            : null;
 
         // The buffer is reused from here on, so nothing above may be read after this point.
         length = ProcFs.Read(process.StatusPath, ref buffer, out error);
@@ -221,8 +223,6 @@ internal sealed class ProcessSampleReader
         };
     }
 
-    // Reads every process, counting the ones that couldn't be read by errno, then forgets the
-    // processes that have gone.
     internal List<ProcessSample> ReadAll(Dictionary<int, int>? readFailures)
     {
         generation++;
