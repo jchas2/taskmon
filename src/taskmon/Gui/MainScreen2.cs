@@ -7,7 +7,9 @@ using Task.Monitor.Gui.Controls.DiskSpace;
 using Task.Monitor.Gui.Controls.Drivers;
 using Task.Monitor.Gui.Controls.Health;
 using Task.Monitor.Gui.Controls.InstalledApps;
+#if __APPLE__
 using Task.Monitor.Gui.Controls.LaunchdServices;
+#endif
 using Task.Monitor.Gui.Controls.Performance;
 using Task.Monitor.Gui.Controls.Processes;
 #if __WIN32__

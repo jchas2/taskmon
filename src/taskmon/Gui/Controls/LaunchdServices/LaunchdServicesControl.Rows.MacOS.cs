@@ -1,3 +1,4 @@
+#if __APPLE__
 using System.Drawing;
 using System.Globalization;
 using Task.Monitor.Configuration;
@@ -164,3 +165,4 @@ public sealed partial class LaunchdServicesControl
                                        _ => appConfig.Theme.StatusWarning
     };
 }
+#endif

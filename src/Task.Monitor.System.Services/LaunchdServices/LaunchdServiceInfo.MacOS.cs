@@ -1,3 +1,4 @@
+#if __APPLE__
 namespace Task.Monitor.System.Services.LaunchdServices;
 
 public sealed class LaunchdServiceInfo
@@ -15,3 +16,4 @@ public sealed class LaunchdServiceInfo
     public int?                 LastExitStatus { get; set; }
     public string?              PlistPath      { get; set; }
 }
+#endif

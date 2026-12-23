@@ -1,3 +1,4 @@
+#if __APPLE__
 namespace Task.Monitor.System.Services.LaunchdServices;
 
 public enum LaunchdServiceStatus
@@ -7,3 +8,4 @@ public enum LaunchdServiceStatus
     NotLoaded,
     Unknown
 }
+#endif

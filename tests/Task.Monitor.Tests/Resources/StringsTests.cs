@@ -9,7 +9,9 @@ using Task.Monitor.Resources;
 using Task.Monitor.System.Controls.Chart;
 using Task.Monitor.System.Services;
 using Task.Monitor.System.Services.Health;
+#if __APPLE__
 using Task.Monitor.System.Services.LaunchdServices;
+#endif
 using Task.Monitor.System.Services.Memory;
 using Task.Monitor.System.Services.Thermal;
 
@@ -28,6 +30,16 @@ public sealed class StringsTests
     private const string ItalianFile             = "it";
     private const string PolishFile              = "pl";
     private const string SpanishFile             = "es";
+
+    // Enums that only another platform compiles. That platform's build checks their entries.
+    private static readonly string[] OtherPlatformEnums =
+#if __APPLE__
+        [];
+#elif __WIN32__
+        ["LaunchdDomain"];
+#elif __LINUX__
+        ["LaunchdDomain"];
+#endif
 
     // The default (British) file and every culture with its own file.
     public static TheoryData<string> AllCultureFiles() =>
@@ -101,7 +113,9 @@ public sealed class StringsTests
     public static TheoryData<Type> DisplayedEnums() => new() {
         typeof(HealthLevel),
         typeof(HealthResource),
+#if __APPLE__
         typeof(LaunchdDomain),
+#endif
         typeof(MemoryPressure),
         typeof(MetreControlStyle),
         typeof(ServiceStatus),
@@ -157,6 +171,10 @@ public sealed class StringsTests
 
         foreach (string key in Entries(CultureInfo.InvariantCulture).Keys.Where(key => key.Contains('_'))) {
             string[] parts = key.Split('_', 2);
+
+            if (OtherPlatformEnums.Contains(parts[0])) {
+                continue;
+            }
 
             Assert.True(enumTypes.TryGetValue(parts[0], out Type? enumType), $"{key}: no enum named {parts[0]}");
             Assert.True(Enum.IsDefined(enumType, parts[1]), $"{key}: {parts[0]} has no member {parts[1]}");

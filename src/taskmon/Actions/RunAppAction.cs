@@ -10,7 +10,9 @@ using Task.Monitor.System.Services.Drivers;
 using Task.Monitor.System.Services.Gpu;
 using Task.Monitor.System.Services.Health;
 using Task.Monitor.System.Services.InstalledApps;
+#if __APPLE__
 using Task.Monitor.System.Services.LaunchdServices;
+#endif
 using Task.Monitor.System.Services.Memory;
 using Task.Monitor.System.Services.Network;
 using Task.Monitor.System.Services.Power;

@@ -1,8 +1,9 @@
+#if __APPLE__
 using System.Diagnostics;
 
 namespace Task.Monitor.System.Services.LaunchdServices;
 
-public sealed partial class LaunchdServicesService : WorkerService
+public sealed class LaunchdServicesService : WorkerService
 {
     private const int RescanEveryCycles = 40;
 
@@ -12,9 +13,7 @@ public sealed partial class LaunchdServicesService : WorkerService
 
     private readonly List<string> scanNotes = new();
 
-#if __APPLE__
     private readonly LaunchdScanCache cache = new();
-#endif
 
     protected override void OnDoWork(CancellationToken cancellationToken)
     {
@@ -43,9 +42,7 @@ public sealed partial class LaunchdServicesService : WorkerService
         LaunchdServicesSpecs specs = new();
 
         scanNotes.Clear();
-#if __APPLE__
         specs.Services.AddRange(LaunchdServiceLookup.GetServices(cache, scanNotes));
-#endif
 
         specs.Services.Sort(static (left, right) => {
             int byGroup = string.Compare(left.Group, right.Group, StringComparison.OrdinalIgnoreCase);
@@ -58,3 +55,4 @@ public sealed partial class LaunchdServicesService : WorkerService
         return specs;
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if __APPLE__
 namespace Task.Monitor.System.Services.LaunchdServices;
 
 public enum LaunchdStartType
@@ -6,3 +7,4 @@ public enum LaunchdStartType
     AtLoad,
     OnDemand
 }
+#endif

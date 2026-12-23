@@ -1,3 +1,4 @@
+#if __APPLE__
 using Task.Monitor.Cli.Utils;
 using Task.Monitor.Gui.Controls.LaunchdServices;
 using Task.Monitor.System.Controls;
@@ -470,3 +471,4 @@ public sealed class LaunchdServicesControlTests : IDisposable
 
     private string VisibleOutput() => AnsiTestHelper.StripColours(CapturedOutput());
 }
+#endif

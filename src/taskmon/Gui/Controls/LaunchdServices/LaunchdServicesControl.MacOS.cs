@@ -1,3 +1,4 @@
+#if __APPLE__
 using Task.Monitor.Configuration;
 using Task.Monitor.Resources;
 using Task.Monitor.System;
@@ -250,3 +251,4 @@ public sealed partial class LaunchdServicesControl : Control
         }
     }
 }
+#endif
