@@ -24,6 +24,10 @@ public sealed class Sys
     [DllImport(Libraries.LibSystemNative, EntryPoint = "SystemNative_CloseDir", SetLastError = true)]
     public static extern int CloseDir(nint dir);
 
+    // Frees what the shim allocated, as RealPath's result.
+    [DllImport(Libraries.LibSystemNative, EntryPoint = "SystemNative_Free")]
+    public static extern unsafe void Free(void* pointer);
+
     [DllImport(Libraries.LibSystemNative, EntryPoint = "SystemNative_Open", SetLastError = true)]
     public static extern nint Open(string path, int flags, int mode);
 
@@ -38,6 +42,10 @@ public sealed class Sys
 
     [DllImport(Libraries.LibSystemNative, EntryPoint = "SystemNative_ReadLink", SetLastError = true)]
     public static extern unsafe int ReadLink(string path, byte* buffer, int bufferSize);
+
+    // realpath(3): the path with every link in it resolved, folders included, or null. Free it.
+    [DllImport(Libraries.LibSystemNative, EntryPoint = "SystemNative_RealPath", SetLastError = true)]
+    public static extern unsafe byte* RealPath(string path);
 
     [DllImport(Libraries.LibSystemNative, EntryPoint = "SystemNative_SysConf", SetLastError = true)]
     public static extern long SysConf(int name);

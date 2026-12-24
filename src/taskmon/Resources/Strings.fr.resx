@@ -1987,6 +1987,12 @@ Enregistrez-la sous un autre nom.</value>
   <data name="ThermalsWindowsNeedsDriver" xml:space="preserve">
     <value>Une température CPU précise nécessite un pilote noyau auxiliaire signé.</value>
   </data>
+  <data name="ThermalsLinuxAppearHere" xml:space="preserve">
+    <value>Les températures des pilotes hwmon et des zones thermiques du noyau apparaissent ici.</value>
+  </data>
+  <data name="ThermalsLinuxNeedsModule" xml:space="preserve">
+    <value>Les capteurs de la carte mère peuvent nécessiter un module noyau ; sensors-detect peut le trouver.</value>
+  </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominale</value>
   </data>

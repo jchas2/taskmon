@@ -32,8 +32,6 @@ public partial class DiskService
             SysFs.ReadText(Path.Combine(hardware, "rev")) ??
             device.FirmwareRevision;
 
-        // SATA disks behind the kernel's SCSI layer give their vendor as "ATA". An NVMe disk is
-        // the PCI device itself, so the hardware database names its maker.
         device.Manufacturer = NamedVendor(UdevData.GetText(udev, "ID_VENDOR")) ??
             NamedVendor(SysFs.ReadText(Path.Combine(hardware, "vendor"))) ??
             (device.BusType == "NVMe" && PciAddress.FindInPath(devicePath) is { } address
@@ -134,7 +132,7 @@ public partial class DiskService
     {
         List<MountEntry> mounts = MountInfo.Read();
 
-        // One volume per block device, in the order it was first mounted.
+        // One volume per block device in the order it was first mounted.
         Dictionary<string, List<MountEntry>> mountsByDevice = new(StringComparer.Ordinal);
 
         foreach (MountEntry mount in mounts) {
@@ -230,6 +228,7 @@ public partial class DiskService
             : new(StringComparer.Ordinal);
 
         DiskDevice device = new();
+        device.KernelName  = name;
         device.BusType     = ParseBusType(name, devicePath, mmcType) ?? device.BusType;
         device.IsRemovable = SysFs.ReadLong(Path.Combine(sysPath, "removable")) == 1 || device.BusType == "SD";
         device.Capacity    = (SysFs.ReadLong(Path.Combine(sysPath, "size")) ?? 0) * SectorBytes;

@@ -2632,6 +2632,14 @@ Save it under a new name.</value>
     <value>Accurate CPU temperature needs a signed kernel helper driver.</value>
     <comment>Third line when no temperatures can be read (Windows).</comment>
   </data>
+  <data name="ThermalsLinuxAppearHere" xml:space="preserve">
+    <value>Temperatures from the kernel's hwmon drivers and thermal zones appear here.</value>
+    <comment>Second line when no temperatures can be read (Linux).</comment>
+  </data>
+  <data name="ThermalsLinuxNeedsModule" xml:space="preserve">
+    <value>Motherboard sensors may need a kernel module; sensors-detect can find it.</value>
+    <comment>Third line when no temperatures can be read (Linux). sensors-detect is the lm-sensors command; keep it as is.</comment>
+  </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominal</value>
     <comment>Thermal pressure level (macOS).</comment>

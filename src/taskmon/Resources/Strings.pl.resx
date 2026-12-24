@@ -1987,6 +1987,12 @@ Zapisz go pod nową nazwą.</value>
   <data name="ThermalsWindowsNeedsDriver" xml:space="preserve">
     <value>Dokładna temperatura CPU wymaga podpisanego sterownika pomocniczego jądra.</value>
   </data>
+  <data name="ThermalsLinuxAppearHere" xml:space="preserve">
+    <value>Tutaj pojawiają się temperatury ze sterowników hwmon i stref termicznych jądra.</value>
+  </data>
+  <data name="ThermalsLinuxNeedsModule" xml:space="preserve">
+    <value>Czujniki płyty głównej mogą wymagać modułu jądra; sensors-detect może go znaleźć.</value>
+  </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominalne</value>
   </data>

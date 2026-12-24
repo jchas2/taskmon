@@ -8,13 +8,13 @@ public static unsafe class NvmlLibrary
 {
     private const double PercentPerFraction = 100.0;
 
-    // Keeps each process's busiest engine from the samples NVML took since lastSeenTimeStamp, as a
-    // fraction, and moves lastSeenTimeStamp to the newest sample.
     public static void AddProcessSamples(
         ReadOnlySpan<Nvml.ProcessUtilizationSample> samples,
         ref ulong                                   lastSeenTimeStamp,
         IDictionary<int, double>                    fractionByPid)
     {
+        // Keeps each process's busiest engine from the samples NVML took since lastSeenTimeStamp, as a
+        // fraction, and moves lastSeenTimeStamp to the newest sample.
         ulong newest = lastSeenTimeStamp;
 
         foreach (Nvml.ProcessUtilizationSample sample in samples) {
@@ -35,6 +35,12 @@ public static unsafe class NvmlLibrary
 
     public static int DeviceCount() =>
         Nvml.nvmlDeviceGetCount_v2(out uint count) == Nvml.Success ? (int)count : 0;
+
+    // NVML_TEMPERATURE_THRESHOLD_SHUTDOWN or _SLOWDOWN; a GPU without one answers NOT_SUPPORTED.
+    public static double? GetTemperatureThreshold(nint handle, int thresholdType) =>
+        Nvml.nvmlDeviceGetTemperatureThreshold(handle, thresholdType, out uint value) == Nvml.Success && value > 0
+            ? value
+            : null;
 
     public static bool Initialize(out string diagnostic)
     {
@@ -113,8 +119,6 @@ public static unsafe class NvmlLibrary
         return name.Length > 0;
     }
 
-    // NVML_ERROR_NOT_FOUND means no process used the GPU since lastSeenTimeStamp. Asked for the
-    // count, drivers answer NVML_ERROR_INSUFFICIENT_SIZE or NVML_SUCCESS.
     public static bool TryGetProcessUtilization(nint handle, ref ulong lastSeenTimeStamp, IDictionary<int, double> fractionByPid)
     {
         uint count = 0;
@@ -163,13 +167,24 @@ public static unsafe class NvmlLibrary
         return true;
     }
 
+    public static bool TryGetTemperature(nint handle, out double celsius)
+    {
+        bool read = Nvml.nvmlDeviceGetTemperature(handle, Nvml.TemperatureGpu, out uint value) == Nvml.Success;
+
+        celsius = read ? value : 0;
+        return read;
+    }
+
     public static bool TryGetUtilization(nint handle, out double fraction)
     {
         Nvml.Utilization utilization = default;
 
         bool read = Nvml.nvmlDeviceGetUtilizationRates(handle, &utilization) == Nvml.Success;
 
-        fraction = read ? Math.Clamp(utilization.Gpu / PercentPerFraction, 0.0, 1.0) : 0.0;
+        fraction = read 
+            ? Math.Clamp(utilization.Gpu / PercentPerFraction, 0.0, 1.0) 
+            : 0.0;
+        
         return read;
     }
 }

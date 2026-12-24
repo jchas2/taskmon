@@ -6,8 +6,6 @@ namespace Task.Monitor.System.Services.Thermal.Providers.MacOS;
 
 internal sealed class SmcThermalProvider(SmcThermalSampler sampler, Func<IReadOnlyList<GpuDevice>> getGpus) : IReadingProvider<ThermalSensor>
 {
-    private const string HottestSensor = "Hottest";
-
     public string Diagnostic { get; private set; } = string.Empty;
 
     public string Name => "SMC";
@@ -19,7 +17,7 @@ internal sealed class SmcThermalProvider(SmcThermalSampler sampler, Func<IReadOn
         return SmcThermalKeys.Hottest(sampler.ReadTemperatures()).Select(reading => new ThermalSensor {
             Component   = reading.Group.Component,
             ComponentId = reading.Group.Component == ThermalComponent.Gpu ? gpuId : reading.Group.Cluster,
-            SensorName  = HottestSensor,
+            SensorName  = SmcThermalKeys.HottestSensor,
             Celsius     = reading.Celsius,
             Source      = ThermalSource.Smc
         });

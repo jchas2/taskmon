@@ -1,10 +1,12 @@
-#if __APPLE__
-namespace Task.Monitor.System.Services.Thermal.Providers.MacOS;
+#if __UNIX__
+namespace Task.Monitor.System.Services.Thermal;
 
 // The key meanings are undocumented; Apple Silicon is grouped by prefix, Intel by the long-standing key names.
+// macOS reads the keys from the SMC itself; Linux finds them at the end of macsmc_hwmon's labels.
 internal static class SmcThermalKeys
 {
     public const string EfficiencyCores  = "E-Cores";
+    public const string HottestSensor    = "Hottest";
     public const string PerformanceCores = "P-Cores";
 
     private const double MaximumCelsius = 130;

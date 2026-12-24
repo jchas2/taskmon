@@ -1987,6 +1987,12 @@ Sla deze op onder een andere naam.</value>
   <data name="ThermalsWindowsNeedsDriver" xml:space="preserve">
     <value>Een nauwkeurige CPU-temperatuur vereist een ondertekende kernel-hulpdriver.</value>
   </data>
+  <data name="ThermalsLinuxAppearHere" xml:space="preserve">
+    <value>Temperaturen van de hwmon-drivers en thermische zones van de kernel verschijnen hier.</value>
+  </data>
+  <data name="ThermalsLinuxNeedsModule" xml:space="preserve">
+    <value>Moederbordsensoren hebben mogelijk een kernelmodule nodig; sensors-detect kan die vinden.</value>
+  </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominaal</value>
   </data>

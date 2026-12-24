@@ -65,7 +65,9 @@ public static class ThermalMetricsExtensions
         ThermalSource.NvApi or ThermalSource.Adl              => 3,
         ThermalSource.NvmeHealthLog or ThermalSource.AtaSmart => 3,
         ThermalSource.Smc or ThermalSource.HidSensor          => 3,
+        ThermalSource.Hwmon or ThermalSource.Nvml             => 3,
         ThermalSource.AcpiThermalZone                         => 1,
+        ThermalSource.ThermalZone                             => 1,
                                                             _ => 0
     };
 

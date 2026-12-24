@@ -1987,6 +1987,12 @@ Guárdalo con otro nombre.</value>
   <data name="ThermalsWindowsNeedsDriver" xml:space="preserve">
     <value>Una temperatura de CPU precisa requiere un controlador auxiliar de kernel firmado.</value>
   </data>
+  <data name="ThermalsLinuxAppearHere" xml:space="preserve">
+    <value>Aquí aparecen las temperaturas de los controladores hwmon y las zonas térmicas del kernel.</value>
+  </data>
+  <data name="ThermalsLinuxNeedsModule" xml:space="preserve">
+    <value>Los sensores de la placa base pueden necesitar un módulo del kernel; sensors-detect puede encontrarlo.</value>
+  </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominal</value>
   </data>

@@ -1,4 +1,4 @@
-namespace Task.Monitor.Cli.Utils.Tests;
+﻿namespace Task.Monitor.Cli.Utils.Tests;
 
 public sealed class StringExtensionsTests
 {
@@ -64,4 +64,18 @@ public sealed class StringExtensionsTests
         Assert.Equal(5, length);
         Assert.Equal(5, width);
     }
+
+    [Fact]
+    public void WrapToTerminalWidth_Breaks_At_Spaces() =>
+        Assert.Equal(
+            ["Temperatures from", "the kernel appear", "here."],
+            "Temperatures from the kernel appear here.".WrapToTerminalWidth(17, int.MaxValue));
+
+    [Fact]
+    public void WrapToTerminalWidth_Cuts_The_Last_Line_Allowed() =>
+        Assert.Equal(["Temperatures", "from the ker"], "Temperatures from the kernel".WrapToTerminalWidth(12, 2));
+
+    [Fact]
+    public void WrapToTerminalWidth_Keeps_Text_That_Fits() =>
+        Assert.Equal(["No sensors."], "No sensors.".WrapToTerminalWidth(40, 3));
 }

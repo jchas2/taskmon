@@ -145,22 +145,11 @@ public partial class GpuService
 
     private Dictionary<long, nint> EnumerateNvmlDevices()
     {
-        Dictionary<long, nint> handles = new();
-
         if (!nvmlInitialised) {
-            return handles;
+            return new Dictionary<long, nint>();
         }
 
-        int count = NvmlLibrary.DeviceCount();
-
-        for (int i = 0; i < count; i++) {
-            if (NvmlLibrary.TryGetHandle(i, out nint handle) &&
-                NvmlLibrary.TryGetBusId(handle, out string busId) &&
-                PciAddress.TryParse(busId, out PciAddress address)) {
-
-                handles[address.ToLuid()] = handle;
-            }
-        }
+        Dictionary<long, nint> handles = NvmlDevices.ByLuid(out int count);
 
         Trace.WriteLine($"{nameof(GpuService)}: NVML OK, {handles.Count} of {count} devices on PCI");
 

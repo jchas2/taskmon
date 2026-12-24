@@ -1,14 +1,34 @@
 #if __LINUX__
 using Task.Monitor.System.Services.Common;
+using Task.Monitor.System.Services.Disk;
+using Task.Monitor.System.Services.Gpu;
+using Task.Monitor.System.Services.Thermal.Providers.Linux;
 
 namespace Task.Monitor.System.Services.Thermal;
 
 public partial class ThermalService
 {
-    // TODO: Linux - sensors from /sys/class/hwmon and /sys/class/thermal.
-    // TODO: Linux - GPU temperatures, keyed by the GpuDevice's AdapterLuid (PciAddress.ToLuid()):
-    // amdgpu, i915 and xe hwmon temp*_input under the device's hwmon folder, and NVML
-    // nvmlDeviceGetTemperature for NVIDIA.
-    private partial IEnumerable<IReadingProvider<ThermalSensor>> CreateProviders() => [];
+    private readonly HwmonFanReader fanReader = new();
+
+    private partial IEnumerable<IReadingProvider<ThermalSensor>> CreateProviders()
+    {
+        IReadOnlyList<DiskDevice> Disks() => GetLatest<DiskInfo>()?.Specs.Devices ?? [];
+        IReadOnlyList<GpuDevice> Gpus()   => GetLatest<GpuInfo>()?.Specs.Devices ?? [];
+
+        // The chips are listed once per probe, for the providers and the fans.
+        List<HwmonChip> chips = Hwmon.ListChips();
+        fanReader.SetChips(chips);
+
+        return [
+            new HwmonThermalProvider(chips, Disks),
+            new SmcHwmonThermalProvider(chips, Gpus),
+            new ThermalZoneProvider(chips, Gpus),
+            new NvmlThermalProvider(Gpus),
+        ];
+    }
+
+    partial void OnStopPlatform() => fanReader.Reset();
+
+    partial void ReadPlatform(ThermalMetrics metrics) => metrics.Fans = fanReader.Read();
 }
 #endif

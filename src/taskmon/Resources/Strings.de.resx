@@ -1987,6 +1987,12 @@ Speichern Sie es unter einem neuen Namen.</value>
   <data name="ThermalsWindowsNeedsDriver" xml:space="preserve">
     <value>Genaue CPU-Temperaturen erfordern einen signierten Kernel-Hilfstreiber.</value>
   </data>
+  <data name="ThermalsLinuxAppearHere" xml:space="preserve">
+    <value>Temperaturen aus den hwmon-Treibern und Thermalzonen des Kernels erscheinen hier.</value>
+  </data>
+  <data name="ThermalsLinuxNeedsModule" xml:space="preserve">
+    <value>Mainboard-Sensoren brauchen eventuell ein Kernelmodul; sensors-detect findet es.</value>
+  </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominal</value>
   </data>

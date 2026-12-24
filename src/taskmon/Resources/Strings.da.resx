@@ -1987,6 +1987,12 @@ Gem det under et nyt navn.</value>
   <data name="ThermalsWindowsNeedsDriver" xml:space="preserve">
     <value>Præcis CPU-temperatur kræver en signeret kernehjælpedriver.</value>
   </data>
+  <data name="ThermalsLinuxAppearHere" xml:space="preserve">
+    <value>Temperaturer fra kernens hwmon-drivere og termiske zoner vises her.</value>
+  </data>
+  <data name="ThermalsLinuxNeedsModule" xml:space="preserve">
+    <value>Bundkortsensorer kan kræve et kernemodul; sensors-detect kan finde det.</value>
+  </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominel</value>
   </data>

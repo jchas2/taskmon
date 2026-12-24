@@ -11,5 +11,8 @@ public sealed class DiskDevice
     public string           MediaType        { get; set; } = Constants.NotAvailable;
     public bool             IsRemovable      { get; set; }
     public long             Capacity         { get; set; }
+#if __LINUX__
+    public string           KernelName       { get; set; } = string.Empty;
+#endif
     public List<DiskVolume> Volumes          { get; } = new();
 }

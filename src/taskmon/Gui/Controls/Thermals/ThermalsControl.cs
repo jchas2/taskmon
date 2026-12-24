@@ -86,41 +86,45 @@ public sealed class ThermalsControl : Control
         chart.ShowYAxisScale = appConfig.ShowYAxisScale;
     }
 
-    private FansControl? CreateFansControl()
+    private FansControl? CreateFansControl(int fans)
     {
 #if __APPLE__
         return new FansControl(serviceController, Terminal, appConfig) { TabStop = false };
 #elif __WIN32__
         return null;
 #elif __LINUX__
-        return null;
+        return fans > 0 ? new FansControl(serviceController, Terminal, appConfig) { TabStop = false } : null;
 #endif
     }
 
     private void DrawEmptyState()
     {
 #if __APPLE__
-        string[] lines = [
+        string[] messages = [
             Strings.ThermalsNoSensors,
             Strings.ThermalsMacUnreadable,
         ];
 #elif __WIN32__
-        string[] lines = [
+        string[] messages = [
             Strings.ThermalsNoSensors,
             Strings.ThermalsWindowsAppearHere,
             Strings.ThermalsWindowsNeedsDriver,
         ];
 #elif __LINUX__
-        // TODO: Linux - say where hwmon sensors come from once ThermalService reads them.
-        string[] lines = [
+        string[] messages = [
             Strings.ThermalsNoSensors,
+            Strings.ThermalsLinuxAppearHere,
+            Strings.ThermalsLinuxNeedsModule,
         ];
 #endif
 
-        for (int i = 0; i < lines.Length; i++) {
+        int          width = Math.Max(1, ChartsWidth - 2);
+        List<string> lines = [.. messages.SelectMany(message => message.WrapToTerminalWidth(width, int.MaxValue)).Take(Math.Max(1, Height))];
+
+        for (int i = 0; i < lines.Count; i++) {
             string line = lines[i];
-            int x       = X + Math.Max(0, (ChartsWidth - line.Length) / 2);
-            int y       = Y + Height / 2 - lines.Length / 2 + i;
+            int x       = X + Math.Max(0, (ChartsWidth - line.TerminalWidth()) / 2);
+            int y       = Y + Math.Max(0, Height / 2 - lines.Count / 2) + i;
 
             frame.Clear();
             frame.MoveTo(x, y);
@@ -328,14 +332,14 @@ public sealed class ThermalsControl : Control
 
     protected override void OnKeyPressed(ConsoleKeyInfo keyInfo, ref bool handled)
     {
-        Control[] parts = new Control?[] { this, powerControl, fansControl }.OfType<Control>().ToArray();
-        int focused     = Math.Max(0, Array.FindIndex(parts, part => part.Focused));
+        Control[] dynamicCtrls = new Control?[] { this, powerControl, fansControl }.OfType<Control>().ToArray();
+        int focused            = Math.Max(0, Array.FindIndex(dynamicCtrls, part => part.Focused));
 
         if (keyInfo.Key is ConsoleKey.LeftArrow or ConsoleKey.RightArrow) {
             int target = keyInfo.Key == ConsoleKey.RightArrow ? focused + 1 : focused - 1;
 
-            if (target >= 0 && target < parts.Length) {
-                parts[target].SetFocus();
+            if (target >= 0 && target < dynamicCtrls.Length) {
+                dynamicCtrls[target].SetFocus();
                 handled = true;
             }
 
@@ -343,7 +347,7 @@ public sealed class ThermalsControl : Control
         }
 
         if (focused > 0) {
-            parts[focused].KeyPressed(keyInfo, ref handled);
+            dynamicCtrls[focused].KeyPressed(keyInfo, ref handled);
             return;
         }
 
@@ -383,7 +387,7 @@ public sealed class ThermalsControl : Control
             Controls.Add(powerControl);
         }
 
-        if (ShowPowerPane && fansControl is null && CreateFansControl() is { } fans) {
+        if (ShowPowerPane && fansControl is null && CreateFansControl(snapshot?.Thermal?.Metrics.Fans.Count ?? 0) is { } fans) {
             fansControl = fans;
             Controls.Add(fansControl);
         }
@@ -413,8 +417,17 @@ public sealed class ThermalsControl : Control
         base.OnResize();
     }
 
-    private void OnSystemSnapshotUpdated(object? sender, SystemSnapshotEventArgs e) =>
+    private void OnSystemSnapshotUpdated(object? sender, SystemSnapshotEventArgs e)
+    {
+        if (ShowPowerPane && fansControl is null && CreateFansControl(e.Snapshot.Thermal?.Metrics.Fans.Count ?? 0) is { } fans) {
+            fansControl = fans;
+            Controls.Add(fansControl);
+            fansControl.Load();
+            fansControl.Sample(e.Snapshot);
+        }
+
         Sample(e.Snapshot);
+    }
 
     protected override void OnUnload()
     {

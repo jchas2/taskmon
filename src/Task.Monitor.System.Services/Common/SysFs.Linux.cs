@@ -1,5 +1,7 @@
 #if __LINUX__
 using System.Globalization;
+using System.Runtime.InteropServices;
+using Task.Monitor.Interop.Unix;
 
 namespace Task.Monitor.System.Services.Common;
 
@@ -8,6 +10,16 @@ namespace Task.Monitor.System.Services.Common;
 // fails with EINVAL), gives null.
 internal static class SysFs
 {
+    internal static string[] ListEntries(string folder)
+    {
+        try {
+            return Directory.Exists(folder) ? Directory.GetFileSystemEntries(folder) : [];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+            return [];
+        }
+    }
+
     internal static long? ReadLong(string path) =>
         ReadText(path) is { } text && long.TryParse(
             text,
@@ -29,14 +41,20 @@ internal static class SysFs
         }
     }
 
-    // The target of a /sys link, such as /sys/block/sda, as an absolute path under /sys/devices.
-    internal static string? ResolveLink(string path)
+    internal static unsafe string? ResolveLink(string path)
     {
-        try {
-            return Directory.ResolveLinkTarget(path, returnFinalTarget: true)?.FullName;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+        // Guarantees the target of a /sys link to resolve to an absolute path.
+        byte* resolved = Sys.RealPath(path);
+
+        if (resolved == null) {
             return null;
+        }
+
+        try {
+            return Marshal.PtrToStringUTF8((nint)resolved);
+        }
+        finally {
+            Sys.Free(resolved);
         }
     }
 }

@@ -14,8 +14,12 @@ public static unsafe class Nvml
     public const int ErrorNotFound         = 6;
     public const int ErrorInsufficientSize = 7;
 
-    public const int DeviceNameBufferSize    = 96; // NVML_DEVICE_NAME_V2_BUFFER_SIZE
-    public const int DriverVersionBufferSize = 80; // NVML_SYSTEM_DRIVER_VERSION_BUFFER_SIZE
+    public const int DeviceNameBufferSize    = 96;      // NVML_DEVICE_NAME_V2_BUFFER_SIZE
+    public const int DriverVersionBufferSize = 80;      // NVML_SYSTEM_DRIVER_VERSION_BUFFER_SIZE
+
+    public const int TemperatureGpu               = 0;  // NVML_TEMPERATURE_GPU
+    public const int TemperatureThresholdShutdown = 0;  // NVML_TEMPERATURE_THRESHOLD_SHUTDOWN
+    public const int TemperatureThresholdSlowdown = 1;  // NVML_TEMPERATURE_THRESHOLD_SLOWDOWN
 
     [StructLayout(LayoutKind.Sequential)]
     public struct Memory
@@ -77,6 +81,12 @@ public static unsafe class Nvml
         ProcessUtilizationSample* samples,
         uint*                     sampleCount,
         ulong                     lastSeenTimeStamp);
+
+    [DllImport(LibNvidiaMl, EntryPoint = "nvmlDeviceGetTemperature")]
+    public static extern int nvmlDeviceGetTemperature(nint device, int sensorType, out uint celsius);
+
+    [DllImport(LibNvidiaMl, EntryPoint = "nvmlDeviceGetTemperatureThreshold")]
+    public static extern int nvmlDeviceGetTemperatureThreshold(nint device, int thresholdType, out uint celsius);
 
     [DllImport(LibNvidiaMl, EntryPoint = "nvmlDeviceGetUtilizationRates")]
     public static extern int nvmlDeviceGetUtilizationRates(nint device, Utilization* utilization);
