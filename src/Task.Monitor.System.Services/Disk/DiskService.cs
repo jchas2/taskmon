@@ -7,16 +7,14 @@ public sealed partial class DiskService : WorkerService
     private const double BytesPerMegabyte = 1024.0 * 1024.0;
     private const int    MaxMissedSamples = 3;
 
-    // Keyed by the counter's instance name: the BSD name on macOS ("disk0"), the PDH instance on
-    // Windows ("0 C:", or "_Total").
+    // Keyed by the counter's instance name:
+    // macOS: the BSD name ("disk0").
+    // Windows: the PDH instance ("0 C:", or "_Total").
+    // Linux: the kernel name ("nvme0n1").
     private readonly Dictionary<string, DiskState> states = new();
 
     private DiskSpecs diskSpecs = new();
 
-#if __LINUX__
-    // TODO: Linux - DiskService.DiskMetrics.Linux.cs doesn't fill these yet; remove with the stub.
-#pragma warning disable CS0649
-#endif
     private sealed class DiskState
     {
         public int Index;
@@ -25,7 +23,9 @@ public sealed partial class DiskService : WorkerService
         public long PreviousWriteBytes;
 
         public long PreviousTime;
-        public long PreviousOperations { get; set; }
+        public long PreviousOperations  { get; set; }
+        public long PreviousServiceTime { get; set; }
+        public long PreviousQueueTime   { get; set; }
 
         public long PreviousTimestamp;
         public int  ConsecutiveMisses;
@@ -35,11 +35,9 @@ public sealed partial class DiskService : WorkerService
         public double  ReadBytesPerSecond;
         public double  WriteBytesPerSecond;
         public double  PercentActiveTime;
-        public double? LatencyMs { get; set; }
+        public double? LatencyMs   { get; set; }
+        public double? QueueLength { get; set; }
     }
-#if __LINUX__
-#pragma warning restore CS0649
-#endif
 
     private void BuildMetrics(DiskMetrics metrics)
     {
@@ -56,7 +54,8 @@ public sealed partial class DiskService : WorkerService
                 ReadBytesPerSecond  = state.ReadBytesPerSecond,
                 WriteBytesPerSecond = state.WriteBytesPerSecond,
                 PercentActiveTime   = state.PercentActiveTime,
-                LatencyMs           = state.LatencyMs
+                LatencyMs           = state.LatencyMs,
+                QueueLength         = state.QueueLength
             });
 
             metrics.TotalBytesRead      += state.TotalBytesRead;
@@ -67,6 +66,10 @@ public sealed partial class DiskService : WorkerService
 
             if (state.LatencyMs is { } latency) {
                 metrics.LatencyMs = Math.Max(metrics.LatencyMs ?? 0.0, latency);
+            }
+
+            if (state.QueueLength is { } queueLength) {
+                metrics.QueueLength = Math.Max(metrics.QueueLength ?? 0.0, queueLength);
             }
         }
 

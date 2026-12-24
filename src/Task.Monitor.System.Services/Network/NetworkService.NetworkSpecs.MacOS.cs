@@ -79,12 +79,6 @@ public partial class NetworkService
         return device;
     }
 
-    // Primary adapter first, then by interface index.
-    internal static int CompareAdapters(NetworkDevice left, NetworkDevice right) =>
-        left.IsPrimary != right.IsPrimary
-            ? left.IsPrimary ? -1 : 1
-            : left.InterfaceIndex.CompareTo(right.InterfaceIndex);
-
     private static string DecodeConnectionType(NetworkInterfaceType type) => type switch
     {
         NetworkInterfaceType.Ethernet         => "Ethernet",
@@ -116,17 +110,6 @@ public partial class NetworkService
 
         return 0;
     }
-
-    internal static bool IsVisibleAdapter(
-        bool                     isUp,
-        bool                     isLoopback,
-        bool                     isPeerLink,
-        bool                     isPhysicalType,
-        IReadOnlyList<IPAddress> addresses) =>
-        isUp &&
-        !isLoopback &&
-        !isPeerLink &&
-        (NetworkDeviceParser.HasRoutableAddress(addresses) || (isPhysicalType && addresses.Count > 0));
 
     private static ulong NormaliseSpeed(long speed) => speed > 0 ? (ulong)speed : 0;
 

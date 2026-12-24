@@ -1,4 +1,4 @@
-#if __APPLE__
+#if __UNIX__
 using System.Net;
 using Task.Monitor.System.Services.Network;
 using Xunit.Abstractions;
@@ -76,9 +76,12 @@ public sealed class AdapterVisibilityTests(ITestOutputHelper output)
 
         foreach (NetworkDevice device in network.Specs.Devices) {
             output.WriteLine($"{device.Name} '{device.FriendlyName}' active={device.IsActive} primary={device.IsPrimary} " +
+                             $"aggregate={device.CountsTowardAggregate} '{device.Description}' {device.ConnectionType} " +
+                             $"{device.PhysicalMedium} {device.OperationalStatus} {device.TransmitLinkSpeed} {device.MacAddress} " +
                              $"{string.Join(' ', device.IPv4Addresses.Concat(device.IPv6Addresses))}");
         }
 
+        // macOS's AirDrop peer links; Linux has none.
         Assert.DoesNotContain(active, device => device.Name.StartsWith("awdl", StringComparison.Ordinal));
         Assert.All(active, device => Assert.True(
             NetworkDeviceParser.HasRoutableAddress(device.IPv4Addresses.Concat(device.IPv6Addresses).Select(IPAddress.Parse)) ||

@@ -1,5 +1,6 @@
 #if __LINUX__
 using System.Globalization;
+using Task.Monitor.System.Services.Common;
 
 namespace Task.Monitor.System.Services.Cpu;
 
@@ -30,7 +31,6 @@ public partial class CpuService
         ReadSysfsSpecs(ref specs, SysCpu, SysDevices);
     }
 
-    // A cache size as sysfs writes it: "48K", or a plain number of bytes.
     internal static ulong ParseCacheSize(string size)
     {
         ulong scale = size.EndsWith('K') ? 1024UL
@@ -38,7 +38,9 @@ public partial class CpuService
             : size.EndsWith('G') ? 1024UL * 1024 * 1024
             : 1;
 
-        string digits = scale == 1 ? size : size[..^1];
+        string digits = scale == 1 
+            ? size 
+            : size[..^1];
 
         return ulong.TryParse(
             digits,
@@ -47,11 +49,11 @@ public partial class CpuService
             out ulong value) ? value * scale : 0;
     }
 
-    // The CPU numbers in a kernel cpu list such as "0-3,8,10-11".
     internal static List<int> ParseCpuList(string list)
     {
         List<int> cpus = [];
 
+        // The CPU numbers in a kernel cpu list such as "0-3,8,10-11".
         foreach (string range in list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
             int    dash  = range.IndexOf('-');
             string first = dash < 0 ? range : range[..dash];
@@ -77,20 +79,18 @@ public partial class CpuService
         return cpus;
     }
 
-    // The processor directories, cpu0 to cpuN, of /sys/devices/system/cpu.
     private static IEnumerable<string> ProcessorDirectories(string sysCpu)
     {
         if (!Directory.Exists(sysCpu)) {
             return [];
         }
-
+        
+        // The processor directories, cpu0 to cpuN, of /sys/devices/system/cpu.
         return Directory.EnumerateDirectories(sysCpu, "cpu*")
             .Where(static path => Path.GetFileName(path).AsSpan(3) is { Length: > 0 } number &&
                                   !number.ContainsAnyExceptInRange('0', '9'));
     }
 
-    // A cache shared by several processors, an L3 above all, is listed under each of them. Each
-    // distinct cache counts once, as Windows counts them.
     private static void ReadCaches(ref CpuSpecs specs, IEnumerable<string> processors)
     {
         HashSet<string> seen = new(StringComparer.Ordinal);
@@ -103,10 +103,10 @@ public partial class CpuService
             }
 
             foreach (string index in Directory.EnumerateDirectories(cacheDirectory, "index*")) {
-                string? level  = ReadText(Path.Combine(index, "level"));
-                string? type   = ReadText(Path.Combine(index, "type"));
-                string? size   = ReadText(Path.Combine(index, "size"));
-                string? shared = ReadText(Path.Combine(index, "shared_cpu_list"));
+                string? level  = SysFs.ReadText(Path.Combine(index, "level"));
+                string? type   = SysFs.ReadText(Path.Combine(index, "type"));
+                string? size   = SysFs.ReadText(Path.Combine(index, "size"));
+                string? shared = SysFs.ReadText(Path.Combine(index, "shared_cpu_list"));
 
                 if (level == null || size == null || !seen.Add($"{level}/{type}/{shared ?? processor}")) {
                     continue;
@@ -144,11 +144,11 @@ public partial class CpuService
         return string.Empty;
     }
 
-    // Hybrid Intel processors list their performance and efficiency cores as two PMUs.
     private static void ReadHybridCores(ref CpuSpecs specs, string sysCpu, string sysDevices)
     {
-        string? performance = ReadText(Path.Combine(sysDevices, "cpu_core", "cpus"));
-        string? efficiency  = ReadText(Path.Combine(sysDevices, "cpu_atom", "cpus"));
+        // Hybrid Intel processors list their performance and efficiency cores as two PMUs.
+        string? performance = SysFs.ReadText(Path.Combine(sysDevices, "cpu_core", "cpus"));
+        string? efficiency  = SysFs.ReadText(Path.Combine(sysDevices, "cpu_atom", "cpus"));
 
         if (performance == null || efficiency == null) {
             return;
@@ -164,7 +164,7 @@ public partial class CpuService
     }
 
     private static double? ReadKilohertz(string path) =>
-        ReadText(path) is { } text && double.TryParse(
+        SysFs.ReadText(path) is { } text && double.TryParse(
             text,
             NumberStyles.None,
             CultureInfo.InvariantCulture,
@@ -172,14 +172,12 @@ public partial class CpuService
             ? khz
             : null;
 
-    // Base frequency, sockets, caches and hybrid core counts. Every file is optional: a virtual
-    // machine has no cpufreq, and only hybrid Intel processors have cpu_core and cpu_atom.
     internal static void ReadSysfsSpecs(ref CpuSpecs specs, string sysCpu, string sysDevices)
     {
         List<string> processors = ProcessorDirectories(sysCpu).ToList();
 
         int sockets = processors
-            .Select(static processor => ReadText(Path.Combine(processor, "topology", "physical_package_id")))
+            .Select(static processor => SysFs.ReadText(Path.Combine(processor, "topology", "physical_package_id")))
             .Where(static id => id != null)
             .Distinct()
             .Count();
@@ -202,20 +200,10 @@ public partial class CpuService
         ReadHybridCores(ref specs, sysCpu, sysDevices);
     }
 
-    private static string? ReadText(string path)
-    {
-        try {
-            return File.Exists(path) ? File.ReadAllText(path).Trim() : null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-            return null;
-        }
-    }
-
-    // Since kernel 5.6 the kernel hides the vmx (Intel) or svm (AMD) flag when the firmware has
-    // turned virtualisation off. ARM has no such flag, but /dev/kvm is there when KVM can run.
     internal static bool ReadVirtualizationEnabled(string cpuInfoPath, string kvmPath)
     {
+        // Since kernel 5.6 the kernel hides the vmx (Intel) or svm (AMD) flag when the firmware has
+        // turned virtualisation off. ARM has no such flag, but /dev/kvm is there when KVM can run.
         try {
             foreach (string line in File.ReadLines(cpuInfoPath)) {
                 int colon = line.IndexOf(':');
