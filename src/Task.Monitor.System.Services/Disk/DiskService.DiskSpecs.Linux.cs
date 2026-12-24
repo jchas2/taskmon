@@ -36,8 +36,8 @@ public partial class DiskService
         // the PCI device itself, so the hardware database names its maker.
         device.Manufacturer = NamedVendor(UdevData.GetText(udev, "ID_VENDOR")) ??
             NamedVendor(SysFs.ReadText(Path.Combine(hardware, "vendor"))) ??
-            (device.BusType == "NVMe" && FindPciAddress(devicePath) is { } address
-                ? UdevData.GetText(UdevData.Read("+pci:" + address), "ID_VENDOR_FROM_DATABASE")
+            (device.BusType == "NVMe" && PciAddress.FindInPath(devicePath) is { } address
+                ? UdevData.GetText(UdevData.Read($"+pci:{address}"), "ID_VENDOR_FROM_DATABASE")
                 : null) ??
             device.Manufacturer;
     }
@@ -163,20 +163,6 @@ public partial class DiskService
         }
 
         Trace.WriteLine($"{nameof(DiskService)}: {MountInfo.MountInfoPath} OK, {mounts.Count} mounts, {mountsByDevice.Count} volumes");
-    }
-
-    internal static string? FindPciAddress(string devicePath)
-    {
-        // The PCI address ("0000:e6:00.0") of the device nearest the end of a /sys/devices path.
-        string[] parts = devicePath.Split('/');
-
-        for (int i = parts.Length - 1; i >= 0; i--) {
-            if (parts[i] is { Length: 12 } part && part[4] == ':' && part[7] == ':' && part[10] == '.') {
-                return part;
-            }
-        }
-
-        return null;
     }
 
     internal static string[] GetMountPoints(IReadOnlyList<MountEntry> mounts)

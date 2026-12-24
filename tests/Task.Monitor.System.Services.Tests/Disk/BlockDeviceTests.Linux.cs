@@ -20,13 +20,6 @@ public sealed class BlockDeviceTests(ITestOutputHelper output)
             names.Order(Comparer<string>.Create(DiskService.CompareDiskNames)));
     }
 
-    [Theory]
-    [InlineData("/sys/devices/pci0000:00/0000:00:1b.4/0000:e6:00.0/nvme/nvme0/nvme0n1", "0000:e6:00.0")]
-    [InlineData("/sys/devices/pci0000:00/0000:00:14.0/usb2/2-1/2-1:1.0/host0/target0:0:0/0:0:0:0/block/sda", "0000:00:14.0")]
-    [InlineData("/sys/devices/virtual/block/loop0", null)]
-    public void FindPciAddress_Takes_The_Nearest_Pci_Device(string devicePath, string? expected) =>
-        Assert.Equal(expected, DiskService.FindPciAddress(devicePath));
-
     [Fact]
     public void GetMountPoints_Falls_Back_To_The_Shortest_Subvolume_Mount()
     {
