@@ -119,6 +119,14 @@ public static unsafe class NvmlLibrary
         return name.Length > 0;
     }
 
+    public static bool TryGetPowerWatts(nint handle, out double watts)
+    {
+        bool read = Nvml.nvmlDeviceGetPowerUsage(handle, out uint milliwatts) == Nvml.Success;
+
+        watts = read ? milliwatts / 1000.0 : 0;
+        return read && watts is >= 0 and < 2000;
+    }
+
     public static bool TryGetProcessUtilization(nint handle, ref ulong lastSeenTimeStamp, IDictionary<int, double> fractionByPid)
     {
         uint count = 0;

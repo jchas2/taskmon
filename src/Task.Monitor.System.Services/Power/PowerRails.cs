@@ -2,6 +2,7 @@ namespace Task.Monitor.System.Services.Power;
 
 public static class PowerRails
 {
+    public const string Cores            = "Cores";
     public const string Cpu              = "CPU";
     public const string Display          = "Display";
     public const string Drive            = "Drive";

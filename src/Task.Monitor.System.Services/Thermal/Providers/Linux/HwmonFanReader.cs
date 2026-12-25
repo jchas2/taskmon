@@ -3,9 +3,7 @@ using Task.Monitor.System.Services.Common;
 
 namespace Task.Monitor.System.Services.Thermal.Providers.Linux;
 
-// Fans from the hwmon chips. A motherboard header with no fan on it reads 0 RPM, as does a fan
-// that has stopped, so a fan is listed once it has spun, or when the driver names it or gives its
-// top speed. A GPU's fans are skipped while the GPU is runtime-suspended.
+// Fans from the hwmon chips. 
 internal sealed class HwmonFanReader
 {
     private readonly HashSet<string> spun = new(StringComparer.Ordinal);
@@ -23,11 +21,15 @@ internal sealed class HwmonFanReader
         List<FanReading> readings = [];
 
         foreach ((HwmonChip chip, HwmonFan fan) in fans) {
+            // GPU fans are skipped while the GPU is runtime-suspended.
             if (Hwmon.IsGpuDriver(chip.Name) && chip.DevicePath is { } gpu && Hwmon.IsSuspended(gpu, ref buffer)) {
                 continue;
             }
 
-            if (Hwmon.ReadNumber(fan.InputPath, ref buffer) is not { } rpm) {
+            // A motherboard header with no fan on it reads 0 RPM, as does a fan
+            // that has stopped, so a fan is listed once it has spun, or when the driver names it or gives its
+            // top speed. 
+            if (ProcFs.ReadNumber(fan.InputPath, ref buffer) is not { } rpm) {
                 continue;
             }
 

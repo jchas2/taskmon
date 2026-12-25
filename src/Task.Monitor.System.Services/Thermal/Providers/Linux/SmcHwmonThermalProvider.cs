@@ -5,8 +5,13 @@ using Task.Monitor.System.Services.Gpu;
 
 namespace Task.Monitor.System.Services.Thermal.Providers.Linux;
 
-// A Mac's SMC through the macsmc_hwmon driver, whose labels end with the SMC key, as in
-// "CPU Proximity Temperature (TC0P)". As on macOS, each group of keys shows its hottest.
+// Running Linux on Mac hardware: Mac's SMC temperatures through the macsmc_hwmon driver. Asahi Linux wrote the driver for Apple
+// silicon, where the device tree lists the sensors. The t2linux kernel also runs it on Intel Macs,
+// through macsmc_acpi on the SMC's ACPI device (APP0001), with a table of Intel keys built in whose
+// labels end with the key, as in "CPU Proximity Temperature (TC0P)". As on macOS, each group of
+// keys shows its hottest. A stock kernel drives an Intel Mac's SMC with applesmc instead, which
+// this doesn't read.
+// TODO: Linux - Apple silicon is untested: its device tree's labels may not end with the key.
 internal sealed class SmcHwmonThermalProvider(IReadOnlyList<HwmonChip> chips, Func<IReadOnlyList<GpuDevice>> getGpus)
     : IReadingProvider<ThermalSensor>
 {

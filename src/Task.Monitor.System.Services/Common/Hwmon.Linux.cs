@@ -1,10 +1,8 @@
 #if __LINUX__
-using System.Buffers.Text;
 using System.Globalization;
 
 namespace Task.Monitor.System.Services.Common;
 
-// A temperature input of a hwmon chip, with its limits in °C.
 internal sealed record HwmonTemperature(
     int     Number,
     string? Label,
@@ -12,7 +10,6 @@ internal sealed record HwmonTemperature(
     double? MaxCelsius,
     double? CriticalCelsius);
 
-// A fan input, with the range the driver gives in RPM, or 0 for a bound it doesn't give.
 internal sealed record HwmonFan(
     int     Number,
     string? Label,
@@ -20,15 +17,20 @@ internal sealed record HwmonFan(
     double  MinRpm,
     double  MaxRpm);
 
-// A hardware monitoring chip in /sys/class/hwmon: its driver's name, the device it watches, and
-// its temperature and fan inputs. Labels and limits are read when the chips are listed, the
-// inputs each cycle.
+internal sealed record HwmonPower(
+    int     Number,
+    string? Label,
+    string  InputPath,
+    bool    IsEnergy);
+
+// A hardware monitoring chip in /sys/class/hwmon.
 internal sealed class HwmonChip
 {
     public required string        Name         { get; init; }
     public required string        Path         { get; init; }
     public string?                DevicePath   { get; init; }
     public List<HwmonFan>         Fans         { get; } = [];
+    public List<HwmonPower>       Power        { get; } = [];
     public List<HwmonTemperature> Temperatures { get; } = [];
 
     // A thermal zone registers a chip named after itself, for the zone's own sensor.
@@ -43,16 +45,19 @@ internal static class Hwmon
     private const double MaximumLimitCelsius = 150;
     private const double MillisPerUnit       = 1000.0;
 
-    // Drivers whose chip is a GPU's, found on the GPU's own PCI device.
-    private static readonly HashSet<string> GpuDrivers = new(StringComparer.Ordinal) { "amdgpu", "i915", "nouveau", "radeon", "xe" };
+    private static readonly HashSet<string> GpuDrivers = new(StringComparer.Ordinal) {
+        "amdgpu", 
+        "i915", 
+        "nouveau", 
+        "radeon", 
+        "xe"
+    };
 
     public static bool IsGpuDriver(string name) => GpuDrivers.Contains(name);
 
-    // Reading a runtime-suspended GPU's sensors wakes it on some kernels, so callers leave it be.
     public static bool IsSuspended(string devicePath, ref byte[] buffer)
     {
         int length = ProcFs.Read(Path.Combine(devicePath, "power", "runtime_status"), ref buffer, out _);
-
         return length > 0 && buffer.AsSpan(0, length).StartsWith("suspended"u8);
     }
 
@@ -100,40 +105,63 @@ internal static class Hwmon
                         Math.Max(0, SysFs.ReadLong(Path.Combine(folder, $"fan{number}_min")) ?? 0),
                         Math.Max(0, SysFs.ReadLong(Path.Combine(folder, $"fan{number}_max")) ?? 0)));
                 }
+                else if (TryParseFile(
+                    file,
+                    "power",
+                    "_average",
+                    out number) ||
+                         (TryParseInput(file, "power", out number) && !File.Exists(Path.Combine(folder, $"power{number}_average")))) {
+
+                    chip.Power.Add(new HwmonPower(
+                        number,
+                        SysFs.ReadText(Path.Combine(folder, $"power{number}_label")),
+                        Path.Combine(folder, file),
+                        IsEnergy: false));
+                }
+                else if (TryParseInput(file, "energy", out number)) {
+                    chip.Power.Add(new HwmonPower(
+                        number,
+                        SysFs.ReadText(Path.Combine(folder, $"energy{number}_label")),
+                        Path.Combine(folder, file),
+                        IsEnergy: true));
+                }
             }
 
             chip.Temperatures.Sort((left, right) => left.Number.CompareTo(right.Number));
             chip.Fans.Sort((left, right) => left.Number.CompareTo(right.Number));
+            chip.Power.Sort((left, right) => (left.IsEnergy, left.Number).CompareTo((right.IsEnergy, right.Number)));
             chips.Add(chip);
         }
 
         return chips;
     }
 
-    // A millidegree input as °C, read each cycle, so without exceptions. Null when the driver
-    // can't read the sensor just now.
     public static double? ReadCelsius(string path, ref byte[] buffer) =>
-        ReadNumber(path, ref buffer) is { } millidegrees ? millidegrees / MillisPerUnit : null;
+        ProcFs.ReadNumber(path, ref buffer) is { } millidegrees ? millidegrees / MillisPerUnit : null;
 
-    public static long? ReadNumber(string path, ref byte[] buffer)
-    {
-        int length = ProcFs.Read(path, ref buffer, out _);
-
-        return length > 0 && Utf8Parser.TryParse(buffer.AsSpan(0, length), out long value, out _) ? value : null;
-    }
-
-    // Drivers give 0, or a register's all-ones value, for a limit they don't know.
     internal static double? ToLimitCelsius(long? millidegrees) =>
         millidegrees is { } value && value > 0 && value / MillisPerUnit <= MaximumLimitCelsius ? value / MillisPerUnit : null;
 
-    // "temp12_input" is input 12 of kind "temp".
-    internal static bool TryParseInput(string file, string kind, out int number)
+    internal static bool TryParseFile(
+        string  file,
+        string  kind,
+        string  suffix,
+        out int number)
     {
         number = 0;
 
-        return file.EndsWith("_input", StringComparison.Ordinal) &&
-            TryParseNumber(file[..^"_input".Length], kind, out number);
+        // "power2_average" is file "_average" of input 2 of kind "power".
+        return file.EndsWith(suffix, StringComparison.Ordinal) &&
+            TryParseNumber(file[..^suffix.Length], kind, out number);
     }
+
+    // "temp12_input" is input 12 of kind "temp".
+    internal static bool TryParseInput(string file, string kind, out int number) =>
+        TryParseFile(
+            file,
+            kind,
+            "_input",
+            out number);
 
     internal static bool TryParseNumber(string name, string prefix, out int number)
     {

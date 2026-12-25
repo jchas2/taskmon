@@ -9,13 +9,17 @@ internal sealed class PowerReadingArbiter(string owner, PowerSource[] priority)
     private readonly Dictionary<(PowerComponent, string, string), PowerSource> logged = new();
 
     private static string Describe(PowerReading reading) =>
-        reading.ComponentId.Length > 0 ? $"{reading.Rail} {reading.ComponentId}" : reading.Rail;
+        reading.ComponentId.Length > 0 
+            ? $"{reading.Rail} {reading.ComponentId}" 
+            : reading.Rail;
 
     private int Rank(PowerSource source)
     {
         int index = Array.IndexOf(priority, source);
 
-        return index < 0 ? int.MaxValue : index;
+        return index < 0 
+            ? int.MaxValue 
+            : index;
     }
 
     public List<PowerReading> Select(List<PowerReading> readings)

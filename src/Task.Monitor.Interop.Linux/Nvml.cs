@@ -75,6 +75,9 @@ public static unsafe class Nvml
     [DllImport(LibNvidiaMl, EntryPoint = "nvmlDeviceGetPciInfo_v3")]
     public static extern int nvmlDeviceGetPciInfo_v3(nint device, PciInfo* pci);
 
+    [DllImport(LibNvidiaMl, EntryPoint = "nvmlDeviceGetPowerUsage")]
+    public static extern int nvmlDeviceGetPowerUsage(nint device, out uint milliwatts);
+
     [DllImport(LibNvidiaMl, EntryPoint = "nvmlDeviceGetProcessUtilization")]
     public static extern int nvmlDeviceGetProcessUtilization(
         nint                      device,

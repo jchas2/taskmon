@@ -8,16 +8,15 @@ namespace Task.Monitor.System.Services.Gpu;
 
 public partial class GpuService
 {
-    private const string AmdGpuDriver          = "amdgpu";
-    private const double BytesPerMegabyte      = 1024.0 * 1024.0;
-    private const uint   IntelVendorId         = 0x8086;
-    private const string IntegratedAdapterType = "Integrated";
-    private const string KernelRelease         = "/proc/sys/kernel/osrelease";
-    private const string MemInfoPath           = "/proc/meminfo";
-    private const uint   NvidiaVendorId        = 0x10DE;
-    private const string RenderNodePattern     = "renderD*";
-    private const string SysBusPci             = "/sys/bus/pci/devices";
-    private const string SysClassDrm           = "/sys/class/drm";
+    private const string AmdGpuDriver      = "amdgpu";
+    private const double BytesPerMegabyte  = 1024.0 * 1024.0;
+    private const uint   IntelVendorId     = 0x8086;
+    private const string KernelRelease     = "/proc/sys/kernel/osrelease";
+    private const string MemInfoPath       = "/proc/meminfo";
+    private const uint   NvidiaVendorId    = 0x10DE;
+    private const string RenderNodePattern = "renderD*";
+    private const string SysBusPci         = "/sys/bus/pci/devices";
+    private const string SysClassDrm       = "/sys/class/drm";
 
     // Linux has no LUID for a GPU that isn't on PCI,
     // so those count up from here, by DRM card number.
@@ -71,7 +70,7 @@ public partial class GpuService
         device.AdapterType          = adapterType;
         device.DedicatedVideoMemory = dedicated;
         device.SharedSystemMemory   = SysFs.ReadLong(Path.Combine(devicePath, "mem_info_gtt_total")) ??
-            (adapterType == IntegratedAdapterType ? memTotal : 0);
+            (adapterType == GpuDeviceParser.IntegratedAdapterType ? memTotal : 0);
         device.DriverVersion        = ReadDriverVersion(driver, nvml);
 
         bool isAmdGpu = driver == AmdGpuDriver;
@@ -230,9 +229,9 @@ public partial class GpuService
         string decoded = GpuDeviceParser.DecodeAdapterType(0, vendorId, dedicatedVideoMemory);
 
         return decoded == "Virtual" ? decoded : (vendorId, address) switch {
-            (_, null)                       => IntegratedAdapterType,
+            (_, null)                       => GpuDeviceParser.IntegratedAdapterType,
             (NvidiaVendorId, _)             => GpuDeviceParser.DiscreteAdapterType,
-            (IntelVendorId, { Bus: 0 })     => IntegratedAdapterType,
+            (IntelVendorId, { Bus: 0 })     => GpuDeviceParser.IntegratedAdapterType,
             (IntelVendorId, _)              => GpuDeviceParser.DiscreteAdapterType,
             _ when dedicatedVideoMemory > 0 => decoded,
                                           _ => Constants.NotAvailable

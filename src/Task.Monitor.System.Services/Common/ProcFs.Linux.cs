@@ -122,8 +122,16 @@ internal static class ProcFs
         }
     }
 
-    // Field `number` of a stat line, numbered as in proc_pid_stat(5) (4 is the parent pid), from
-    // the fields TrySplitStat returned.
+    // Reads a file holding one number for the sensor and counter files under /sys.
+    internal static long? ReadNumber(string path, ref byte[] buffer)
+    {
+        int length = Read(path, ref buffer, out _);
+
+        return length > 0 && Utf8Parser.TryParse(buffer.AsSpan(0, length), out long value, out _) 
+            ? value 
+            : null;
+    }
+
     internal static bool TryGetStatField(ReadOnlySpan<byte> fields, int number, out long value)
     {
         ReadOnlySpan<byte> field = GetWord(fields, number - FirstFieldAfterName);
@@ -131,15 +139,14 @@ internal static class ProcFs
         return Utf8Parser.TryParse(field, out value, out int consumed) && consumed == field.Length && consumed > 0;
     }
 
-    // The index-th (0-based) number on a "key value value" line, as in status ("Uid:"), io
-    // ("read_bytes:") or /proc/stat ("btime"). The key must start a line and be followed by a space
-    // or tab, so "Vm" doesn't match "VmRSS:".
     internal static bool TryGetValue(
         ReadOnlySpan<byte> text,
         ReadOnlySpan<byte> key,
         int                index,
         out long           value)
     {
+        // Retrieves a value from text using the key and indexer. Example text record: 
+        // Name:\tbash\nUmask:\t0022\nUid:\t1000\t1001\t1000\t1000\nVmRSS:\t    5120 kB\nRssAnon:\t    1792 kB\n"u8;
         int lineStart = 0;
 
         while (lineStart < text.Length) {
@@ -167,10 +174,10 @@ internal static class ProcFs
         return false;
     }
 
-    // A stat line is "pid (name) state ppid ...", and the name can itself hold spaces and
-    // parentheses, so it runs to the last ')'. Splits off the name and the fields after it.
     internal static bool TrySplitStat(ReadOnlySpan<byte> stat, out ReadOnlySpan<byte> name, out ReadOnlySpan<byte> fields)
     {
+        // A stat line is "pid (name) state ppid ...", and the name can itself hold spaces and
+        // parentheses, so it runs to the last ')'. Splits off the name and the fields after it.
         int open  = stat.IndexOf((byte)'(');
         int close = stat.LastIndexOf((byte)')');
 

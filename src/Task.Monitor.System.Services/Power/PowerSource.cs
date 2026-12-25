@@ -11,5 +11,7 @@ public enum PowerSource
     SmartBattery,
     Smc,
     Clpc,
-    PmpEnergy
+    PmpEnergy,
+    Rapl,
+    Hwmon
 }

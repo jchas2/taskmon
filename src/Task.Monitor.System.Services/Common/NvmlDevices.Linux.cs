@@ -1,12 +1,51 @@
 #if __LINUX__
 using Task.Monitor.System.Native;
+using Task.Monitor.System.Services.Gpu;
 
 namespace Task.Monitor.System.Services.Common;
 
+internal sealed record NvmlGpu(nint Handle, string GpuId, string DevicePath);
+
+internal sealed class NvmlSession : IDisposable
+{
+    private const uint   NvidiaVendorId = 0x10DE;
+    private const string SysBusPci      = "/sys/bus/pci/devices";
+
+    private NvmlSession(List<NvmlGpu> gpus) => Gpus = gpus;
+
+    public void Dispose() => NvmlLibrary.Shutdown();
+
+    public IReadOnlyList<NvmlGpu> Gpus { get; }
+
+    public static NvmlSession? Open(IReadOnlyList<GpuDevice> gpus, out string diagnostic)
+    {
+        if (!gpus.Any(gpu => gpu.VendorId == NvidiaVendorId)) {
+            diagnostic = "NOT FOUND, no NVIDIA GPU";
+            return null;
+        }
+
+        if (!NvmlLibrary.Initialize(out diagnostic)) {
+            return null;
+        }
+
+        List<NvmlGpu> listed = [.. NvmlDevices.List(out _).Select(device => new NvmlGpu(
+            device.Handle,
+            device.Address.ToLuid().ToString(),
+            Path.Combine(SysBusPci, device.Address.ToString())))];
+
+        if (listed.Count == 0) {
+            NvmlLibrary.Shutdown();
+            diagnostic = "NOT FOUND, NVML lists no GPU on PCI";
+            return null;
+        }
+
+        diagnostic = string.Empty;
+        return new NvmlSession(listed);
+    }
+}
+
 internal static class NvmlDevices
 {
-    // NVML's GPUs by the AdapterLuid GpuService gives each from its PCI address, once NVML is
-    // initialised. Count is how many NVML lists, on PCI or not.
     internal static Dictionary<long, nint> ByLuid(out int count)
     {
         Dictionary<long, nint> handles = new();
