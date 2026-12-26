@@ -33,12 +33,29 @@ public sealed partial class InstalledAppsControl
                                       _ => NotAvailable
     };
 
+#if __WIN32__
     private bool MatchesFilter(InstalledApp app) =>
         filter.Matches(
             app.Name,
             app.Publisher,
             app.Version,
             app.InstallLocation);
+#elif __APPLE__
+    private bool MatchesFilter(InstalledApp app) =>
+        filter.Matches(
+            app.Name,
+            app.Publisher,
+            app.Version,
+            app.InstallLocation);
+#elif __LINUX__
+    private bool MatchesFilter(InstalledApp app) =>
+        filter.Matches(
+            app.Name,
+            app.Publisher,
+            app.Version,
+            app.InstallLocation,
+            app.Package);
+#endif
 
     private static string NotAvailable => Strings.CommonNotAvailable;
 
@@ -55,6 +72,9 @@ public sealed partial class InstalledAppsControl
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailName,      Cell(app.Name),                       theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailVersion,   Cell(app.Version),                    theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailPublisher, Cell(app.Publisher),                  theme));
+#if __LINUX__
+        detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailPackage, Cell(app.Package), theme));
+#endif
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailScope,     DescribeScope(app.Scope),             theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailInstalled, DescribeInstallDate(app.InstallDate), theme));
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailSize,      DescribeSize(app),                    theme));
@@ -112,7 +132,8 @@ public sealed partial class InstalledAppsControl
             installedAppsView.Items.Add(row);
         }
 
-        installedAppsView.EmptyListViewText   = filter.IsActive ? ListFilter.NoMatchesText : GatheringText;
+        // Rows are built once a scan has arrived, so an empty list means the scan found no apps.
+        installedAppsView.EmptyListViewText   = filter.IsActive ? ListFilter.NoMatchesText : NotAvailable;
         installedAppsView.HeaderHighlightText = filter.BuildHeaderText(visibleApps.Count, apps.Count);
         installedAppsView.HeaderText          = string.Format(CultureInfo.CurrentCulture, Strings.AppsHeader, apps.Count);
         installedAppsView.FooterText          = CommonControl.FooterText(

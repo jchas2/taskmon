@@ -5,7 +5,7 @@ using Task.Monitor.System.Services.InstalledApps;
 namespace Task.Monitor.System.Services.Tests.InstalledApps;
 
 [Collection(InstalledAppsServiceCollection.Name)]
-public sealed class InstalledAppsServiceTests
+public sealed partial class InstalledAppsServiceTests
 {
     private const int MinimumDelay = 500;
 

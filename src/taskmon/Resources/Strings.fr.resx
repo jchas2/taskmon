@@ -1516,6 +1516,9 @@ Enregistrez-la sous un autre nom.</value>
   <data name="DetailPlist" xml:space="preserve">
     <value>Plist</value>
   </data>
+  <data name="DetailPackage" xml:space="preserve">
+    <value>Paquet</value>
+  </data>
   <data name="ScopeMachine" xml:space="preserve">
     <value>Machine</value>
   </data>

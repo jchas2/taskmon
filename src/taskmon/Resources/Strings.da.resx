@@ -1516,6 +1516,9 @@ Gem det under et nyt navn.</value>
   <data name="DetailPlist" xml:space="preserve">
     <value>Plist</value>
   </data>
+  <data name="DetailPackage" xml:space="preserve">
+    <value>Pakke</value>
+  </data>
   <data name="ScopeMachine" xml:space="preserve">
     <value>Computer</value>
   </data>

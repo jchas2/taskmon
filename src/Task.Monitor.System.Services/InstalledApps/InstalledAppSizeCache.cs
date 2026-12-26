@@ -133,6 +133,9 @@ public sealed partial class InstalledAppSizeCache
             SizePending      = false,
             UninstallCommand = app.UninstallCommand,
             Scope            = app.Scope,
-            Origin           = app.Origin
+            Origin           = app.Origin,
+#if __LINUX__
+            Package          = app.Package
+#endif
         };
 }

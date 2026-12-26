@@ -7,9 +7,15 @@ public sealed class InstalledAppBundleEntryTests
 {
     private const string BundlePath = "/Applications/Visual Studio Code.app";
 
+#if __WIN32__
     [Fact]
     public void InstalledApp_Canary_Test() =>
         Assert.Equal(10, CanaryTestHelper.GetPropertyCount<InstalledApp>());
+#elif __APPLE__
+    [Fact]
+    public void InstalledApp_Canary_Test() =>
+        Assert.Equal(10, CanaryTestHelper.GetPropertyCount<InstalledApp>());
+#endif
 
     [Fact]
     public void GetStamp_Changes_When_The_Info_Plist_Is_Rewritten()

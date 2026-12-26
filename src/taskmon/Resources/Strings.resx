@@ -1999,6 +1999,10 @@ Save it under a new name.</value>
     <value>Plist</value>
     <comment>Detail list label: a launchd property list file. Max 13 characters.</comment>
   </data>
+  <data name="DetailPackage" xml:space="preserve">
+    <value>Package</value>
+    <comment>Detail list label: the Linux package that installed an app, such as "gnome-calculator (dpkg)". Max 13 characters.</comment>
+  </data>
   <data name="ScopeMachine" xml:space="preserve">
     <value>Machine</value>
     <comment>Scope of an item installed for every user, or of a systemd system service. Max 8 characters.</comment>

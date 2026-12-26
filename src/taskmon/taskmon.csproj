@@ -10,6 +10,11 @@
         <!-- IDEs load a project by running only its compile step, so generate the Strings class
              there as well; otherwise Rider can't see it. -->
         <CoreCompileDependsOn>PrepareResources;$(CoreCompileDependsOn)</CoreCompileDependsOn>
+        <!-- Task Monitor reads XML only from local data: Windows event log records and scheduled
+             tasks, macOS property lists and Linux Flatpak metadata. XmlReader's default resolver can
+             download over HTTPS, so turning that off lets NativeAOT leave out the HTTP and TLS code:
+             3 MB of a 12 MB Linux executable. -->
+        <XmlResolverIsNetworkingEnabledByDefault>false</XmlResolverIsNetworkingEnabledByDefault>
     </PropertyGroup>
 
     <ItemGroup>

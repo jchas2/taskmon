@@ -1516,6 +1516,9 @@ Guárdalo con otro nombre.</value>
   <data name="DetailPlist" xml:space="preserve">
     <value>Plist</value>
   </data>
+  <data name="DetailPackage" xml:space="preserve">
+    <value>Paquete</value>
+  </data>
   <data name="ScopeMachine" xml:space="preserve">
     <value>Equipo</value>
   </data>
