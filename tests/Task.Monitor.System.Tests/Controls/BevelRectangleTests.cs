@@ -12,7 +12,7 @@ public sealed class BevelRectangleTests : IDisposable
     private const DrawingCapabilities AppleTerminal = DrawingCapabilities.QuadrantGlyphs;
     private const DrawingCapabilities Conhost       = DrawingCapabilities.SeamlessBlockGlyphs;
 
-    private static readonly Color Fill = ColorTranslator.FromHtml("#3b5070");
+    private static readonly Color fillColour = ColorTranslator.FromHtml("#3b5070");
 
     private const int Width  = 6;
     private const int Height = 4;
@@ -27,7 +27,7 @@ public sealed class BevelRectangleTests : IDisposable
                 0,
                 width,
                 height,
-                Fill);
+                fillColour);
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class BevelRectangleTests : IDisposable
     public void One_Cell_Wide_Bevel_Without_Seamless_Glyphs_Is_Filled_From_The_Background()
     {
         AnsiScreen screen = new(Draw(AppleTerminal, width: 1, Height));
-        string fill       = AnsiScreen.Key(Fill);
+        string fill       = AnsiScreen.Key(fillColour);
 
         for (int y = 0; y < Height; y++) {
             Assert.Equal((fill, fill), screen.TopAndBottomAt(0, y));
@@ -86,7 +86,7 @@ public sealed class BevelRectangleTests : IDisposable
     public void Without_Quadrants_A_Bevel_Too_Small_To_Shrink_Is_Filled(int width, int height)
     {
         AnsiScreen screen = new(Draw(Conhost, width, height));
-        string fill       = AnsiScreen.Key(Fill);
+        string fill       = AnsiScreen.Key(fillColour);
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
@@ -101,7 +101,7 @@ public sealed class BevelRectangleTests : IDisposable
     public void Without_Quadrants_The_Bevel_Is_A_Whole_Cell_Block_One_Cell_In(DrawingCapabilities capabilities)
     {
         AnsiScreen screen = new(Draw(capabilities, Width, Height));
-        string fill       = AnsiScreen.Key(Fill);
+        string fill       = AnsiScreen.Key(fillColour);
 
         for (int y = 0; y <= Bottom; y++) {
             for (int x = 0; x <= Right; x++) {
@@ -138,7 +138,7 @@ public sealed class BevelRectangleTests : IDisposable
     public void Without_Seamless_Glyphs_The_Bevel_Keeps_Half_Cell_Top_And_Bottom_Edges()
     {
         AnsiScreen screen = new(Draw(AppleTerminal, Width, Height));
-        string fill       = AnsiScreen.Key(Fill);
+        string fill       = AnsiScreen.Key(fillColour);
 
         for (int x = 0; x <= Right; x++) {
             Assert.Equal((AnsiScreen.Transparent, fill), screen.TopAndBottomAt(x, 0));
@@ -155,7 +155,7 @@ public sealed class BevelRectangleTests : IDisposable
     public void With_Quadrants_The_Edges_Are_Half_Cells()
     {
         AnsiScreen screen = new(Draw(DrawingCapabilities.All, Width, Height));
-        string fill       = AnsiScreen.Key(Fill);
+        string fill       = AnsiScreen.Key(fillColour);
 
         for (int x = 1; x < Right; x++) {
             Assert.Equal(new AnsiScreen.Cell('▄', fill, AnsiScreen.Transparent), screen[x, 0]);

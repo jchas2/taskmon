@@ -33,7 +33,7 @@ public sealed class LayoutDesignerScreen : Screen
         .ToArray();
 
     // Each label is the column's Statistics_<member> entry in Strings.resx.
-    private static readonly Statistics[] ToggleableColumns =
+    private static readonly Statistics[] toggleableColumns =
     [
         Statistics.User,
         Statistics.Pri,
@@ -237,7 +237,7 @@ public sealed class LayoutDesignerScreen : Screen
             Statistics columns = Statistics.Process | Statistics.Pid;
 
             foreach (int index in checkedIndices) {
-                columns |= ToggleableColumns[index];
+                columns |= toggleableColumns[index];
             }
 
             SelectedPane = SelectedPane with { ProcessColumns = columns };
@@ -539,8 +539,8 @@ public sealed class LayoutDesignerScreen : Screen
         Control.RedrawEnabled = false;
 
         Statistics current          = SummaryControl2.ShownProcessColumns(SelectedPane);
-        List<string> labels         = ToggleableColumns.Select(c => c.ToDisplayText()).ToList();
-        List<bool> initiallyChecked = ToggleableColumns.Select(c => (current & c) != 0).ToList();
+        List<string> labels         = toggleableColumns.Select(c => c.ToDisplayText()).ToList();
+        List<bool> initiallyChecked = toggleableColumns.Select(c => (current & c) != 0).ToList();
 
         columnPicker.Width  = PickerWidth(columnPicker);
         columnPicker.Height = Math.Clamp(PickerBoxControl.GetPreferredHeight(labels.Count), 8, Math.Max(8, Height - 2));
@@ -710,7 +710,7 @@ public sealed class LayoutDesignerScreen : Screen
     }
 
     private static List<(Statistics Column, bool Ascending)> SortChoices(SummaryPane pane) =>
-        ToggleableColumns
+        toggleableColumns
             .Where(column => SummaryControl2.ShownProcessColumns(pane).HasFlag(column))
             .SelectMany(column => new[] { (column, false), (column, true) })
             .ToList();

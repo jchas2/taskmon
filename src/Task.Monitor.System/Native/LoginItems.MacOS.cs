@@ -5,7 +5,7 @@ namespace Task.Monitor.System.Native;
 
 public static class LoginItems
 {
-    private static readonly Lazy<nint> SessionLoginItems = new(() =>
+    private static readonly Lazy<nint> sessionLoginItems = new(() =>
         NativeExports.ReadPointer(Libraries.CoreServices, LaunchServices.kLSSharedFileListSessionLoginItems));
 
     private static string? CopyDisplayName(nint item)
@@ -29,7 +29,7 @@ public static class LoginItems
     public static List<LoginItem> GetSessionItems()
     {
         List<LoginItem> items = new();
-        nint listType         = SessionLoginItems.Value;
+        nint listType         = sessionLoginItems.Value;
 
         if (listType == nint.Zero) {
             return items;

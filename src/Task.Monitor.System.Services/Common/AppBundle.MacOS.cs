@@ -8,9 +8,9 @@ namespace Task.Monitor.System.Services.Common;
 // Application bundles (.app directories), shared by the Startup and InstalledApps scans.
 public static class AppBundle
 {
-    private static readonly string[] BundleInfoKeys = ["CFBundleIdentifier", "CFBundleExecutable"];
+    private static readonly string[] bundleInfoKeys = ["CFBundleIdentifier", "CFBundleExecutable"];
 
-    private static readonly string[] PreferredLanguages =
+    private static readonly string[] preferredLanguages =
         [.. new[] { CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, "en", "English", "Base" }.Distinct()];
 
     public static IEnumerable<string> EnumerateApplications(IEnumerable<string> roots)
@@ -46,7 +46,7 @@ public static class AppBundle
 
     public static (string? BundleId, string? Executable) ReadBundleInfo(string appPath)
     {
-        if (ReadInfo(appPath, BundleInfoKeys) is not { } info) {
+        if (ReadInfo(appPath, bundleInfoKeys) is not { } info) {
             return (null, null);
         }
 
@@ -70,11 +70,11 @@ public static class AppBundle
     {
         string resources = Path.Combine(appPath, "Contents", "Resources");
 
-        if (PropertyList.ReadStrings(Path.Combine(resources, "InfoPlist.loctable"), keys, PreferredLanguages) is { } table) {
+        if (PropertyList.ReadStrings(Path.Combine(resources, "InfoPlist.loctable"), keys, preferredLanguages) is { } table) {
             return table;
         }
 
-        foreach (string language in PreferredLanguages) {
+        foreach (string language in preferredLanguages) {
             if (PropertyList.ReadStrings(Path.Combine(resources, $"{language}.lproj", "InfoPlist.strings"), keys) is { } strings) {
                 return strings;
             }

@@ -21,7 +21,7 @@ public sealed class SetupScreenTests
 {
     private const string RestartHint = "Restart taskmon to use the new language";
 
-    private static readonly string[] TabNames =
+    private static readonly string[] tabNames =
         ["generalView", "columnsView", "themeView", "layoutView", "metreView", "delayView", "languageView"];
 
     private readonly RunContextHelper  runContextHelper;
@@ -41,7 +41,7 @@ public sealed class SetupScreenTests
 
     private static ListView ActivateLayoutsTab(SetupScreen setupScreen)
     {
-        foreach (ListView tab in setupScreen.Controls.OfType<ListView>().Where(c => TabNames.Contains(c.Name))) {
+        foreach (ListView tab in setupScreen.Controls.OfType<ListView>().Where(c => tabNames.Contains(c.Name))) {
             tab.Visible = tab.Name == "layoutView";
         }
 
@@ -965,7 +965,7 @@ public sealed class SetupScreenTests
         SetupScreen setupScreen = new(runContext, localScreenApp);
         setupScreen.Load();
 
-        foreach (ListView tab in setupScreen.Controls.OfType<ListView>().Where(c => TabNames.Contains(c.Name))) {
+        foreach (ListView tab in setupScreen.Controls.OfType<ListView>().Where(c => tabNames.Contains(c.Name))) {
             tab.Visible = tab.Name == "layoutView";
         }
 

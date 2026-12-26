@@ -6,7 +6,7 @@ namespace Task.Monitor.System.Native;
 
 public static class LaunchdJobs
 {
-    private static readonly Lazy<(nint Class, nint Selector)> StatusForLegacyUrl = new(() => {
+    private static readonly Lazy<(nint Class, nint Selector)> statusForLegacyUrl = new(() => {
         // Loading the ServiceManagement framework registers its classes with the objc runtime.
         if (!NativeLibrary.TryLoad(Libraries.ServiceManagement, out _)) {
             return (nint.Zero, nint.Zero);
@@ -19,10 +19,10 @@ public static class LaunchdJobs
             : (smAppService, ObjCRuntime.sel_registerName(ServiceManagement.StatusForLegacyUrlSelector));
     });
 
-    private static readonly Lazy<nint> SystemDomain = new(() =>
+    private static readonly Lazy<nint> systemDomain = new(() =>
         NativeExports.ReadPointer(Libraries.ServiceManagement, ServiceManagement.kSMDomainSystemLaunchd));
 
-    private static readonly Lazy<nint> UserDomain = new(() =>
+    private static readonly Lazy<nint> userDomain = new(() =>
         NativeExports.ReadPointer(Libraries.ServiceManagement, ServiceManagement.kSMDomainUserLaunchd));
 
     private static List<Dictionary<string, object?>>? GetJobs(nint domain)
@@ -45,7 +45,7 @@ public static class LaunchdJobs
 
     public static ServiceManagement.LegacyServiceStatus? GetLegacyStatus(string plistPath)
     {
-        (nint smAppService, nint selector) = StatusForLegacyUrl.Value;
+        (nint smAppService, nint selector) = statusForLegacyUrl.Value;
 
         if (smAppService == nint.Zero) {
             return null;
@@ -72,9 +72,9 @@ public static class LaunchdJobs
         }
     }
 
-    public static List<Dictionary<string, object?>>? GetSystemJobs() => GetJobs(SystemDomain.Value);
+    public static List<Dictionary<string, object?>>? GetSystemJobs() => GetJobs(systemDomain.Value);
 
-    public static List<Dictionary<string, object?>>? GetUserJobs() => GetJobs(UserDomain.Value);
+    public static List<Dictionary<string, object?>>? GetUserJobs() => GetJobs(userDomain.Value);
 
     private static bool IsLoaded(nint domain, string label)
     {
@@ -94,8 +94,8 @@ public static class LaunchdJobs
         }
     }
 
-    public static bool IsLoadedInSystemDomain(string label) => IsLoaded(SystemDomain.Value, label);
+    public static bool IsLoadedInSystemDomain(string label) => IsLoaded(systemDomain.Value, label);
 
-    public static bool IsLoadedInUserDomain(string label) => IsLoaded(UserDomain.Value, label);
+    public static bool IsLoadedInUserDomain(string label) => IsLoaded(userDomain.Value, label);
 }
 #endif

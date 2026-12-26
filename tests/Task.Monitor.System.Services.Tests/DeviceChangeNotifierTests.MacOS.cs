@@ -8,8 +8,8 @@ public sealed partial class DeviceChangeNotifierTests
 {
     private const string HdiUtil = "/usr/bin/hdiutil";
 
-    private static readonly TimeSpan NotificationTimeout = TimeSpan.FromSeconds(10);
-    private static readonly char[]   OutputSeparators    = ['\n', '\t', ' '];
+    private static readonly TimeSpan notificationTimeout = TimeSpan.FromSeconds(10);
+    private static readonly char[]   outputSeparators    = ['\n', '\t', ' '];
 
     [SkippableFact]
     public void DeviceChanged_Raises_Storage_When_A_Disk_Image_Attaches_And_Detaches()
@@ -50,17 +50,17 @@ public sealed partial class DeviceChangeNotifierTests
             (int attached, string output) = RunHdiUtil("attach", "-nomount", image);
             Skip.If(attached != 0, "hdiutil could not attach a disk image here");
 
-            device = output.Split(OutputSeparators, StringSplitOptions.RemoveEmptyEntries)
+            device = output.Split(outputSeparators, StringSplitOptions.RemoveEmptyEntries)
                 .FirstOrDefault(word => word.StartsWith("/dev/disk", StringComparison.Ordinal));
 
             Assert.NotNull(device);
-            Assert.True(storageChanged.Wait(NotificationTimeout), "attaching should raise Storage");
+            Assert.True(storageChanged.Wait(notificationTimeout), "attaching should raise Storage");
 
             storageChanged.Reset();
             RunHdiUtil("detach", device);
             device = null;
 
-            Assert.True(storageChanged.Wait(NotificationTimeout), "detaching should raise Storage");
+            Assert.True(storageChanged.Wait(notificationTimeout), "detaching should raise Storage");
         }
         finally {
             if (device != null) {

@@ -45,7 +45,7 @@ internal static class Hwmon
     private const double MaximumLimitCelsius = 150;
     private const double MillisPerUnit       = 1000.0;
 
-    private static readonly HashSet<string> GpuDrivers = new(StringComparer.Ordinal) {
+    private static readonly HashSet<string> gpuDrivers = new(StringComparer.Ordinal) {
         "amdgpu", 
         "i915", 
         "nouveau", 
@@ -53,7 +53,7 @@ internal static class Hwmon
         "xe"
     };
 
-    public static bool IsGpuDriver(string name) => GpuDrivers.Contains(name);
+    public static bool IsGpuDriver(string name) => gpuDrivers.Contains(name);
 
     public static bool IsSuspended(string devicePath, ref byte[] buffer)
     {

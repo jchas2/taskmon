@@ -5,7 +5,7 @@ namespace Task.Monitor.System.Services.Tests.Health;
 
 public sealed class HealthServiceVolumesTests
 {
-    private static readonly string SystemVolume = Path.GetPathRoot(Environment.SystemDirectory)!;
+    private static readonly string systemVolume = Path.GetPathRoot(Environment.SystemDirectory)!;
 
     [Fact]
     public void A_Drive_That_Does_Not_Exist_Is_Not_Read_Only() =>
@@ -14,14 +14,14 @@ public sealed class HealthServiceVolumesTests
     [Fact]
     public void The_System_Volume_Is_Listed_As_A_System_Volume()
     {
-        HealthVolume volume = Assert.Single(HealthService.ReadVolumes(), volume => volume.Name == SystemVolume);
+        HealthVolume volume = Assert.Single(HealthService.ReadVolumes(), volume => volume.Name == systemVolume);
 
         Assert.True(volume.IsSystem);
     }
 
     [Fact]
     public void The_System_Volume_Is_Not_Read_Only() =>
-        Assert.False(HealthService.IsReadOnlyVolume(SystemVolume));
+        Assert.False(HealthService.IsReadOnlyVolume(systemVolume));
 
     private static string UnusedDrive()
     {

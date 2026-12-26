@@ -5,7 +5,7 @@ namespace Task.Monitor.System.Services.Tests.Process;
 
 public sealed partial class ProcessServiceTests
 {
-    private static readonly string[] Maps = [
+    private static readonly string[] maps = [
         "5591c4a00000-5591c4a2e000 r--p 00000000 103:02 1838       /usr/bin/bash",
         "5591c4a2e000-5591c4b0c000 r-xp 0002e000 103:02 1838       /usr/bin/bash",
         "5591c5f7d000-5591c6138000 rw-p 00000000 00:00 0          [heap]",
@@ -21,7 +21,7 @@ public sealed partial class ProcessServiceTests
     [Fact]
     public void ParseMappedFiles_Lists_Each_Executable_File_Once_In_Load_Order()
     {
-        List<ModuleInfo> modules = ProcessService.ParseMappedFiles(Maps);
+        List<ModuleInfo> modules = ProcessService.ParseMappedFiles(maps);
 
         Assert.Equal(
             ["/usr/bin/bash", "/usr/lib/x86_64-linux-gnu/libc.so.6", "/opt/My App/lib plugin.so", "/tmp/old.so (deleted)"],
@@ -33,7 +33,7 @@ public sealed partial class ProcessServiceTests
     [Fact]
     public void ParseMappedFiles_Skips_Data_Files_And_Anonymous_Mappings() =>
         Assert.DoesNotContain(
-            ProcessService.ParseMappedFiles(Maps),
+            ProcessService.ParseMappedFiles(maps),
             module => module.FileName is "/usr/lib/locale/locale-archive" || !module.FileName.StartsWith('/'));
 }
 #endif

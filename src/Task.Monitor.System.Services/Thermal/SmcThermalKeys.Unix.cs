@@ -14,15 +14,15 @@ internal static class SmcThermalKeys
 
     public readonly record struct Group(ThermalComponent Component, string Cluster);
 
-    private static readonly Group Ambient = new(ThermalComponent.Ambient, string.Empty);
-    private static readonly Group Battery = new(ThermalComponent.Battery, string.Empty);
-    private static readonly Group Cpu     = new(ThermalComponent.Cpu,     string.Empty);
-    private static readonly Group Gpu     = new(ThermalComponent.Gpu,     string.Empty);
+    private static readonly Group ambient = new(ThermalComponent.Ambient, string.Empty);
+    private static readonly Group battery = new(ThermalComponent.Battery, string.Empty);
+    private static readonly Group cpu     = new(ThermalComponent.Cpu,     string.Empty);
+    private static readonly Group gpu     = new(ThermalComponent.Gpu,     string.Empty);
 
     public static Group? Classify(string key, bool appleSilicon)
     {
         if (key is ['T', 'B', >= '0' and <= '9', 'T']) {
-            return Battery;
+            return battery;
         }
 
         return appleSilicon ? ClassifyAppleSilicon(key) : ClassifyIntel(key);
@@ -31,16 +31,16 @@ internal static class SmcThermalKeys
     private static Group? ClassifyAppleSilicon(string key) => key switch {
         ['T', 'p', _, _] => new Group(ThermalComponent.Cpu, PerformanceCores),
         ['T', 'e', _, _] => new Group(ThermalComponent.Cpu, EfficiencyCores),
-        ['T', 'g', _, _] => Gpu,
-        ['T', 'a', _, _] => Ambient,
+        ['T', 'g', _, _] => gpu,
+        ['T', 'a', _, _] => ambient,
                        _ => null
     };
 
     private static Group? ClassifyIntel(string key) => key switch {
-        "TCXC"                                                         => Cpu,
-        ['T', 'C', >= '0' and <= '9', 'C' or 'D' or 'E' or 'F' or 'P'] => Cpu,
-        ['T', 'G', '0', 'D' or 'H' or 'P']                             => Gpu,
-        ['T', 'A', >= '0' and <= '9', 'P']                             => Ambient,
+        "TCXC"                                                         => cpu,
+        ['T', 'C', >= '0' and <= '9', 'C' or 'D' or 'E' or 'F' or 'P'] => cpu,
+        ['T', 'G', '0', 'D' or 'H' or 'P']                             => gpu,
+        ['T', 'A', >= '0' and <= '9', 'P']                             => ambient,
                                                                      _ => null
     };
 

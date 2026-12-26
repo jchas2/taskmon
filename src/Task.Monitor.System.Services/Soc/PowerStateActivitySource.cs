@@ -11,7 +11,7 @@ internal sealed class PowerStateActivitySource : INeuralEngineActivitySource, ID
     private const string CurrentPowerState = "CurrentPowerState";
     private const string PowerManagement   = "IOPowerManagement";
 
-    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan pollInterval = TimeSpan.FromMilliseconds(100);
 
     private readonly Lock   @lock = new();
     private readonly uint[] services;
@@ -136,8 +136,8 @@ internal sealed class PowerStateActivitySource : INeuralEngineActivitySource, ID
             timer ??= new Timer(
                 _ => Poll(),
                 null,
-                PollInterval,
-                PollInterval);
+                pollInterval,
+                pollInterval);
 
             if (polls == 0) {
                 return IsAnyPowered() is { } state ? (state ? 1 : 0) : null;

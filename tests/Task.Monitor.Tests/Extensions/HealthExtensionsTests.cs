@@ -10,7 +10,7 @@ public sealed class HealthExtensionsTests
     private const long Gigabyte = 1024L * 1024L * 1024L;
     private const long Megabyte = 1024L * 1024L;
 
-    private static readonly (HealthReport Report, string Title, string Detail)[] Reports = [
+    private static readonly (HealthReport Report, string Title, string Detail)[] reports = [
         (Report(HealthReportCause.AppError, app: "chrome.exe", module: "ntdll.dll"), "App crash", "chrome.exe, in ntdll.dll"),
         (Report(HealthReportCause.AppError, app: "powershell.exe"), "App crash", "powershell.exe"),
         (Report(HealthReportCause.AppHang, app: "notepad.exe"), "App hang", "notepad.exe"),
@@ -120,7 +120,7 @@ public sealed class HealthExtensionsTests
     {
         TheoryData<HealthReport, string> data = new();
 
-        foreach ((HealthReport report, _, string detail) in Reports) {
+        foreach ((HealthReport report, _, string detail) in reports) {
             data.Add(report, detail);
         }
 
@@ -131,7 +131,7 @@ public sealed class HealthExtensionsTests
     {
         TheoryData<HealthReport, string> data = new();
 
-        foreach ((HealthReport report, string title, _) in Reports) {
+        foreach ((HealthReport report, string title, _) in reports) {
             data.Add(report, title);
         }
 

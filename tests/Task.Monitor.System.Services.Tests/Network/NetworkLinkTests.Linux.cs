@@ -9,7 +9,7 @@ public sealed class NetworkLinkTests
 {
     private const string IPv4Header = "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT";
 
-    private static readonly LinkInfo Ethernet = new(
+    private static readonly LinkInfo ethernet = new(
         ArpHardwareEther,
         HasDevice: true,
         IsWireless: false,
@@ -92,10 +92,10 @@ public sealed class NetworkLinkTests
     [Fact]
     public void ParsePhysicalMedium_Names_Ethernet_And_Wi_Fi_As_Windows_Does()
     {
-        Assert.Equal("802.3", ParsePhysicalMedium(Ethernet));
-        Assert.Equal("Native 802.11", ParsePhysicalMedium(Ethernet with { IsWireless = true }));
-        Assert.Equal("Bluetooth", ParsePhysicalMedium(Ethernet with { DevType = "bluetooth" }));
-        Assert.Equal("N/A", ParsePhysicalMedium(Ethernet with { HasDevice = false }));
+        Assert.Equal("802.3", ParsePhysicalMedium(ethernet));
+        Assert.Equal("Native 802.11", ParsePhysicalMedium(ethernet with { IsWireless = true }));
+        Assert.Equal("Bluetooth", ParsePhysicalMedium(ethernet with { DevType = "bluetooth" }));
+        Assert.Equal("N/A", ParsePhysicalMedium(ethernet with { HasDevice = false }));
 
         Assert.Equal("N/A", ParsePhysicalMedium(new LinkInfo(
             ArpHardwareLoopback,

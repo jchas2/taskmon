@@ -15,10 +15,10 @@ namespace Task.Monitor.Tests.Gui.Controls.DiskSpace;
 
 public sealed class DiskSpaceControlTests : IDisposable
 {
-    private static readonly string Root = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "Root");
+    private static readonly string root = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "Root");
 
-    private static readonly Regex ColumnHeaderMove = new(@"\x1b\[(\d+);\d+H(?:\x1b\[[0-9;]*m)*FILE", RegexOptions.Compiled);
-    private static readonly Regex MoveToEscape     = new(@"\x1b\[(\d+);\d+H", RegexOptions.Compiled);
+    private static readonly Regex columnHeaderMove = new(@"\x1b\[(\d+);\d+H(?:\x1b\[[0-9;]*m)*FILE", RegexOptions.Compiled);
+    private static readonly Regex moveToEscape     = new(@"\x1b\[(\d+);\d+H", RegexOptions.Compiled);
 
     private readonly ITestOutputHelper outputHelper;
     private readonly RunContextHelper  runContextHelper;
@@ -33,7 +33,7 @@ public sealed class DiskSpaceControlTests : IDisposable
 
     private static DiskSpaceSpecs BuildScanningSpecs()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
         accumulator.AddFile(UnderRoot("AppData"), UnderRoot("AppData", "big.bin"), 1_000_000);
         accumulator.AddFile(UnderRoot("Documents"), UnderRoot("Documents", "small.txt"), 1_000);
         return accumulator.Snapshot(DiskSpaceScanState.Scanning, elapsedMilliseconds: 500);
@@ -43,10 +43,10 @@ public sealed class DiskSpaceControlTests : IDisposable
     {
         // Entering folder i marks folder i-1 done (once the walk has moved on to a new root-level
         // sibling), so entering one more folder than `completed` leaves exactly `completed` done.
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
         for (int i = 0; i < total; i++) {
-            accumulator.RegisterDiscoveredFolder(Root, UnderRoot($"Folder{i}"));
+            accumulator.RegisterDiscoveredFolder(root, UnderRoot($"Folder{i}"));
         }
 
         for (int i = 0; i <= completed && i < total; i++) {
@@ -295,14 +295,14 @@ public sealed class DiskSpaceControlTests : IDisposable
     {
         DiskSpaceControl ctrl = CreateControl();
 
-        DiskSpaceAccumulator accumulator = new(Root);
-        accumulator.AddFile(Root, UnderRoot("one.bin"), 10);
+        DiskSpaceAccumulator accumulator = new(root);
+        accumulator.AddFile(root, UnderRoot("one.bin"), 10);
 
         ctrl.Sample(SnapshotWith(accumulator.Snapshot(DiskSpaceScanState.Scanning, elapsedMilliseconds: 100)));
         ctrl.Draw();
         runContextHelper.terminal.Invocations.Clear();
 
-        accumulator.AddFile(Root, UnderRoot("two.bin"), 20);
+        accumulator.AddFile(root, UnderRoot("two.bin"), 20);
         ctrl.Sample(SnapshotWith(accumulator.Snapshot(DiskSpaceScanState.Scanning, elapsedMilliseconds: 200)));
         ctrl.Draw();
 
@@ -359,7 +359,7 @@ public sealed class DiskSpaceControlTests : IDisposable
 
     private static DiskSpaceSpecs ScanSpecs(DiskSpaceScanState state, string? errorMessage = null)
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
         accumulator.AddFile(UnderRoot("AppData"), UnderRoot("AppData", "big.bin"), 1_000_000);
         accumulator.AddFile(UnderRoot("Documents"), UnderRoot("Documents", "small.txt"), 1_000);
         return accumulator.Snapshot(state, elapsedMilliseconds: 1500, errorMessage);
@@ -372,14 +372,14 @@ public sealed class DiskSpaceControlTests : IDisposable
         ctrl.Draw();
 
         string drawn     = CapturedOutput();
-        int    headerRow = int.Parse(ColumnHeaderMove.Match(drawn).Groups[1].Value) - 1;
+        int    headerRow = int.Parse(columnHeaderMove.Match(drawn).Groups[1].Value) - 1;
         int    bottomRow = WrittenRows(drawn).Max();
         int    pageRows  = bottomRow - headerRow - 1;
 
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
         for (int i = 0; i <= pageRows * 2; i++) {
-            accumulator.AddFile(Root, UnderRoot($"file{i}.bin"), (i + 1) * 1_000);
+            accumulator.AddFile(root, UnderRoot($"file{i}.bin"), (i + 1) * 1_000);
         }
 
         ctrl.Sample(SnapshotWith(accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 1000)));
@@ -420,9 +420,9 @@ public sealed class DiskSpaceControlTests : IDisposable
     {
         DiskSpaceControl ctrl = CreateControl();
 
-        DiskSpaceAccumulator accumulator = new(Root);
-        accumulator.RegisterDiscoveredFolder(Root, UnderRoot("A"));
-        accumulator.RegisterDiscoveredFolder(Root, UnderRoot("B"));
+        DiskSpaceAccumulator accumulator = new(root);
+        accumulator.RegisterDiscoveredFolder(root, UnderRoot("A"));
+        accumulator.RegisterDiscoveredFolder(root, UnderRoot("B"));
         accumulator.EnterFolder(UnderRoot("A"));
         accumulator.EnterFolder(UnderRoot("B"));
         accumulator.MarkScanComplete();
@@ -471,7 +471,7 @@ public sealed class DiskSpaceControlTests : IDisposable
 
         string output = CapturedOutput();
 
-        Assert.Contains(Root, output);
+        Assert.Contains(root, output);
         Assert.DoesNotContain("Root Folders", output);
 
         ctrl.Unload();
@@ -670,10 +670,10 @@ public sealed class DiskSpaceControlTests : IDisposable
         ctrl.Unload();
     }
 
-    private static string UnderRoot(params string[] parts) => Path.Combine([Root, .. parts]);
+    private static string UnderRoot(params string[] parts) => Path.Combine([root, .. parts]);
 
     private static IEnumerable<int> WrittenRows(string output) =>
-        MoveToEscape
+        moveToEscape
             .Matches(output)
             .Select(move => int.Parse(move.Groups[1].Value) - 1);
 }

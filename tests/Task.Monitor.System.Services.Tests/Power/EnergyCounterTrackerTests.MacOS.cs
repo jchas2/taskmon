@@ -6,15 +6,15 @@ namespace Task.Monitor.System.Services.Tests.Power;
 
 public sealed class EnergyCounterTrackerTests
 {
-    private static readonly (PowerComponent, string) Ane = (PowerComponent.NeuralEngine, PowerRails.NeuralEngine);
+    private static readonly (PowerComponent, string) ane = (PowerComponent.NeuralEngine, PowerRails.NeuralEngine);
 
     [Fact]
     public void Add_Divides_Each_Publication_By_Its_Interval()
     {
         EnergyCounterTracker tracker = new();
 
-        Assert.Equal(2.0, tracker.Add(new Dictionary<(PowerComponent, string), double> { [Ane] = 3 }, 1.5, published: true)[Ane]);
-        Assert.Equal(4.0, tracker.Add(new Dictionary<(PowerComponent, string), double> { [Ane] = 6 }, 1.5, published: true)[Ane]);
+        Assert.Equal(2.0, tracker.Add(new Dictionary<(PowerComponent, string), double> { [ane] = 3 }, 1.5, published: true)[ane]);
+        Assert.Equal(4.0, tracker.Add(new Dictionary<(PowerComponent, string), double> { [ane] = 6 }, 1.5, published: true)[ane]);
     }
 
     [Fact]
@@ -22,16 +22,16 @@ public sealed class EnergyCounterTrackerTests
     {
         EnergyCounterTracker tracker = new();
 
-        tracker.Add(new Dictionary<(PowerComponent, string), double> { [Ane] = 3 }, 1.5, published: true);
+        tracker.Add(new Dictionary<(PowerComponent, string), double> { [ane] = 3 }, 1.5, published: true);
 
-        Assert.Equal(2.0, tracker.Add(new Dictionary<(PowerComponent, string), double> { [Ane] = 0 }, 1.5, published: false)[Ane]);
-        Assert.Equal(2.0, tracker.Add(new Dictionary<(PowerComponent, string), double> { [Ane] = 6 }, 1.5, published: true)[Ane]);
+        Assert.Equal(2.0, tracker.Add(new Dictionary<(PowerComponent, string), double> { [ane] = 0 }, 1.5, published: false)[ane]);
+        Assert.Equal(2.0, tracker.Add(new Dictionary<(PowerComponent, string), double> { [ane] = 6 }, 1.5, published: true)[ane]);
     }
 
     [Fact]
     public void Add_Is_Empty_Before_The_First_Publication()
     {
-        Assert.Empty(new EnergyCounterTracker().Add(new Dictionary<(PowerComponent, string), double> { [Ane] = 0 }, 1.5, published: false));
+        Assert.Empty(new EnergyCounterTracker().Add(new Dictionary<(PowerComponent, string), double> { [ane] = 0 }, 1.5, published: false));
     }
 }
 #endif

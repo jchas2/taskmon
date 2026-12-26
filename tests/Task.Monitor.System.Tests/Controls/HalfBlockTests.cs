@@ -11,9 +11,9 @@ public sealed class HalfBlockTests : IDisposable
     private const int StripWidth = 16;
     private const int Right      = StripWidth - 1;
 
-    private static readonly Color ScreenColour = ColorTranslator.FromHtml("#0f1610");
-    private static readonly Color StripColour  = ColorTranslator.FromHtml("#1a1b26");
-    private static readonly Color TextColour   = ColorTranslator.FromHtml("#9ece6a");
+    private static readonly Color screenColour = ColorTranslator.FromHtml("#0f1610");
+    private static readonly Color stripColour  = ColorTranslator.FromHtml("#1a1b26");
+    private static readonly Color textColour   = ColorTranslator.FromHtml("#9ece6a");
 
     private sealed class StripControl(ISystemTerminal terminal) : Control(terminal)
     {
@@ -29,7 +29,7 @@ public sealed class HalfBlockTests : IDisposable
                 strip,
                 fallback: screen);
 
-            frame.SetColour(TextColour, strip);
+            frame.SetColour(textColour, strip);
             frame.Append(Title.PadOrTruncate(' ', StripWidth - 2));
 
             AppendHalfBlock(
@@ -50,7 +50,7 @@ public sealed class HalfBlockTests : IDisposable
         Control.DrawingCapabilities = capabilities;
 
         RecordingTerminal terminal = new();
-        new StripControl(terminal).DrawStrip(screen ?? ScreenColour, strip ?? StripColour);
+        new StripControl(terminal).DrawStrip(screen ?? screenColour, strip ?? stripColour);
 
         return new AnsiScreen(terminal.Output);
     }
@@ -62,8 +62,8 @@ public sealed class HalfBlockTests : IDisposable
     [InlineData(true,  true)]
     public void Half_Cell_Edges_Keep_A_Transparent_Colour_As_The_Cell_Background(bool screenTransparent, bool stripTransparent)
     {
-        Color screenBg = screenTransparent ? ConsolePalette.Transparent : ScreenColour;
-        Color stripBg  = stripTransparent ? ConsolePalette.Transparent : StripColour;
+        Color screenBg = screenTransparent ? ConsolePalette.Transparent : screenColour;
+        Color stripBg  = stripTransparent ? ConsolePalette.Transparent : stripColour;
 
         AnsiScreen screen = Draw(DrawingCapabilities.All, screenBg, stripBg);
 
@@ -81,8 +81,8 @@ public sealed class HalfBlockTests : IDisposable
     {
         AnsiScreen screen = Draw(capabilities);
 
-        string outside = AnsiScreen.Key(ScreenColour);
-        string inside  = AnsiScreen.Key(StripColour);
+        string outside = AnsiScreen.Key(screenColour);
+        string inside  = AnsiScreen.Key(stripColour);
 
         Assert.Equal((outside, inside), screen.HalvesAt(0,     0));
         Assert.Equal((inside, outside), screen.HalvesAt(Right, 0));
@@ -93,7 +93,7 @@ public sealed class HalfBlockTests : IDisposable
     public void Without_Seamless_Glyphs_The_Edge_Cells_Show_The_Screen_Behind_The_Strip()
     {
         AnsiScreen screen = Draw(DrawingCapabilities.QuadrantGlyphs);
-        string outside    = AnsiScreen.Key(ScreenColour);
+        string outside    = AnsiScreen.Key(screenColour);
 
         Assert.Equal((outside, outside), screen.HalvesAt(0,     0));
         Assert.Equal((outside, outside), screen.HalvesAt(Right, 0));

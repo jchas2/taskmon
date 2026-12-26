@@ -27,7 +27,7 @@ public static class ProcessAccounts
     private const string LocalServiceSid   = "S-1-5-19";
     private const string NetworkServiceSid = "S-1-5-20";
 
-    private static readonly string[] SystemSidPrefixes = ["S-1-5-80-", "S-1-5-90-", "S-1-5-96-"];
+    private static readonly string[] systemSidPrefixes = ["S-1-5-80-", "S-1-5-90-", "S-1-5-96-"];
 
     public static ProcessAccount FromLinuxUid(uint uid) => uid switch {
         0                                        => ProcessAccount.Root,
@@ -38,7 +38,7 @@ public static class ProcessAccounts
     public static ProcessAccount FromSid(string sid) => sid switch {
         LocalSystemSid                                                 => ProcessAccount.Root,
         LocalServiceSid or NetworkServiceSid                           => ProcessAccount.System,
-        _ when SystemSidPrefixes.Any(prefix =>
+        _ when systemSidPrefixes.Any(prefix =>
                    sid.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) => ProcessAccount.System,
                                                                      _ => ProcessAccount.User
     };

@@ -21,7 +21,7 @@ internal sealed class ClpcDriver(
     private const long ChannelType   = 1 | (2L << 16) | (1L << 32);
     private const long NanojouleUnit = (3L << 56) | (118L << 32);
 
-    private static readonly Lazy<ClpcDriver?> Installed = new(Find);
+    private static readonly Lazy<ClpcDriver?> installed = new(Find);
 
     public string Bundle => bundle;
 
@@ -48,7 +48,7 @@ internal sealed class ClpcDriver(
         return PropertyList.CreateMutable(Encoding.UTF8.GetBytes(plist.ToString(SaveOptions.DisableFormatting)));
     }
 
-    public static ClpcDriver? Current => Installed.Value;
+    public static ClpcDriver? Current => installed.Value;
 
     private static ClpcDriver? Find()
     {

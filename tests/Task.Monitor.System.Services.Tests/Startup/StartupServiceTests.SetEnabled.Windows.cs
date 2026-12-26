@@ -10,7 +10,7 @@ public sealed partial class StartupServiceTests
 {
     private const string WindowsRunKeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
 
-    private static readonly DateTime DisabledAt = new(
+    private static readonly DateTime disabledAt = new(
         2026,
         11,
         4,
@@ -47,19 +47,19 @@ public sealed partial class StartupServiceTests
     [Fact]
     public void BuildApprovedState_Disables_An_Entry_With_No_Value_And_Records_When()
     {
-        byte[] state = StartupService.BuildApprovedState([], enabled: false, DisabledAt);
+        byte[] state = StartupService.BuildApprovedState([], enabled: false, disabledAt);
 
         (StartupEntryState parsedState, DateTime? disabledOn) = StartupService.ParseApprovedState(state);
 
-        Assert.Equal(Blob(0x03, DisabledAt.ToFileTimeUtc()), state);
+        Assert.Equal(Blob(0x03, disabledAt.ToFileTimeUtc()), state);
         Assert.Equal(StartupEntryState.Disabled, parsedState);
-        Assert.Equal(DisabledAt, disabledOn);
+        Assert.Equal(disabledAt, disabledOn);
     }
 
     [Fact]
     public void BuildApprovedState_Enables_An_Entry_And_Clears_The_Time()
     {
-        byte[] state = StartupService.BuildApprovedState(Blob(0x03, DisabledAt.ToFileTimeUtc()), enabled: true, DisabledAt);
+        byte[] state = StartupService.BuildApprovedState(Blob(0x03, disabledAt.ToFileTimeUtc()), enabled: true, disabledAt);
 
         (StartupEntryState parsedState, DateTime? disabledOn) = StartupService.ParseApprovedState(state);
 
@@ -74,7 +74,7 @@ public sealed partial class StartupServiceTests
     [InlineData(0x02u, false, 0x03u)]
     public void BuildApprovedState_Keeps_The_Other_Flag_Bits(uint flags, bool enabled, uint expectedFlags)
     {
-        byte[] state = StartupService.BuildApprovedState(Blob(flags, 0), enabled, DisabledAt);
+        byte[] state = StartupService.BuildApprovedState(Blob(flags, 0), enabled, disabledAt);
 
         Assert.Equal(expectedFlags, BitConverter.ToUInt32(state, 0));
     }
@@ -84,7 +84,7 @@ public sealed partial class StartupServiceTests
     [InlineData(3)]
     public void BuildApprovedState_Replaces_A_Value_Too_Short_To_Hold_Flags(int length)
     {
-        byte[] state = StartupService.BuildApprovedState(new byte[length], enabled: true, DisabledAt);
+        byte[] state = StartupService.BuildApprovedState(new byte[length], enabled: true, disabledAt);
 
         Assert.Equal(Blob(0x02, 0), state);
     }

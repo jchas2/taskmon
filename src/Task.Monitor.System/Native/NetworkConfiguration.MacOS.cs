@@ -7,7 +7,7 @@ public static class NetworkConfiguration
 {
     private const string DynamicStoreName = "taskmon";
 
-    private static readonly string[] GlobalStateKeys = [
+    private static readonly string[] globalStateKeys = [
         SystemConfiguration.GlobalIPv4StateKey,
         SystemConfiguration.GlobalIPv6StateKey
     ];
@@ -51,7 +51,7 @@ public static class NetworkConfiguration
             return null;
         }
 
-        foreach (string key in GlobalStateKeys) {
+        foreach (string key in globalStateKeys) {
             using CFScope keyName = new(CFConvert.CreateString(key));
             using CFScope state   = new(SystemConfiguration.SCDynamicStoreCopyValue(store, keyName));
 

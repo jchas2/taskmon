@@ -17,29 +17,29 @@ internal static partial class DriverLookup
     private static readonly Dictionary<(string Name, long Size), ModuleInfo?> described     = new();
     private static readonly Lock                                              describedLock = new();
 
-    private static readonly string[] ModinfoPaths = ["/usr/sbin/modinfo", "/sbin/modinfo", "/usr/bin/modinfo", "/bin/modinfo"];
+    private static readonly string[] modinfoPaths = ["/usr/sbin/modinfo", "/sbin/modinfo", "/usr/bin/modinfo", "/bin/modinfo"];
 
-    private static readonly string[] ModprobeFolders = [
+    private static readonly string[] modprobeFolders = [
         "etc/modprobe.d", 
         "run/modprobe.d", 
         "usr/local/lib/modprobe.d", 
         "usr/lib/modprobe.d", 
         "lib/modprobe.d"];
     
-    private static readonly string[] ModulesLoadFolders = [
+    private static readonly string[] modulesLoadFolders = [
         "etc/modules-load.d", 
         "run/modules-load.d", 
         "usr/local/lib/modules-load.d", 
         "usr/lib/modules-load.d", 
         "lib/modules-load.d"];
 
-    private static readonly string[] NoOpCommands = [
+    private static readonly string[] noOpCommands = [
         "/bin/false", 
         "/bin/true", 
         "/usr/bin/false", 
         "/usr/bin/true"];
 
-    private static readonly ModuleInfo UndescribedBuiltIn = new(
+    private static readonly ModuleInfo undescribedBuiltIn = new(
         FileName:    null,
         Description: null,
         Author:      null,
@@ -87,7 +87,7 @@ internal static partial class DriverLookup
         foreach (string name in builtIn) {
             drivers.Add(CreateDriver(
                 name,
-                builtInInfo.GetValueOrDefault(name) ?? UndescribedBuiltIn,
+                builtInInfo.GetValueOrDefault(name) ?? undescribedBuiltIn,
                 DriverStatus.Loaded,
                 DriverStartType.BootStart,
                 release));
@@ -148,7 +148,7 @@ internal static partial class DriverLookup
             List<LoadedModule> unknown = [.. loaded.Where(module => !described.ContainsKey((module.Name, module.Size)))];
 
             if (unknown.Count > 0) {
-                string? modinfo = ExternalCommand.Find(ModinfoPaths);
+                string? modinfo = ExternalCommand.Find(modinfoPaths);
                 string? output  = modinfo is null 
                     ? null 
                     : ExternalCommand.Run(modinfo, [.. unknown.Select(module => module.Name)]);
@@ -353,18 +353,18 @@ internal static partial class DriverLookup
         HashSet<string> atBoot  = new(StringComparer.Ordinal);
         HashSet<string> blocked = new(StringComparer.Ordinal);
 
-        IEnumerable<string> loadFiles = ConfigFiles(root, ModulesLoadFolders).Append(Path.Combine(root, "etc/modules"));
+        IEnumerable<string> loadFiles = ConfigFiles(root, modulesLoadFolders).Append(Path.Combine(root, "etc/modules"));
 
         foreach (string[] words in loadFiles.SelectMany(file => ConfigLines(SysFs.ReadText(file)))) {
             atBoot.Add(Normalise(words[0]));
         }
 
-        foreach (string[] words in ConfigFiles(root, ModprobeFolders).SelectMany(file => ConfigLines(SysFs.ReadText(file)))) {
+        foreach (string[] words in ConfigFiles(root, modprobeFolders).SelectMany(file => ConfigLines(SysFs.ReadText(file)))) {
             // Modules kept from loading: modprobe.d blacklists, install commands that
             // do nothing, and the kernel's module_blacklist= option.
             string? name = words switch {
                 ["blacklist", string module, ..]                                                    => module,
-                ["install", string module, string command, ..] when NoOpCommands.Contains(command)  => module,
+                ["install", string module, string command, ..] when noOpCommands.Contains(command)  => module,
                                                                                                   _ => null
             };
 

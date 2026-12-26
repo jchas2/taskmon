@@ -11,15 +11,15 @@ public sealed class ListViewTests
 {
     private readonly RecordingTerminal terminal = new();
 
-    private static readonly Regex AnsiEscape   = new(@"\x1b\[[0-9;]*[A-Za-z]", RegexOptions.Compiled);
-    private static readonly Regex MoveToEscape = new(@"\x1b\[\d+;\d+H", RegexOptions.Compiled);
+    private static readonly Regex ansiEscape   = new(@"\x1b\[[0-9;]*[A-Za-z]", RegexOptions.Compiled);
+    private static readonly Regex moveToEscape = new(@"\x1b\[\d+;\d+H", RegexOptions.Compiled);
 
     private const char Esc = (char)27;
 
-    private static readonly Color RowBackground  = ConsolePalette.Black;
-    private static readonly Color RowForeground  = ConsolePalette.White;
-    private static readonly Color CellBackground = ConsolePalette.Red;
-    private static readonly Color CellForeground = ConsolePalette.Yellow;
+    private static readonly Color rowBackground  = ConsolePalette.Black;
+    private static readonly Color rowForeground  = ConsolePalette.White;
+    private static readonly Color cellBackground = ConsolePalette.Red;
+    private static readonly Color cellForeground = ConsolePalette.Yellow;
 
     private const string Up   = "▲";
     private const string Down = "▼";
@@ -208,8 +208,8 @@ public sealed class ListViewTests
             Height            = 10,
             X                 = 0,
             Y                 = 0,
-            BackgroundColour  = RowBackground,
-            ForegroundColour  = RowForeground,
+            BackgroundColour  = rowBackground,
+            ForegroundColour  = rowForeground,
             ShowBorder        = false,
             ShowColumnHeaders = false,
             ShowCheckboxes    = checkboxes
@@ -258,14 +258,14 @@ public sealed class ListViewTests
     {
         ListViewControl listView = BuildColourfulListView(terminal, checkboxes: true);
 
-        listView.Items[0].SubItems[0].BackgroundColor = CellBackground;
-        listView.Items[0].SubItems[1].BackgroundColor = CellBackground;
+        listView.Items[0].SubItems[0].BackgroundColor = cellBackground;
+        listView.Items[0].SubItems[1].BackgroundColor = cellBackground;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 0);
 
         Assert.Contains(Bg(ConsolePalette.Gray), row);
-        Assert.Contains(Bg(CellBackground), row);
+        Assert.Contains(Bg(cellBackground), row);
     }
 
     [Fact]
@@ -358,9 +358,9 @@ public sealed class ListViewTests
         listView.Items[0].SubItems[0].Text = "TODO: <公司名稱>";
         listView.Draw();
 
-        string[] rowSegments = MoveToEscape.Split(terminal.Output);
+        string[] rowSegments = moveToEscape.Split(terminal.Output);
         string row           = Assert.Single(rowSegments, segment => segment.Contains("TODO:"));
-        string visibleRow    = AnsiEscape.Replace(row, string.Empty);
+        string visibleRow    = ansiEscape.Replace(row, string.Empty);
 
         Assert.Equal(listView.Width, visibleRow.TerminalWidth());
     }
@@ -1158,13 +1158,13 @@ public sealed class ListViewTests
     {
         ListViewControl listView = BuildColourfulListView(terminal);
         ListViewSubItem cell     = listView.Items[0].SubItems[1];
-        cell.BackgroundColor = RowBackground;
-        cell.ForegroundColor = CellForeground;
+        cell.BackgroundColor = rowBackground;
+        cell.ForegroundColor = cellForeground;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 0);
 
-        Assert.DoesNotContain(Fg(CellForeground), row);
+        Assert.DoesNotContain(Fg(cellForeground), row);
         Assert.Contains(Bg(ConsolePalette.Gray), row);
     }
 
@@ -1176,13 +1176,13 @@ public sealed class ListViewTests
 
         ListViewSubItem cell = listView.Items[0].SubItems[1];
         cell.BackgroundColor       = ConsolePalette.Transparent;
-        cell.ForegroundColor       = CellForeground;
+        cell.ForegroundColor       = cellForeground;
         cell.KeepColourOnSelection = true;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 0);
 
-        Assert.Contains(Fg(CellForeground), row);
+        Assert.Contains(Fg(cellForeground), row);
         Assert.Contains(Bg(ConsolePalette.Gray), row);
     }
 
@@ -1190,15 +1190,15 @@ public sealed class ListViewTests
     public void Selected_Row_Keeps_A_Sub_Item_That_Set_Its_Own_Background()
     {
         ListViewControl listView = BuildColourfulListView(terminal);
-        listView.Items[0].SubItems[1].BackgroundColor = CellBackground;
-        listView.Items[0].SubItems[1].ForegroundColor = CellForeground;
+        listView.Items[0].SubItems[1].BackgroundColor = cellBackground;
+        listView.Items[0].SubItems[1].ForegroundColor = cellForeground;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 0);
 
         // The custom cell survives the selection band...
-        Assert.Contains(Bg(CellBackground), row);
-        Assert.Contains(Fg(CellForeground), row);
+        Assert.Contains(Bg(cellBackground), row);
+        Assert.Contains(Fg(cellForeground), row);
         // ...while the untouched cell and the trailing filler take the unfocused highlight.
         Assert.Contains(Bg(ConsolePalette.Gray), row);
     }
@@ -1210,16 +1210,16 @@ public sealed class ListViewTests
         listView.BackgroundHighlightColour            = ConsolePalette.Blue;
         listView.ForegroundHighlightColour            = ConsolePalette.Green;
         listView.Focused                              = true;
-        listView.Items[0].SubItems[1].BackgroundColor = CellBackground;
-        listView.Items[0].SubItems[1].ForegroundColor = CellForeground;
+        listView.Items[0].SubItems[1].BackgroundColor = cellBackground;
+        listView.Items[0].SubItems[1].ForegroundColor = cellForeground;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 0);
 
         Assert.Contains(Bg(ConsolePalette.Blue), row);   // default cell + filler
         Assert.Contains(Fg(ConsolePalette.Green), row);
-        Assert.Contains(Bg(CellBackground), row);        // custom cell preserved
-        Assert.Contains(Fg(CellForeground), row);
+        Assert.Contains(Bg(cellBackground), row);        // custom cell preserved
+        Assert.Contains(Fg(cellForeground), row);
     }
 
     [Fact]
@@ -1233,7 +1233,7 @@ public sealed class ListViewTests
         Assert.Contains(Bg(ConsolePalette.Gray), row);
         Assert.Contains(Fg(ConsolePalette.Black), row);
         // No cell paints itself in the list background: the whole strip is the highlight.
-        Assert.DoesNotContain(Bg(RowBackground), row);
+        Assert.DoesNotContain(Bg(rowBackground), row);
     }
 
     [Fact]
@@ -1599,24 +1599,24 @@ public sealed class ListViewTests
     public void Unselected_Row_Is_Never_Highlighted_Even_With_A_Custom_Cell()
     {
         ListViewControl listView = BuildColourfulListView(terminal);
-        listView.Items[1].SubItems[1].BackgroundColor = CellBackground;
+        listView.Items[1].SubItems[1].BackgroundColor = cellBackground;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 1);
 
-        Assert.Contains(Bg(CellBackground), row);
+        Assert.Contains(Bg(cellBackground), row);
         Assert.DoesNotContain(Bg(ConsolePalette.Gray), row);
     }
 
     private string VisibleBottomBorder()
     {
         // The bottom border row as the terminal shows it, colour sequences removed.
-        string row = Assert.Single(MoveToEscape.Split(terminal.Output), segment => segment.Contains('╰'));
-        return AnsiEscape.Replace(row, string.Empty);
+        string row = Assert.Single(moveToEscape.Split(terminal.Output), segment => segment.Contains('╰'));
+        return ansiEscape.Replace(row, string.Empty);
     }
 
     private static IEnumerable<int> WrittenRows(string output) =>
-        MoveToEscape
+        moveToEscape
             .Matches(output)
             .Select(move => int.Parse(move.Value[2..move.Value.IndexOf(';')]) - 1);
 }

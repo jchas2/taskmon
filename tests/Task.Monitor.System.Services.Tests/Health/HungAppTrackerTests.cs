@@ -4,7 +4,7 @@ namespace Task.Monitor.System.Services.Tests.Health;
 
 public sealed class HungAppTrackerTests
 {
-    private static readonly DateTime Start = new(
+    private static readonly DateTime start = new(
         2026,
         11,
         1,
@@ -18,8 +18,8 @@ public sealed class HungAppTrackerTests
     [Fact]
     public void A_Hang_Counts_From_When_It_Was_First_Seen()
     {
-        tracker.Update([7], Name, Start);
-        HungApp app = Assert.Single(tracker.Update([7], Name, Start.AddSeconds(12)));
+        tracker.Update([7], Name, start);
+        HungApp app = Assert.Single(tracker.Update([7], Name, start.AddSeconds(12)));
 
         Assert.Equal(12.0, app.Seconds);
         Assert.Equal("app7", app.Name);
@@ -28,9 +28,9 @@ public sealed class HungAppTrackerTests
     [Fact]
     public void A_Recovered_App_Starts_Again_If_It_Hangs_Later()
     {
-        tracker.Update([7], Name, Start);
-        Assert.Empty(tracker.Update([], Name, Start.AddSeconds(10)));
-        HungApp app = Assert.Single(tracker.Update([7], Name, Start.AddSeconds(20)));
+        tracker.Update([7], Name, start);
+        Assert.Empty(tracker.Update([], Name, start.AddSeconds(10)));
+        HungApp app = Assert.Single(tracker.Update([7], Name, start.AddSeconds(20)));
 
         Assert.Equal(0.0, app.Seconds);
     }

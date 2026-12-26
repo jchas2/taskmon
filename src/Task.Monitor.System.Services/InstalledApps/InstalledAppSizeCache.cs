@@ -6,7 +6,7 @@ public sealed partial class InstalledAppSizeCache
 {
 #if __WIN32__
     // Hidden files count towards a bundle's size, and unreadable folders are skipped, not fatal.
-    private static readonly EnumerationOptions WalkOptions = new() {
+    private static readonly EnumerationOptions walkOptions = new() {
         AttributesToSkip   = 0,
         IgnoreInaccessible = true
     };
@@ -69,7 +69,7 @@ public sealed partial class InstalledAppSizeCache
             string directory = pending.Pop();
 
             try {
-                foreach (FileSystemInfo entry in new DirectoryInfo(directory).EnumerateFileSystemInfos("*", WalkOptions)) {
+                foreach (FileSystemInfo entry in new DirectoryInfo(directory).EnumerateFileSystemInfos("*", walkOptions)) {
                     if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint)) {
                         continue;
                     }

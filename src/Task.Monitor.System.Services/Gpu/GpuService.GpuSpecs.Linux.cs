@@ -23,7 +23,7 @@ public partial class GpuService
     private const long NonPciLuidBase = 1L << 48;
 
     // Display controllers that a VM has been given.
-    private static readonly HashSet<string> PassthroughDrivers = new(StringComparer.Ordinal) { "pci-stub", "vfio-pci" };
+    private static readonly HashSet<string> passthroughDrivers = new(StringComparer.Ordinal) { "pci-stub", "vfio-pci" };
 
     private bool nvmlInitialised;
     private bool nvmlTried;
@@ -94,7 +94,7 @@ public partial class GpuService
                 !pciClass.StartsWith("0x03", StringComparison.Ordinal) ||
                 !PciAddress.TryParse(Path.GetFileName(entry), out PciAddress address) ||
                 SysFs.ResolveLink(entry) is not { } devicePath ||
-                PassthroughDrivers.Contains(ReadDriverName(devicePath) ?? string.Empty)) {
+                passthroughDrivers.Contains(ReadDriverName(devicePath) ?? string.Empty)) {
 
                 continue;
             }

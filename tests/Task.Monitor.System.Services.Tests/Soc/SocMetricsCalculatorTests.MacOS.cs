@@ -11,7 +11,7 @@ namespace Task.Monitor.System.Services.Tests.Soc;
 public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
 {
     private const int                MinimumDelay = 500;
-    private static readonly double[] M3ProGpuMhz  = [0, 338, 618, 796, 832, 924, 952, 1056, 1064, 1182, 1182, 1312, 1242, 1380];
+    private static readonly double[] m3ProGpuMhz  = [0, 338, 618, 796, 832, 924, 952, 1056, 1064, 1182, 1182, 1312, 1242, 1380];
 
     [Fact]
     public void NpuDeviceMetrics_Canary_Test() =>
@@ -75,7 +75,7 @@ public sealed class SocMetricsCalculatorTests(ITestOutputHelper output)
                 ("PPMLIMIT", 10)),
         ];
 
-        SocMetrics metrics = SocMetricsCalculator.Calculate(channels, M3ProGpuMhz);
+        SocMetrics metrics = SocMetricsCalculator.Calculate(channels, m3ProGpuMhz);
 
         Assert.Equal((338 + 1380) / 2.0, metrics.GpuFrequencyMhz);
         Assert.Equal(1380, metrics.GpuMaxFrequencyMhz);

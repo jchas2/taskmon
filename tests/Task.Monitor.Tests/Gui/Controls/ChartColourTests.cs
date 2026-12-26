@@ -14,9 +14,9 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class ChartColourTests
 {
-    private static readonly Color ChartBackground       = ConsolePalette.DarkMagenta;
-    private static readonly Color ChartBorderForeground = ConsolePalette.DarkRed;
-    private static readonly Color ChartBorderBackground = ConsolePalette.DarkBlue;
+    private static readonly Color chartBackground       = ConsolePalette.DarkMagenta;
+    private static readonly Color chartBorderForeground = ConsolePalette.DarkRed;
+    private static readonly Color chartBorderBackground = ConsolePalette.DarkBlue;
 
     private readonly RunContext runContext;
 
@@ -24,9 +24,9 @@ public sealed class ChartColourTests
     {
         runContext = new RunContextHelper().GetRunContext();
 
-        runContext.AppConfig.Theme.ChartBackground       = ChartBackground;
-        runContext.AppConfig.Theme.ChartBorderForeground = ChartBorderForeground;
-        runContext.AppConfig.Theme.ChartBorderBackground = ChartBorderBackground;
+        runContext.AppConfig.Theme.ChartBackground       = chartBackground;
+        runContext.AppConfig.Theme.ChartBorderForeground = chartBorderForeground;
+        runContext.AppConfig.Theme.ChartBorderBackground = chartBorderBackground;
 
         Assert.NotEqual(runContext.AppConfig.Theme.Background, runContext.AppConfig.Theme.ChartBackground);
         Assert.NotEqual(runContext.AppConfig.Theme.Background, runContext.AppConfig.Theme.ChartBorderBackground);
@@ -39,9 +39,9 @@ public sealed class ChartColourTests
 
         Assert.NotEmpty(charts);
         Assert.All(charts, chart => {
-            Assert.Equal(ChartBackground, chart.BackgroundColour);
-            Assert.Equal(ChartBorderForeground, chart.BorderForegroundColour);
-            Assert.Equal(ChartBorderBackground, chart.BorderBackgroundColour);
+            Assert.Equal(chartBackground, chart.BackgroundColour);
+            Assert.Equal(chartBorderForeground, chart.BorderForegroundColour);
+            Assert.Equal(chartBorderBackground, chart.BorderBackgroundColour);
         });
 
         host.Unload();

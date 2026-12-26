@@ -28,7 +28,7 @@ public partial class ProcessService
         }
 
         Dictionary<int, double> gpuPercentByPid =
-            GetLatest<GpuInfo>()?.Metrics.ProcessPercentTime ?? NoGpuPercent;
+            GetLatest<GpuInfo>()?.Metrics.ProcessPercentTime ?? noGpuPercent;
 
         BuildMetrics(
             metrics,

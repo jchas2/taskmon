@@ -30,7 +30,7 @@ public sealed class ServicesControlTests : IDisposable
             All[index].Completed(new ServiceControlOutcome(result));
     }
 
-    private static readonly ConsoleKeyInfo Space = new(
+    private static readonly ConsoleKeyInfo space = new(
         ' ',
         ConsoleKey.Spacebar,
         false,
@@ -50,14 +50,14 @@ public sealed class ServicesControlTests : IDisposable
         RecordedRequests requests = new();
         ServicesControl  ctrl     = CreateFocusedControl(requests, Service("Print Spooler"));
 
-        ListKeys.Press(ctrl, Space);
+        ListKeys.Press(ctrl, space);
         requests.Complete(ServiceControlResult.Disabled);
 
         Assert.False(Control.RedrawEnabled);
         Assert.Contains("Stop Service", CapturedOutput());
         Assert.Contains("Couldn't stop Print Spooler", CapturedOutput());
 
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
         Assert.Single(requests.All);
 
         Assert.True(ListKeys.Press(ctrl, ConsoleKey.Enter));
@@ -78,7 +78,7 @@ public sealed class ServicesControlTests : IDisposable
         RecordedRequests requests = new();
         ServicesControl  ctrl     = CreateFocusedControl(requests, Service("Print Spooler"));
 
-        ListKeys.Press(ctrl, Space);
+        ListKeys.Press(ctrl, space);
 
         ctrl.ServicesView.Focused = false;
         requests.Complete(ServiceControlResult.StoppedAfterStarting);
@@ -101,7 +101,7 @@ public sealed class ServicesControlTests : IDisposable
         RecordedRequests requests = new();
         ServicesControl  ctrl     = CreateFocusedControl(requests, Service("Print Spooler"));
 
-        ListKeys.Press(ctrl, Space);
+        ListKeys.Press(ctrl, space);
         ctrl.Unload();
         runContextHelper.terminal.Invocations.Clear();
 
@@ -139,7 +139,7 @@ public sealed class ServicesControlTests : IDisposable
         }
 
         runContextHelper.terminal.Invocations.Clear();
-        ListKeys.Press(ctrl, Space);
+        ListKeys.Press(ctrl, space);
 
         services[30].Status = WindowsServiceStatus.Stopped;
         requests.Complete(ServiceControlResult.Succeeded);
@@ -574,7 +574,7 @@ public sealed class ServicesControlTests : IDisposable
         ServicesControl  ctrl     = CreateFocusedControl(requests, Service("Print Spooler"));
 
         ListKeys.Press(ctrl, ConsoleKey.S);
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
         ListKeys.Press(ctrl, ConsoleKey.Escape);
 
         runContextHelper.terminal.Invocations.Clear();
@@ -595,11 +595,11 @@ public sealed class ServicesControlTests : IDisposable
             Service("Alpha Service"),
             Service("Bravo Service", status: WindowsServiceStatus.StartPending));
 
-        Assert.True(ListKeys.Press(ctrl, Space));
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
+        Assert.True(ListKeys.Press(ctrl, space));
 
         ListKeys.Press(ctrl, ConsoleKey.DownArrow);
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
 
         Assert.Equal([("AlphaService", false)], requests.Calls);
 
@@ -615,7 +615,7 @@ public sealed class ServicesControlTests : IDisposable
         ctrl.Sample(SnapshotWith(Service("Print Spooler")));
         ctrl.Draw();
 
-        Assert.False(ListKeys.Press(ctrl, Space));
+        Assert.False(ListKeys.Press(ctrl, space));
         Assert.Empty(requests.All);
         Assert.DoesNotContain("[x]", VisibleOutput());
         Assert.DoesNotContain("Start/Stop", VisibleOutput());
@@ -632,7 +632,7 @@ public sealed class ServicesControlTests : IDisposable
         Assert.Contains("[ ] Print Spooler", VisibleOutputAfterDraw(ctrl));
 
         runContextHelper.terminal.Invocations.Clear();
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
 
         Assert.Equal([("PrintSpooler", true)], requests.Calls);
         Assert.Contains("[x] Print Spooler", VisibleOutput());
@@ -656,7 +656,7 @@ public sealed class ServicesControlTests : IDisposable
         ListKeys.Press(ctrl, ConsoleKey.DownArrow);
         runContextHelper.terminal.Invocations.Clear();
 
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
 
         string output = VisibleOutput();
         string detail = output[output.LastIndexOf("DETAIL", StringComparison.Ordinal)..];
@@ -694,7 +694,7 @@ public sealed class ServicesControlTests : IDisposable
         ListKeys.Press(ctrl, ConsoleKey.F);
 
         foreach (char ch in "bravo service") {
-            ListKeys.Press(ctrl, ch == ' ' ? Space : new ConsoleKeyInfo(
+            ListKeys.Press(ctrl, ch == ' ' ? space : new ConsoleKeyInfo(
                 ch,
                 0,
                 false,
@@ -843,7 +843,7 @@ public sealed class ServicesControlTests : IDisposable
         
         runContextHelper.terminal.Invocations.Clear();
 
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
 
         Assert.Contains("Services can't be started or stopped here.", CapturedOutput());
 

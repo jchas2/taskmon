@@ -7,7 +7,7 @@ public static unsafe partial class ErrorCodes
 {
     private const uint LargestSmallCode = 0xFFFF;
 
-    private static readonly char[] LineBreaks = ['\r', '\n'];
+    private static readonly char[] lineBreaks = ['\r', '\n'];
 
     public static string Describe(int code) => Describe(unchecked((uint)code));
 
@@ -45,7 +45,7 @@ public static unsafe partial class ErrorCodes
     {
         StringBuilder builder = new(text.Length);
 
-        foreach (string part in text.Split(LineBreaks, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
+        foreach (string part in text.Split(lineBreaks, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
             if (builder.Length > 0) {
                 builder.Append(' ');
             }

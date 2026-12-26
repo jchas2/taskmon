@@ -16,10 +16,10 @@ namespace Task.Monitor.Tests.Gui.Controls.Performance;
 
 public sealed class PerformanceControlTests
 {
-    private static readonly Color HighlightColour = ColorTranslator.FromHtml("#3b5070");
-    private static readonly Color StripColour     = ColorTranslator.FromHtml("#1a1b26");
-    private static readonly Color TextColour      = ColorTranslator.FromHtml("#9ece6a");
-    private static readonly Color PanelColour     = ColorTranslator.FromHtml("#0f1610");
+    private static readonly Color highlightColour = ColorTranslator.FromHtml("#3b5070");
+    private static readonly Color stripColour     = ColorTranslator.FromHtml("#1a1b26");
+    private static readonly Color textColour      = ColorTranslator.FromHtml("#9ece6a");
+    private static readonly Color panelColour     = ColorTranslator.FromHtml("#0f1610");
 
     private const int EntryHeight = 7;
     private const int TextWidth   = 42 - 14;
@@ -73,12 +73,12 @@ public sealed class PerformanceControlTests
         RecordingTerminal terminal = new();
         Theme             theme    = runContext.AppConfig.Theme;
 
-        theme.BackgroundHighlightInactive        = HighlightColour;
-        theme.ForegroundHighlightInactive        = TextColour;
+        theme.BackgroundHighlightInactive        = highlightColour;
+        theme.ForegroundHighlightInactive        = textColour;
         theme.PerformancePanelBackground         = panelBg;
-        theme.PerformancePanelForeground         = TextColour;
+        theme.PerformancePanelForeground         = textColour;
         theme.PerformancePanelTitlebarBackground = stripBg;
-        theme.PerformancePanelTitlebarForeground = TextColour;
+        theme.PerformancePanelTitlebarForeground = textColour;
 
         // Two entries: the CPU's, selected (without focus), over the memory's.
         PerformanceControl ctrl = Create(width: 140, height: 2 * EntryHeight, terminal);
@@ -189,10 +189,10 @@ public sealed class PerformanceControlTests
         Control.DrawingCapabilities = DrawingCapabilities.SeamlessBlockGlyphs;
 
         try {
-            AnsiScreen screen = new(DrawColumn(PanelColour, StripColour));
+            AnsiScreen screen = new(DrawColumn(panelColour, stripColour));
 
-            string panel     = AnsiScreen.Key(PanelColour);
-            string highlight = AnsiScreen.Key(HighlightColour);
+            string panel     = AnsiScreen.Key(panelColour);
+            string highlight = AnsiScreen.Key(highlightColour);
 
             for (int y = 0; y < EntryHeight; y++) {
                 for (int x = 0; x < TextWidth; x++) {
@@ -278,8 +278,8 @@ public sealed class PerformanceControlTests
     [InlineData(true,  true)]
     public void Unselected_Title_Edges_Are_Half_Panel_Background_And_Half_Strip(bool panelTransparent, bool stripTransparent)
     {
-        Color panelBg = panelTransparent ? ConsolePalette.Transparent : PanelColour;
-        Color stripBg = stripTransparent ? ConsolePalette.Transparent : StripColour;
+        Color panelBg = panelTransparent ? ConsolePalette.Transparent : panelColour;
+        Color stripBg = stripTransparent ? ConsolePalette.Transparent : stripColour;
 
         AnsiScreen screen = new(DrawColumn(panelBg, stripBg));
 
@@ -295,13 +295,13 @@ public sealed class PerformanceControlTests
     [InlineData(false)]
     public void Unselected_Title_Edges_Are_Whole_Strip_Cells_Without_Seamless_Glyphs(bool panelTransparent)
     {
-        Color  panelBg = panelTransparent ? ConsolePalette.Transparent : PanelColour;
-        string inside  = AnsiScreen.Key(StripColour);
+        Color  panelBg = panelTransparent ? ConsolePalette.Transparent : panelColour;
+        string inside  = AnsiScreen.Key(stripColour);
 
         Control.DrawingCapabilities = DrawingCapabilities.QuadrantGlyphs;
 
         try {
-            AnsiScreen screen = new(DrawColumn(panelBg, StripColour));
+            AnsiScreen screen = new(DrawColumn(panelBg, stripColour));
 
             Assert.Equal((inside, inside), screen.HalvesAt(x: 0,             y: EntryHeight + TitleRow));
             Assert.Equal((inside, inside), screen.HalvesAt(x: TextWidth - 1, y: EntryHeight + TitleRow));

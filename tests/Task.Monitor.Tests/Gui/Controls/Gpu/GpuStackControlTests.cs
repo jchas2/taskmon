@@ -18,7 +18,7 @@ public sealed class GpuStackControlTests
     private const long NvidiaLuid = 111;
     private const long IntelLuid  = 222;
 
-    private static readonly Regex MoveToEscape = new(@"\x1b\[\d+;\d+H", RegexOptions.Compiled);
+    private static readonly Regex moveToEscape = new(@"\x1b\[\d+;\d+H", RegexOptions.Compiled);
 
     private readonly RunContextHelper runContextHelper;
     private readonly RunContext       runContext;
@@ -329,8 +329,8 @@ public sealed class GpuStackControlTests
 
         string output = CapturedOutput();
         int    name   = output.LastIndexOf("NVIDIA GeForce RTX 4070 SUPER", StringComparison.Ordinal);
-        int    start  = MoveToEscape.Matches(output[..name]).Last().Index;
-        Match  next   = MoveToEscape.Match(output, name);
+        int    start  = moveToEscape.Matches(output[..name]).Last().Index;
+        Match  next   = moveToEscape.Match(output, name);
         string row    = output[start..(next.Success ? next.Index : output.Length)];
 
         Assert.Contains(ConsolePalette.BackgroundSgr(theme.BackgroundHighlight), row);

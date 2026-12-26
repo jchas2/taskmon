@@ -32,17 +32,17 @@ public sealed class SystemInfoControlTests
     private const int Disk    = 4;
     private const int Network = 5;
 
-    private static readonly int[] AllSections = [Cpu, Memory, Gpu, Npu, Disk, Network];
+    private static readonly int[] allSections = [Cpu, Memory, Gpu, Npu, Disk, Network];
 #elif __WIN32__
     private const int Disk    = 3;
     private const int Network = 4;
 
-    private static readonly int[] AllSections = [Cpu, Memory, Gpu, Disk, Network];
+    private static readonly int[] allSections = [Cpu, Memory, Gpu, Disk, Network];
 #elif __LINUX__
     private const int Disk    = 3;
     private const int Network = 4;
 
-    private static readonly int[] AllSections = [Cpu, Memory, Gpu, Disk, Network];
+    private static readonly int[] allSections = [Cpu, Memory, Gpu, Disk, Network];
 #endif
 
     private readonly ITestOutputHelper outputHelper;
@@ -415,7 +415,7 @@ public sealed class SystemInfoControlTests
         SystemInfoControl ctrl = CreateControl();
         ctrl.Sample(BuildSnapshot());
 
-        foreach (int navIndex in AllSections) {
+        foreach (int navIndex in allSections) {
             ctrl.SelectSectionForTests(navIndex);
             ctrl.Draw();
 
@@ -673,7 +673,7 @@ public sealed class SystemInfoControlTests
 
         Assert.Contains(ctrl.SummaryItemsForTests, item => item.SubItems[1].Text == Environment.MachineName.ToUpper());
 
-        foreach (int navIndex in AllSections) {
+        foreach (int navIndex in allSections) {
             runContextHelper.terminal.Invocations.Clear();
 
             ctrl.SelectSectionForTests(navIndex);

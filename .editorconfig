@@ -74,15 +74,7 @@ dotnet_naming_rule.private_constants_rule.style           = pascal_case_style
 dotnet_naming_rule.private_constants_rule.severity        = suggestion
 dotnet_naming_rule.private_constants_rule.resharper_style = AaBb, AA_BB
 
-# Private static readonly fields: PascalCase.
-dotnet_naming_symbols.private_static_readonly.applicable_accessibilities = private
-dotnet_naming_symbols.private_static_readonly.applicable_kinds           = field
-dotnet_naming_symbols.private_static_readonly.required_modifiers         = static, readonly
-dotnet_naming_rule.private_static_readonly_rule.symbols  = private_static_readonly
-dotnet_naming_rule.private_static_readonly_rule.style    = pascal_case_style
-dotnet_naming_rule.private_static_readonly_rule.severity = warning
-
-# Other private fields (instance and static): camelCase, no underscore prefix.
+# Private fields (instance, static and static readonly): camelCase, no underscore prefix.
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 dotnet_naming_symbols.private_fields.applicable_kinds           = field
 dotnet_naming_rule.private_fields_rule.symbols  = private_fields

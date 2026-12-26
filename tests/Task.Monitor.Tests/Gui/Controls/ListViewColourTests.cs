@@ -29,12 +29,12 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class ListViewColourTests
 {
-    private static readonly Color ListViewBackground       = ConsolePalette.DarkCyan;
-    private static readonly Color ListViewForeground       = ConsolePalette.DarkYellow;
-    private static readonly Color ListViewBorderForeground = ConsolePalette.DarkGreen;
-    private static readonly Color ListViewBorderBackground = ConsolePalette.DarkRed;
-    private static readonly Color ChartBorderForeground    = ConsolePalette.Magenta;
-    private static readonly Color ChartBorderBackground    = ConsolePalette.DarkBlue;
+    private static readonly Color listViewBackground       = ConsolePalette.DarkCyan;
+    private static readonly Color listViewForeground       = ConsolePalette.DarkYellow;
+    private static readonly Color listViewBorderForeground = ConsolePalette.DarkGreen;
+    private static readonly Color listViewBorderBackground = ConsolePalette.DarkRed;
+    private static readonly Color chartBorderForeground    = ConsolePalette.Magenta;
+    private static readonly Color chartBorderBackground    = ConsolePalette.DarkBlue;
 
     private readonly RunContext runContext;
 
@@ -42,12 +42,12 @@ public sealed class ListViewColourTests
     {
         runContext = new RunContextHelper().GetRunContext();
 
-        runContext.AppConfig.Theme.ListViewBackground       = ListViewBackground;
-        runContext.AppConfig.Theme.ListViewForeground       = ListViewForeground;
-        runContext.AppConfig.Theme.ListViewBorderForeground = ListViewBorderForeground;
-        runContext.AppConfig.Theme.ListViewBorderBackground = ListViewBorderBackground;
-        runContext.AppConfig.Theme.ChartBorderForeground    = ChartBorderForeground;
-        runContext.AppConfig.Theme.ChartBorderBackground    = ChartBorderBackground;
+        runContext.AppConfig.Theme.ListViewBackground       = listViewBackground;
+        runContext.AppConfig.Theme.ListViewForeground       = listViewForeground;
+        runContext.AppConfig.Theme.ListViewBorderForeground = listViewBorderForeground;
+        runContext.AppConfig.Theme.ListViewBorderBackground = listViewBorderBackground;
+        runContext.AppConfig.Theme.ChartBorderForeground    = chartBorderForeground;
+        runContext.AppConfig.Theme.ChartBorderBackground    = chartBorderBackground;
 
         Assert.NotEqual(runContext.AppConfig.Theme.Background, runContext.AppConfig.Theme.ListViewBackground);
         Assert.NotEqual(runContext.AppConfig.Theme.Foreground, runContext.AppConfig.Theme.ListViewForeground);
@@ -59,10 +59,10 @@ public sealed class ListViewColourTests
 
         Assert.NotEmpty(listViews);
         Assert.All(listViews, listView => {
-            Assert.Equal(ListViewBackground, listView.BackgroundColour);
-            Assert.Equal(ListViewForeground, listView.ForegroundColour);
-            Assert.Equal(ListViewBorderForeground, listView.BorderForegroundColour);
-            Assert.Equal(ListViewBorderBackground, listView.BorderBackgroundColour);
+            Assert.Equal(listViewBackground, listView.BackgroundColour);
+            Assert.Equal(listViewForeground, listView.ForegroundColour);
+            Assert.Equal(listViewBorderForeground, listView.BorderForegroundColour);
+            Assert.Equal(listViewBorderBackground, listView.BorderBackgroundColour);
         });
     }
 
@@ -74,7 +74,7 @@ public sealed class ListViewColourTests
 
         Assert.NotEmpty(rows);
         Assert.All(rows, row => Assert.All(row.SubItems.Cast<ListViewSubItem>(),
-            subItem => Assert.Equal(ListViewBackground, subItem.BackgroundColor)));
+            subItem => Assert.Equal(listViewBackground, subItem.BackgroundColor)));
 
         return rows;
     }
@@ -89,7 +89,7 @@ public sealed class ListViewColourTests
         List<ListViewSubItem> swatches = ThemedListViews(screen)
             .SelectMany(listView => listView.Items.Cast<ListViewItem>())
             .SelectMany(row => row.SubItems.Cast<ListViewSubItem>())
-            .Where(subItem => subItem.BackgroundColor.ToArgb() != ListViewBackground.ToArgb())
+            .Where(subItem => subItem.BackgroundColor.ToArgb() != listViewBackground.ToArgb())
             .ToList();
 
         Assert.Equal(new[] { "Low", "Mid", "High", "Low", "Mid", "High" }, swatches.Select(swatch => swatch.Text));
@@ -267,7 +267,7 @@ public sealed class ListViewColourTests
         List<ListViewItem> rows = AssertRowsUseListViewBackground(control);
 
         Assert.Contains(rows, row => row.SubItems[0].Text == "DETAIL"
-            && row.SubItems[0].ForegroundColor == ListViewForeground);
+            && row.SubItems[0].ForegroundColor == listViewForeground);
 
         control.Unload();
     }
@@ -297,7 +297,7 @@ public sealed class ListViewColourTests
         List<ListViewItem> rows = AssertRowsUseListViewBackground(control);
 
         Assert.Contains(rows, row => row.SubItems[0].Text == "OneDrive"
-            && row.SubItems[0].ForegroundColor == ListViewForeground);
+            && row.SubItems[0].ForegroundColor == listViewForeground);
         Assert.Contains(rows, row => row.SubItems[0].Text == "Name"
             && row.SubItems[0].ForegroundColor == runContext.AppConfig.Theme.PropertyKey);
 
@@ -322,10 +322,10 @@ public sealed class ListViewColourTests
         MainScreen2 screen = LoadControl(new MainScreen2(runContext, new ScreenApplication(runContext.Terminal)));
         ListView    menu   = screen.MenuView;
 
-        Assert.Equal(ListViewBackground, menu.BackgroundColour);
-        Assert.Equal(ListViewForeground, menu.ForegroundColour);
-        Assert.Equal(ListViewBorderForeground, menu.BorderForegroundColour);
-        Assert.Equal(ListViewBorderBackground, menu.BorderBackgroundColour);
+        Assert.Equal(listViewBackground, menu.BackgroundColour);
+        Assert.Equal(listViewForeground, menu.ForegroundColour);
+        Assert.Equal(listViewBorderForeground, menu.BorderForegroundColour);
+        Assert.Equal(listViewBorderBackground, menu.BorderBackgroundColour);
 
         screen.Unload();
     }

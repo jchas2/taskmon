@@ -273,8 +273,7 @@ public T GetService<T>() where T : ISystemService =>
 | Types, methods, properties, events | PascalCase | `ProcessControl`, `OnDraw`, `HeaderText` |
 | Interfaces | `I` + PascalCase | `ISystemService` |
 | Constants | PascalCase | `SortControlWidth` |
-| Private `static readonly` fields | PascalCase | `PulseInterval` |
-| Other private fields | camelCase, **no underscore** | `appConfig`, `numberOfProcesses` |
+| Private fields, `static readonly` included | camelCase, **no underscore** | `appConfig`, `numberOfProcesses`, `pulseInterval` |
 | Parameters, locals | camelCase | `serviceController` |
 | Test methods | `Member_Expected_Behaviour` with underscores | `ShouldRefresh_Restarts_The_Interval_After_Firing` |
 

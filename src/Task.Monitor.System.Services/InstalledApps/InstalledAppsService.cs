@@ -6,7 +6,7 @@ public sealed partial class InstalledAppsService : WorkerService
 {
     private const int RescanEveryCycles = 40;
 
-    private static readonly TimeSpan SizeBudget = TimeSpan.FromMilliseconds(750);
+    private static readonly TimeSpan sizeBudget = TimeSpan.FromMilliseconds(750);
 
     private readonly InstalledAppSizeCache sizeCache = new();
 
@@ -20,7 +20,7 @@ public sealed partial class InstalledAppsService : WorkerService
             installedAppsSpecs = ScanInstalledApps();
         }
         else {
-            installedAppsSpecs = sizeCache.ComputePending(installedAppsSpecs, SizeBudget, cancellationToken);
+            installedAppsSpecs = sizeCache.ComputePending(installedAppsSpecs, sizeBudget, cancellationToken);
         }
 
         Publish(new InstalledAppsInfo { Specs = installedAppsSpecs });

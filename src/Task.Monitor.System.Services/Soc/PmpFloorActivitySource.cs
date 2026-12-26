@@ -8,7 +8,7 @@ internal sealed class PmpFloorActivitySource : INeuralEngineActivitySource
 {
     private const string Digits = "0123456789";
 
-    private static readonly HashSet<string> IdleStates = ["OFF", "IDLE", "DOWN", "SLEEP", "VMIN", "F1", "F2", "0%"];
+    private static readonly HashSet<string> idleStates = ["OFF", "IDLE", "DOWN", "SLEEP", "VMIN", "F1", "F2", "0%"];
 
     // "ANE", "ANE0" and the performance-floor requests "ANE-AF-BW", "ANE1-DCS-BW", "ANE-LNK0-AF-BW".
     internal static bool IsAneChannel(string name)
@@ -48,7 +48,7 @@ internal sealed class PmpFloorActivitySource : INeuralEngineActivitySource
     public double? Ratio(IReadOnlyList<IOReportChannelSample> channels) =>
         channels
             .Where(IsMatch)
-            .Select(channel => SocMetricsCalculator.Share(channel.States, state => !IdleStates.Contains(state)))
+            .Select(channel => SocMetricsCalculator.Share(channel.States, state => !idleStates.Contains(state)))
             .Max();
 }
 #endif

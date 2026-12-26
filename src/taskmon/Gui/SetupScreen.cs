@@ -54,7 +54,7 @@ public class SetupScreen : Screen
     private bool previewFits;
     
     // Each label is the column's Statistics_<member> entry in Strings.resx.
-    private static readonly Statistics[] ToggleableColumns =
+    private static readonly Statistics[] toggleableColumns =
     [
         Statistics.User,
         Statistics.Pri,
@@ -246,7 +246,7 @@ public class SetupScreen : Screen
     {
         Statistics visibleColumns = runContext.AppConfig.VisibleColumns;
 
-        foreach (Statistics statistic in ToggleableColumns) {
+        foreach (Statistics statistic in toggleableColumns) {
             columnsView.Items.Add(new ListViewItem([statistic.ToDisplayText(), statistic.ToString()]));
             columnsView.Items[^1].Checked = (visibleColumns & statistic) != 0;
         }

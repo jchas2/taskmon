@@ -4,7 +4,7 @@ namespace Task.Monitor.System.Services.Health;
 
 public sealed class HealthEvaluator
 {
-    private static readonly Func<HealthSample, HealthThresholds, HealthReading>[] Rules = [
+    private static readonly Func<HealthSample, HealthThresholds, HealthReading>[] rules = [
         HealthRules.Cpu,
         HealthRules.Memory,
         HealthRules.Disk,
@@ -42,7 +42,7 @@ public sealed class HealthEvaluator
     {
         culprits.Update(sample.Processes, utcNow);
 
-        HealthReading[] readings = Rules.Select(rule => rule(sample, thresholds)).ToArray();
+        HealthReading[] readings = rules.Select(rule => rule(sample, thresholds)).ToArray();
 
         HealthResource[] pressured = readings
             .Where(reading => reading.Level >= HealthLevel.Warning)

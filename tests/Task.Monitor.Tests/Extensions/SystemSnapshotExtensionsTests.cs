@@ -8,7 +8,7 @@ namespace Task.Monitor.Tests.Extensions;
 
 public sealed class SystemSnapshotExtensionsTests
 {
-    private static readonly SystemSnapshot Snapshot = new() {
+    private static readonly SystemSnapshot snapshot = new() {
         Gpu  = new GpuInfo  { Specs = new GpuSpecs  { Devices = [new GpuDevice  { AdapterLuid = 111, Description = "Apple GPU" }] } },
         Disk = new DiskInfo { Specs = new DiskSpecs { Devices = [new DiskDevice { Index = 0, Model = "APPLE SSD" }] } }
     };
@@ -20,21 +20,21 @@ public sealed class SystemSnapshotExtensionsTests
     [Fact]
     public void ToDiskLabel_Falls_Back_To_The_Index_Without_A_Matching_Drive()
     {
-        Assert.Equal("Disk 3", Snapshot.ToDiskLabel("3"));
+        Assert.Equal("Disk 3", snapshot.ToDiskLabel("3"));
         Assert.Equal("Disk 0", ((SystemSnapshot?)null).ToDiskLabel("0"));
     }
 
     [Fact]
     public void ToDiskLabel_Names_The_Matching_Drive()
     {
-        Assert.Equal("Disk 0 · APPLE SSD", Snapshot.ToDiskLabel("0"));
+        Assert.Equal("Disk 0 · APPLE SSD", snapshot.ToDiskLabel("0"));
     }
 
     [Fact]
     public void ToDiskName_Is_The_Model_Alone_Or_Empty()
     {
-        Assert.Equal("APPLE SSD", Snapshot.ToDiskName("0"));
-        Assert.Equal(string.Empty, Snapshot.ToDiskName("3"));
+        Assert.Equal("APPLE SSD", snapshot.ToDiskName("0"));
+        Assert.Equal(string.Empty, snapshot.ToDiskName("3"));
         Assert.Equal(string.Empty, ((SystemSnapshot?)null).ToDiskName("0"));
         Assert.Equal(string.Empty, new SystemSnapshot {
             Disk = new DiskInfo { Specs = new DiskSpecs { Devices = [new DiskDevice { Index = 1 }] } }
@@ -44,23 +44,23 @@ public sealed class SystemSnapshotExtensionsTests
     [Fact]
     public void ToGpuLabel_Falls_Back_Without_A_Matching_Adapter()
     {
-        Assert.Equal("GPU", Snapshot.ToGpuLabel("222"));
-        Assert.Equal("GPU", Snapshot.ToGpuLabel("nvml0"));
+        Assert.Equal("GPU", snapshot.ToGpuLabel("222"));
+        Assert.Equal("GPU", snapshot.ToGpuLabel("nvml0"));
         Assert.Equal("GPU", ((SystemSnapshot?)null).ToGpuLabel("111"));
     }
 
     [Fact]
     public void ToGpuLabel_Names_The_Matching_Adapter()
     {
-        Assert.Equal("GPU · Apple GPU", Snapshot.ToGpuLabel("111"));
+        Assert.Equal("GPU · Apple GPU", snapshot.ToGpuLabel("111"));
     }
 
     [Fact]
     public void ToGpuName_Is_The_Description_Alone_Or_Empty()
     {
-        Assert.Equal("Apple GPU", Snapshot.ToGpuName("111"));
-        Assert.Equal(string.Empty, Snapshot.ToGpuName("222"));
-        Assert.Equal(string.Empty, Snapshot.ToGpuName("nvml0"));
+        Assert.Equal("Apple GPU", snapshot.ToGpuName("111"));
+        Assert.Equal(string.Empty, snapshot.ToGpuName("222"));
+        Assert.Equal(string.Empty, snapshot.ToGpuName("nvml0"));
         Assert.Equal(string.Empty, new SystemSnapshot {
             Gpu = new GpuInfo { Specs = new GpuSpecs { Devices = [new GpuDevice { AdapterLuid = 333 }] } }
         }.ToGpuName("333"));

@@ -8,7 +8,7 @@ public sealed class HealthEventStoreTests : IDisposable
 {
     private const int Limit = 100;
 
-    private static readonly DateTime Start = new(
+    private static readonly DateTime start = new(
         2026,
         11,
         1,
@@ -33,11 +33,11 @@ public sealed class HealthEventStoreTests : IDisposable
     [Fact]
     public void An_Event_Saved_Again_Replaces_Its_File()
     {
-        HealthEvent open = Event(Start) with { EndUtc = null, Level = HealthLevel.Warning };
+        HealthEvent open = Event(start) with { EndUtc = null, Level = HealthLevel.Warning };
 
         store.Save(open);
         store.Save(open with { Level = HealthLevel.Critical });
-        store.Save(open with { Level = HealthLevel.Critical, EndUtc = Start.AddMinutes(3) });
+        store.Save(open with { Level = HealthLevel.Critical, EndUtc = start.AddMinutes(3) });
 
         HealthEvent loaded = Assert.Single(store.Load(Limit));
 
@@ -48,7 +48,7 @@ public sealed class HealthEventStoreTests : IDisposable
     [Fact]
     public void An_Event_Saved_Before_It_Ended_Loads_As_Interrupted()
     {
-        store.Save(Event(Start) with { EndUtc = null });
+        store.Save(Event(start) with { EndUtc = null });
 
         HealthEvent loaded = Assert.Single(store.Load(Limit));
 
@@ -72,7 +72,7 @@ public sealed class HealthEventStoreTests : IDisposable
     [Fact]
     public void An_Event_With_No_Cause_Loads_Without_One()
     {
-        store.Save(Event(Start) with { PeakCause = null });
+        store.Save(Event(start) with { PeakCause = null });
 
         Assert.Null(Assert.Single(store.Load(Limit)).PeakCause);
     }
@@ -89,7 +89,7 @@ public sealed class HealthEventStoreTests : IDisposable
     public void Awkward_Text_Survives_A_Round_Trip(string text)
     {
         HealthCause cause = new(HealthCauseKind.VolumeFull, 98.0, text);
-        store.Save(Event(Start) with { PeakCause = cause, Culprits = [text] });
+        store.Save(Event(start) with { PeakCause = cause, Culprits = [text] });
         HealthEvent loaded = Assert.Single(store.Load(Limit));
 
         Assert.Equal(cause, loaded.PeakCause);
@@ -99,7 +99,7 @@ public sealed class HealthEventStoreTests : IDisposable
     [Fact]
     public void A_Corrupt_File_Is_Skipped_And_The_Others_Still_Load()
     {
-        store.Save(Event(Start));
+        store.Save(Event(start));
         File.WriteAllText(Path.Combine(folder, "20261101T060334Z-cpu-1.ini"), "not an ini file");
 
         Assert.Single(store.Load(Limit));
@@ -125,7 +125,7 @@ public sealed class HealthEventStoreTests : IDisposable
     [Fact]
     public void Every_Field_Survives_A_Round_Trip()
     {
-        HealthEvent saved = Event(Start);
+        HealthEvent saved = Event(start);
 
         store.Save(saved);
 
@@ -146,11 +146,11 @@ public sealed class HealthEventStoreTests : IDisposable
     public void Load_Returns_The_Newest_Events_Oldest_First()
     {
         for (int minutes = 0; minutes < 5; minutes++) {
-            store.Save(Event(Start.AddMinutes(minutes)));
+            store.Save(Event(start.AddMinutes(minutes)));
         }
 
         Assert.Equal(
-            [Start.AddMinutes(3), Start.AddMinutes(4)],
+            [start.AddMinutes(3), start.AddMinutes(4)],
             store.Load(2).Select(healthEvent => healthEvent.StartUtc));
     }
 
@@ -158,13 +158,13 @@ public sealed class HealthEventStoreTests : IDisposable
     public void Prune_Deletes_The_Oldest_Events()
     {
         for (int minutes = 0; minutes < 5; minutes++) {
-            store.Save(Event(Start.AddMinutes(minutes)));
+            store.Save(Event(start.AddMinutes(minutes)));
         }
 
         store.Prune(2);
 
         Assert.Equal(
-            [Start.AddMinutes(3), Start.AddMinutes(4)],
+            [start.AddMinutes(3), start.AddMinutes(4)],
             store.Load(Limit).Select(healthEvent => healthEvent.StartUtc));
     }
 
@@ -174,7 +174,7 @@ public sealed class HealthEventStoreTests : IDisposable
         string other = Path.Combine(folder, "another-programs-settings.ini");
 
         File.WriteAllText(other, "[settings]\n");
-        store.Save(Event(Start));
+        store.Save(Event(start));
 
         store.Prune(0);
 
@@ -185,7 +185,7 @@ public sealed class HealthEventStoreTests : IDisposable
     [Fact]
     public void Two_Copies_Of_Taskmon_Would_Not_Share_A_File_Name()
     {
-        store.Save(Event(Start));
+        store.Save(Event(start));
 
         string name = Path.GetFileName(Assert.Single(Directory.GetFiles(folder)));
 

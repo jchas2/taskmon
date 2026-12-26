@@ -13,10 +13,10 @@ public sealed class Chart : Control
     //   2/4  ⣤  U+28E4  0xE4  dots 3,6,7,8
     //   3/4  ⣶  U+28F6  0xF6  dots 2,3,5,6,7,8
     //   4/4  ⣿  U+28FF  0xFF  all dots        (full)
-    private static readonly char[] BrailleChars = ['\u2800', '\u28C0', '\u28E4', '\u28F6', '\u28FF'];
-    private static readonly char   BarChar      = '|';
-    private static readonly char   BlockChar    = ' ';
-    private static readonly char   GridChar     = '.';
+    private static readonly char[] brailleChars = ['\u2800', '\u28C0', '\u28E4', '\u28F6', '\u28FF'];
+    private static readonly char   barChar      = '|';
+    private static readonly char   blockChar    = ' ';
+    private static readonly char   gridChar     = '.';
 
     internal const int DefaultScaleWidth = 5;
     
@@ -265,21 +265,21 @@ public sealed class Chart : Control
                 }
 
                 char ch = MetreStyle switch {
-                    MetreControlStyle.Bars   => BarChar,
-                    MetreControlStyle.Blocks => BlockChar,
-                                           _ => BrailleChars[4]
+                    MetreControlStyle.Bars   => barChar,
+                    MetreControlStyle.Blocks => blockChar,
+                                           _ => brailleChars[4]
                 };
 
                 if (rowFromBottom < fullRows) {
                     if (MetreStyle == MetreControlStyle.Dots) {
-                        ch = BrailleChars[4];
+                        ch = brailleChars[4];
                     }
 
                     SetCellColour(chartColour);
                 }
                 else if (rowFromBottom == fullRows && partialDots > 0) {
                     if (MetreStyle == MetreControlStyle.Dots) {
-                        ch = BrailleChars[partialDots];
+                        ch = brailleChars[partialDots];
                     }
 
                     SetCellColour(chartColour);
@@ -288,7 +288,7 @@ public sealed class Chart : Control
                     frame.SetColour(GridColour, BackgroundColour);
 
                     if (col % 2 == 0 && ShowGrid) {
-                        ch = GridChar;
+                        ch = gridChar;
                     }
                     else {
                         ch = '\u2800';

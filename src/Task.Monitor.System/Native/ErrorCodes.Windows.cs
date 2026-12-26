@@ -8,8 +8,8 @@ public static unsafe partial class ErrorCodes
     private const int MessageCapacity = 1024;
 
     // Codes that FormatMessage can't describe from the system table come from these components.
-    private static readonly string[]     MessageModulePaths = [@"pdh.dll", @"wbem\wmiutils.dll", @"ntdll.dll"];
-    private static readonly Lazy<nint[]> MessageModules     = new(LoadMessageModules);
+    private static readonly string[]     messageModulePaths = [@"pdh.dll", @"wbem\wmiutils.dll", @"ntdll.dll"];
+    private static readonly Lazy<nint[]> messageModules     = new(LoadMessageModules);
 
     private static string? DescribeLarge(uint code)
     {
@@ -19,7 +19,7 @@ public static unsafe partial class ErrorCodes
             return text;
         }
 
-        foreach (nint module in MessageModules.Value) {
+        foreach (nint module in messageModules.Value) {
             if (module == nint.Zero) {
                 continue;
             }
@@ -53,7 +53,7 @@ public static unsafe partial class ErrorCodes
     }
 
     private static nint[] LoadMessageModules() =>
-        MessageModulePaths
+        messageModulePaths
             .Select(path => LibLoaderApi.LoadLibraryExW(
                 Path.Combine(Environment.SystemDirectory, path),
                 nint.Zero,

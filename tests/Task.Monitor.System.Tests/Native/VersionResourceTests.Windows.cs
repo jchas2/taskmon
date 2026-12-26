@@ -5,13 +5,13 @@ namespace Task.Monitor.System.Tests.Native;
 
 public sealed class VersionResourceTests
 {
-    private static readonly string Kernel32Path =
+    private static readonly string kernel32Path =
         Path.Combine(Environment.GetEnvironmentVariable("SystemRoot") ?? @"C:\Windows", "System32", "kernel32.dll");
 
     [Fact]
     public void GetFileVersion_Returns_A_Four_Part_Version_For_A_Real_File()
     {
-        string? version = VersionResource.GetFileVersion(Kernel32Path);
+        string? version = VersionResource.GetFileVersion(kernel32Path);
 
         Assert.NotNull(version);
         Assert.Matches(@"^\d+\.\d+\.\d+\.\d+$", version);

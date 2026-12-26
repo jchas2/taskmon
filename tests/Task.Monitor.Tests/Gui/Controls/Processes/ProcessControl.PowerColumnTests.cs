@@ -9,7 +9,7 @@ public sealed class ProcessControlPowerColumnTests
 {
     private const ulong TotalPhysicalMemory = 8UL * 1024 * 1024 * 1024;
 
-    private static readonly Task.Monitor.Configuration.AppConfig AppConfig =
+    private static readonly Task.Monitor.Configuration.AppConfig appConfig =
         new RunContextHelper().GetRunContext().AppConfig;
 
     private static ProcessEntry Entry(ProcessPowerBucket bucket) =>
@@ -18,10 +18,10 @@ public sealed class ProcessControlPowerColumnTests
     [Fact]
     public void Keeps_Its_Load_Colour_On_A_Selected_Row()
     {
-        ProcessControl.ProcessListViewItem item = new(Entry(ProcessPowerBucket.VeryHigh), TotalPhysicalMemory, AppConfig);
+        ProcessControl.ProcessListViewItem item = new(Entry(ProcessPowerBucket.VeryHigh), TotalPhysicalMemory, appConfig);
         ListViewSubItem power                   = item.SubItems[(int)ProcessControl.Columns.Power];
 
-        Assert.Equal(AppConfig.Theme.StatusError, power.ForegroundColor);
+        Assert.Equal(appConfig.Theme.StatusError, power.ForegroundColor);
         Assert.True(power.KeepColourOnSelection);
     }
 
@@ -33,7 +33,7 @@ public sealed class ProcessControlPowerColumnTests
     [InlineData(ProcessPowerBucket.VeryHigh, "⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿")]
     public void Renders_The_Power_Bucket_As_A_Bar(ProcessPowerBucket bucket, string expected)
     {
-        ProcessControl.ProcessListViewItem item = new(Entry(bucket), TotalPhysicalMemory, AppConfig);
+        ProcessControl.ProcessListViewItem item = new(Entry(bucket), TotalPhysicalMemory, appConfig);
 
         Assert.Equal(expected, item.SubItems[(int)ProcessControl.Columns.Power].Text);
     }
@@ -41,7 +41,7 @@ public sealed class ProcessControlPowerColumnTests
     [Fact]
     public void UpdateSubItems_Refreshes_The_Power_Bucket()
     {
-        ProcessControl.ProcessListViewItem item = new(Entry(ProcessPowerBucket.Low), TotalPhysicalMemory, AppConfig);
+        ProcessControl.ProcessListViewItem item = new(Entry(ProcessPowerBucket.Low), TotalPhysicalMemory, appConfig);
 
         item.UpdateSubItems(Entry(ProcessPowerBucket.VeryHigh), TotalPhysicalMemory);
 

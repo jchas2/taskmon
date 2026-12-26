@@ -32,7 +32,7 @@ public sealed class StringsTests
     private const string SpanishFile             = "es";
 
     // Enums that only another platform compiles. That platform's build checks their entries.
-    private static readonly string[] OtherPlatformEnums =
+    private static readonly string[] otherPlatformEnums =
 #if __APPLE__
         [];
 #elif __WIN32__
@@ -172,7 +172,7 @@ public sealed class StringsTests
         foreach (string key in Entries(CultureInfo.InvariantCulture).Keys.Where(key => key.Contains('_'))) {
             string[] parts = key.Split('_', 2);
 
-            if (OtherPlatformEnums.Contains(parts[0])) {
+            if (otherPlatformEnums.Contains(parts[0])) {
                 continue;
             }
 

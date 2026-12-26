@@ -7,7 +7,7 @@ namespace Task.Monitor.System.Tests.Controls;
 
 public class ControlTests
 {
-    private static readonly Mock<ISystemTerminal> SystemTerminalSingleton = new();
+    private static readonly Mock<ISystemTerminal> systemTerminalSingleton = new();
 
     [Fact]
     public void Control_Canary_Test() =>
@@ -23,9 +23,9 @@ public class ControlTests
 
     public static List<Control> GetControlData()
         => new() {
-            new Control(SystemTerminalSingleton.Object),
-            new Control(SystemTerminalSingleton.Object),
-            new Control(SystemTerminalSingleton.Object)
+            new Control(systemTerminalSingleton.Object),
+            new Control(systemTerminalSingleton.Object),
+            new Control(systemTerminalSingleton.Object)
         };
 
     [Theory]
@@ -50,7 +50,7 @@ public class ControlTests
     [Fact]
     public void Should_Add_All_Items()
     {
-        var control = new Control(SystemTerminalSingleton.Object);
+        var control = new Control(systemTerminalSingleton.Object);
         control.Controls.AddRange(GetControlData().ToArray());
         
         Assert.True(control.Controls.Count == 3);

@@ -8,13 +8,13 @@ internal static partial class DriverLookup
 {
     private const string KernelInterfacePrefix = "com.apple.kpi.";
 
-    private static readonly string[] ExtensionRoots = ["/System/Library/Extensions", "/Library/Extensions"];
-    private static readonly string[] InfoKeys       = ["CFBundleIdentifier", "CFBundleName", "CFBundleVersion", "OSBundleRequired"];
-    private static readonly string[] LoadedInfoKeys = ["CFBundleVersion", "OSBundlePath"];
+    private static readonly string[] extensionRoots = ["/System/Library/Extensions", "/Library/Extensions"];
+    private static readonly string[] infoKeys       = ["CFBundleIdentifier", "CFBundleName", "CFBundleVersion", "OSBundleRequired"];
+    private static readonly string[] loadedInfoKeys = ["CFBundleVersion", "OSBundlePath"];
 
     private static IEnumerable<string> EnumerateKexts()
     {
-        foreach (string root in ExtensionRoots) {
+        foreach (string root in extensionRoots) {
             foreach (string kextPath in AppBundle.EnumerateDirectories(root, "*.kext")) {
                 yield return kextPath;
 
@@ -41,7 +41,7 @@ internal static partial class DriverLookup
 
     internal static List<DriverInfo> GetDrivers(List<string>? notes = null)
     {
-        Dictionary<string, object?>? loadedInfo  = IOKitProperties.GetLoadedKextInfo(LoadedInfoKeys);
+        Dictionary<string, object?>? loadedInfo  = IOKitProperties.GetLoadedKextInfo(loadedInfoKeys);
         Dictionary<string, object?>  loadedKexts = loadedInfo ?? new();
 
         notes?.Add(loadedInfo is null
@@ -54,7 +54,7 @@ internal static partial class DriverLookup
         foreach (string kextPath in EnumerateKexts()) {
             bundlePaths.Add(kextPath);
 
-            if (MapKext(kextPath, AppBundle.ReadInfo(kextPath, InfoKeys), loadedKexts) is { } driver) {
+            if (MapKext(kextPath, AppBundle.ReadInfo(kextPath, infoKeys), loadedKexts) is { } driver) {
                 drivers.Add(driver);
             }
         }
@@ -66,7 +66,7 @@ internal static partial class DriverLookup
                 continue;
             }
 
-            IReadOnlyDictionary<string, object?> info = AppBundle.ReadInfo(bundlePath, InfoKeys)
+            IReadOnlyDictionary<string, object?> info = AppBundle.ReadInfo(bundlePath, infoKeys)
                 ?? new Dictionary<string, object?> { ["CFBundleIdentifier"] = bundleId };
 
             if (MapKext(bundlePath, info, loadedKexts) is { } driver) {

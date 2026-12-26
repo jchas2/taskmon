@@ -6,7 +6,7 @@ namespace Task.Monitor.System.Services.Tests.DiskSpace;
 
 public sealed partial class ScanRootProviderTests
 {
-    private static readonly List<MountEntry> Mounts = MountInfo.Parse([
+    private static readonly List<MountEntry> mounts = MountInfo.Parse([
         "29 1 259:2 / / rw,relatime shared:1 - ext4 /dev/nvme0n1p2 rw",
         "30 29 259:1 / /boot/efi rw,relatime shared:2 - vfat /dev/nvme0n1p1 rw",
         "31 29 7:0 / /snap/bare/5 ro,nodev,relatime shared:6 - squashfs /dev/loop0 ro",
@@ -34,7 +34,7 @@ public sealed partial class ScanRootProviderTests
     [InlineData("/proc")]
     [InlineData("/run/user/1000/doc")]
     public void IsHidden_Hides_Snaps_And_Kernel_And_Memory_Mounts(string rootPath) =>
-        Assert.True(ScanRootProvider.IsHidden(Mounts, rootPath));
+        Assert.True(ScanRootProvider.IsHidden(mounts, rootPath));
 
     [Theory]
     [InlineData("/")]
@@ -44,6 +44,6 @@ public sealed partial class ScanRootProviderTests
     [InlineData("/home/user/remote")]
     [InlineData("/not/a/mount")]
     public void IsHidden_Shows_Disks_And_Shares(string rootPath) =>
-        Assert.False(ScanRootProvider.IsHidden(Mounts, rootPath));
+        Assert.False(ScanRootProvider.IsHidden(mounts, rootPath));
 }
 #endif

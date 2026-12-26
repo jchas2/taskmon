@@ -23,7 +23,7 @@ public sealed partial class MemoryServiceTests
         "CommitLimit:    12017520 kB\n" +
         "Committed_AS:   41913528 kB\n";
 
-    private static readonly string[] UdevLines = [
+    private static readonly string[] udevLines = [
         "I:1234567",
         "E:MEMORY_ARRAY_LOCATION=System Board Or Motherboard",
         "E:MEMORY_ARRAY_NUM_DEVICES=3",
@@ -101,7 +101,7 @@ public sealed partial class MemoryServiceTests
     [Fact]
     public void ParseUdevMemoryDevices_Reads_Each_Device_In_Slot_Order()
     {
-        List<MemoryDevice> devices = MemoryService.ParseUdevMemoryDevices(UdevLines);
+        List<MemoryDevice> devices = MemoryService.ParseUdevMemoryDevices(udevLines);
 
         Assert.Equal([1, 2, 11], devices.Select(device => device.Slot));
 
@@ -122,7 +122,7 @@ public sealed partial class MemoryServiceTests
     [Fact]
     public void ParseUdevMemoryDevices_Shows_An_Empty_Slot_With_No_Size()
     {
-        MemoryDevice empty = MemoryService.ParseUdevMemoryDevices(UdevLines)[1];
+        MemoryDevice empty = MemoryService.ParseUdevMemoryDevices(udevLines)[1];
 
         Assert.Equal(0u, empty.SizeInMegabytes);
         Assert.Equal("ChannelB-DIMM0", empty.DeviceLocator);

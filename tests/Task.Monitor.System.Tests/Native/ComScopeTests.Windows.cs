@@ -7,7 +7,7 @@ namespace Task.Monitor.System.Tests.Native;
 
 public sealed class ComScopeTests
 {
-    private static readonly Guid IID_IUnknown = new("00000000-0000-0000-C000-000000000046");
+    private static readonly Guid iidIUnknown = new("00000000-0000-0000-C000-000000000046");
 
     [Fact]
     public void Dispose_Ignores_A_Null_Pointer()
@@ -26,7 +26,7 @@ public sealed class ComScopeTests
             in ShellLink.CLSID_ShellLink,
             nint.Zero,
             Ole32.CLSCTX_INPROC_SERVER,
-            in IID_IUnknown,
+            in iidIUnknown,
             out nint shellLink) >= 0);
 
         // The test keeps its own reference, so the object outlives the scope.

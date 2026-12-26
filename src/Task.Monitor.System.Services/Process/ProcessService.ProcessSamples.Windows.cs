@@ -18,8 +18,8 @@ namespace Task.Monitor.System.Services.Process;
 public partial class ProcessService
 {
 #if __WIN32__
-    private static readonly ConcurrentDictionary<string, string>  AccountNames     = new();
-    private static readonly ConcurrentDictionary<string, string?> FileDescriptions = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly ConcurrentDictionary<string, string>  accountNames     = new();
+    private static readonly ConcurrentDictionary<string, string?> fileDescriptions = new(StringComparer.OrdinalIgnoreCase);
 
     private unsafe ProcessSample? CreateProcessSample(
         Kernel32.PROCESSENTRY32W* entry,
@@ -96,7 +96,7 @@ public partial class ProcessService
     }
 
     internal static string GetAccountName(SecurityIdentifier sid) =>
-        AccountNames.GetOrAdd(sid.Value, static (_, sid) => {
+        accountNames.GetOrAdd(sid.Value, static (_, sid) => {
             try {
                 string name = sid.Translate(typeof(NTAccount)).ToString();
                 return name[(name.IndexOf('\\') + 1)..];
@@ -113,7 +113,7 @@ public partial class ProcessService
             return defaultValue;
         }
 
-        string? description = FileDescriptions.GetOrAdd(processPath, static path => {
+        string? description = fileDescriptions.GetOrAdd(processPath, static path => {
             try {
                 string? text = SysDiag::FileVersionInfo.GetVersionInfo(path).FileDescription;
                 return string.IsNullOrWhiteSpace(text) ? null : text;

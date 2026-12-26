@@ -32,9 +32,9 @@ public sealed class AboutScreen : Screen
     private const int    SectionGap   = 1;
     private const int    ValueWidth   = 16;
 
-    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan refreshInterval = TimeSpan.FromSeconds(1);
 
-    private static readonly DateTime StartedUtc = ProcessStartUtc();
+    private static readonly DateTime startedUtc = ProcessStartUtc();
 
     private readonly AnsiScreenBuffer frame = new();
     private readonly bool             isElevated;
@@ -231,7 +231,7 @@ public sealed class AboutScreen : Screen
                 : value.ToDurationText());
 
         return [
-            (Strings.AboutLabelUptime,     (DateTime.UtcNow - StartedUtc).ToDurationText()),
+            (Strings.AboutLabelUptime,     (DateTime.UtcNow - startedUtc).ToDurationText()),
             (Strings.AboutLabelInterval,   string.Format(CultureInfo.CurrentCulture, Strings.HealthDurationSeconds, runContext.ServiceController.Delay / 1000.0)),
             (Strings.AboutLabelSamples,    samples?.ToString("N0", CultureInfo.CurrentCulture) ?? Missing),
             (Strings.AboutLabelLastSample, ago)
@@ -379,8 +379,8 @@ public sealed class AboutScreen : Screen
         refreshTimer = new SysThreading::Timer(
             OnRefreshTick,
             null,
-            RefreshInterval,
-            RefreshInterval);
+            refreshInterval,
+            refreshInterval);
 
         base.OnLoad();
     }

@@ -10,10 +10,10 @@ public sealed class SystemLogoControl : Control
 {
     private const int Margin = 2;
 
-    private static readonly TimeSpan PulseInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan pulseInterval = TimeSpan.FromSeconds(1);
 
 #if __APPLE__
-    private static readonly string[] Lines =
+    private static readonly string[] lines =
     {
         "                  .,o",
         "                 /gg,",
@@ -38,7 +38,7 @@ public sealed class SystemLogoControl : Control
     };
 
     // One colour per row of the art, top to bottom.
-    private static readonly string[] RowHex =
+    private static readonly string[] rowHex =
     {
         "3CC846", "3CC846", "3CC846", "3CC846", "3CC846",
         "E63C32", "E63C32",
@@ -51,7 +51,7 @@ public sealed class SystemLogoControl : Control
     };
 #endif
 #if __WIN32__
-    private static readonly string[] Lines =
+    private static readonly string[] lines =
     {
         "        ,.=:!!t3Z3z.,",
         "       :tt:::tt333EE3",
@@ -72,21 +72,21 @@ public sealed class SystemLogoControl : Control
     };
 
     // Where each row of the art splits between the left and right panes of the flag.
-    private static readonly int[] SplitIndex =
+    private static readonly int[] splitIndex =
         { 21, 21, 21, 20, 20, 19, 18, 16, 17, 17, 16, 15, 15, 14, 14, 0 };
 
     private const int BottomLeftFirstRow  = 7;
     private const int BottomRightFirstRow = 9;
 
-    private static readonly Color TopLeftColour     = ConsolePalette.FromHex("F25022", ConsolePalette.White);
-    private static readonly Color TopRightColour    = ConsolePalette.FromHex("7FBA00", ConsolePalette.White);
-    private static readonly Color BottomRightColour = ConsolePalette.FromHex("FFB900", ConsolePalette.White);
-    private static readonly Color BottomLeftColour  = ConsolePalette.FromHex("00A4EF", ConsolePalette.White);
+    private static readonly Color topLeftColour     = ConsolePalette.FromHex("F25022", ConsolePalette.White);
+    private static readonly Color topRightColour    = ConsolePalette.FromHex("7FBA00", ConsolePalette.White);
+    private static readonly Color bottomRightColour = ConsolePalette.FromHex("FFB900", ConsolePalette.White);
+    private static readonly Color bottomLeftColour  = ConsolePalette.FromHex("00A4EF", ConsolePalette.White);
 #endif
 #if __LINUX__
     // Tux, from neofetch's Linux logo (MIT licence, Copyright (c) 2015-2021 Dylan Araps), with the
     // TASK MONITOR wordmark set into its belly.
-    private static readonly string[] Lines =
+    private static readonly string[] lines =
     {
         "        #####",
         "       #######",
@@ -102,9 +102,9 @@ public sealed class SystemLogoControl : Control
         "  #################",
     };
 
-    // The colour of each character in Lines, as neofetch draws it: G gray (colour 8), W white (37)
-    // and Y yellow (33).
-    private static readonly string[] Shades =
+    // The colour of each character in the lines above, as neofetch draws it: G gray (colour 8),
+    // W white (37) and Y yellow (33).
+    private static readonly string[] shades =
     {
         "        GGGGG",
         "       GGGGGGG",
@@ -133,25 +133,25 @@ public sealed class SystemLogoControl : Control
 #if __APPLE__
     private void DrawRow(int row)
     {
-        frame.SetColour(ConsolePalette.FromHex(RowHex[row], ConsolePalette.White), BackgroundColour);
-        frame.Append(Lines[row]);
+        frame.SetColour(ConsolePalette.FromHex(rowHex[row], ConsolePalette.White), BackgroundColour);
+        frame.Append(lines[row]);
     }
 #endif
 #if __WIN32__
     private void DrawRow(int row)
     {
-        frame.SetColour(row < BottomLeftFirstRow ? TopLeftColour : BottomLeftColour, BackgroundColour);
-        frame.Append(Lines[row].AsSpan(0, SplitIndex[row]));
-        frame.SetColour(row < BottomRightFirstRow ? TopRightColour : BottomRightColour, BackgroundColour);
-        frame.Append(Lines[row].AsSpan(SplitIndex[row]));
+        frame.SetColour(row < BottomLeftFirstRow ? topLeftColour : bottomLeftColour, BackgroundColour);
+        frame.Append(lines[row].AsSpan(0, splitIndex[row]));
+        frame.SetColour(row < BottomRightFirstRow ? topRightColour : bottomRightColour, BackgroundColour);
+        frame.Append(lines[row].AsSpan(splitIndex[row]));
     }
 #endif
 #if __LINUX__
     // Draws each run of one shade in its colour.
     private void DrawRow(int row)
     {
-        string line  = Lines[row];
-        string shade = Shades[row];
+        string line  = lines[row];
+        string shade = shades[row];
         int    start = 0;
 
         for (int end = 1; end <= line.Length; end++) {
@@ -172,9 +172,9 @@ public sealed class SystemLogoControl : Control
     }
 #endif
 
-    public int LogoHeight => Lines.Length + Margin * 2;
+    public int LogoHeight => lines.Length + Margin * 2;
 
-    public int LogoWidth => Lines.Max(line => line.Length) + Margin * 2;
+    public int LogoWidth => lines.Max(line => line.Length) + Margin * 2;
 
     protected override void OnDraw()
     {
@@ -188,18 +188,18 @@ public sealed class SystemLogoControl : Control
 
         frame.SetBold(pulseBold);
 
-        for (int row = 0; row < Lines.Length; row++) {
+        for (int row = 0; row < lines.Length; row++) {
             frame.MoveTo(X, Y + Margin + row);
             frame.Append(' ', Margin);
             DrawRow(row);
-            frame.Append(' ', Math.Max(0, Width - Margin - Lines[row].Length));
+            frame.Append(' ', Math.Max(0, Width - Margin - lines[row].Length));
         }
 
         frame.SetBold(false);
         frame.SetColour(ForegroundColour, BackgroundColour);
 
         for (int row = 0; row < Margin; row++) {
-            frame.MoveTo(X, Y + Margin + Lines.Length + row);
+            frame.MoveTo(X, Y + Margin + lines.Length + row);
             frame.Append(' ', Width);
         }
 
@@ -215,8 +215,8 @@ public sealed class SystemLogoControl : Control
         pulseTimer = new SysThreading::Timer(
             OnPulseTick,
             null,
-            PulseInterval,
-            PulseInterval);
+            pulseInterval,
+            pulseInterval);
 
         base.OnLoad();
     }

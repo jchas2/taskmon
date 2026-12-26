@@ -6,10 +6,10 @@ namespace Task.Monitor.System.Controls.Metre;
 
 public sealed class MetreControl : Control
 {
-    private static readonly char[] BrailleChars  = ['⠀', '⡇', '⣿'];
-    private static readonly char   BarChar       = '|';
-    private static readonly char   BlockChar     = ' ';
-    private static readonly char   HalfBlockChar = '▌';
+    private static readonly char[] brailleChars  = ['⠀', '⡇', '⣿'];
+    private static readonly char   barChar       = '|';
+    private static readonly char   blockChar     = ' ';
+    private static readonly char   halfBlockChar = '▌';
 
     private const int LegendSpacing = 2;
 
@@ -111,23 +111,23 @@ public sealed class MetreControl : Control
             case MetreControlStyle.Blocks:
                 if (fill >= SubCellsPerCell) {
                     frame.SetColour(ForegroundColour, colour);
-                    frame.Append(BlockChar);
+                    frame.Append(blockChar);
                 }
                 else {
                     frame.SetColour(colour, BackgroundColour);
-                    frame.Append(HalfBlockChar);
+                    frame.Append(halfBlockChar);
                 }
 
                 break;
 
             case MetreControlStyle.Bars:
                 frame.SetColour(colour, BackgroundColour);
-                frame.Append(BarChar);
+                frame.Append(barChar);
                 break;
 
             default:
                 frame.SetColour(colour, BackgroundColour);
-                frame.Append(BrailleChars[Math.Clamp(fill, 0, BrailleChars.Length - 1)]);
+                frame.Append(brailleChars[Math.Clamp(fill, 0, brailleChars.Length - 1)]);
                 break;
         }
     }
@@ -135,7 +135,7 @@ public sealed class MetreControl : Control
     private void AppendEmptyCell()
     {
         frame.SetColour(ForegroundColour, BackgroundColour);
-        frame.Append(MetreStyle == MetreControlStyle.Dots ? BrailleChars[0] : ' ');
+        frame.Append(MetreStyle == MetreControlStyle.Dots ? brailleChars[0] : ' ');
     }
 
     private void AppendLegendRow(

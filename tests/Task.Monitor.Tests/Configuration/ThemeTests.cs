@@ -11,7 +11,7 @@ namespace Task.Monitor.Tests.Configuration;
 public sealed class ThemeTests
 {
     // A persisted colour value must be hex (#RRGGBB / #AARRGGBB) or the transparent token.
-    private static readonly Regex HexOrTransparent =
+    private static readonly Regex hexOrTransparent =
         new("^(#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{8}|transparent)$", RegexOptions.Compiled);
 
     [Fact]
@@ -707,7 +707,7 @@ public sealed class ThemeTests
 
             foreach (string key in dialogKeys) {
                 Assert.True(section.Contains(key), $"{name} is missing {key}");
-                Assert.Matches(HexOrTransparent, section.GetString(key));
+                Assert.Matches(hexOrTransparent, section.GetString(key));
             }
         }
     }

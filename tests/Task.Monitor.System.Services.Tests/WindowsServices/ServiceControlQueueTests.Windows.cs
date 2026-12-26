@@ -5,7 +5,7 @@ namespace Task.Monitor.System.Services.Tests.WindowsServices;
 
 public sealed class ServiceControlQueueTests
 {
-    private static readonly DateTime Now = new(
+    private static readonly DateTime now = new(
         2026,
         11,
         5,
@@ -27,17 +27,17 @@ public sealed class ServiceControlQueueTests
         WindowsServicesSpecs        specs    = Specs(spooler);
 
         queue.Enqueue("Spooler", start: false, outcomes.Add);
-        queue.Apply((name, start) => { calls.Add((name, start)); return new ServiceControlOutcome(ServiceControlResult.Succeeded); }, specs, Now);
+        queue.Apply((name, start) => { calls.Add((name, start)); return new ServiceControlOutcome(ServiceControlResult.Succeeded); }, specs, now);
 
         Assert.Equal([("Spooler", false)], calls);
         Assert.Equal(WindowsServiceStatus.StopPending, spooler.Status);
         Assert.True(queue.IsFollowing);
 
-        queue.Settle(specs, Now.AddSeconds(2));
+        queue.Settle(specs, now.AddSeconds(2));
         Assert.Empty(outcomes);
 
         spooler.Status = WindowsServiceStatus.Stopped;
-        queue.Settle(specs, Now.AddSeconds(4));
+        queue.Settle(specs, now.AddSeconds(4));
 
         Assert.Equal(ServiceControlResult.Succeeded, Assert.Single(outcomes).Result);
         Assert.False(queue.IsFollowing);
@@ -51,11 +51,11 @@ public sealed class ServiceControlQueueTests
 
         queue.Enqueue("Alpha", start: true, _ => { });
         queue.Enqueue("Bravo", start: false, _ => { });
-        queue.Apply((name, start) => { calls.Add((name, start)); return new ServiceControlOutcome(ServiceControlResult.AccessDenied); }, Specs(), Now);
+        queue.Apply((name, start) => { calls.Add((name, start)); return new ServiceControlOutcome(ServiceControlResult.AccessDenied); }, Specs(), now);
 
         Assert.Equal([("Alpha", true), ("Bravo", false)], calls);
 
-        queue.Apply((name, start) => { calls.Add((name, start)); return new ServiceControlOutcome(ServiceControlResult.AccessDenied); }, Specs(), Now);
+        queue.Apply((name, start) => { calls.Add((name, start)); return new ServiceControlOutcome(ServiceControlResult.AccessDenied); }, Specs(), now);
 
         Assert.Equal(2, calls.Count);
     }
@@ -67,7 +67,7 @@ public sealed class ServiceControlQueueTests
         queue.Enqueue("Spooler", start: false, _ => throw new InvalidOperationException("caller failed"));
 
         Exception? thrown = Record.Exception(() =>
-            queue.Apply((_, _) => new ServiceControlOutcome(ServiceControlResult.AccessDenied, 5), Specs(), Now));
+            queue.Apply((_, _) => new ServiceControlOutcome(ServiceControlResult.AccessDenied, 5), Specs(), now));
 
         Assert.Null(thrown);
     }
@@ -79,8 +79,8 @@ public sealed class ServiceControlQueueTests
         List<ServiceControlOutcome>  outcomes = [];
 
         queue.Enqueue("Spooler", start: false, outcomes.Add);
-        queue.Apply(Accepted, Specs(Service("Spooler", WindowsServiceStatus.Running)), Now);
-        queue.Settle(Specs(), Now);
+        queue.Apply(Accepted, Specs(Service("Spooler", WindowsServiceStatus.Running)), now);
+        queue.Settle(Specs(), now);
 
         Assert.Equal(ServiceControlResult.NotFound, Assert.Single(outcomes).Result);
         Assert.False(queue.IsFollowing);
@@ -94,7 +94,7 @@ public sealed class ServiceControlQueueTests
 
         queue.Enqueue("Gone", start: true, outcomes.Add);
 
-        bool rescan = queue.Apply((_, _) => new ServiceControlOutcome(ServiceControlResult.NotFound, 1060), Specs(), Now);
+        bool rescan = queue.Apply((_, _) => new ServiceControlOutcome(ServiceControlResult.NotFound, 1060), Specs(), now);
 
         Assert.True(rescan);
         Assert.Equal(ServiceControlResult.NotFound, Assert.Single(outcomes).Result);
@@ -109,7 +109,7 @@ public sealed class ServiceControlQueueTests
 
         queue.Enqueue("Spooler", start: false, outcomes.Add);
 
-        bool rescan = queue.Apply((_, _) => new ServiceControlOutcome(ServiceControlResult.AccessDenied, 5), Specs(spooler), Now);
+        bool rescan = queue.Apply((_, _) => new ServiceControlOutcome(ServiceControlResult.AccessDenied, 5), Specs(spooler), now);
 
         ServiceControlOutcome outcome = Assert.Single(outcomes);
 
@@ -128,12 +128,12 @@ public sealed class ServiceControlQueueTests
         WindowsServicesSpecs        specs    = Specs(Service("Slow", WindowsServiceStatus.Running));
 
         queue.Enqueue("Slow", start: false, outcomes.Add);
-        queue.Apply(Accepted, specs, Now);
+        queue.Apply(Accepted, specs, now);
 
-        queue.Settle(specs, Now + ServiceControlQueue.FollowTimeout - TimeSpan.FromSeconds(1));
+        queue.Settle(specs, now + ServiceControlQueue.FollowTimeout - TimeSpan.FromSeconds(1));
         Assert.Empty(outcomes);
 
-        queue.Settle(specs, Now + ServiceControlQueue.FollowTimeout);
+        queue.Settle(specs, now + ServiceControlQueue.FollowTimeout);
 
         Assert.Equal(ServiceControlResult.StillPending, Assert.Single(outcomes).Result);
         Assert.False(queue.IsFollowing);

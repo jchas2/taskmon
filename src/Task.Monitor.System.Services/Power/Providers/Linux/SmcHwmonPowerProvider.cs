@@ -20,11 +20,11 @@ internal sealed class SmcHwmonPowerProvider(IReadOnlyList<HwmonChip> chips, Func
     private const double MicrosPerUnit = 1_000_000.0;
 
     // Apple silicon names its keys differently; the system total keeps its name.
-    private static readonly (PowerComponent Component, string Rail, bool DiscreteGpu, string[] Keys)[] AppleSiliconRails = [
+    private static readonly (PowerComponent Component, string Rail, bool DiscreteGpu, string[] Keys)[] appleSiliconRails = [
         (PowerComponent.System, PowerRails.System, false, ["PSTR"]),
     ];
 
-    private static readonly (PowerComponent Component, string Rail, bool DiscreteGpu, string[] Keys)[] IntelRails = [
+    private static readonly (PowerComponent Component, string Rail, bool DiscreteGpu, string[] Keys)[] intelRails = [
         (PowerComponent.System, PowerRails.System, false, ["PSTR"]),
         (PowerComponent.Cpu,    PowerRails.Cpu,    false, ["PCPT", "PCPR", "PCTR"]),
         (PowerComponent.Cpu,    PowerRails.Cores,  false, ["PCPC"]),
@@ -91,7 +91,7 @@ internal sealed class SmcHwmonPowerProvider(IReadOnlyList<HwmonChip> chips, Func
     {
         List<(PowerComponent Component, string Rail, bool DiscreteGpu, string InputPath)> selected = [];
 
-        foreach ((PowerComponent component, string rail, bool discreteGpu, string[] candidates) in appleSilicon ? AppleSiliconRails : IntelRails) {
+        foreach ((PowerComponent component, string rail, bool discreteGpu, string[] candidates) in appleSilicon ? appleSiliconRails : intelRails) {
             foreach (string key in candidates) {
                 if (keys.TryGetValue(key, out (string InputPath, long Microwatts) input) && input.Microwatts > 0) {
                     selected.Add((component, rail, discreteGpu, input.InputPath));

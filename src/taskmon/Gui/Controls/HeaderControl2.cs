@@ -18,7 +18,7 @@ public sealed class HeaderControl2 : Control
 {
     public const int HeaderRows = 5;
 
-    private static readonly ProcessMetrics EmptyProcessMetrics = new();
+    private static readonly ProcessMetrics emptyProcessMetrics = new();
 
     private readonly ServiceController serviceController;
     private readonly AppConfig         appConfig;
@@ -237,7 +237,7 @@ public sealed class HeaderControl2 : Control
             cpuInfoText += " " + Strings.HeaderSolarisMode;
         }
 
-        ProcessMetrics processMetrics = processInfo?.Metrics ?? EmptyProcessMetrics;
+        ProcessMetrics processMetrics = processInfo?.Metrics ?? emptyProcessMetrics;
 
         string processCount = processMetrics.ProcessCount.ToString();
         string threadCount  = processMetrics.ThreadCount.ToString();
