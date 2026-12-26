@@ -652,6 +652,9 @@ Guárdalo con otro nombre.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Muestreador de servicios de launchd</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Muestreador de servicios de systemd</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Muestreador de controladores</value>
   </data>
@@ -1824,6 +1827,15 @@ Guárdalo con otro nombre.</value>
   </data>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>Usuario</value>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>Recopilando servicios de systemd…</value>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Finalizado</value>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Con error</value>
   </data>
   <data name="SystemInfoGathering" xml:space="preserve">
     <value>Recopilando…</value>

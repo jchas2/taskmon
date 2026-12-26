@@ -18,6 +18,9 @@ using Task.Monitor.System.Services.Power;
 using Task.Monitor.System.Services.Process;
 using Task.Monitor.System.Services.Soc;
 using Task.Monitor.System.Services.Startup;
+#if __LINUX__
+using Task.Monitor.System.Services.SystemdServices;
+#endif
 using Task.Monitor.System.Services.Thermal;
 #if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
@@ -88,6 +91,9 @@ public sealed class ServiceController
 #endif
 #if __APPLE__
             LaunchdServices = GetLatestInfo<LaunchdServicesInfo>(),
+#endif
+#if __LINUX__
+            SystemdServices = GetLatestInfo<SystemdServicesInfo>(),
 #endif
             Drivers         = GetLatestInfo<DriversInfo>(),
             Thermal         = GetLatestInfo<ThermalInfo>(),

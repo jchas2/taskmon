@@ -652,6 +652,9 @@ Salvalo con un altro nome.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Campionatore servizi launchd</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Campionatore servizi systemd</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Campionatore driver</value>
   </data>
@@ -1824,6 +1827,15 @@ Salvalo con un altro nome.</value>
   </data>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>Utente</value>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>Raccolta dei servizi systemd…</value>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Terminato</value>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Non riuscito</value>
   </data>
   <data name="SystemInfoGathering" xml:space="preserve">
     <value>Raccolta…</value>

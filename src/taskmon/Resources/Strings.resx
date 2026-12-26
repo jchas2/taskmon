@@ -847,6 +847,9 @@ Save it under a new name.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Launchd services sampler</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Systemd services sampler</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Drivers sampler</value>
   </data>
@@ -1982,7 +1985,7 @@ Save it under a new name.</value>
   </data>
   <data name="DetailLastExit" xml:space="preserve">
     <value>Last Exit</value>
-    <comment>Detail list label: how a launchd service last exited. Max 13 characters.</comment>
+    <comment>Detail list label: how a launchd or systemd service last exited. Max 13 characters.</comment>
   </data>
   <data name="DetailProgram" xml:space="preserve">
     <value>Program</value>
@@ -1998,11 +2001,11 @@ Save it under a new name.</value>
   </data>
   <data name="ScopeMachine" xml:space="preserve">
     <value>Machine</value>
-    <comment>Scope of an item installed for every user. Max 8 characters.</comment>
+    <comment>Scope of an item installed for every user, or of a systemd system service. Max 8 characters.</comment>
   </data>
   <data name="ScopeUser" xml:space="preserve">
     <value>User</value>
-    <comment>Scope of an item installed for one user. Max 8 characters.</comment>
+    <comment>Scope of an item installed for one user, or of a systemd user service. Max 8 characters.</comment>
   </data>
   <data name="ServiceStatusStopped" xml:space="preserve">
     <value>Stopped</value>
@@ -2062,7 +2065,7 @@ Save it under a new name.</value>
   </data>
   <data name="StartTypeOnDemand" xml:space="preserve">
     <value>On Demand</value>
-    <comment>Driver or launchd service start type. Max 11 characters.</comment>
+    <comment>Driver, launchd or systemd service start type. Max 11 characters.</comment>
   </data>
   <data name="CommonNeedsAdministrator" xml:space="preserve">
     <value>It needs administrator rights.</value>
@@ -2382,7 +2385,7 @@ Save it under a new name.</value>
   </data>
   <data name="LaunchdStatusRunning" xml:space="preserve">
     <value>Running ({0})</value>
-    <comment>launchd service status. {0} is the process ID. Max 14 characters.</comment>
+    <comment>launchd or systemd service status. {0} is the process ID. Max 14 characters.</comment>
   </data>
   <data name="LaunchdStatusWaiting" xml:space="preserve">
     <value>Waiting</value>
@@ -2411,6 +2414,18 @@ Save it under a new name.</value>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>User</value>
     <comment>launchd domain.</comment>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>Gathering systemd services…</value>
+    <comment>Shown while the systemd services list loads. systemd is a name.</comment>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Exited</value>
+    <comment>systemd service status: active, though its process has finished, as a one-shot service's does once it has done its work. Max 16 characters.</comment>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Failed</value>
+    <comment>systemd service status: stopped because it failed. Max 16 characters.</comment>
   </data>
 
   <!-- SYSTEM INFO -->

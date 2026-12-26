@@ -652,6 +652,9 @@ Salve-o com outro nome.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Amostrador de serviços do launchd</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Amostrador de serviços do systemd</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Amostrador de drivers</value>
   </data>
@@ -1824,6 +1827,15 @@ Salve-o com outro nome.</value>
   </data>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>Usuário</value>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>Coletando serviços do systemd…</value>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Finalizado</value>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Com falha</value>
   </data>
   <data name="SystemInfoGathering" xml:space="preserve">
     <value>Coletando…</value>

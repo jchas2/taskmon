@@ -18,7 +18,7 @@ using Task.Monitor.Gui.Controls.Services;
 using Task.Monitor.Gui.Controls.Startup;
 using Task.Monitor.Gui.Controls.Summary2;
 #if __LINUX__
-using Task.Monitor.Gui.Controls.Summary2.Layout;
+using Task.Monitor.Gui.Controls.SystemdServices;
 #endif
 using Task.Monitor.Gui.Controls.SystemInformation;
 using Task.Monitor.Gui.Controls.Thermals;
@@ -163,9 +163,10 @@ public sealed class MainScreen2 : Screen
             TabIndex = 2
         };
 #elif __LINUX__
-        // TODO: Linux - a systemd services control.
-        servicesControl = new EmptyPaneControl(runContext.Terminal) {
-            Label    = Strings.CommonNotAvailable,
+        servicesControl = new SystemdServicesControl(
+            runContext.ServiceController,
+            runContext.Terminal,
+            runContext.AppConfig) {
             TabStop  = true,
             TabIndex = 2
         };

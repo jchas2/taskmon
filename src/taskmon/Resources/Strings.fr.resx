@@ -652,6 +652,9 @@ Enregistrez-la sous un autre nom.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Échantillonneur services launchd</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Échantillonneur services systemd</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Échantillonneur pilotes</value>
   </data>
@@ -1824,6 +1827,15 @@ Enregistrez-la sous un autre nom.</value>
   </data>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>Utilisateur</value>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>Collecte des services systemd…</value>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Échec</value>
   </data>
   <data name="SystemInfoGathering" xml:space="preserve">
     <value>Collecte…</value>

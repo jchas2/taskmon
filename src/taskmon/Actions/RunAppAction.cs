@@ -18,6 +18,9 @@ using Task.Monitor.System.Services.Network;
 using Task.Monitor.System.Services.Power;
 using Task.Monitor.System.Services.Soc;
 using Task.Monitor.System.Services.Startup;
+#if __LINUX__
+using Task.Monitor.System.Services.SystemdServices;
+#endif
 using Task.Monitor.System.Services.Thermal;
 #if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
@@ -49,7 +52,7 @@ public sealed class RunAppAction(RunContext runContext) : IAction
 #elif __APPLE__
             .AddService(new LaunchdServicesService())
 #elif __LINUX__
-            // TODO: Linux - a systemd services service.
+            .AddService(new SystemdServicesService())
 #endif
             .AddService(new DriversService())
 #if __APPLE__

@@ -652,6 +652,9 @@ Gem det under et nyt navn.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Måler for launchd-tjenester</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Måler for systemd-tjenester</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Drivermåler</value>
   </data>
@@ -1824,6 +1827,15 @@ Gem det under et nyt navn.</value>
   </data>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>Bruger</value>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>Indsamler systemd-tjenester…</value>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Afsluttet</value>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Mislykket</value>
   </data>
   <data name="SystemInfoGathering" xml:space="preserve">
     <value>Indsamler…</value>

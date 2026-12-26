@@ -652,6 +652,9 @@ Speichern Sie es unter einem neuen Namen.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Erfassung der launchd-Dienste</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Erfassung der systemd-Dienste</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Treiber-Erfassung</value>
   </data>
@@ -1824,6 +1827,15 @@ Speichern Sie es unter einem neuen Namen.</value>
   </data>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>Benutzer</value>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>systemd-Dienste werden erfasst…</value>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Abgeschlossen</value>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
   </data>
   <data name="SystemInfoGathering" xml:space="preserve">
     <value>Wird erfasst…</value>

@@ -652,6 +652,9 @@ Zapisz go pod nową nazwą.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Próbnik usług launchd</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Próbnik usług systemd</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Próbnik sterowników</value>
   </data>
@@ -1824,6 +1827,15 @@ Zapisz go pod nową nazwą.</value>
   </data>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>Użytkownik</value>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>Zbieranie usług systemd…</value>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Zakończona</value>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Nieudana</value>
   </data>
   <data name="SystemInfoGathering" xml:space="preserve">
     <value>Zbieranie…</value>

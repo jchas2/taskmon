@@ -652,6 +652,9 @@ Sla deze op onder een andere naam.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Meter voor launchd-services</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Meter voor systemd-services</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Driversmeter</value>
   </data>
@@ -1824,6 +1827,15 @@ Sla deze op onder een andere naam.</value>
   </data>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>Gebruiker</value>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>systemd-services verzamelen…</value>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Beëindigd</value>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Mislukt</value>
   </data>
   <data name="SystemInfoGathering" xml:space="preserve">
     <value>Verzamelen…</value>
