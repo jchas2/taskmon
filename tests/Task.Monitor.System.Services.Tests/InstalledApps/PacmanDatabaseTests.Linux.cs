@@ -29,7 +29,7 @@ public sealed class PacmanDatabaseTests : IDisposable
         File.WriteAllText(Path.Combine(library, "desc"), "%NAME%\ngtk4\n");
         File.WriteAllText(Path.Combine(library, "files"), "%FILES%\nusr/lib/libgtk-4.so\n");
 
-        PacmanDatabase database = new(local);
+        PacmanDatabase database = new(PackagedFiles.Launchers, local);
         List<string>   notes    = [];
 
         Dictionary<string, PackageOwner> owners = database.FindOwners(["/usr/share/applications/org.gnome.Calculator.desktop", "/usr/share/applications/other.desktop"], notes);
@@ -48,7 +48,7 @@ public sealed class PacmanDatabaseTests : IDisposable
     {
         List<string> notes = [];
 
-        Assert.Empty(new PacmanDatabase(Path.Combine(local, "missing")).FindOwners(["/usr/share/applications/a.desktop"], notes));
+        Assert.Empty(new PacmanDatabase(PackagedFiles.Launchers, Path.Combine(local, "missing")).FindOwners(["/usr/share/applications/a.desktop"], notes));
         Assert.Empty(notes);
     }
 

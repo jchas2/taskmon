@@ -2261,7 +2261,7 @@ Save it under a new name.</value>
   </data>
   <data name="StartupTypeSystemdUnit" xml:space="preserve">
     <value>systemd Unit</value>
-    <comment>Startup item type (Linux): an enabled systemd unit. systemd is a name and stays lower case. Max 15 characters.</comment>
+    <comment>Startup item type (Linux): a systemd user unit that starts at login. systemd is a name and stays lower case. Max 15 characters.</comment>
   </data>
   <data name="StartupTypeLaunchDaemon" xml:space="preserve">
     <value>Launch Daemon</value>
@@ -2297,11 +2297,11 @@ Save it under a new name.</value>
   </data>
   <data name="StartupNeedsRoot" xml:space="preserve">
     <value>It needs root.</value>
-    <comment>Why a startup change failed (macOS).</comment>
+    <comment>Why a startup change failed (macOS and Linux).</comment>
   </data>
   <data name="StartupRunWithSudo" xml:space="preserve">
     <value>Run taskmon with sudo.</value>
-    <comment>How to fix it (macOS). taskmon and sudo are names.</comment>
+    <comment>How to fix it (macOS and Linux). taskmon and sudo are names.</comment>
   </data>
   <data name="StartupUseLoginItems" xml:space="preserve">
     <value>Use System Settings &gt; Login Items.</value>

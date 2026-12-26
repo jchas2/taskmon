@@ -6,7 +6,6 @@ namespace Task.Monitor.System.Native;
 
 public static partial class UserAccounts
 {
-    // Room for the strings the passwd lookup copies out: name, password, full name, home and shell.
     private const int PasswdBufferSize = 1024;
 
     public static unsafe string? GetHomeDirectory(uint uid)

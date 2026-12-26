@@ -4,7 +4,7 @@ using Task.Monitor.System.Services.Common;
 
 namespace Task.Monitor.System.Services.InstalledApps;
 
-// Fedora and openSUSE's package database, asked with one rpm -qf call for every launcher. 
+// Fedora and openSUSE's package database, asked with one rpm -qf call for all the files.
 internal sealed class RpmDatabase
 {
     // %{=NAME} repeats a single-valued tag on every line of a [%{FILENAMES}] list.
@@ -15,19 +15,21 @@ internal sealed class RpmDatabase
     private static readonly string[] databaseFolders = ["/usr/lib/sysimage/rpm", "/var/lib/rpm"];
     private static readonly string[] rpmPaths        = ["/usr/bin/rpm", "/bin/rpm"];
 
-    private readonly Func<IReadOnlyList<string>, string?>? query;
+    private readonly PackagedFiles                         files;
     private readonly string[]                              folders;
+    private readonly Func<IReadOnlyList<string>, string?>? query;
 
     private Dictionary<string, PackageOwner> owners = new(StringComparer.Ordinal);
     private string?                          ownersKey;
 
-    public RpmDatabase()
-        : this(null, databaseFolders)
+    public RpmDatabase(PackagedFiles files)
+        : this(files, null, databaseFolders)
     {
     }
 
-    internal RpmDatabase(Func<IReadOnlyList<string>, string?>? query, string[] folders)
+    internal RpmDatabase(PackagedFiles files, Func<IReadOnlyList<string>, string?>? query, string[] folders)
     {
+        this.files   = files;
         this.query   = query;
         this.folders = folders;
     }
@@ -79,7 +81,7 @@ internal sealed class RpmDatabase
 
             owners    = ParseQuery(output, paths.ToHashSet(StringComparer.Ordinal));
             ownersKey = key;
-            notes.Add($"rpm: {owners.Count} of {paths.Count} launchers owned");
+            notes.Add($"rpm: {owners.Count} of {paths.Count} {files.Name} owned");
         }
 
         return owners;

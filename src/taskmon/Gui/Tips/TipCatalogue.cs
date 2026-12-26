@@ -61,7 +61,7 @@ public static class TipCatalogue
         Strings.TipDaemons,
         Strings.TipStartupToggle,
 #elif __LINUX__
-        // TODO: Linux - tips for the startup and services toggles once they work on Linux.
+        Strings.TipStartupToggle,
 #endif
     ];
 

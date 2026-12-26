@@ -6,7 +6,10 @@ namespace Task.Monitor.System.Services.InstalledApps;
 
 // Debian's package database: /var/lib/dpkg/status describes each package, and info/<package>.list
 // lists its files.
-internal sealed class DpkgDatabase(string statusPath = DpkgDatabase.StatusPath, string infoFolder = DpkgDatabase.InfoFolder)
+internal sealed class DpkgDatabase(
+    PackagedFiles files,
+    string        statusPath = DpkgDatabase.StatusPath,
+    string        infoFolder = DpkgDatabase.InfoFolder)
 {
     internal const string InfoFolder = "/var/lib/dpkg/info";
     internal const string StatusPath = "/var/lib/dpkg/status";
@@ -61,17 +64,14 @@ internal sealed class DpkgDatabase(string statusPath = DpkgDatabase.StatusPath, 
 
             PackageOwner? owner = null;
 
-            foreach (string launcher in LaunchersIn(ReadLines(list))) {
+            foreach (string file in ReadLines(list).Where(files.Matches)) {
                 owner ??= ToOwner(package, File.GetLastWriteTime(list));
-                index.TryAdd(launcher, owner);
+                index.TryAdd(file, owner);
             }
         }
 
         return index;
     }
-
-    internal static IEnumerable<string> LaunchersIn(IEnumerable<string> listLines) =>
-        listLines.Where(line => line.EndsWith(".desktop", StringComparison.Ordinal) && line.Contains("/applications/", StringComparison.Ordinal));
 
     internal static List<Package> ParseStatus(string text)
     {
@@ -139,7 +139,7 @@ internal sealed class DpkgDatabase(string statusPath = DpkgDatabase.StatusPath, 
         try {
             owners = Index(ParseStatus(File.ReadAllText(statusPath)), out int packageCount);
             stamp  = current;
-            notes.Add($"dpkg: {packageCount} packages, {owners.Count} launchers indexed in {elapsed.ElapsedMilliseconds} ms");
+            notes.Add($"dpkg: {packageCount} packages, {owners.Count} {files.Name} indexed in {elapsed.ElapsedMilliseconds} ms");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
             notes.Add($"dpkg FAILED: {ex.Message}");

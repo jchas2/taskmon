@@ -12,9 +12,7 @@ public partial class InstalledAppsService
     private const string AppImageExtension = ".AppImage";
     private const string FlatpakManager    = "Flatpak";
 
-    private readonly DpkgDatabase   dpkg   = new();
-    private readonly PacmanDatabase pacman = new();
-    private readonly RpmDatabase    rpm    = new();
+    private readonly PackageDatabases packages = new(PackagedFiles.Launchers);
 
     private HashSet<string> loggedNotes = new(StringComparer.Ordinal);
 
@@ -66,17 +64,8 @@ public partial class InstalledAppsService
             .Distinct(StringComparer.Ordinal)
             .ToList();
 
-        Dictionary<string, PackageOwner> byPath = dpkg.FindOwners(packagePaths, notes);
-
-        foreach ((string path, PackageOwner owner) in rpm.FindOwners(packagePaths.Where(path => !byPath.ContainsKey(path)).ToList(), notes)) {
-            byPath.TryAdd(path, owner);
-        }
-
-        foreach ((string path, PackageOwner owner) in pacman.FindOwners(packagePaths.Where(path => !byPath.ContainsKey(path)), notes)) {
-            byPath.TryAdd(path, owner);
-        }
-
-        Dictionary<string, PackageOwner>? snaps = null;
+        Dictionary<string, PackageOwner>  byPath = packages.FindOwners(packagePaths, notes);
+        Dictionary<string, PackageOwner>? snaps  = null;
 
         if (launchers.Exists(launcher => launcher.Folder.Source == Source.Snap)) {
             snaps = SnapdClient.GetSnaps(out string? error);

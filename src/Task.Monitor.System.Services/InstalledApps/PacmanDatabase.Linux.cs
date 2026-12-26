@@ -5,7 +5,7 @@ using System.Globalization;
 namespace Task.Monitor.System.Services.InstalledApps;
 
 // Arch's package database: a folder per installed package under /var/lib/pacman/local.
-internal sealed class PacmanDatabase(string localFolder = PacmanDatabase.LocalFolder)
+internal sealed class PacmanDatabase(PackagedFiles files, string localFolder = PacmanDatabase.LocalFolder)
 {
     internal const string LocalFolder = "/var/lib/pacman/local";
 
@@ -85,23 +85,23 @@ internal sealed class PacmanDatabase(string localFolder = PacmanDatabase.LocalFo
                 packages++;
 
                 // Paths in a files list have no leading slash.
-                List<string> launchers = ParseSections(File.ReadAllText(filesPath)).GetValueOrDefault("FILES", [])
+                List<string> matching = ParseSections(File.ReadAllText(filesPath)).GetValueOrDefault("FILES", [])
                     .Select(file => "/" + file)
-                    .Where(file => file.EndsWith(".desktop", StringComparison.Ordinal) && file.Contains("/applications/", StringComparison.Ordinal))
+                    .Where(files.Matches)
                     .ToList();
 
-                if (launchers.Count == 0 || ToOwner(ParseSections(File.ReadAllText(Path.Combine(package.FullName, "desc")))) is not { } owner) {
+                if (matching.Count == 0 || ToOwner(ParseSections(File.ReadAllText(Path.Combine(package.FullName, "desc")))) is not { } owner) {
                     continue;
                 }
 
-                foreach (string launcher in launchers) {
-                    index.TryAdd(launcher, owner);
+                foreach (string file in matching) {
+                    index.TryAdd(file, owner);
                 }
             }
 
             owners = index;
             stamp  = local.LastWriteTimeUtc;
-            notes.Add($"pacman: {packages} packages, {owners.Count} launchers indexed in {elapsed.ElapsedMilliseconds} ms");
+            notes.Add($"pacman: {packages} packages, {owners.Count} {files.Name} indexed in {elapsed.ElapsedMilliseconds} ms");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
             notes.Add($"pacman FAILED: {ex.Message}");

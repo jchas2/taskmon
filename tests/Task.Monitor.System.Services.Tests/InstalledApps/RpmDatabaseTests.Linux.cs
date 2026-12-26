@@ -8,8 +8,7 @@ public sealed class RpmDatabaseTests : IDisposable
     private const string Calculator = "/usr/share/applications/org.gnome.Calculator.desktop";
     private const string Mine       = "/usr/local/share/applications/mine.desktop";
 
-    // What rpm -qf prints with the query format: every file of each owning package, and a message
-    // for a file no package owns.
+    // rpm -qf output with the query format.
     private const string Output =
         "/usr/bin/gnome-calculator\tgnome-calculator\t47.1-1.fc41\tFedora Project\t1735000000\t9437184\n" +
         "/usr/share/applications/org.gnome.Calculator.desktop\tgnome-calculator\t47.1-1.fc41\tFedora Project\t1735000000\t9437184\n" +
@@ -23,7 +22,7 @@ public sealed class RpmDatabaseTests : IDisposable
     public void Dispose() => Directory.Delete(database, recursive: true);
 
     private RpmDatabase Fake(string? output = Output) =>
-        new(arguments => {
+        new(PackagedFiles.Launchers, arguments => {
             calls.Add(arguments);
             return output;
         }, [Path.Combine(database, "missing"), database]);
@@ -60,7 +59,7 @@ public sealed class RpmDatabaseTests : IDisposable
     [Fact]
     public void FindOwners_Skips_Rpm_Without_A_Database()
     {
-        RpmDatabase database = new(arguments => {
+        RpmDatabase database = new(PackagedFiles.Launchers, arguments => {
             calls.Add(arguments);
             return Output;
         }, [Path.Combine(this.database, "missing")]);

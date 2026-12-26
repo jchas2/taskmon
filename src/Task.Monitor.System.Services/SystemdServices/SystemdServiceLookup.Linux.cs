@@ -3,40 +3,34 @@ using Task.Monitor.System.Services.Common;
 
 namespace Task.Monitor.System.Services.SystemdServices;
 
-// The services of the system's manager and of the target user's, from systemctl's plain text
-// tables, which every systemd version prints (its JSON output needs systemd 246 or later).
-// list-units gives each loaded unit's state and is cheap, so it runs on every poll.
-// list-unit-files adds the installed units that aren't loaded, and each unit file's state; it costs
-// most of a second, so it runs only at start, on a refresh and after the manager reloads its units,
-// as systemctl enable and package installs make it do. systemctl show describes a unit, again only
-// once its state changes.
 internal static class SystemdServiceLookup
 {
-    // systemd keeps its runtime state here, and the folder exists only when systemd booted the
-    // machine (sd_booted(3)).
+    // systemd runtime state location.
     internal const string BootedMarker = "/run/systemd/system";
 
-    // What systemctl show reads for each unit.
     internal const string ShowProperties =
         "Id,Description,LoadState,ActiveState,SubState,UnitFileState,MainPID,FragmentPath,ExecStart,User,DynamicUser,Type,ExecMainCode,ExecMainStatus";
 
-    // How a unit's main process last ended, from waitid(2): it exited, was killed by a signal, or
-    // was killed and dumped core.
-    private const int CldDumped = 3;
-    private const int CldExited = 1;
-    private const int CldKilled = 2;
+    // How a unit's main process last ended.
+    private const int CldExited = 1;    // Exited normally.
+    private const int CldKilled = 2;    // Killed by a signal.
+    private const int CldDumped = 3;    // Killed by a signal and dumped core.
 
-    // systemctl show takes this many units at a time, so one call doesn't run past its timeout.
+    // systemctl "show" batch size and timeout.
     private const int ShowBatchSize = 200;
     private const int ShowTimeoutMs = 15000;
 
     private const string TemplateSuffix = "@.service";
 
-    // Without a reload timestamp, as older systemd versions have, the unit files are read again
-    // every this many polls instead.
     private const int UnitFilesEveryPolls = 40;
 
-    private static readonly string[] listOptions    = ["--type=service", "--plain", "--no-legend", "--no-pager", "--full"];
+    private static readonly string[] listOptions    = [
+        "--type=service", 
+        "--plain", 
+        "--no-legend", 
+        "--no-pager", 
+        "--full"];
+    
     private static readonly string[] systemctlPaths = ["/usr/bin/systemctl", "/bin/systemctl"];
 
     internal sealed record LoadedUnit(
@@ -103,8 +97,6 @@ internal static class SystemdServiceLookup
         return service;
     }
 
-    // Describes the units in batches, keeping what each batch gives. systemctl show prints one block
-    // per unit asked for, in order, even for a unit it can't find.
     private static void Describe(
         IReadOnlyList<string>                 names,
         Dictionary<string, LoadedUnit>        loaded,
@@ -135,6 +127,8 @@ internal static class SystemdServiceLookup
         }
     }
 
+    internal static string? FindSystemctl() => ExternalCommand.Find(systemctlPaths);
+
     internal static List<SystemdServiceInfo> GetServices(SystemdScanCache cache, bool refresh, List<string> notes)
     {
         if (!Directory.Exists(BootedMarker)) {
@@ -142,7 +136,7 @@ internal static class SystemdServiceLookup
             return [];
         }
 
-        if (ExternalCommand.Find(systemctlPaths) is not { } systemctl) {
+        if (FindSystemctl() is not { } systemctl) {
             notes.Add("systemctl NOT FOUND");
             return [];
         }
@@ -172,23 +166,20 @@ internal static class SystemdServiceLookup
         return services;
     }
 
-    // Whether what's cached for a unit still holds: its state hasn't changed, and its main process
-    // hasn't been replaced, as a restart between two polls replaces it.
     private static bool IsCurrent(SystemdScanCache.CachedDetails? cached, LoadedUnit? unit, Func<int, bool> processExists) =>
         cached is not null
         && cached.Active == (unit?.Active ?? "inactive")
         && cached.Sub == (unit?.Sub ?? "dead")
         && (cached.Details.MainPid <= 0 || processExists(cached.Details.MainPid));
 
-    // A unit list-units names because something refers to it, though it has no unit file.
     private static bool IsGhost(LoadedUnit unit) => unit is { Load: "not-found", Active: "inactive" };
 
-    // Templates such as getty@.service can't run themselves; their instances are listed instead.
-    // An alias names a unit that's listed under its own name.
     private static bool IsListed(KeyValuePair<string, string> unitFile) =>
         !unitFile.Key.EndsWith(TemplateSuffix, StringComparison.Ordinal) && unitFile.Value != "alias";
 
-    private static string? NonEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
+    private static string? NonEmpty(string? value) => string.IsNullOrWhiteSpace(value) 
+        ? null 
+        : value;
 
     // ExecStart is "{ path=/usr/sbin/sshd ; argv[]=/usr/sbin/sshd -D ; ignore_errors=no ; ... }".
     internal static string? ParseCommand(string? execStart)
@@ -202,29 +193,18 @@ internal static class SystemdServiceLookup
         }
 
         start += ArgvField.Length;
-
         int end = execStart!.IndexOf(" ; ", start, StringComparison.Ordinal);
 
-        return NonEmpty(end < 0 ? execStart[start..].TrimEnd(' ', '}') : execStart[start..end]);
+        return NonEmpty(end < 0 
+            ? execStart[start..].TrimEnd(' ', '}') 
+            : execStart[start..end]);
     }
 
-    // Each blank-line-separated block is one unit's "Key=value" lines. A service with several
-    // ExecStart commands lists each; the first is kept.
     internal static List<UnitDetails> ParseShow(string output)
     {
         List<UnitDetails> units = [];
 
-        foreach (string block in output.Replace("\r\n", "\n").Split("\n\n", StringSplitOptions.RemoveEmptyEntries)) {
-            Dictionary<string, string> properties = new(StringComparer.Ordinal);
-
-            foreach (string line in block.Split('\n')) {
-                int equals = line.IndexOf('=');
-
-                if (equals > 0) {
-                    properties.TryAdd(line[..equals], line[(equals + 1)..]);
-                }
-            }
-
+        foreach (Dictionary<string, string> properties in ParseShowBlocks(output)) {
             if (properties.GetValueOrDefault("Id") is not { Length: > 0 } id) {
                 continue;
             }
@@ -249,11 +229,33 @@ internal static class SystemdServiceLookup
         return units;
     }
 
-    // Each line is "unit-file state [preset]"; systemd before 245 has no preset column.
+    internal static List<Dictionary<string, string>> ParseShowBlocks(string output)
+    {
+        List<Dictionary<string, string>> blocks = [];
+
+        foreach (string block in output.Replace("\r\n", "\n").Split("\n\n", StringSplitOptions.RemoveEmptyEntries)) {
+            Dictionary<string, string> properties = new(StringComparer.Ordinal);
+
+            // Each blank-line-separated block is one unit's "Key=value" lines.
+            foreach (string line in block.Split('\n')) {
+                int equals = line.IndexOf('=');
+
+                if (equals > 0) {
+                    properties.TryAdd(line[..equals], line[(equals + 1)..]);
+                }
+            }
+
+            blocks.Add(properties);
+        }
+
+        return blocks;
+    }
+
     internal static Dictionary<string, string> ParseUnitFiles(string? output)
     {
         Dictionary<string, string> unitFiles = new(StringComparer.Ordinal);
 
+        // Each line is "unit-file state [preset]"; systemd before 245 has no preset column.
         foreach (string line in (output ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries)) {
             string[] fields = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
@@ -265,11 +267,11 @@ internal static class SystemdServiceLookup
         return unitFiles;
     }
 
-    // Each line is "unit load active sub description", the description taking the rest of the line.
     internal static List<LoadedUnit> ParseUnits(string? output)
     {
         List<LoadedUnit> units = [];
 
+        // Each line is "unit load active sub description".
         foreach (string line in (output ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries)) {
             string[] fields = line.Split(' ', 5, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -360,9 +362,6 @@ internal static class SystemdServiceLookup
         return services;
     }
 
-    // The system manager needs no option. Under sudo or pkexec the target user's own manager is
-    // reached through the machine option (systemd 248 or later), as root has no session bus of the
-    // user's to find it by.
     internal static string[] ScopeArguments(
         SystemdScope scope,
         bool         isRoot,
@@ -376,9 +375,6 @@ internal static class SystemdServiceLookup
         return isRoot && !isSessionOwner && userName is not null ? ["--user", $"--machine={userName}@.host"] : ["--user"];
     }
 
-    // A unit file's state: enabled ones (and the units generators make, such as the XDG autostart
-    // ones) start with the system or the user's login, disabled ones only when started, static,
-    // indirect and transient ones when another unit or a trigger needs them, and masked ones never.
     internal static SystemdStartType ToStartType(string? unitFileState) => unitFileState switch {
         "enabled" or "enabled-runtime" or "linked" or "linked-runtime" or "generated" => SystemdStartType.Automatic,
         "disabled"                                                                    => SystemdStartType.Manual,
@@ -387,7 +383,6 @@ internal static class SystemdServiceLookup
                                                                                     _ => SystemdStartType.Unknown
     };
 
-    // An active one-shot unit whose process has finished is "active (exited)".
     internal static SystemdServiceStatus ToStatus(string activeState, string subState) => activeState switch {
         "active" or "reloading" or "refreshing" => subState == "exited" ? SystemdServiceStatus.Exited : SystemdServiceStatus.Running,
         "activating"                            => SystemdServiceStatus.StartPending,

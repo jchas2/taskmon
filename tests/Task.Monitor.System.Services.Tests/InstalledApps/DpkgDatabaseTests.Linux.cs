@@ -59,11 +59,14 @@ public sealed class DpkgDatabaseTests : IDisposable
     [Fact]
     public void FindOwners_Describes_Each_Launchers_Package()
     {
-        DpkgDatabase database = new(status, info);
+        DpkgDatabase database = new(PackagedFiles.Launchers, status, info);
         List<string> notes    = [];
 
         Dictionary<string, PackageOwner> owners = database.FindOwners(
-            ["/usr/share/applications/org.gnome.Calculator.desktop", "/usr/share/ubuntu/applications/foo.desktop", "/usr/share/applications/removed.desktop", "/home/alice/.local/share/applications/mine.desktop"],
+            ["/usr/share/applications/org.gnome.Calculator.desktop", 
+             "/usr/share/ubuntu/applications/foo.desktop", 
+             "/usr/share/applications/removed.desktop", 
+             "/home/alice/.local/share/applications/mine.desktop"],
             notes);
 
         Assert.Equal(2, owners.Count);
@@ -86,15 +89,19 @@ public sealed class DpkgDatabaseTests : IDisposable
             owners["/usr/share/applications/org.gnome.Calculator.desktop"]);
 
         // A Multi-Arch: same package's file list carries its architecture in its name.
-        Assert.Equal(("libfoo-data", "Foo Team", null), (owners["/usr/share/ubuntu/applications/foo.desktop"].Name, owners["/usr/share/ubuntu/applications/foo.desktop"].Publisher, owners["/usr/share/ubuntu/applications/foo.desktop"].SizeKb));
-
+        Assert.Equal(
+            ("libfoo-data", "Foo Team", null), 
+            (owners["/usr/share/ubuntu/applications/foo.desktop"].Name, 
+             owners["/usr/share/ubuntu/applications/foo.desktop"].Publisher, 
+             owners["/usr/share/ubuntu/applications/foo.desktop"].SizeKb));
+        
         Assert.StartsWith("dpkg: 2 packages, 2 launchers indexed in ", Assert.Single(notes));
     }
 
     [Fact]
     public void FindOwners_Indexes_Again_Only_When_The_Status_File_Changes()
     {
-        DpkgDatabase database = new(status, info);
+        DpkgDatabase database = new(PackagedFiles.Launchers, status, info);
         database.FindOwners([], []);
 
         List<string> unchanged = [];
@@ -114,18 +121,9 @@ public sealed class DpkgDatabaseTests : IDisposable
     {
         List<string> notes = [];
 
-        Assert.Empty(new DpkgDatabase(Path.Combine(root, "missing"), info).FindOwners(["/usr/share/applications/org.gnome.Calculator.desktop"], notes));
+        Assert.Empty(new DpkgDatabase(PackagedFiles.Launchers, Path.Combine(root, "missing"), info).FindOwners(["/usr/share/applications/org.gnome.Calculator.desktop"], notes));
         Assert.Empty(notes);
     }
-
-    [Fact]
-    public void LaunchersIn_Keeps_Desktop_Files_In_An_Applications_Folder() =>
-        Assert.Equal(
-            ["/usr/share/applications/a.desktop", "/usr/share/applications/kde4/b.desktop"],
-            DpkgDatabase.LaunchersIn([
-                "/usr/share/applications/a.desktop", "/usr/share/applications", "/usr/share/applications/kde4/b.desktop",
-                "/etc/xdg/autostart/c.desktop", "/usr/share/applications/mimeinfo.cache"
-            ]));
 
     [Fact]
     public void ParseStatus_Keeps_Installed_Packages_And_Skips_Continuation_Lines()
