@@ -2642,15 +2642,15 @@ Save it under a new name.</value>
   </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominal</value>
-    <comment>Thermal pressure level (macOS).</comment>
+    <comment>Thermal pressure level (macOS; on Linux, from Intel CPU throttling).</comment>
   </data>
   <data name="ThermalPressure_Moderate" xml:space="preserve">
     <value>Moderate</value>
-    <comment>Thermal pressure level (macOS).</comment>
+    <comment>Thermal pressure level (macOS; on Linux, from Intel CPU throttling).</comment>
   </data>
   <data name="ThermalPressure_Heavy" xml:space="preserve">
     <value>Heavy</value>
-    <comment>Thermal pressure level (macOS).</comment>
+    <comment>Thermal pressure level (macOS; on Linux, from Intel CPU throttling).</comment>
   </data>
   <data name="ThermalPressure_Trapping" xml:space="preserve">
     <value>Trapping</value>

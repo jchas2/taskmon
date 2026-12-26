@@ -11,20 +11,22 @@ namespace Task.Monitor.System.Services.Cpu;
 
 public partial class CpuService
 {
-    private const string LoadAverage = "/proc/loadavg";
-    private const string Stat        = "/proc/stat";
+    private const string LoadAverage           = "/proc/loadavg";
+    private const string Stat                  = "/proc/stat";
+    private const int    SpeedCapsRescanCycles = 20;
 
     private readonly List<CoreTimes> currentCores  = new();
     private readonly List<CoreTimes> previousCores = new();
+    private readonly CpuSpeedCaps    speedCaps     = new();
 
     private CpuTimes aggregateDelta;
     private CpuTimes currentTotal;
     private bool     cpuPrimed;
     private CpuTimes previousTotal;
+    private int      cyclesSinceCapsScan;
     private byte[]   statBuffer = new byte[16384];
 
-    // A /proc/stat cpu line in clock ticks. guest and guest_nice are left out: the kernel already
-    // counts them in user and nice.
+    // A /proc/stat cpu line in clock ticks. 
     internal readonly record struct CpuTimes(
         ulong User,
         ulong Nice,
@@ -35,12 +37,10 @@ public partial class CpuService
         ulong SoftIrq,
         ulong Steal)
     {
-        // Waiting on the disk is idle time: the core had nothing to run.
         public ulong Busy  => User + Nice + System + Irq + SoftIrq;
 
         private static ulong Delta(ulong current, ulong previous) => current >= previous ? current - previous : 0;
 
-        // A per-core count can step back a little, iowait above all, so a delta is never negative.
         public CpuTimes Since(CpuTimes previous) => new(
             Delta(User,    previous.User),
             Delta(Nice,    previous.Nice),
@@ -56,8 +56,6 @@ public partial class CpuService
 
     internal readonly record struct CoreTimes(int Cpu, CpuTimes Times);
 
-    // Busy time as a share of the time that passed. Steal, the time a hypervisor gave to other
-    // machines, counts in the total but as neither user, kernel nor idle time.
     internal static void FillCpuMetrics(CpuMetrics metrics, CpuTimes delta)
     {
         ulong total = delta.Total;
@@ -71,8 +69,6 @@ public partial class CpuService
         metrics.CpuPercentIdleTime   = (double)(delta.Idle + delta.IoWait) / total;
         metrics.CpuTotalTime         = metrics.CpuPercentKernelTime + metrics.CpuPercentUserTime;
 
-        // Interrupt handlers and the softirq work they defer: Linux's answer to Windows' DPC and
-        // interrupt time, so a bad driver shows the same way.
         metrics.DriverTimePercent = (double)(delta.Irq + delta.SoftIrq) / total * 100.0;
     }
 
@@ -99,7 +95,6 @@ public partial class CpuService
             return;
         }
 
-        // A processor taken offline or brought back changes the list: start again from this read.
         if (!cpuPrimed || !SameProcessors(currentCores, previousCores)) {
             KeepCurrent();
             cpuPrimed      = true;
@@ -128,9 +123,6 @@ public partial class CpuService
 
     private void OnDoWorkCpuMetrics(CpuInfo cpuInfo) => FillCpuMetrics(cpuInfo.Metrics, aggregateDelta);
 
-    // The 1-minute load average per core, as macOS reports it. Linux counts tasks waiting on the
-    // disk in the load as well as those waiting for a core, which the health rule allows for: it
-    // only looks at the queue while the CPU is busy.
     private void OnDoWorkPressureMetrics(CpuInfo cpuInfo)
     {
         int    length = ProcFs.Read(LoadAverage, ref statBuffer, out int error);
@@ -149,9 +141,25 @@ public partial class CpuService
         if (read) {
             cpuInfo.Metrics.RunQueuePerCore = load / Environment.ProcessorCount;
         }
+
+        if (RescanDue(ref cyclesSinceCapsScan, SpeedCapsRescanCycles)) {
+            speedCaps.List();
+        }
+
+        cpuInfo.Metrics.PerformanceLimitPercent = speedCaps.Read();
+
+        if (IsFirstCycle) {
+            Trace.WriteLine(cpuInfo.Metrics.PerformanceLimitPercent is { } percent
+                ? $"{ServiceName}: cpufreq OK, {speedCaps.Count} policies, {percent:0}% of top speed allowed"
+                : $"{ServiceName}: cpufreq NOT FOUND, no speed limit");
+        }
     }
 
-    private void OnStartCpuCore() => ResetCpuState();
+    private void OnStartCpuCore()
+    {
+        ResetCpuState();
+        speedCaps.List();
+    }
 
     private void OnStopCpuCore() => ResetCpuState();
 
@@ -180,8 +188,6 @@ public partial class CpuService
         return true;
     }
 
-    // Reads one cpu line's times, after its name. Older kernels end the line early, and those
-    // fields read as 0.
     internal static bool TryParseCpuTimes(ReadOnlySpan<byte> fields, out CpuTimes times)
     {
         Span<ulong> values = stackalloc ulong[8];
@@ -212,8 +218,6 @@ public partial class CpuService
         return true;
     }
 
-    // The "cpu" line totals every processor and each "cpuN" line is one processor. Only online
-    // processors have a line.
     internal static bool TryParseStat(ReadOnlySpan<byte> stat, out CpuTimes total, List<CoreTimes> cores)
     {
         bool foundTotal = false;

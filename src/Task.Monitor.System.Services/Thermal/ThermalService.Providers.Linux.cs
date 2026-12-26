@@ -1,4 +1,5 @@
 #if __LINUX__
+using System.Diagnostics;
 using Task.Monitor.System.Services.Common;
 using Task.Monitor.System.Services.Disk;
 using Task.Monitor.System.Services.Gpu;
@@ -8,7 +9,8 @@ namespace Task.Monitor.System.Services.Thermal;
 
 public partial class ThermalService
 {
-    private readonly HwmonFanReader fanReader = new();
+    private readonly HwmonFanReader  fanReader       = new();
+    private readonly ThrottleMonitor throttleMonitor = new();
 
     private partial IEnumerable<IReadingProvider<ThermalSensor>> CreateProviders()
     {
@@ -18,6 +20,7 @@ public partial class ThermalService
         // The chips are listed once per probe, for the providers and the fans.
         List<HwmonChip> chips = Hwmon.ListChips();
         fanReader.SetChips(chips);
+        throttleMonitor.SetCounters(ThrottleMonitor.ListCounters(ThrottleMonitor.SysCpu));
 
         return [
             new HwmonThermalProvider(chips, Disks),
@@ -27,8 +30,22 @@ public partial class ThermalService
         ];
     }
 
-    partial void OnStopPlatform() => fanReader.Reset();
+    partial void OnStopPlatform()
+    {
+        fanReader.Reset();
+        throttleMonitor.Reset();
+    }
 
-    partial void ReadPlatform(ThermalMetrics metrics) => metrics.Fans = fanReader.Read();
+    partial void ReadPlatform(ThermalMetrics metrics)
+    {
+        metrics.Fans     = fanReader.Read();
+        metrics.Pressure = throttleMonitor.Read(Stopwatch.GetTimestamp());
+
+        if (IsFirstCycle) {
+            Trace.WriteLine(throttleMonitor.Count > 0
+                ? $"{ServiceName}: thermal_throttle OK, {throttleMonitor.Count} counters"
+                : $"{ServiceName}: thermal_throttle NOT FOUND, no thermal pressure (only Intel CPUs count throttling)");
+        }
+    }
 }
 #endif
