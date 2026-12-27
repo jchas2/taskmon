@@ -326,13 +326,18 @@ results, each marked `// TODO: Linux - ...` with the `/proc` or `/sys` source to
   macOS and Linux share goes in a `.Unix.cs` partial wrapped in `#if __UNIX__`.
 - Name every platform explicitly. Don't pick a platform with `#else` or a negated condition
   (`#if !__WIN32__`), and don't combine platform symbols (`#if __WIN32__ || __LINUX__`,
-  `#if __APPLE__ || __LINUX__`). A platform with no code then fails to compile instead of quietly
-  running another platform's.
+  `#if __APPLE__ || __LINUX__`), apart from the one case below. A platform with no code then fails
+  to compile instead of quietly running another platform's.
+- `#if __APPLE__ || __WIN32__` is allowed for a feature Linux deliberately doesn't have, such as
+  copying from the About screen, when the code is the same on macOS and Windows. Don't write that
+  code twice. Put it in the shared file, or wrap a whole shared file in the condition when Linux
+  uses none of it. Code that differs still goes in `.MacOS.cs` and `.Windows.cs`. When Linux has the
+  feature too, give each platform its own arm.
 - macOS and Linux share code only through `__UNIX__`: a `.Unix.cs` file, or an `#elif __UNIX__`
   arm in a shared file (`#if __WIN32__ ... #elif __UNIX__ ... #endif`). Share only code that is
   POSIX and the same on both. When they differ, each gets its own `.MacOS.cs` and `.Linux.cs` file
-  or arm. Windows never shares a condition: when it needs the same code as macOS or Linux, write it
-  in each branch.
+  or arm. Windows never shares a condition with Linux: when both need the same code, write it in each
+  branch.
 - In any one build a member is defined in one file: the shared file, the `.Unix.cs` file or the
   platform's own file. To give macOS and Linux different code later, move the member out of
   `.Unix.cs` into both `.MacOS.cs` and `.Linux.cs`.
@@ -415,7 +420,8 @@ Native AOT binary low is a core design goal; see the README's
 - Comments in tests explain the behaviour being guarded, not the mechanics of the assertion.
 - A test of one platform's code goes in a `.Windows.cs`, `.MacOS.cs` or `.Linux.cs` partial, or is a
   `[SkippableFact]` with `[SupportedOSPlatform("...")]`, which skips it on the other platforms. A
-  test of code that macOS and Linux share goes in a `.Unix.cs` partial.
+  test of code that macOS and Linux share goes in a `.Unix.cs` partial. A test of code that only macOS
+  and Windows have goes in the shared test file, inside `#if __APPLE__ || __WIN32__`.
 - A shared test that needs data a Linux stub doesn't provide yet starts with
   `Skip.If(OperatingSystem.IsLinux(), "TODO: Linux - ...")`, naming what's missing. Remove the skip
   when the stub is replaced.

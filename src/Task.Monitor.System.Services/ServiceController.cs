@@ -34,9 +34,7 @@ public sealed class ServiceController
     private readonly ConcurrentDictionary<Type, object> systemMetrics        = new();
     private readonly SnapshotLoop                       snapshotLoop;
 
-#if __APPLE__
-    private readonly DeviceChangeNotifier deviceChangeNotifier = new();
-#elif __WIN32__
+#if __APPLE__ || __WIN32__
     private readonly DeviceChangeNotifier deviceChangeNotifier = new();
 #endif
 
@@ -124,24 +122,7 @@ public sealed class ServiceController
 
     public IReadOnlyList<ServiceHealth> GetServiceHealth() => BuildServiceHealth();
 
-#if __APPLE__
-    private void OnDeviceChanged(DeviceCategory category)
-    {
-        switch (category) {
-            case DeviceCategory.Storage:
-                RequestImmediateRefresh<DiskService>();
-                break;
-
-            case DeviceCategory.Network:
-                RequestImmediateRefresh<NetworkService>();
-                break;
-
-            case DeviceCategory.Gpu:
-                RequestImmediateRefresh<GpuService>();
-                break;
-        }
-    }
-#elif __WIN32__
+#if __APPLE__ || __WIN32__
     private void OnDeviceChanged(DeviceCategory category)
     {
         switch (category) {
@@ -202,10 +183,7 @@ public sealed class ServiceController
 
     public void Start()
     {
-#if __APPLE__
-        deviceChangeNotifier.DeviceChanged += OnDeviceChanged;
-        deviceChangeNotifier.Start();
-#elif __WIN32__
+#if __APPLE__ || __WIN32__
         deviceChangeNotifier.DeviceChanged += OnDeviceChanged;
         deviceChangeNotifier.Start();
 #endif
@@ -219,10 +197,7 @@ public sealed class ServiceController
 
     public void Stop()
     {
-#if __APPLE__
-        deviceChangeNotifier.DeviceChanged -= OnDeviceChanged;
-        deviceChangeNotifier.Dispose();
-#elif __WIN32__
+#if __APPLE__ || __WIN32__
         deviceChangeNotifier.DeviceChanged -= OnDeviceChanged;
         deviceChangeNotifier.Dispose();
 #endif

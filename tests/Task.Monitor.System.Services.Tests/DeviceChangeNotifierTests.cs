@@ -1,10 +1,10 @@
-#if __WIN32__
+#if __APPLE__ || __WIN32__
 using Task.Monitor.System.Services;
 using Task.Monitor.Tests.Common;
 
 namespace Task.Monitor.System.Services.Tests;
 
-public sealed class DeviceChangeNotifierTests
+public sealed partial class DeviceChangeNotifierTests
 {
     [Fact]
     public void Dispose_Without_Start_Is_Safe()

@@ -100,7 +100,7 @@ internal sealed class JournalReports(Func<IReadOnlyList<string>, string?> journa
             if (restartUtc >= cutoffUtc && !EndedCleanly(boots[i - 1].Id)) {
                 found.Add(new HealthReport {
                     TimeUtc = restartUtc, 
-                    Cause = HealthReportCause.UnexpectedRestart
+                    Cause   = HealthReportCause.UnexpectedRestart
                 });
             }
         }

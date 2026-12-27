@@ -5,14 +5,14 @@ using System.Text;
 
 namespace Task.Monitor.System;
 
-public static partial class SystemClipboard
+public static class SystemClipboard
 {
     private const string PbCopy             = "/usr/bin/pbcopy";
     private const int    PbCopyMilliseconds = 2000;
 
     // pbcopy reads its input in the locale's encoding, which a bare environment leaves unset, so it
     // is told the text is UTF-8.
-    private static bool SetTextInternal(string text)
+    public static bool SetText(string text)
     {
         ProcessStartInfo startInfo = new(PbCopy) {
             RedirectStandardInput = true,

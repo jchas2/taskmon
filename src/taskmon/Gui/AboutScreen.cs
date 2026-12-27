@@ -43,13 +43,16 @@ public sealed class AboutScreen : Screen
     private readonly ListView         samplersView;
     private readonly ListView         statsView;
 
-    private string?                      copyMessage;
     private int                          headingY;
     private DateTime?                    lastSampleUtc;
     private SysThreading::Timer?         refreshTimer;
     private IReadOnlyList<ServiceHealth> samplers   = [];
     private long?                        samples;
     private int                          statsPairs = 2;
+
+#if __APPLE__ || __WIN32__
+    private string? copyMessage;
+#endif
 
     public AboutScreen(RunContext runContext) : base(runContext.Terminal)
     {
@@ -95,7 +98,27 @@ public sealed class AboutScreen : Screen
             : mode;
     }
 
+#if __APPLE__ || __WIN32__
     private void CopyDetails()
+    {
+        copyMessage = CopyToClipboard(DetailsText()) ? Strings.AboutCopied : Strings.AboutCopyFailed;
+        DrawHints();
+    }
+
+    internal Func<string, bool> CopyToClipboard { get; set; } = SystemClipboard.SetText;
+#endif
+
+    private static ListView CreateTable(ISystemTerminal terminal) =>
+        new(terminal) {
+            EnableRowSelect   = false,
+            EnableScroll      = false,
+            ShowBorder        = false,
+            ShowColumnHeaders = false,
+            TabStop           = false,
+            Visible           = false
+        };
+
+    internal string DetailsText()
     {
         AppConfig     appConfig = runContext.AppConfig;
         StringBuilder text      = new();
@@ -137,46 +160,22 @@ public sealed class AboutScreen : Screen
             (Strings.AboutLabelLogs,          AppConfig.GetDefaultLogPath(runContext.FileSystem) ?? Missing)
         ]);
 
-        copyMessage = CopyToClipboard(text.ToString().TrimEnd('\n') + "\n") ? Strings.AboutCopied : Strings.AboutCopyFailed;
-        DrawHints();
+        return text.ToString().TrimEnd('\n') + "\n";
     }
 
-    internal Func<string, bool> CopyToClipboard { get; set; } = SystemClipboard.SetText;
-
-    private static ListView CreateTable(ISystemTerminal terminal) =>
-        new(terminal) {
-            EnableRowSelect   = false,
-            EnableScroll      = false,
-            ShowBorder        = false,
-            ShowColumnHeaders = false,
-            TabStop           = false,
-            Visible           = false
-        };
-
-    private void DrawHints()
+#if __APPLE__ || __WIN32__
+    private void DrawCopyHint(int x, int y)
     {
         Theme theme = runContext.AppConfig.Theme;
-        int   y     = Y + Height - 1;
-        int   x     = X;
 
         x += CommonControl.DrawKeyBind(
-            "ESC", 
-            Strings.KeyBindExit,  
-            x, 
-            y, 
-            HintWidth, 
-            theme, 
-            enabled: true, 
-            Terminal) + 1;
-        
-        x += CommonControl.DrawKeyBind(
-            "C",   
-            Strings.AboutKeyCopy, 
-            x, 
-            y, 
-            HintWidth, 
-            theme, 
-            enabled: true, 
+            "C",
+            Strings.AboutKeyCopy,
+            x,
+            y,
+            HintWidth,
+            theme,
+            enabled: true,
             Terminal) + 1;
 
         int room = X + Width - x;
@@ -195,6 +194,26 @@ public sealed class AboutScreen : Screen
         frame.Append(' ', Math.Max(0, room - 1 - message.Length));
         frame.ResetColour();
         Terminal.Write(frame.AsSpan());
+    }
+#endif
+
+    private void DrawHints()
+    {
+        int y = Y + Height - 1;
+
+        int width = CommonControl.DrawKeyBind(
+            "ESC", 
+            Strings.KeyBindExit,  
+            X, 
+            y, 
+            HintWidth, 
+            runContext.AppConfig.Theme, 
+            enabled: true, 
+            Terminal);
+
+#if __APPLE__ || __WIN32__
+        DrawCopyHint(X + width + 1, y);
+#endif
     }
 
     private static string DrawingText() =>
@@ -347,11 +366,13 @@ public sealed class AboutScreen : Screen
             return;
         }
 
+#if __APPLE__ || __WIN32__
         if (keyInfo.Key == ConsoleKey.C) {
             CopyDetails();
             handled = true;
             return;
         }
+#endif
 
         base.OnKeyPressed(keyInfo, ref handled);
     }
