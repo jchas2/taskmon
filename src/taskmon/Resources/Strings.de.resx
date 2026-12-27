@@ -2500,8 +2500,20 @@ Speichern Sie es unter einem neuen Namen.</value>
   <data name="HealthReportHardwareError" xml:space="preserve">
     <value>WHEA-Ereignis {0}</value>
   </data>
+  <data name="HealthReportIoError" xml:space="preserve">
+    <value>E/A-Fehler auf {0}</value>
+  </data>
   <data name="HealthReportJetsam" xml:space="preserve">
     <value>macOS hat Prozesse beendet, um Speicher freizugeben</value>
+  </data>
+  <data name="HealthReportKernelHardwareError" xml:space="preserve">
+    <value>{0} hat einen Hardwarefehler gemeldet</value>
+  </data>
+  <data name="HealthReportMemoryLimit" xml:space="preserve">
+    <value>{0}: Speicherlimit überschritten</value>
+  </data>
+  <data name="HealthReportOomKill" xml:space="preserve">
+    <value>Linux hat {0} beendet, um Speicher freizugeben</value>
   </data>
   <data name="HealthReportPagingError" xml:space="preserve">
     <value>Fehler bei einem Auslagerungsvorgang</value>
@@ -2601,6 +2613,9 @@ Speichern Sie es unter einem neuen Namen.</value>
   </data>
   <data name="HealthTitleDiskWriteLimit" xml:space="preserve">
     <value>Schreiblimit</value>
+  </data>
+  <data name="HealthTitleMemoryLimit" xml:space="preserve">
+    <value>Speicherlimit</value>
   </data>
   <data name="HealthTitleUnexpectedRestart" xml:space="preserve">
     <value>Neustart unerwartet</value>

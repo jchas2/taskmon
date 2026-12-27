@@ -2500,8 +2500,20 @@ Enregistrez-la sous un autre nom.</value>
   <data name="HealthReportHardwareError" xml:space="preserve">
     <value>Événement WHEA {0}</value>
   </data>
+  <data name="HealthReportIoError" xml:space="preserve">
+    <value>Erreur d&apos;E/S sur {0}</value>
+  </data>
   <data name="HealthReportJetsam" xml:space="preserve">
     <value>macOS a arrêté des processus pour libérer de la mémoire</value>
+  </data>
+  <data name="HealthReportKernelHardwareError" xml:space="preserve">
+    <value>{0} a signalé une erreur matérielle</value>
+  </data>
+  <data name="HealthReportMemoryLimit" xml:space="preserve">
+    <value>{0} : limite de mémoire dépassée</value>
+  </data>
+  <data name="HealthReportOomKill" xml:space="preserve">
+    <value>Linux a arrêté {0} pour libérer de la mémoire</value>
   </data>
   <data name="HealthReportPagingError" xml:space="preserve">
     <value>Erreur lors d&apos;une opération de pagination</value>
@@ -2601,6 +2613,9 @@ Enregistrez-la sous un autre nom.</value>
   </data>
   <data name="HealthTitleDiskWriteLimit" xml:space="preserve">
     <value>Limite d&apos;écriture</value>
+  </data>
+  <data name="HealthTitleMemoryLimit" xml:space="preserve">
+    <value>Limite mémoire</value>
   </data>
   <data name="HealthTitleUnexpectedRestart" xml:space="preserve">
     <value>Redémarrage imprévu</value>

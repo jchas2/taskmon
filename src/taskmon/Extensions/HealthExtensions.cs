@@ -142,7 +142,11 @@ public static class HealthExtensions
         HealthReportCause.DiskWriteLimitReport => Format(Strings.HealthReportDiskWriteLimit, report.App),
         HealthReportCause.HangReport           => Format(Strings.HealthReportHang, report.App),
         HealthReportCause.HardwareError        => Format(Strings.HealthReportHardwareError, report.EventId),
+        HealthReportCause.IoError              => Format(Strings.HealthReportIoError, report.Driver),
         HealthReportCause.JetsamReport         => Strings.HealthReportJetsam,
+        HealthReportCause.KernelHardwareError  => Format(Strings.HealthReportKernelHardwareError, report.Driver),
+        HealthReportCause.MemoryLimitKill      => Format(Strings.HealthReportMemoryLimit, report.App),
+        HealthReportCause.OomKill              => Format(Strings.HealthReportOomKill, report.App),
         HealthReportCause.PagingError          => Strings.HealthReportPagingError,
         HealthReportCause.RequestRetried       => Strings.HealthReportRequestRetried,
         HealthReportCause.SpinReport           => Format(Strings.HealthReportSpin, report.App),
@@ -212,7 +216,11 @@ public static class HealthExtensions
         HealthReportKind.DiskError         => Strings.HealthTitleDiskError,
         HealthReportKind.HardwareError     => Strings.HealthTitleHardwareError,
         HealthReportKind.LowMemory         => Strings.HealthTitleLowMemory,
-        HealthReportKind.ResourceLimit     => report.Cause == HealthReportCause.CpuLimitReport ? Strings.HealthTitleCpuLimit : Strings.HealthTitleDiskWriteLimit,
+        HealthReportKind.ResourceLimit     => report.Cause switch {
+            HealthReportCause.CpuLimitReport  => Strings.HealthTitleCpuLimit,
+            HealthReportCause.MemoryLimitKill => Strings.HealthTitleMemoryLimit,
+                                            _ => Strings.HealthTitleDiskWriteLimit
+        },
         HealthReportKind.UnexpectedRestart => Strings.HealthTitleUnexpectedRestart,
                                          _ => report.Kind.ToString()
     };

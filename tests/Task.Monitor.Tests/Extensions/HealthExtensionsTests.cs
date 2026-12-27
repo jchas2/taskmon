@@ -26,7 +26,11 @@ public sealed class HealthExtensionsTests
         (Report(HealthReportCause.DiskWriteLimitReport, app: "mds"), "Disk write limit", "mds: Wrote too much to disk"),
         (Report(HealthReportCause.CrashReport, app: "Safari"), "App crash", "Safari: Crashed"),
         (Report(HealthReportCause.HangReport, app: "Google Chrome"), "App hang", "Google Chrome: Stopped responding"),
-        (Report(HealthReportCause.SpinReport, app: "Xcode"), "App hang", "Xcode: Spun without responding")
+        (Report(HealthReportCause.SpinReport, app: "Xcode"), "App hang", "Xcode: Spun without responding"),
+        (Report(HealthReportCause.IoError, driver: "sda"), "Disk error", "I/O error on sda"),
+        (Report(HealthReportCause.KernelHardwareError, driver: "brcmfmac 0000:e5:00.0"), "Hardware error", "brcmfmac 0000:e5:00.0 reported a hardware error"),
+        (Report(HealthReportCause.MemoryLimitKill, app: "python3"), "Memory limit", "python3: Went over its memory limit"),
+        (Report(HealthReportCause.OomKill, app: "firefox"), "Low memory", "Linux stopped firefox to free memory")
     ];
 
     public static TheoryData<HealthCause, string> Causes() =>
@@ -233,10 +237,10 @@ public sealed class HealthExtensionsTests
         Assert.Empty(((HealthCause?)null).ToReasonText());
     }
 
-    // The swap out rate was written in MB/s, so a small but steady rate read "0.0 MB/s".
     [Fact]
     public void ToReasonText_Shows_A_Small_Swap_Out_Rate_In_KB_Per_Second()
     {
+        // The swap out rate was written in MB/s, so a small but steady rate read "0.0 MB/s".
         Assert.Equal("swapping out 400.0 KB/s", new HealthCause(HealthCauseKind.SwapOut, 400.0 * 1024).ToReasonText());
     }
 

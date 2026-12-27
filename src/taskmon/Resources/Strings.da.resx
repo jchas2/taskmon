@@ -2500,8 +2500,20 @@ Gem det under et nyt navn.</value>
   <data name="HealthReportHardwareError" xml:space="preserve">
     <value>WHEA-hændelse {0}</value>
   </data>
+  <data name="HealthReportIoError" xml:space="preserve">
+    <value>I/O-fejl på {0}</value>
+  </data>
   <data name="HealthReportJetsam" xml:space="preserve">
     <value>macOS stoppede processer for at frigøre hukommelse</value>
+  </data>
+  <data name="HealthReportKernelHardwareError" xml:space="preserve">
+    <value>{0} rapporterede en hardwarefejl</value>
+  </data>
+  <data name="HealthReportMemoryLimit" xml:space="preserve">
+    <value>{0}: overskred sin hukommelsesgrænse</value>
+  </data>
+  <data name="HealthReportOomKill" xml:space="preserve">
+    <value>Linux stoppede {0} for at frigøre hukommelse</value>
   </data>
   <data name="HealthReportPagingError" xml:space="preserve">
     <value>Fejl under en sideskiftsoperation</value>
@@ -2601,6 +2613,9 @@ Gem det under et nyt navn.</value>
   </data>
   <data name="HealthTitleDiskWriteLimit" xml:space="preserve">
     <value>Skrivegrænse</value>
+  </data>
+  <data name="HealthTitleMemoryLimit" xml:space="preserve">
+    <value>Hukommelsesgrænse</value>
   </data>
   <data name="HealthTitleUnexpectedRestart" xml:space="preserve">
     <value>Uventet genstart</value>

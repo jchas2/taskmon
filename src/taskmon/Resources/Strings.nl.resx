@@ -2500,8 +2500,20 @@ Sla deze op onder een andere naam.</value>
   <data name="HealthReportHardwareError" xml:space="preserve">
     <value>WHEA-gebeurtenis {0}</value>
   </data>
+  <data name="HealthReportIoError" xml:space="preserve">
+    <value>I/O-fout op {0}</value>
+  </data>
   <data name="HealthReportJetsam" xml:space="preserve">
     <value>macOS heeft processen gestopt om geheugen vrij te maken</value>
+  </data>
+  <data name="HealthReportKernelHardwareError" xml:space="preserve">
+    <value>{0} heeft een hardwarefout gemeld</value>
+  </data>
+  <data name="HealthReportMemoryLimit" xml:space="preserve">
+    <value>{0}: geheugenlimiet overschreden</value>
+  </data>
+  <data name="HealthReportOomKill" xml:space="preserve">
+    <value>Linux heeft {0} gestopt om geheugen vrij te maken</value>
   </data>
   <data name="HealthReportPagingError" xml:space="preserve">
     <value>Fout tijdens een pagineringsbewerking</value>
@@ -2601,6 +2613,9 @@ Sla deze op onder een andere naam.</value>
   </data>
   <data name="HealthTitleDiskWriteLimit" xml:space="preserve">
     <value>Schrijflimiet</value>
+  </data>
+  <data name="HealthTitleMemoryLimit" xml:space="preserve">
+    <value>Geheugenlimiet</value>
   </data>
   <data name="HealthTitleUnexpectedRestart" xml:space="preserve">
     <value>Plotse herstart</value>

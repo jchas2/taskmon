@@ -3317,9 +3317,25 @@ Save it under a new name.</value>
     <value>WHEA event {0}</value>
     <comment>Report detail. {0} is the Windows Hardware Error Architecture event ID.</comment>
   </data>
+  <data name="HealthReportIoError" xml:space="preserve">
+    <value>I/O error on {0}</value>
+    <comment>Report detail. {0} is the disk, such as nvme0n1.</comment>
+  </data>
   <data name="HealthReportJetsam" xml:space="preserve">
     <value>macOS stopped processes to free memory</value>
     <comment>Report detail.</comment>
+  </data>
+  <data name="HealthReportKernelHardwareError" xml:space="preserve">
+    <value>{0} reported a hardware error</value>
+    <comment>Report detail. {0} is what the Linux kernel names as the source: a device such as "brcmfmac 0000:e5:00.0", a CPU such as "CPU 2", or a memory controller such as "EDAC MC0".</comment>
+  </data>
+  <data name="HealthReportMemoryLimit" xml:space="preserve">
+    <value>{0}: Went over its memory limit</value>
+    <comment>Report detail. {0} is the app the Linux kernel stopped for going over the memory limit of its group, such as a container or a systemd unit.</comment>
+  </data>
+  <data name="HealthReportOomKill" xml:space="preserve">
+    <value>Linux stopped {0} to free memory</value>
+    <comment>Report detail. {0} is the app or systemd unit stopped.</comment>
   </data>
   <data name="HealthReportPagingError" xml:space="preserve">
     <value>Error during a paging operation</value>
@@ -3451,6 +3467,10 @@ Save it under a new name.</value>
   </data>
   <data name="HealthTitleDiskWriteLimit" xml:space="preserve">
     <value>Disk write limit</value>
+    <comment>Report title. Max 19 characters.</comment>
+  </data>
+  <data name="HealthTitleMemoryLimit" xml:space="preserve">
+    <value>Memory limit</value>
     <comment>Report title. Max 19 characters.</comment>
   </data>
   <data name="HealthTitleUnexpectedRestart" xml:space="preserve">

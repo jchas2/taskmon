@@ -2500,8 +2500,20 @@ Zapisz go pod nową nazwą.</value>
   <data name="HealthReportHardwareError" xml:space="preserve">
     <value>Zdarzenie WHEA {0}</value>
   </data>
+  <data name="HealthReportIoError" xml:space="preserve">
+    <value>Błąd we/wy na {0}</value>
+  </data>
   <data name="HealthReportJetsam" xml:space="preserve">
     <value>macOS zakończył procesy, aby zwolnić pamięć</value>
+  </data>
+  <data name="HealthReportKernelHardwareError" xml:space="preserve">
+    <value>{0}: zgłoszono błąd sprzętowy</value>
+  </data>
+  <data name="HealthReportMemoryLimit" xml:space="preserve">
+    <value>{0}: przekroczono limit pamięci</value>
+  </data>
+  <data name="HealthReportOomKill" xml:space="preserve">
+    <value>Linux zakończył {0}, aby zwolnić pamięć</value>
   </data>
   <data name="HealthReportPagingError" xml:space="preserve">
     <value>Błąd podczas operacji stronicowania</value>
@@ -2601,6 +2613,9 @@ Zapisz go pod nową nazwą.</value>
   </data>
   <data name="HealthTitleDiskWriteLimit" xml:space="preserve">
     <value>Limit zapisu</value>
+  </data>
+  <data name="HealthTitleMemoryLimit" xml:space="preserve">
+    <value>Limit pamięci</value>
   </data>
   <data name="HealthTitleUnexpectedRestart" xml:space="preserve">
     <value>Nagły restart</value>
