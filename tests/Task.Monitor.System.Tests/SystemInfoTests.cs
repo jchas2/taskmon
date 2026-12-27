@@ -2,7 +2,7 @@
 
 namespace Task.Monitor.System.Tests;
 
-public sealed class SystemInfoTests
+public sealed partial class SystemInfoTests
 {
     private readonly ITestOutputHelper testOutputHelper;
 

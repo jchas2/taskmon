@@ -440,7 +440,13 @@ public sealed partial class SystemInfoControl
     {
         AddRow(target, Strings.SystemInfoMachineName,      Environment.MachineName.ToUpper());
         AddRow(target, Strings.SystemInfoOperatingSystem,  SystemInfo.GetOsVersion());
+#if __APPLE__
         AddRow(target, Strings.LabelVersion,           Environment.OSVersion.Version.ToString());
+#elif __WIN32__
+        AddRow(target, Strings.LabelVersion,           Environment.OSVersion.Version.ToString());
+#elif __LINUX__
+        AddRow(target, Strings.SystemInfoKernel,       OrNotAvailable(SystemInfo.GetKernelRelease()));
+#endif
         AddRow(target);
         AddRow(target, Strings.SystemInfoCpu,               s.Cpu?.Specs.CpuName ?? string.Empty);
         AddRow(target, Strings.SystemInfoSummaryLogicalProcessors, s.Cpu?.Specs.CpuCores.ToString() ?? string.Empty);

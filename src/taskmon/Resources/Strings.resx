@@ -2593,6 +2593,10 @@ Save it under a new name.</value>
     <value>Operating System:</value>
     <comment>Property label. Max 27 characters.</comment>
   </data>
+  <data name="SystemInfoKernel" xml:space="preserve">
+    <value>Kernel:</value>
+    <comment>Property label for the Linux kernel version. Max 27 characters.</comment>
+  </data>
   <data name="SystemInfoCpu" xml:space="preserve">
     <value>CPU:</value>
     <comment>Property label. Max 27 characters.</comment>

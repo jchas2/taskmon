@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 
 namespace Task.Monitor.Tests.Gui.Controls.SystemInformation;
 
-public sealed class SystemInfoControlTests
+public sealed partial class SystemInfoControlTests
 {
     // Note: Index into navMenu.MenuItems - keep in sync with SystemInfoControl's nav.
     private const int Cpu    = 0;

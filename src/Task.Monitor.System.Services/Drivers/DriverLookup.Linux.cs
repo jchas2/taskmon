@@ -10,7 +10,6 @@ internal static partial class DriverLookup
     internal const string KernelPublisher = "Linux";
 
     private const string KernelCommandLine = "/proc/cmdline";
-    private const string KernelRelease     = "/proc/sys/kernel/osrelease";
     private const string ModulesFolder     = "/lib/modules";
     private const string ProcModules       = "/proc/modules";
 
@@ -183,7 +182,7 @@ internal static partial class DriverLookup
 
     internal static List<DriverInfo> GetDrivers(List<string> notes)
     {
-        string release = SysFs.ReadText(KernelRelease) ?? string.Empty;
+        string release = SystemInfo.GetKernelRelease() ?? string.Empty;
         string modules = Path.Combine(ModulesFolder, release);
 
         List<LoadedModule> loaded = ParseProcModules(SysFs.ReadText(ProcModules));
@@ -346,10 +345,10 @@ internal static partial class DriverLookup
         return modules;
     }
 
-    // Modules loaded at boot: those in modules-load.d, Debian's /etc/modules and the kernel's
-    // modules-load= option. 
     internal static StartRules ReadStartRules(string root, string? commandLine)
     {
+        // Modules loaded at boot: those in modules-load.d, Debian's /etc/modules and the kernel's
+        // modules-load= option. 
         HashSet<string> atBoot  = new(StringComparer.Ordinal);
         HashSet<string> blocked = new(StringComparer.Ordinal);
 

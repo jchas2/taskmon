@@ -11,7 +11,6 @@ public partial class GpuService
     private const string AmdGpuDriver      = "amdgpu";
     private const double BytesPerMegabyte  = 1024.0 * 1024.0;
     private const uint   IntelVendorId     = 0x8086;
-    private const string KernelRelease     = "/proc/sys/kernel/osrelease";
     private const string MemInfoPath       = "/proc/meminfo";
     private const uint   NvidiaVendorId    = 0x10DE;
     private const string RenderNodePattern = "renderD*";
@@ -253,7 +252,7 @@ public partial class GpuService
             return Constants.NotAvailable;
         }
 
-        return SysFs.ReadText($"/sys/module/{driver}/version") ?? SysFs.ReadText(KernelRelease) ?? Constants.NotAvailable;
+        return SysFs.ReadText($"/sys/module/{driver}/version") ?? SystemInfo.GetKernelRelease() ?? Constants.NotAvailable;
     }
 
     private static uint ReadHex(string path) =>

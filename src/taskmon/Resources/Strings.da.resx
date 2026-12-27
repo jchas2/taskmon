@@ -1960,6 +1960,9 @@ Gem det under et nyt navn.</value>
   <data name="SystemInfoOperatingSystem" xml:space="preserve">
     <value>Operativsystem:</value>
   </data>
+  <data name="SystemInfoKernel" xml:space="preserve">
+    <value>Kerne:</value>
+  </data>
   <data name="SystemInfoCpu" xml:space="preserve">
     <value>CPU:</value>
   </data>

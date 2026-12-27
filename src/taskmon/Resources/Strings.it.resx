@@ -1960,6 +1960,9 @@ Salvalo con un altro nome.</value>
   <data name="SystemInfoOperatingSystem" xml:space="preserve">
     <value>Sistema operativo:</value>
   </data>
+  <data name="SystemInfoKernel" xml:space="preserve">
+    <value>Kernel:</value>
+  </data>
   <data name="SystemInfoCpu" xml:space="preserve">
     <value>CPU:</value>
   </data>
