@@ -28,7 +28,8 @@ public sealed class TaskMonApp(RunContext runContext)
                     logPath,
                     maxBytes: 2 * 1024 * 1024,
                     maxFiles: 16,
-                    Configuration.Constants.AppName);
+                    Configuration.Constants.AppName,
+                    onFileCreated: PathPermissions.EnsureUserOwnership);
             }
         }
 

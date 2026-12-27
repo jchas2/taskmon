@@ -10,6 +10,9 @@ using Task.Monitor.System;
 using Task.Monitor.System.Configuration;
 using Task.Monitor.System.Controls.Chart;
 using Task.Monitor.System.Services;
+#if __LINUX__
+using Task.Monitor.System.Services.Common;
+#endif
 using Task.Monitor.System.Services.Health;
 
 namespace Task.Monitor.Configuration;
@@ -152,7 +155,6 @@ public sealed class AppConfig
                         Constants.AppName, Constants.EventsFolder);
                 }
                 else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {
-                    // Lowercase, like the rest of a Linux home folder.
                     eventsPath = Path.Combine(
                         XdgBaseDirectory(Environment.GetEnvironmentVariable("XDG_STATE_HOME"), Path.Combine(".local", "state")),
                         Constants.AppName,
@@ -202,8 +204,8 @@ public sealed class AppConfig
                 
             string tempPath = Path.GetTempPath();
                 
-            if (fileSystem.DirectoryExists(tempPath) || fileSystem.TryCreateDirectory(tempPath)) {
-                PathPermissions.EnsureUserOwnership(tempPath);
+            // Everyone shares an existing temp folder, so its owner must not change.
+            if (fileSystem.DirectoryExists(tempPath) || TryCreateOwnedDirectory(fileSystem, tempPath)) {
                 return tempPath;
             }
                 
@@ -378,6 +380,24 @@ public sealed class AppConfig
         get => uxSection?.GetBool(Constants.Keys.HighlightStatsColUpdate, true) ?? true;
         set => uxSection?.Add(Constants.Keys.HighlightStatsColUpdate, value.ToString());
     }
+
+#if __APPLE__
+    private static string HomeDirectory => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+#elif __WIN32__
+    private static string HomeDirectory => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+#elif __LINUX__
+    private static string HomeDirectory
+    {
+        get {
+            // sudo and pkexec set HOME to root's folder, so look up the user who ran them.
+            TargetUser user = TargetUser.Current();
+
+            return !user.IsSessionOwner && Directory.Exists(user.HomeDirectory)
+                ? user.HomeDirectory
+                : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        }
+    }
+#endif
 
     public bool IsBuiltInLayout(string name) =>
         allLayouts.Any(t => t.IsBuiltIn && t.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase));
@@ -1037,5 +1057,5 @@ public sealed class AppConfig
     internal static string XdgBaseDirectory(string? variableValue, string homeDefault) =>
         variableValue is { } path && Path.IsPathRooted(path)
             ? path
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), homeDefault);
+            : Path.Combine(HomeDirectory, homeDefault);
 }
