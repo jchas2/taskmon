@@ -32,6 +32,11 @@ public partial class GpuService
             metrics.TotalCombinedGpuMemory     += device.TotalCombinedGpuMemory;
             metrics.AvailableCombinedGpuMemory += device.AvailableCombinedGpuMemory;
         }
+
+        if (DeviceWatch.HasChanged()) {
+            Trace.WriteLine($"{ServiceName}: PCI devices or DRM cards changed, scanning again");
+            RequestImmediateRefresh();
+        }
     }
 
     private void OnDoWorkGpuPidMetrics(GpuInfo gpuInfo)
@@ -70,7 +75,6 @@ public partial class GpuService
 
         adapters        = [];
         nvmlInitialised = false;
-        nvmlTried       = false;
     }
 
     private GpuDeviceMetrics ReadAdapterMetrics(LinuxAdapter adapter, out string usageSource, out string memorySource)
@@ -135,7 +139,6 @@ public partial class GpuService
         };
     }
 
-    // A sysfs number, read every sample, so without exceptions.
     private long? ReadSysfsLong(string? path)
     {
         if (path == null) {

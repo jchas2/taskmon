@@ -9,7 +9,7 @@ namespace Task.Monitor.System.Services;
 
 // IOKit matching notifications for each class, one for a service appearing and one for it going,
 // delivered on a serial dispatch queue of our own.
-public sealed unsafe partial class DeviceChangeNotifier
+public sealed unsafe class DeviceChangeNotifier : IDisposable
 {
     private const string QueueLabel = "taskmon.devicechange";
 
@@ -29,101 +29,9 @@ public sealed unsafe partial class DeviceChangeNotifier
     private nint queue;
     private bool started;
 
-    // A notification is only armed once its iterator has been read to the end. At registration the
-    // first-match iterator holds every service already present, so draining it there skips them.
-    private static void Drain(uint iterator)
-    {
-        uint service;
+    public event Action<DeviceCategory>? DeviceChanged;
 
-        while ((service = IOKit.IOIteratorNext((nint)iterator)) != 0) {
-            IOKit.IOObjectRelease(service);
-        }
-    }
-
-    [UnmanagedCallersOnly]
-    private static void Noop(nint context) { }
-
-    [UnmanagedCallersOnly]
-    private static void NotificationCallback(nint refCon, uint iterator)
-    {
-        try {
-            // Drained first: an undrained iterator delivers no further notifications.
-            Drain(iterator);
-
-            if (refCon != nint.Zero && GCHandle.FromIntPtr(refCon).Target is Registration registration) {
-                registration.Owner.RaiseDeviceChanged(registration.Category);
-            }
-        }
-        catch (Exception ex) {
-            TraceEx.WriteLineOnce(nameof(NotificationCallback), ex.ToString());
-        }
-    }
-
-    partial void OnStartPlatform()
-    {
-        lock (@lock) {
-            if (started) {
-                return;
-            }
-
-            started = true;
-
-            port = IOKit.IONotificationPortCreate(mainPort: 0);
-
-            if (port == nint.Zero) {
-                Trace.WriteLine($"{nameof(DeviceChangeNotifier)}: {nameof(IOKit.IONotificationPortCreate)} FAILED");
-                return;
-            }
-
-            queue = Dispatch.dispatch_queue_create(QueueLabel, attributes: nint.Zero);
-
-            if (queue == nint.Zero) {
-                Trace.WriteLine($"{nameof(DeviceChangeNotifier)}: {nameof(Dispatch.dispatch_queue_create)} FAILED");
-
-                IOKit.IONotificationPortDestroy(port);
-                port = nint.Zero;
-                return;
-            }
-
-            IOKit.IONotificationPortSetDispatchQueue(port, queue);
-
-            List<string> registered = new();
-
-            Register(
-                DeviceCategory.Storage,
-                "IOMedia",
-                "partition",
-                registered);
-
-            Register(
-                DeviceCategory.Storage,
-                "IOBlockStorageDriver",
-                "disk",
-                registered);
-
-            Register(
-                DeviceCategory.Network,
-                "IONetworkInterface",
-                "network",
-                registered);
-
-            Register(
-                DeviceCategory.Gpu,
-                "IOAccelerator",
-                "GPU",
-                registered);
-
-            if (registered.Count > 0) {
-                Trace.WriteLine(
-                    $"{nameof(DeviceChangeNotifier)}: {nameof(IOKit.IOServiceAddMatchingNotification)} OK for " +
-                    $"{string.Join(", ", registered)}");
-            }
-        }
-    }
-
-    // Order matters: stop new notifications, wait for any callback already queued, and only then free
-    // the handles those callbacks read.
-    partial void OnStopPlatform()
+    public void Dispose()
     {
         lock (@lock) {
             if (!started) {
@@ -154,6 +62,44 @@ public sealed unsafe partial class DeviceChangeNotifier
             }
 
             registrations.Clear();
+        }
+    }
+
+    private static void Drain(uint iterator)
+    {
+        uint service;
+
+        while ((service = IOKit.IOIteratorNext((nint)iterator)) != 0) {
+            IOKit.IOObjectRelease(service);
+        }
+    }
+
+    [UnmanagedCallersOnly]
+    private static void Noop(nint context) { }
+
+    [UnmanagedCallersOnly]
+    private static void NotificationCallback(nint refCon, uint iterator)
+    {
+        try {
+            // Drained first: an undrained iterator delivers no further notifications.
+            Drain(iterator);
+
+            if (refCon != nint.Zero && GCHandle.FromIntPtr(refCon).Target is Registration registration) {
+                registration.Owner.RaiseDeviceChanged(registration.Category);
+            }
+        }
+        catch (Exception ex) {
+            TraceEx.WriteLineOnce(nameof(NotificationCallback), ex.ToString());
+        }
+    }
+
+    private void RaiseDeviceChanged(DeviceCategory category)
+    {
+        try {
+            DeviceChanged?.Invoke(category);
+        }
+        catch (Exception ex) {
+            ExceptionHelper.LogException(ex);
         }
     }
 
@@ -218,6 +164,68 @@ public sealed unsafe partial class DeviceChangeNotifier
         if (registration.Terminated != 0) {
             IOKit.IOObjectRelease(registration.Terminated);
             registration.Terminated = 0;
+        }
+    }
+
+    public void Start()
+    {
+        lock (@lock) {
+            if (started) {
+                return;
+            }
+
+            started = true;
+
+            port = IOKit.IONotificationPortCreate(mainPort: 0);
+
+            if (port == nint.Zero) {
+                Trace.WriteLine($"{nameof(DeviceChangeNotifier)}: {nameof(IOKit.IONotificationPortCreate)} FAILED");
+                return;
+            }
+
+            queue = Dispatch.dispatch_queue_create(QueueLabel, attributes: nint.Zero);
+
+            if (queue == nint.Zero) {
+                Trace.WriteLine($"{nameof(DeviceChangeNotifier)}: {nameof(Dispatch.dispatch_queue_create)} FAILED");
+
+                IOKit.IONotificationPortDestroy(port);
+                port = nint.Zero;
+                return;
+            }
+
+            IOKit.IONotificationPortSetDispatchQueue(port, queue);
+
+            List<string> registered = new();
+
+            Register(
+                DeviceCategory.Storage,
+                "IOMedia",
+                "partition",
+                registered);
+
+            Register(
+                DeviceCategory.Storage,
+                "IOBlockStorageDriver",
+                "disk",
+                registered);
+
+            Register(
+                DeviceCategory.Network,
+                "IONetworkInterface",
+                "network",
+                registered);
+
+            Register(
+                DeviceCategory.Gpu,
+                "IOAccelerator",
+                "GPU",
+                registered);
+
+            if (registered.Count > 0) {
+                Trace.WriteLine(
+                    $"{nameof(DeviceChangeNotifier)}: {nameof(IOKit.IOServiceAddMatchingNotification)} OK for " +
+                    $"{string.Join(", ", registered)}");
+            }
         }
     }
 }

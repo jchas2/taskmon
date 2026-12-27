@@ -6,7 +6,7 @@ using Task.Monitor.Interop.Win32;
 
 namespace Task.Monitor.System.Services;
 
-public sealed unsafe partial class DeviceChangeNotifier
+public sealed unsafe class DeviceChangeNotifier : IDisposable
 {
     private sealed class Registration
     {
@@ -20,6 +20,31 @@ public sealed unsafe partial class DeviceChangeNotifier
     private readonly Lock               @lock         = new();
 
     private bool started;
+
+    public event Action<DeviceCategory>? DeviceChanged;
+
+    public void Dispose()
+    {
+        lock (@lock) {
+            if (!started) {
+                return;
+            }
+
+            started = false;
+
+            foreach (Registration registration in registrations) {
+                if (registration.Handle != nint.Zero) {
+                    CfgMgr32.CM_Unregister_Notification(registration.Handle);
+                }
+
+                if (registration.Self.IsAllocated) {
+                    registration.Self.Free();
+                }
+            }
+
+            registrations.Clear();
+        }
+    }
 
     [UnmanagedCallersOnly]
     private static uint NotificationCallback(
@@ -48,67 +73,13 @@ public sealed unsafe partial class DeviceChangeNotifier
         return ErrorSuccess;
     }
 
-    partial void OnStartPlatform()
+    private void RaiseDeviceChanged(DeviceCategory category)
     {
-        lock (@lock) {
-            if (started) {
-                return;
-            }
-
-            started = true;
-
-            List<string> registered = new();
-
-            Register(
-                DeviceCategory.Storage,
-                CfgMgr32.GUID_DEVINTERFACE_VOLUME,
-                "volume",
-                registered);
-
-            Register(
-                DeviceCategory.Storage,
-                CfgMgr32.GUID_DEVINTERFACE_DISK,
-                "disk",
-                registered);
-
-            Register(
-                DeviceCategory.Network,
-                CfgMgr32.GUID_DEVINTERFACE_NET,
-                "network",
-                registered);
-
-            Register(
-                DeviceCategory.Gpu,
-                CfgMgr32.GUID_DEVINTERFACE_DISPLAY_ADAPTER,
-                "display adapter",
-                registered);
-
-            if (registered.Count > 0) {
-                Trace.WriteLine($"{nameof(DeviceChangeNotifier)}: {nameof(CfgMgr32.CM_Register_Notification)} OK for {string.Join(", ", registered)}");
-            }
+        try {
+            DeviceChanged?.Invoke(category);
         }
-    }
-
-    partial void OnStopPlatform()
-    {
-        lock (@lock) {
-            if (!started) {
-                return;
-            }
-
-            started = false;
-
-            foreach (Registration registration in registrations) {
-                if (registration.Handle != nint.Zero) {
-                    CfgMgr32.CM_Unregister_Notification(registration.Handle);
-                }
-
-                if (registration.Self.IsAllocated) {
-                    registration.Self.Free();
-                }
-            }
-
-            registrations.Clear();
+        catch (Exception ex) {
+            ExceptionHelper.LogException(ex);
         }
     }
 
@@ -150,6 +121,47 @@ public sealed unsafe partial class DeviceChangeNotifier
         registration.Handle = handle;
         registrations.Add(registration);
         registered.Add(interfaceName);
+    }
+
+    public void Start()
+    {
+        lock (@lock) {
+            if (started) {
+                return;
+            }
+
+            started = true;
+
+            List<string> registered = new();
+
+            Register(
+                DeviceCategory.Storage,
+                CfgMgr32.GUID_DEVINTERFACE_VOLUME,
+                "volume",
+                registered);
+
+            Register(
+                DeviceCategory.Storage,
+                CfgMgr32.GUID_DEVINTERFACE_DISK,
+                "disk",
+                registered);
+
+            Register(
+                DeviceCategory.Network,
+                CfgMgr32.GUID_DEVINTERFACE_NET,
+                "network",
+                registered);
+
+            Register(
+                DeviceCategory.Gpu,
+                CfgMgr32.GUID_DEVINTERFACE_DISPLAY_ADAPTER,
+                "display adapter",
+                registered);
+
+            if (registered.Count > 0) {
+                Trace.WriteLine($"{nameof(DeviceChangeNotifier)}: {nameof(CfgMgr32.CM_Register_Notification)} OK for {string.Join(", ", registered)}");
+            }
+        }
     }
 }
 #endif

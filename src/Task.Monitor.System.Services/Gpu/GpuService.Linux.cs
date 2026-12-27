@@ -5,6 +5,8 @@ public partial class GpuService
 {
     private List<LinuxAdapter> adapters = [];
 
+    internal GpuDeviceWatch DeviceWatch { get; init; } = new();
+
     private sealed class LinuxAdapter(GpuDevice device, string name)
     {
         public GpuDevice Device { get; } = device;

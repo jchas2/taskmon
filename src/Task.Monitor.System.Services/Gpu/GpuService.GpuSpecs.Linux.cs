@@ -26,7 +26,6 @@ public partial class GpuService
     private static readonly HashSet<string> passthroughDrivers = new(StringComparer.Ordinal) { "pci-stub", "vfio-pci" };
 
     private bool nvmlInitialised;
-    private bool nvmlTried;
 
     private LinuxAdapter BuildAdapter(
         int                             index,
@@ -177,12 +176,12 @@ public partial class GpuService
 
     private void InitialiseNvml(IEnumerable<string> devicePaths)
     {
-        // NVML loads only when there is an NVIDIA GPU, and stays loaded until the service stops.
-        if (nvmlTried || !devicePaths.Any(path => ReadHex(Path.Combine(path, "vendor")) == NvidiaVendorId)) {
+        // NVML loads only when there is an NVIDIA GPU, and stays loaded until the service stops. If it
+        // failed, the next scan tries again, as the driver may have loaded since.
+        if (nvmlInitialised || !devicePaths.Any(path => ReadHex(Path.Combine(path, "vendor")) == NvidiaVendorId)) {
             return;
         }
 
-        nvmlTried       = true;
         nvmlInitialised = NvmlLibrary.Initialize(out string diagnostic);
 
         Trace.WriteLine($"{nameof(GpuService)}: NVML {diagnostic}");
@@ -190,6 +189,8 @@ public partial class GpuService
 
     private void OnStartGpuSpecs(GpuSpecs specs)
     {
+        DeviceWatch.MarkScanned();
+
         List<(string DevicePath, PciAddress? Address, long CardNumber)> devices = EnumerateDevices();
 
         InitialiseNvml(devices.Select(device => device.DevicePath));

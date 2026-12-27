@@ -1,9 +1,10 @@
+#if __WIN32__
 using Task.Monitor.System.Services;
 using Task.Monitor.Tests.Common;
 
 namespace Task.Monitor.System.Services.Tests;
 
-public sealed partial class DeviceChangeNotifierTests
+public sealed class DeviceChangeNotifierTests
 {
     [Fact]
     public void Dispose_Without_Start_Is_Safe()
@@ -24,11 +25,9 @@ public sealed partial class DeviceChangeNotifierTests
         notifier.Dispose();
     }
 
-    [SkippableFact]
+    [Fact]
     public void Start_Logs_The_Registrations()
     {
-        Skip.If(OperatingSystem.IsLinux(), "TODO: Linux - device changes aren't watched yet (udev over netlink).");
-
         using TraceCapture capture = new();
 
         DeviceChangeNotifier notifier = new();
@@ -55,3 +54,4 @@ public sealed partial class DeviceChangeNotifierTests
         notifier.Dispose();
     }
 }
+#endif
