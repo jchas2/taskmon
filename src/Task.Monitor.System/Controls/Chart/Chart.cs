@@ -8,12 +8,12 @@ public sealed class Chart : Control
 {
     // Unicode offset from U+2800 is a bitmask: dot N occupies bit (N-1), except dots 7/8 = bits 6/7.
     //
-    //   0/4  ⠀  U+2800  0x00  (empty)
+    //   0/4     U+0020        plain space     (empty)
     //   1/4  ⣀  U+28C0  0xC0  dots 7,8        (bottom row)
     //   2/4  ⣤  U+28E4  0xE4  dots 3,6,7,8
     //   3/4  ⣶  U+28F6  0xF6  dots 2,3,5,6,7,8
     //   4/4  ⣿  U+28FF  0xFF  all dots        (full)
-    private static readonly char[] brailleChars = ['\u2800', '\u28C0', '\u28E4', '\u28F6', '\u28FF'];
+    private static readonly char[] brailleChars = [' ', '\u28C0', '\u28E4', '\u28F6', '\u28FF'];
     private static readonly char   barChar      = '|';
     private static readonly char   blockChar    = ' ';
     private static readonly char   gridChar     = '.';
@@ -241,7 +241,7 @@ public sealed class Chart : Control
 
                 if (sampleIndex < 0) {
                     frame.SetColour(ForegroundColour, BackgroundColour);
-                    frame.Append('\u2800');
+                    frame.Append(' ');
                     continue;
                 }
 
@@ -291,7 +291,7 @@ public sealed class Chart : Control
                         ch = gridChar;
                     }
                     else {
-                        ch = '\u2800';
+                        ch = ' ';
                     }
                 }
 

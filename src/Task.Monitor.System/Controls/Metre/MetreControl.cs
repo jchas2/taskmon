@@ -6,7 +6,7 @@ namespace Task.Monitor.System.Controls.Metre;
 
 public sealed class MetreControl : Control
 {
-    private static readonly char[] brailleChars  = ['⠀', '⡇', '⣿'];
+    private static readonly char[] brailleChars  = [' ', '⡇', '⣿'];
     private static readonly char   barChar       = '|';
     private static readonly char   blockChar     = ' ';
     private static readonly char   halfBlockChar = '▌';
@@ -135,7 +135,7 @@ public sealed class MetreControl : Control
     private void AppendEmptyCell()
     {
         frame.SetColour(ForegroundColour, BackgroundColour);
-        frame.Append(MetreStyle == MetreControlStyle.Dots ? brailleChars[0] : ' ');
+        frame.Append(' ');
     }
 
     private void AppendLegendRow(
