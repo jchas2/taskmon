@@ -100,6 +100,15 @@ public static class CommonControl
         int.TryParse(key.AsSpan(1), out int number) &&
         number is >= 1 and <= 24;
 
+    public static void MetreStyle(ListView control, MetreControlStyle style)
+    {
+        foreach (ListViewColumnHeader columnHeader in control.ColumnHeaders) {
+            if (columnHeader.ColumnStyle == ListViewColumnStyle.Metre) {
+                columnHeader.MetreStyle = style;
+            }
+        }
+    }
+
     public static ListViewItem PropertyRow(
         string key,
         string value,

@@ -40,10 +40,8 @@ public sealed class NetworkStackControlTests
         Assert.Equal(runContext.AppConfig.Theme.StatusOk, row.SubItems[2].ForegroundColor);
         Assert.Equal(runContext.AppConfig.Theme.StatusOk, row.SubItems[4].ForegroundColor);
 
-        Assert.All([row.SubItems[2], row.SubItems[4]], metre => {
-            Assert.Equal(runContext.AppConfig.Theme.MetreBackground, metre.BackgroundColor);
-            Assert.True(metre.KeepColourOnSelection);
-        });
+        Assert.All([row.SubItems[2], row.SubItems[4]], metre =>
+            Assert.Equal(runContext.AppConfig.Theme.MetreBackground, metre.BackgroundColor));
 
         ctrl.Unload();
     }
@@ -249,10 +247,20 @@ public sealed class NetworkStackControlTests
 
         Assert.Equal(
             [
-                ["Ethernet",        "2.5 Gbps", "⣿⣿⣿       ", "512.0 KB/s", "⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿", "2.0 MB/s", "412/s", "1,530/s"],
-                ["vEthernet (WSL)", "10 Gbps",  "⣿         ", "1.0 KB/s",   "⣿⣿⣿⣿⣿     ", "1.0 MB/s", "2/s",   "760/s"],
+                ["Ethernet",        "2.5 Gbps", "25",  "512.0 KB/s", "100", "2.0 MB/s", "412/s", "1,530/s"],
+                ["vEthernet (WSL)", "10 Gbps",  "0.1", "1.0 KB/s",   "50",  "1.0 MB/s", "2/s",   "760/s"],
             ],
             Rows(ctrl));
+
+        ctrl.Unload();
+    }
+
+    [Fact]
+    public void Metre_Columns_Take_The_Metre_Style()
+    {
+        NetworkStackControl ctrl = CreateControl();
+
+        ListPaneTestHelper.AssertMetreColumnsFollowTheSetting(ctrl, runContext.AppConfig, [2, 4]);
 
         ctrl.Unload();
     }
@@ -281,8 +289,8 @@ public sealed class NetworkStackControlTests
 
         string[] row = Assert.Single(Rows(ctrl));
 
-        Assert.Equal("          ", row[2]);
-        Assert.Equal("⣿         ", row[4]);
+        Assert.Equal("0",    row[2]);
+        Assert.Equal("11.7", row[4]);
 
         ctrl.Unload();
     }
@@ -294,14 +302,14 @@ public sealed class NetworkStackControlTests
         ctrl.Sample(SnapshotWith([Spec(1, "Ethernet", 1_000_000_000)], [Metrics(1, sendKb: 0, receiveKb: 2048)]));
         ctrl.Sample(SnapshotWith([Spec(1, "Ethernet", 1_000_000_000)], [Metrics(1, sendKb: 0, receiveKb: 256)]));
 
-        Assert.Equal("⣿         ", Assert.Single(Rows(ctrl))[4]);
+        Assert.Equal("12.5", Assert.Single(Rows(ctrl))[4]);
 
         ctrl.Unload();
         ctrl.Load();
 
         ctrl.Sample(SnapshotWith([Spec(1, "Ethernet", 1_000_000_000)], [Metrics(1, sendKb: 0, receiveKb: 256)]));
 
-        Assert.Equal("⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿", Assert.Single(Rows(ctrl))[4]);
+        Assert.Equal("100", Assert.Single(Rows(ctrl))[4]);
 
         ctrl.Unload();
     }

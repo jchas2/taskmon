@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using Task.Monitor.System.Controls.Chart;
 
 namespace Task.Monitor.System.Controls.ListView;
 
@@ -20,8 +21,14 @@ public class ListViewColumnHeader
     }
 
     public Color? BackgroundColour { get; set; }
+
+    public ListViewColumnStyle ColumnStyle { get; set; } = ListViewColumnStyle.Text;
+
     public Color? ForegroundColour { get; set; }
-    public bool   RightAligned     { get; set; } = false;
+
+    public MetreControlStyle MetreStyle { get; set; } = MetreControlStyle.Dots;
+
+    public bool RightAligned { get; set; } = false;
     
     public string Text
     {

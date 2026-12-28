@@ -50,9 +50,9 @@ public sealed class NetworkStackControl : Control
         networkView.ColumnHeaders
             .Add(new ListViewColumnHeader(Strings.NetworkStackColumnName))
             .Add(new ListViewColumnHeader(Strings.NetworkStackColumnLink) { RightAligned = true })
-            .Add(new ListViewColumnHeader(Strings.NetworkStackColumnSend))
+            .Add(new ListViewColumnHeader(Strings.NetworkStackColumnSend) { ColumnStyle = ListViewColumnStyle.Metre })
             .Add(new ListViewColumnHeader(Strings.NetworkStackColumnSendRate) { RightAligned = true })
-            .Add(new ListViewColumnHeader(Strings.NetworkStackColumnReceive))
+            .Add(new ListViewColumnHeader(Strings.NetworkStackColumnReceive) { ColumnStyle = ListViewColumnStyle.Metre })
             .Add(new ListViewColumnHeader(Strings.NetworkStackColumnReceiveRate) { RightAligned = true })
             .Add(new ListViewColumnHeader(Strings.NetworkStackColumnSendPackets) { RightAligned = true })
             .Add(new ListViewColumnHeader(Strings.NetworkStackColumnReceivePackets) { RightAligned = true });
@@ -86,6 +86,7 @@ public sealed class NetworkStackControl : Control
     {
         CommonControl.ThemeDefaults(this, appConfig.Theme);
         CommonControl.Theme(networkView, appConfig.Theme);
+        CommonControl.MetreStyle(networkView, appConfig.MetreStyle);
 
         serviceController.SystemSnapshotUpdated += OnSystemSnapshotUpdated;
         base.OnLoad();
@@ -146,9 +147,9 @@ public sealed class NetworkStackControl : Control
                 [
                     spec?.ToDisplayName() ?? device.ToDisplayName(),
                     spec is { ReceiveLinkSpeed: > 0 } ? spec.ReceiveLinkSpeed.ToLinkSpeed() : Strings.CommonNotAvailable,
-                    ratePeak.Scale(device.SendBytesPerSecond).ToTextMetre(),
+                    ratePeak.Scale(device.SendBytesPerSecond).ToMetrePercentage(),
                     device.ToNetworkSendRate(),
-                    ratePeak.Scale(device.ReceiveBytesPerSecond).ToTextMetre(),
+                    ratePeak.Scale(device.ReceiveBytesPerSecond).ToMetrePercentage(),
                     device.ToNetworkReceiveRate(),
                     device.SendPacketsPerSecond.ToNetworkPacketRate(),
                     device.ReceivePacketsPerSecond.ToNetworkPacketRate()

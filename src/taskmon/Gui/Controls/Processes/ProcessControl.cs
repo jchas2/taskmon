@@ -70,6 +70,8 @@ public sealed partial class ProcessControl : Control
             processView.ColumnHeaders.Add(new ListViewColumnHeader(Title(column)));
         }
 
+        processView.ColumnHeaders[(int)Columns.Power].ColumnStyle = ListViewColumnStyle.Metre;
+
         filter = new ListFilter(this, terminal, Strings.ProcessesFilterTitle);
 
         endTaskDialog = new MessageBox(terminal) {
@@ -277,6 +279,8 @@ public sealed partial class ProcessControl : Control
         CommonControl.Theme(sortView,      appConfig.Theme);
         CommonControl.Theme(processView,   appConfig.Theme);
         CommonControl.Theme(endTaskDialog, appConfig.Theme);
+
+        CommonControl.MetreStyle(processView, appConfig.MetreStyle);
         
         filter.ApplyTheme(appConfig.Theme);
         

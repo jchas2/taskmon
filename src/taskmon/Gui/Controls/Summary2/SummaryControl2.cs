@@ -364,7 +364,6 @@ public sealed class SummaryControl2 : Control
     {
         MetreControl metre = new(Terminal) {
             Border       = true,
-            MetreStyle   = MetreControlStyle.Dots,
             ShowLegend   = false,
             Rows         = 1,
             TabStop      = false,
@@ -749,6 +748,8 @@ public sealed class SummaryControl2 : Control
 
             case MetreControl metre:
                 CommonControl.Theme(metre, theme);
+
+                metre.MetreStyle = appConfig.MetreStyle;
                 break;
 
             case EmptyPaneControl outline:

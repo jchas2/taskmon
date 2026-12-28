@@ -57,10 +57,8 @@ public sealed class GpuStackControlTests
         Assert.Equal(runContext.AppConfig.Theme.StatusError,   row.SubItems[4].ForegroundColor);
         Assert.Equal(runContext.AppConfig.Theme.StatusWarning, row.SubItems[6].ForegroundColor);
 
-        Assert.All([row.SubItems[4], row.SubItems[6]], metre => {
-            Assert.Equal(runContext.AppConfig.Theme.MetreBackground, metre.BackgroundColor);
-            Assert.True(metre.KeepColourOnSelection);
-        });
+        Assert.All([row.SubItems[4], row.SubItems[6]], metre =>
+            Assert.Equal(runContext.AppConfig.Theme.MetreBackground, metre.BackgroundColor));
 
         ctrl.Unload();
     }
@@ -278,10 +276,20 @@ public sealed class GpuStackControlTests
 
         Assert.Equal(
             [
-                ["GPU 0", "NVIDIA GeForce RTX 4070 SUPER", "52°C", "88.4 W", "⣿⣿        ", "023.2%", "⣿         ", "006.6%"],
-                ["GPU 1", "Intel(R) UHD Graphics 770",     "N/A",  "N/A",    "⣿         ", "002.1%", "⣿⣿⣿⣿⣿⣿    ", "061.3%"],
+                ["GPU 0", "NVIDIA GeForce RTX 4070 SUPER", "52°C", "88.4 W", "23.2", "023.2%", "6.6",  "006.6%"],
+                ["GPU 1", "Intel(R) UHD Graphics 770",     "N/A",  "N/A",    "2.1",  "002.1%", "61.3", "061.3%"],
             ],
             Rows(ctrl));
+
+        ctrl.Unload();
+    }
+
+    [Fact]
+    public void Metre_Columns_Take_The_Metre_Style()
+    {
+        GpuStackControl ctrl = CreateControl();
+
+        ListPaneTestHelper.AssertMetreColumnsFollowTheSetting(ctrl, runContext.AppConfig, [4, 6]);
 
         ctrl.Unload();
     }
