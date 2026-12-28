@@ -174,9 +174,9 @@ public sealed class PerformanceControl : Control
             }
 
             frame.MoveTo(X + 1, y + 3);
-            frame.Append(detail.Summary.Top);
+            frame.Append(detail.Summary.Top.PadOrTruncate(' ', textWidth - 2));
             frame.MoveTo(X + 1, y + 4);
-            frame.Append(detail.Summary.Bottom);
+            frame.Append(detail.Summary.Bottom.PadOrTruncate(' ', textWidth - 2));
             frame.ResetColour();
             Terminal.Write(frame.AsSpan());
 
