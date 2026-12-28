@@ -125,6 +125,7 @@ public sealed partial class AboutScreenTests
         Assert.Equal(0, screen.Y);
     }
 
+#if __APPLE__ || __WIN32__
     [Fact]
     public void DetailsText_Lists_The_App_Its_Samplers_And_Its_Files()
     {
@@ -139,6 +140,7 @@ public sealed partial class AboutScreenTests
         Assert.Contains($"\n  {Strings.ServiceNameCpu}: {Strings.ServiceStatus_None}\n", text);
         Assert.Contains($"\n\n{Strings.AboutSectionFiles}\n", text);
     }
+#endif
 
     [Fact]
     public void Draw_Shows_The_Banner_And_The_Exit_Key()

@@ -83,6 +83,7 @@ public sealed class AboutScreen : Screen
         runContext.AppConfig.Theme.Background, 
         foreground);
 
+#if __APPLE__ || __WIN32__
     private static string ColoursText()
     {
         string mode = ConsolePalette.PreferIndexedColours 
@@ -98,7 +99,6 @@ public sealed class AboutScreen : Screen
             : mode;
     }
 
-#if __APPLE__ || __WIN32__
     private void CopyDetails()
     {
         copyMessage = CopyToClipboard(DetailsText()) ? Strings.AboutCopied : Strings.AboutCopyFailed;
@@ -118,6 +118,7 @@ public sealed class AboutScreen : Screen
             Visible           = false
         };
 
+#if __APPLE__ || __WIN32__
     internal string DetailsText()
     {
         AppConfig     appConfig = runContext.AppConfig;
@@ -163,7 +164,6 @@ public sealed class AboutScreen : Screen
         return text.ToString().TrimEnd('\n') + "\n";
     }
 
-#if __APPLE__ || __WIN32__
     private void DrawCopyHint(int x, int y)
     {
         Theme theme = runContext.AppConfig.Theme;
@@ -216,10 +216,12 @@ public sealed class AboutScreen : Screen
 #endif
     }
 
+#if __APPLE__ || __WIN32__
     private static string DrawingText() =>
         !DrawingCapabilities.HasFlag(DrawingCapabilities.QuadrantGlyphs)      ? Strings.AboutDrawingSquareCorners
       : !DrawingCapabilities.HasFlag(DrawingCapabilities.SeamlessBlockGlyphs) ? Strings.AboutDrawingWholeCells
                                                                               : Strings.AboutDrawingFull;
+#endif
 
     private void DrawLine(
         int    y,
@@ -536,12 +538,14 @@ public sealed class AboutScreen : Screen
       : OperatingSystem.IsWindows() ? Strings.AboutRunningAsAdministrator
                                     : Strings.AboutRunningAsRoot;
 
+#if __APPLE__ || __WIN32__
     private static string RuntimeText() =>
         string.Join(
             ", ",
             RuntimeInformation.FrameworkDescription,
             RuntimeFeature.IsDynamicCodeSupported ? "JIT" : "NativeAOT",
             RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant());
+#endif
 
     private static string SamplerName(string name) =>
         Strings.ResourceManager.GetString($"ServiceName{name}", CultureInfo.CurrentUICulture) ?? name;
