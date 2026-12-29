@@ -10,14 +10,21 @@ using Task.Monitor.System.Services.Drivers;
 using Task.Monitor.System.Services.Gpu;
 using Task.Monitor.System.Services.Health;
 using Task.Monitor.System.Services.InstalledApps;
+#if __APPLE__
 using Task.Monitor.System.Services.LaunchdServices;
+#endif
 using Task.Monitor.System.Services.Memory;
 using Task.Monitor.System.Services.Network;
 using Task.Monitor.System.Services.Power;
 using Task.Monitor.System.Services.Soc;
 using Task.Monitor.System.Services.Startup;
+#if __LINUX__
+using Task.Monitor.System.Services.SystemdServices;
+#endif
 using Task.Monitor.System.Services.Thermal;
+#if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
+#endif
 using ProcessService = Task.Monitor.System.Services.Process.ProcessService;
 
 namespace Task.Monitor.Actions;
@@ -44,6 +51,8 @@ public sealed class RunAppAction(RunContext runContext) : IAction
             .AddService(new WindowsServicesService())
 #elif __APPLE__
             .AddService(new LaunchdServicesService())
+#elif __LINUX__
+            .AddService(new SystemdServicesService())
 #endif
             .AddService(new DriversService())
 #if __APPLE__

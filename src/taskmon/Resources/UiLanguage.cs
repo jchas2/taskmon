@@ -9,15 +9,15 @@ internal static class UiLanguage
 
     private const string English = "en";
 
-    private static readonly CultureInfo SystemUiCulture = CultureInfo.CurrentUICulture;
+    private static readonly CultureInfo systemUiCulture = CultureInfo.CurrentUICulture;
 
-    private static readonly UiLanguageChoice British = new("en-GB", "English (United Kingdom)");
+    private static readonly UiLanguageChoice british = new("en-GB", "English (United Kingdom)");
 
     internal static readonly IReadOnlyList<UiLanguageChoice> Choices =
     [
         new("da",    "Dansk"),
         new("de",    "Deutsch"),
-        British,
+        british,
         new("en-US", "English (United States)"),
         new("es",    "Español"),
         new("fr",    "Français"),
@@ -31,8 +31,8 @@ internal static class UiLanguage
         SetUiCulture(Resolve(
             Environment.GetEnvironmentVariable,
             configured,
-            SystemUiCulture,
-            CultureInfo.CurrentCulture) ?? SystemUiCulture);
+            systemUiCulture,
+            CultureInfo.CurrentCulture) ?? systemUiCulture);
 
     internal static void ApplyCommandLine(string code)
     {
@@ -100,7 +100,7 @@ internal static class UiLanguage
         CultureInfo.CurrentUICulture              = culture;
     }
 
-    internal static UiLanguageChoice SystemChoice() => SystemChoice(SystemUiCulture, CultureInfo.CurrentCulture);
+    internal static UiLanguageChoice SystemChoice() => SystemChoice(systemUiCulture, CultureInfo.CurrentCulture);
 
     internal static UiLanguageChoice SystemChoice(CultureInfo displayCulture, CultureInfo regionCulture)
     {
@@ -110,7 +110,7 @@ internal static class UiLanguage
             displayCulture,
             regionCulture) ?? displayCulture;
 
-        return Find(culture.Name) ?? British;
+        return Find(culture.Name) ?? british;
     }
 
     private static bool TryGetCulture(string? name, [NotNullWhen(true)] out CultureInfo? culture)

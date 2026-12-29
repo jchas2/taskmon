@@ -183,7 +183,10 @@ public sealed class SummaryOutlineTests
 #if __APPLE__
         Assert.Equal(name, outline.Label);
         Assert.NotEqual(PaneHint.None, outline.Hint);
-#else
+#elif __WIN32__
+        Assert.Equal($"{name} (macOS only)", outline.Label);
+        Assert.Equal(PaneHint.None, outline.Hint);
+#elif __LINUX__
         Assert.Equal($"{name} (macOS only)", outline.Label);
         Assert.Equal(PaneHint.None, outline.Hint);
 #endif

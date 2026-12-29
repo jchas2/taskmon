@@ -6,7 +6,9 @@ using Task.Monitor.Gui.Controls.Performance;
 using Task.Monitor.System;
 using Task.Monitor.System.Controls;
 using Task.Monitor.System.Services;
+using Task.Monitor.System.Services.Cpu;
 using Task.Monitor.System.Services.Disk;
+using Task.Monitor.System.Services.Memory;
 using Task.Monitor.System.Services.Npu;
 using Task.Monitor.System.Services.Power;
 using Task.Monitor.System.Tests.Controls;
@@ -16,14 +18,17 @@ namespace Task.Monitor.Tests.Gui.Controls.Performance;
 
 public sealed class PerformanceControlTests
 {
-    private static readonly Color HighlightColour = ColorTranslator.FromHtml("#3b5070");
-    private static readonly Color StripColour     = ColorTranslator.FromHtml("#1a1b26");
-    private static readonly Color TextColour      = ColorTranslator.FromHtml("#9ece6a");
-    private static readonly Color PanelColour     = ColorTranslator.FromHtml("#0f1610");
+    private static readonly Color highlightColour = ColorTranslator.FromHtml("#3b5070");
+    private static readonly Color stripColour     = ColorTranslator.FromHtml("#1a1b26");
+    private static readonly Color textColour      = ColorTranslator.FromHtml("#9ece6a");
+    private static readonly Color panelColour     = ColorTranslator.FromHtml("#0f1610");
 
+    private const int BottomLine  = 4;
+    private const int EmptyRow    = 2;
     private const int EntryHeight = 7;
     private const int TextWidth   = 42 - 14;
     private const int TitleRow    = 1;
+    private const int TopLine     = 3;
 
     private readonly RunContextHelper runContextHelper;
     private readonly RunContext       runContext;
@@ -68,20 +73,28 @@ public sealed class PerformanceControlTests
         return ctrl;
     }
 
-    private string DrawColumn(Color panelBg, Color stripBg)
+    private string DrawColumn(
+        Color           panelBg,
+        Color           stripBg,
+        int             width    = 140,
+        SystemSnapshot? snapshot = null)
     {
         RecordingTerminal terminal = new();
         Theme             theme    = runContext.AppConfig.Theme;
 
-        theme.BackgroundHighlightInactive        = HighlightColour;
-        theme.ForegroundHighlightInactive        = TextColour;
+        theme.BackgroundHighlightInactive        = highlightColour;
+        theme.ForegroundHighlightInactive        = textColour;
         theme.PerformancePanelBackground         = panelBg;
-        theme.PerformancePanelForeground         = TextColour;
+        theme.PerformancePanelForeground         = textColour;
         theme.PerformancePanelTitlebarBackground = stripBg;
-        theme.PerformancePanelTitlebarForeground = TextColour;
+        theme.PerformancePanelTitlebarForeground = textColour;
 
         // Two entries: the CPU's, selected (without focus), over the memory's.
-        PerformanceControl ctrl = Create(width: 140, height: 2 * EntryHeight, terminal);
+        PerformanceControl ctrl = Create(width, height: 2 * EntryHeight, terminal);
+
+        if (snapshot is not null) {
+            RaiseSnapshotUpdated(snapshot);
+        }
 
         terminal.Reset();
         ctrl.Draw();
@@ -158,6 +171,54 @@ public sealed class PerformanceControlTests
 
     private static Type[] Kinds(PerformanceControl ctrl) => [.. ctrl.Details.Select(detail => detail.GetType())];
 
+    private static string LineAt(AnsiScreen screen, int y, int textWidth) =>
+        string.Concat(Enumerable.Range(1, textWidth - 2).Select(x => screen[x, y].Glyph));
+
+    [Theory]
+    [InlineData(DrawingCapabilities.All)]
+    [InlineData(DrawingCapabilities.QuadrantGlyphs)]
+    [InlineData(DrawingCapabilities.SeamlessBlockGlyphs)]
+    [InlineData(DrawingCapabilities.None)]
+    public void Long_Text_Is_Cut_Inside_The_Margins(DrawingCapabilities capabilities)
+    {
+        const int NarrowWidth     = 94;
+        const int NarrowTextWidth = 28 - 14;
+
+        Control.DrawingCapabilities = capabilities;
+
+        try {
+            AnsiScreen screen = new(DrawColumn(
+                panelColour,
+                stripColour,
+                NarrowWidth,
+                SnapshotWithLongText()));
+
+            Assert.Equal("32 logical p", LineAt(screen, BottomLine,            NarrowTextWidth));
+            Assert.Equal("96.0 GB/128.", LineAt(screen, EntryHeight + TopLine, NarrowTextWidth));
+
+            // The CPU's entry is selected and the memory's isn't. Each margin looks as it does on the empty row above.
+            foreach (int entry in new[] { 0, 1 }) {
+                foreach (int line in new[] { TopLine, BottomLine }) {
+                    foreach (int x in new[] { 0, NarrowTextWidth - 1 }) {
+                        Assert.Equal(screen[x, entry * EntryHeight + EmptyRow], screen[x, entry * EntryHeight + line]);
+                    }
+                }
+            }
+        }
+        finally {
+            Control.DrawingCapabilities = DrawingCapabilities.All;
+        }
+    }
+
+    [Fact]
+    public void Long_Text_Is_Whole_When_There_Is_Room()
+    {
+        AnsiScreen screen = new(DrawColumn(panelColour, stripColour, snapshot: SnapshotWithLongText()));
+
+        Assert.Equal("32 logical processors", LineAt(screen, BottomLine,            TextWidth).TrimEnd());
+        Assert.Equal("96.0 GB/128.0 GB",      LineAt(screen, EntryHeight + TopLine, TextWidth).TrimEnd());
+    }
+
     private static void Press(PerformanceControl ctrl, ConsoleKey key, int times = 1)
     {
         for (int i = 0; i < times; i++) {
@@ -189,10 +250,10 @@ public sealed class PerformanceControlTests
         Control.DrawingCapabilities = DrawingCapabilities.SeamlessBlockGlyphs;
 
         try {
-            AnsiScreen screen = new(DrawColumn(PanelColour, StripColour));
+            AnsiScreen screen = new(DrawColumn(panelColour, stripColour));
 
-            string panel     = AnsiScreen.Key(PanelColour);
-            string highlight = AnsiScreen.Key(HighlightColour);
+            string panel     = AnsiScreen.Key(panelColour);
+            string highlight = AnsiScreen.Key(highlightColour);
 
             for (int y = 0; y < EntryHeight; y++) {
                 for (int x = 0; x < TextWidth; x++) {
@@ -219,6 +280,12 @@ public sealed class PerformanceControlTests
                 Specs   = new DiskSpecs { Devices = [.. indexes.Select(index => new DiskDevice { Index = index })] },
                 Metrics = new DiskMetrics { Devices = [.. indexes.Select(index => new DiskDeviceMetrics { Index = index })] }
             }
+        };
+
+    private static SystemSnapshot SnapshotWithLongText() =>
+        new() {
+            Cpu    = new CpuInfo { Specs = new CpuSpecs { CpuCores = 32, CpuFrequency = 4500 } },
+            Memory = new MemoryInfo { Metrics = new MemoryMetrics { TotalPhysical = 128UL << 30, AvailablePhysical = 32UL << 30 } }
         };
 
     internal static SystemSnapshot SnapshotWithNpu() =>
@@ -278,8 +345,8 @@ public sealed class PerformanceControlTests
     [InlineData(true,  true)]
     public void Unselected_Title_Edges_Are_Half_Panel_Background_And_Half_Strip(bool panelTransparent, bool stripTransparent)
     {
-        Color panelBg = panelTransparent ? ConsolePalette.Transparent : PanelColour;
-        Color stripBg = stripTransparent ? ConsolePalette.Transparent : StripColour;
+        Color panelBg = panelTransparent ? ConsolePalette.Transparent : panelColour;
+        Color stripBg = stripTransparent ? ConsolePalette.Transparent : stripColour;
 
         AnsiScreen screen = new(DrawColumn(panelBg, stripBg));
 
@@ -295,13 +362,13 @@ public sealed class PerformanceControlTests
     [InlineData(false)]
     public void Unselected_Title_Edges_Are_Whole_Strip_Cells_Without_Seamless_Glyphs(bool panelTransparent)
     {
-        Color  panelBg = panelTransparent ? ConsolePalette.Transparent : PanelColour;
-        string inside  = AnsiScreen.Key(StripColour);
+        Color  panelBg = panelTransparent ? ConsolePalette.Transparent : panelColour;
+        string inside  = AnsiScreen.Key(stripColour);
 
         Control.DrawingCapabilities = DrawingCapabilities.QuadrantGlyphs;
 
         try {
-            AnsiScreen screen = new(DrawColumn(panelBg, StripColour));
+            AnsiScreen screen = new(DrawColumn(panelBg, stripColour));
 
             Assert.Equal((inside, inside), screen.HalvesAt(x: 0,             y: EntryHeight + TitleRow));
             Assert.Equal((inside, inside), screen.HalvesAt(x: TextWidth - 1, y: EntryHeight + TitleRow));

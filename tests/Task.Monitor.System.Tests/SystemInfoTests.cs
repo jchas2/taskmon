@@ -2,7 +2,7 @@
 
 namespace Task.Monitor.System.Tests;
 
-public sealed class SystemInfoTests
+public sealed partial class SystemInfoTests
 {
     private readonly ITestOutputHelper testOutputHelper;
 
@@ -15,6 +15,15 @@ public sealed class SystemInfoTests
 
         Assert.True(SystemInfo.GetCpuHighCoreUsage(oneCore * 1.01));
         Assert.False(SystemInfo.GetCpuHighCoreUsage(oneCore * 0.99));
+    }
+
+    [Fact]
+    public void GetSystemRoot_Is_The_Root_Of_A_Path()
+    {
+        string root = SystemInfo.GetSystemRoot();
+
+        Assert.False(string.IsNullOrEmpty(root));
+        Assert.Equal(root, Path.GetPathRoot(root));
     }
 
     [Fact]

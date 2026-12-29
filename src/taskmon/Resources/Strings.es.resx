@@ -314,6 +314,9 @@
   <data name="SetupIrixModeMacOS" xml:space="preserve">
     <value>Usar el modo Irix para el CPU% por proceso (como el Monitor de Actividad)</value>
   </data>
+  <data name="SetupIrixModeLinux" xml:space="preserve">
+    <value>Usar el modo Irix para el CPU% por proceso (como top)</value>
+  </data>
   <data name="MetreControlStyle_Blocks" xml:space="preserve">
     <value>Bloques</value>
   </data>
@@ -649,6 +652,9 @@ Guárdalo con otro nombre.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Muestreador de servicios de launchd</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Muestreador de servicios de systemd</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Muestreador de controladores</value>
   </data>
@@ -917,6 +923,9 @@ Guárdalo con otro nombre.</value>
     <value>PRI</value>
   </data>
   <data name="ProcessColumnPriorityMacOS" xml:space="preserve">
+    <value>NI</value>
+  </data>
+  <data name="ProcessColumnPriorityLinux" xml:space="preserve">
     <value>NI</value>
   </data>
   <data name="ProcessColumnCpu" xml:space="preserve">
@@ -1507,6 +1516,9 @@ Guárdalo con otro nombre.</value>
   <data name="DetailPlist" xml:space="preserve">
     <value>Plist</value>
   </data>
+  <data name="DetailPackage" xml:space="preserve">
+    <value>Paquete</value>
+  </data>
   <data name="ScopeMachine" xml:space="preserve">
     <value>Equipo</value>
   </data>
@@ -1696,6 +1708,12 @@ Guárdalo con otro nombre.</value>
   <data name="StartupTypeLaunchAgent" xml:space="preserve">
     <value>Launch Agent</value>
   </data>
+  <data name="StartupTypeAutostart" xml:space="preserve">
+    <value>Autoinicio</value>
+  </data>
+  <data name="StartupTypeSystemdUnit" xml:space="preserve">
+    <value>Unidad systemd</value>
+  </data>
   <data name="StartupTypeLaunchDaemon" xml:space="preserve">
     <value>Launch Daemon</value>
   </data>
@@ -1812,6 +1830,15 @@ Guárdalo con otro nombre.</value>
   </data>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>Usuario</value>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>Recopilando servicios de systemd…</value>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Finalizado</value>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Con error</value>
   </data>
   <data name="SystemInfoGathering" xml:space="preserve">
     <value>Recopilando…</value>
@@ -1933,6 +1960,9 @@ Guárdalo con otro nombre.</value>
   <data name="SystemInfoOperatingSystem" xml:space="preserve">
     <value>Sistema operativo:</value>
   </data>
+  <data name="SystemInfoKernel" xml:space="preserve">
+    <value>Kernel:</value>
+  </data>
   <data name="SystemInfoCpu" xml:space="preserve">
     <value>CPU:</value>
   </data>
@@ -1974,6 +2004,12 @@ Guárdalo con otro nombre.</value>
   </data>
   <data name="ThermalsWindowsNeedsDriver" xml:space="preserve">
     <value>Una temperatura de CPU precisa requiere un controlador auxiliar de kernel firmado.</value>
+  </data>
+  <data name="ThermalsLinuxAppearHere" xml:space="preserve">
+    <value>Aquí aparecen las temperaturas de los controladores hwmon y las zonas térmicas del kernel.</value>
+  </data>
+  <data name="ThermalsLinuxNeedsModule" xml:space="preserve">
+    <value>Los sensores de la placa base pueden necesitar un módulo del kernel; sensors-detect puede encontrarlo.</value>
   </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominal</value>
@@ -2467,8 +2503,20 @@ Guárdalo con otro nombre.</value>
   <data name="HealthReportHardwareError" xml:space="preserve">
     <value>Evento WHEA {0}</value>
   </data>
+  <data name="HealthReportIoError" xml:space="preserve">
+    <value>Error de E/S en {0}</value>
+  </data>
   <data name="HealthReportJetsam" xml:space="preserve">
     <value>macOS detuvo procesos para liberar memoria</value>
+  </data>
+  <data name="HealthReportKernelHardwareError" xml:space="preserve">
+    <value>{0} informó de un error de hardware</value>
+  </data>
+  <data name="HealthReportMemoryLimit" xml:space="preserve">
+    <value>{0}: superó su límite de memoria</value>
+  </data>
+  <data name="HealthReportOomKill" xml:space="preserve">
+    <value>Linux detuvo {0} para liberar memoria</value>
   </data>
   <data name="HealthReportPagingError" xml:space="preserve">
     <value>Error durante una operación de paginación</value>
@@ -2568,6 +2616,9 @@ Guárdalo con otro nombre.</value>
   </data>
   <data name="HealthTitleDiskWriteLimit" xml:space="preserve">
     <value>Límite de escritura</value>
+  </data>
+  <data name="HealthTitleMemoryLimit" xml:space="preserve">
+    <value>Límite de memoria</value>
   </data>
   <data name="HealthTitleUnexpectedRestart" xml:space="preserve">
     <value>Reinicio inesperado</value>

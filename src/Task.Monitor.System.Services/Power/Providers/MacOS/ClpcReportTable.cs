@@ -7,11 +7,11 @@ namespace Task.Monitor.System.Services.Power.Providers.MacOS;
 // MIT), whose scripts/clpc.py extracts them from Apple's restore images.
 internal static class ClpcReportTable
 {
-    private static readonly Dictionary<int, (uint Cpu, uint Ane, uint Dram)> IndicesByOsMajor = new() {
+    private static readonly Dictionary<int, (uint Cpu, uint Ane, uint Dram)> indicesByOsMajor = new() {
         [27] = (16, 24, 26),
     };
 
-    private static readonly Dictionary<string, (string Chips, uint Cpu, uint Ane, uint Dram)> KeysByDriver = new() {
+    private static readonly Dictionary<string, (string Chips, uint Cpu, uint Ane, uint Dram)> keysByDriver = new() {
         ["com.apple.driver.AppleT8103CLPCv3"] = ("M1",             0x2CDD31F2, 0x0667FB81, 0xC0C20839),
         ["com.apple.driver.AppleT6000CLPCv3"] = ("M1 Pro, M1 Max", 0x47479059, 0x9AAA17F8, 0xD6CA0CFB),
         ["com.apple.driver.AppleT6002CLPC"]   = ("M1 Ultra",       0xB501816B, 0x14D5A574, 0x76704B08),
@@ -32,14 +32,14 @@ internal static class ClpcReportTable
     };
 
     public static string ChipsOf(string driver) =>
-        KeysByDriver.TryGetValue(driver, out (string Chips, uint Cpu, uint Ane, uint Dram) keys) ? keys.Chips : string.Empty;
+        keysByDriver.TryGetValue(driver, out (string Chips, uint Cpu, uint Ane, uint Dram) keys) ? keys.Chips : string.Empty;
 
     private static ulong Id(uint index, uint key) => ((ulong)index << 32) | key;
 
     public static IReadOnlyList<ClpcReport>? TryGet(string driver, int osMajor)
     {
-        if (!IndicesByOsMajor.TryGetValue(osMajor, out (uint Cpu, uint Ane, uint Dram) index)
-            || !KeysByDriver.TryGetValue(driver, out (string Chips, uint Cpu, uint Ane, uint Dram) keys)) {
+        if (!indicesByOsMajor.TryGetValue(osMajor, out (uint Cpu, uint Ane, uint Dram) index)
+            || !keysByDriver.TryGetValue(driver, out (string Chips, uint Cpu, uint Ane, uint Dram) keys)) {
             return null;
         }
 

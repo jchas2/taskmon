@@ -21,15 +21,6 @@ public partial class ProcessControl
         
         private static string currThreadUser = string.Empty;
 
-        private static string[] metre = [
-            "⣿         ",
-            "⣿⣿        ",
-            "⣿⣿⣿⣿      ",
-            "⣿⣿⣿⣿⣿⣿⣿   ",
-            "⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿"
-        ];
-                                        
-        
         public ProcessListViewItem(ProcessEntry processEntry, ulong totalPhysicalMemory, AppConfig appConfig) 
             : base(processEntry.FileDescription)
         {
@@ -67,13 +58,13 @@ public partial class ProcessControl
 
         private AppConfig AppConfig { get; }
 
+        // The Power column is a metre, each level is the percentage of the bar to fill.
         private static string FormatPowerBucket(ProcessPowerBucket bucket) => bucket switch {
-            ProcessPowerBucket.VeryLow  => metre[(int)ProcessPowerBucket.VeryLow],
-            ProcessPowerBucket.Low      => metre[(int)ProcessPowerBucket.Low],
-            ProcessPowerBucket.Moderate => metre[(int)ProcessPowerBucket.Moderate],
-            ProcessPowerBucket.High     => metre[(int)ProcessPowerBucket.High],
-            ProcessPowerBucket.VeryHigh => metre[(int)ProcessPowerBucket.VeryHigh],
-                                      _ => metre[(int)ProcessPowerBucket.VeryLow]
+            ProcessPowerBucket.Low      => "20",
+            ProcessPowerBucket.Moderate => "40",
+            ProcessPowerBucket.High     => "70",
+            ProcessPowerBucket.VeryHigh => "100",
+                                      _ => "10"
         };
 
         private void FormatSubItems(ProcessEntry processEntry, ulong totalPhysicalMemory)
@@ -198,8 +189,7 @@ public partial class ProcessControl
                 SubItems[(int)Columns.CommandLine].ForegroundColor = AppConfig.Theme.ColumnCommandHighCpu;
             }
 
-            SubItems[(int)Columns.Power].BackgroundColor       = AppConfig.Theme.ListViewBackground;
-            SubItems[(int)Columns.Power].KeepColourOnSelection = true;
+            SubItems[(int)Columns.Power].BackgroundColor = AppConfig.Theme.ListViewBackground;
 
             if (processEntry.PowerBucket == ProcessPowerBucket.VeryLow ||
                 processEntry.PowerBucket == ProcessPowerBucket.Low) {

@@ -28,6 +28,19 @@ public sealed class  WorkerServiceTests
         protected override void OnStart() => throw new InvalidOperationException("boom");
     }
 
+    private sealed class ThreadSpyService : WorkerService
+    {
+        public readonly ManualResetEventSlim CycleRan = new(initialState: false);
+
+        protected override void OnDoWork(CancellationToken cancellationToken)
+        {
+            RanOnPoolThread = Thread.CurrentThread.IsThreadPoolThread;
+            CycleRan.Set();
+        }
+
+        public bool RanOnPoolThread { get; private set; }
+    }
+
     private sealed class SpyWorkerService : WorkerService
     {
         public readonly List<bool>           RefreshFlagPerCycle = new();
@@ -174,6 +187,23 @@ public sealed class  WorkerServiceTests
                 $"{nameof(StartFailingService)}: FAILED with InvalidOperationException, the service has stopped"
             ],
             capture.LinesContaining($"{nameof(StartFailingService)}:"));
+    }
+
+    [Fact]
+    public void Start_Runs_The_Worker_On_A_Thread_Of_Its_Own()
+    {
+        // A worker holds its thread until it stops. The pool only has a thread ready for each processor, so workers
+        // on pool threads start late when there are more of them than processors.
+        ThreadSpyService service = new() { Delay = 500 };
+        service.Start();
+
+        try {
+            Assert.True(service.CycleRan.Wait(5_000), "the first cycle should run");
+            Assert.False(service.RanOnPoolThread);
+        }
+        finally {
+            service.Stop();
+        }
     }
 
     [Fact]

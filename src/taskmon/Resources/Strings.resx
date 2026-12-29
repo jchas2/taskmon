@@ -401,6 +401,10 @@
     <value>Use Irix mode for per-process CPU% (Activity Monitor)</value>
     <comment>General setting (macOS). Irix mode and Activity Monitor are names; keep them.</comment>
   </data>
+  <data name="SetupIrixModeLinux" xml:space="preserve">
+    <value>Use Irix mode for per-process CPU% (as in top)</value>
+    <comment>General setting (Linux). Irix mode and top are names; keep them.</comment>
+  </data>
   <data name="MetreControlStyle_Blocks" xml:space="preserve">
     <value>Blocks</value>
     <comment>Metre style.</comment>
@@ -843,6 +847,9 @@ Save it under a new name.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Launchd services sampler</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Systemd services sampler</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Drivers sampler</value>
   </data>
@@ -1199,6 +1206,10 @@ Save it under a new name.</value>
   <data name="ProcessColumnPriorityMacOS" xml:space="preserve">
     <value>NI</value>
     <comment>Process list column header: nice value (macOS). Max 3 characters.</comment>
+  </data>
+  <data name="ProcessColumnPriorityLinux" xml:space="preserve">
+    <value>NI</value>
+    <comment>Process list column header: nice value (Linux). Max 3 characters.</comment>
   </data>
   <data name="ProcessColumnCpu" xml:space="preserve">
     <value>CPU%</value>
@@ -1974,7 +1985,7 @@ Save it under a new name.</value>
   </data>
   <data name="DetailLastExit" xml:space="preserve">
     <value>Last Exit</value>
-    <comment>Detail list label: how a launchd service last exited. Max 13 characters.</comment>
+    <comment>Detail list label: how a launchd or systemd service last exited. Max 13 characters.</comment>
   </data>
   <data name="DetailProgram" xml:space="preserve">
     <value>Program</value>
@@ -1988,13 +1999,17 @@ Save it under a new name.</value>
     <value>Plist</value>
     <comment>Detail list label: a launchd property list file. Max 13 characters.</comment>
   </data>
+  <data name="DetailPackage" xml:space="preserve">
+    <value>Package</value>
+    <comment>Detail list label: the Linux package that installed an app, such as "gnome-calculator (dpkg)". Max 13 characters.</comment>
+  </data>
   <data name="ScopeMachine" xml:space="preserve">
     <value>Machine</value>
-    <comment>Scope of an item installed for every user. Max 8 characters.</comment>
+    <comment>Scope of an item installed for every user, or of a systemd system service. Max 8 characters.</comment>
   </data>
   <data name="ScopeUser" xml:space="preserve">
     <value>User</value>
-    <comment>Scope of an item installed for one user. Max 8 characters.</comment>
+    <comment>Scope of an item installed for one user, or of a systemd user service. Max 8 characters.</comment>
   </data>
   <data name="ServiceStatusStopped" xml:space="preserve">
     <value>Stopped</value>
@@ -2054,7 +2069,7 @@ Save it under a new name.</value>
   </data>
   <data name="StartTypeOnDemand" xml:space="preserve">
     <value>On Demand</value>
-    <comment>Driver or launchd service start type. Max 11 characters.</comment>
+    <comment>Driver, launchd or systemd service start type. Max 11 characters.</comment>
   </data>
   <data name="CommonNeedsAdministrator" xml:space="preserve">
     <value>It needs administrator rights.</value>
@@ -2240,6 +2255,14 @@ Save it under a new name.</value>
     <value>Launch Agent</value>
     <comment>Startup item type (macOS). Max 15 characters.</comment>
   </data>
+  <data name="StartupTypeAutostart" xml:space="preserve">
+    <value>Autostart</value>
+    <comment>Startup item type (Linux): an XDG autostart entry. Max 15 characters.</comment>
+  </data>
+  <data name="StartupTypeSystemdUnit" xml:space="preserve">
+    <value>systemd Unit</value>
+    <comment>Startup item type (Linux): a systemd user unit that starts at login. systemd is a name and stays lower case. Max 15 characters.</comment>
+  </data>
   <data name="StartupTypeLaunchDaemon" xml:space="preserve">
     <value>Launch Daemon</value>
     <comment>Startup item type (macOS). Max 15 characters.</comment>
@@ -2274,11 +2297,11 @@ Save it under a new name.</value>
   </data>
   <data name="StartupNeedsRoot" xml:space="preserve">
     <value>It needs root.</value>
-    <comment>Why a startup change failed (macOS).</comment>
+    <comment>Why a startup change failed (macOS and Linux).</comment>
   </data>
   <data name="StartupRunWithSudo" xml:space="preserve">
     <value>Run taskmon with sudo.</value>
-    <comment>How to fix it (macOS). taskmon and sudo are names.</comment>
+    <comment>How to fix it (macOS and Linux). taskmon and sudo are names.</comment>
   </data>
   <data name="StartupUseLoginItems" xml:space="preserve">
     <value>Use System Settings &gt; Login Items.</value>
@@ -2366,7 +2389,7 @@ Save it under a new name.</value>
   </data>
   <data name="LaunchdStatusRunning" xml:space="preserve">
     <value>Running ({0})</value>
-    <comment>launchd service status. {0} is the process ID. Max 14 characters.</comment>
+    <comment>launchd or systemd service status. {0} is the process ID. Max 14 characters.</comment>
   </data>
   <data name="LaunchdStatusWaiting" xml:space="preserve">
     <value>Waiting</value>
@@ -2395,6 +2418,18 @@ Save it under a new name.</value>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>User</value>
     <comment>launchd domain.</comment>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>Gathering systemd services…</value>
+    <comment>Shown while the systemd services list loads. systemd is a name.</comment>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Exited</value>
+    <comment>systemd service status: active, though its process has finished, as a one-shot service's does once it has done its work. Max 16 characters.</comment>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Failed</value>
+    <comment>systemd service status: stopped because it failed. Max 16 characters.</comment>
   </data>
 
   <!-- SYSTEM INFO -->
@@ -2558,6 +2593,10 @@ Save it under a new name.</value>
     <value>Operating System:</value>
     <comment>Property label. Max 27 characters.</comment>
   </data>
+  <data name="SystemInfoKernel" xml:space="preserve">
+    <value>Kernel:</value>
+    <comment>Property label for the Linux kernel version. Max 27 characters.</comment>
+  </data>
   <data name="SystemInfoCpu" xml:space="preserve">
     <value>CPU:</value>
     <comment>Property label. Max 27 characters.</comment>
@@ -2616,17 +2655,25 @@ Save it under a new name.</value>
     <value>Accurate CPU temperature needs a signed kernel helper driver.</value>
     <comment>Third line when no temperatures can be read (Windows).</comment>
   </data>
+  <data name="ThermalsLinuxAppearHere" xml:space="preserve">
+    <value>Temperatures from the kernel's hwmon drivers and thermal zones appear here.</value>
+    <comment>Second line when no temperatures can be read (Linux).</comment>
+  </data>
+  <data name="ThermalsLinuxNeedsModule" xml:space="preserve">
+    <value>Motherboard sensors may need a kernel module; sensors-detect can find it.</value>
+    <comment>Third line when no temperatures can be read (Linux). sensors-detect is the lm-sensors command; keep it as is.</comment>
+  </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominal</value>
-    <comment>Thermal pressure level (macOS).</comment>
+    <comment>Thermal pressure level (macOS; on Linux, from Intel CPU throttling).</comment>
   </data>
   <data name="ThermalPressure_Moderate" xml:space="preserve">
     <value>Moderate</value>
-    <comment>Thermal pressure level (macOS).</comment>
+    <comment>Thermal pressure level (macOS; on Linux, from Intel CPU throttling).</comment>
   </data>
   <data name="ThermalPressure_Heavy" xml:space="preserve">
     <value>Heavy</value>
-    <comment>Thermal pressure level (macOS).</comment>
+    <comment>Thermal pressure level (macOS; on Linux, from Intel CPU throttling).</comment>
   </data>
   <data name="ThermalPressure_Trapping" xml:space="preserve">
     <value>Trapping</value>
@@ -3274,9 +3321,25 @@ Save it under a new name.</value>
     <value>WHEA event {0}</value>
     <comment>Report detail. {0} is the Windows Hardware Error Architecture event ID.</comment>
   </data>
+  <data name="HealthReportIoError" xml:space="preserve">
+    <value>I/O error on {0}</value>
+    <comment>Report detail. {0} is the disk, such as nvme0n1.</comment>
+  </data>
   <data name="HealthReportJetsam" xml:space="preserve">
     <value>macOS stopped processes to free memory</value>
     <comment>Report detail.</comment>
+  </data>
+  <data name="HealthReportKernelHardwareError" xml:space="preserve">
+    <value>{0} reported a hardware error</value>
+    <comment>Report detail. {0} is what the Linux kernel names as the source: a device such as "brcmfmac 0000:e5:00.0", a CPU such as "CPU 2", or a memory controller such as "EDAC MC0".</comment>
+  </data>
+  <data name="HealthReportMemoryLimit" xml:space="preserve">
+    <value>{0}: Went over its memory limit</value>
+    <comment>Report detail. {0} is the app the Linux kernel stopped for going over the memory limit of its group, such as a container or a systemd unit.</comment>
+  </data>
+  <data name="HealthReportOomKill" xml:space="preserve">
+    <value>Linux stopped {0} to free memory</value>
+    <comment>Report detail. {0} is the app or systemd unit stopped.</comment>
   </data>
   <data name="HealthReportPagingError" xml:space="preserve">
     <value>Error during a paging operation</value>
@@ -3408,6 +3471,10 @@ Save it under a new name.</value>
   </data>
   <data name="HealthTitleDiskWriteLimit" xml:space="preserve">
     <value>Disk write limit</value>
+    <comment>Report title. Max 19 characters.</comment>
+  </data>
+  <data name="HealthTitleMemoryLimit" xml:space="preserve">
+    <value>Memory limit</value>
     <comment>Report title. Max 19 characters.</comment>
   </data>
   <data name="HealthTitleUnexpectedRestart" xml:space="preserve">

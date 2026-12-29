@@ -15,8 +15,10 @@ public sealed partial class StartupControl
 
 #if __APPLE__
     private const string PlatformName = "macOS";
-#else
+#elif __WIN32__
     private const string PlatformName = "Windows";
+#elif __LINUX__
+    private const string PlatformName = "Linux";
 #endif
 
     internal static string BuildToggleFailureText(
@@ -62,15 +64,17 @@ public sealed partial class StartupControl
         Control.RedrawEnabled = true;
     }
 
-#if __APPLE__
+#if __UNIX__
     private static string[] ElevationReason => [Strings.StartupNeedsRoot, Strings.StartupRunWithSudo];
-#else
+#elif __WIN32__
     private static string[] ElevationReason => [Strings.CommonNeedsAdministrator, Strings.CommonRunAsAdministrator];
 #endif
 
 #if __APPLE__
     private static string[] NotSupportedHint => [Strings.StartupUseLoginItems];
-#else
+#elif __WIN32__
+    private static string[] NotSupportedHint => [];
+#elif __LINUX__
     private static string[] NotSupportedHint => [];
 #endif
 

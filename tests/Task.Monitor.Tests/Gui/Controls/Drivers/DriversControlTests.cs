@@ -186,6 +186,35 @@ public sealed class DriversControlTests : IDisposable
     }
 
     [Fact]
+    public void Draws_A_Kernel_Modules_Description_In_The_Detail_Pane()
+    {
+        DriversControl ctrl = CreateControl();
+
+        ctrl.Sample(SnapshotWith(Driver(
+            "snd_seq_dummy",
+            status: DriverStatus.Loaded,
+            startType: DriverStartType.OnDemand,
+            imagePath: "/lib/modules/7.4.0/kernel/sound/core/seq/snd-seq-dummy.ko",
+            description: "ALSA sequencer MIDI-through client")));
+
+        ctrl.Draw();
+
+        string output = CapturedOutput();
+
+        Assert.Contains("Description", output);
+        Assert.Contains("ALSA sequencer MIDI-through client", output);
+
+        // A driver without one has no Description row.
+        runContextHelper.terminal.Invocations.Clear();
+        ctrl.Sample(SnapshotWith(Driver("Volume Manager Driver")));
+        ctrl.Draw();
+
+        Assert.DoesNotContain("Description", CapturedOutput());
+
+        ctrl.Unload();
+    }
+
+    [Fact]
     public void Draws_The_Column_Headers_And_A_Row_Per_Driver()
     {
         DriversControl ctrl = CreateControl();
@@ -269,10 +298,12 @@ public sealed class DriversControlTests : IDisposable
         bool            delayedAutoStart = false,
         string?         imagePath        = @"C:\Windows\System32\drivers\drv.sys",
         string?         version          = "10.0.26100.1150",
-        string?         publisher        = null) =>
+        string?         publisher        = null,
+        string?         description      = null) =>
         new() {
             Name             = name,
             DisplayName      = displayName,
+            Description      = description,
             Status           = status,
             StartType        = startType,
             DelayedAutoStart = delayedAutoStart,

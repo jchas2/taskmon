@@ -10,12 +10,12 @@ public sealed class CodeSignatureTests
     private const string AppleBinary = "/bin/ls";
     private const string AppleBundle = "/System/Applications/Calculator.app";
 
-    private static readonly string[] ApplePlatformSummaries = ["Software Signing", "macOS Software Signing"];
+    private static readonly string[] applePlatformSummaries = ["Software Signing", "macOS Software Signing"];
 
     [Fact]
     public void Reads_The_Signing_Certificate_Of_An_Apple_Binary()
     {
-        Assert.Contains(CodeSignature.GetSigningCertificateSummary(AppleBinary), ApplePlatformSummaries);
+        Assert.Contains(CodeSignature.GetSigningCertificateSummary(AppleBinary), applePlatformSummaries);
     }
 
     [SkippableFact]
@@ -23,7 +23,7 @@ public sealed class CodeSignatureTests
     {
         Skip.IfNot(Directory.Exists(AppleBundle), $"{AppleBundle} is not installed");
 
-        Assert.Contains(CodeSignature.GetSigningCertificateSummary(AppleBundle), ApplePlatformSummaries);
+        Assert.Contains(CodeSignature.GetSigningCertificateSummary(AppleBundle), applePlatformSummaries);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class CodeSignatureTests
     {
         // An over-release (wrapping a borrowed reference) tends to crash on reuse, not first use.
         for (int i = 0; i < 200; i++) {
-            Assert.Contains(CodeSignature.GetSigningCertificateSummary(AppleBinary), ApplePlatformSummaries);
+            Assert.Contains(CodeSignature.GetSigningCertificateSummary(AppleBinary), applePlatformSummaries);
         }
     }
 }

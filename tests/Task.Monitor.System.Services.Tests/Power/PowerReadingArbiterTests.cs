@@ -4,7 +4,7 @@ namespace Task.Monitor.System.Services.Tests.Power;
 
 public sealed class PowerReadingArbiterTests
 {
-    private static readonly PowerSource[] Priority = [PowerSource.Clpc, PowerSource.IOReport, PowerSource.PmpEnergy];
+    private static readonly PowerSource[] priority = [PowerSource.Clpc, PowerSource.IOReport, PowerSource.PmpEnergy];
 
     private static PowerReading Reading(
         PowerComponent component,
@@ -17,7 +17,7 @@ public sealed class PowerReadingArbiterTests
     [Fact]
     public void Select_Keeps_Readings_Of_Different_Rails_And_Components()
     {
-        PowerReadingArbiter arbiter = new(nameof(PowerReadingArbiterTests), Priority);
+        PowerReadingArbiter arbiter = new(nameof(PowerReadingArbiterTests), priority);
 
         List<PowerReading> selected = arbiter.Select([
             Reading(
@@ -50,7 +50,7 @@ public sealed class PowerReadingArbiterTests
     [Fact]
     public void Select_Keeps_The_Highest_Priority_Reading_Where_The_Rail_First_Appeared()
     {
-        PowerReadingArbiter arbiter = new(nameof(PowerReadingArbiterTests), Priority);
+        PowerReadingArbiter arbiter = new(nameof(PowerReadingArbiterTests), priority);
 
         List<PowerReading> selected = arbiter.Select([
             Reading(
@@ -84,7 +84,7 @@ public sealed class PowerReadingArbiterTests
     [Fact]
     public void Select_Ranks_An_Unlisted_Source_Last()
     {
-        PowerReadingArbiter arbiter = new(nameof(PowerReadingArbiterTests), Priority);
+        PowerReadingArbiter arbiter = new(nameof(PowerReadingArbiterTests), priority);
 
         List<PowerReading> selected = arbiter.Select([
             Reading(

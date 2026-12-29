@@ -10,7 +10,7 @@ public static class KeyedArchive
 
     private const int MaxDepth = 32;
 
-    private static readonly DateTime ReferenceDate = new(
+    private static readonly DateTime referenceDate = new(
         2001,
         1,
         1,
@@ -114,7 +114,7 @@ public static class KeyedArchive
 
                 case "NSDate":
                     return fields.GetValueOrDefault("NS.time") is double seconds
-                        ? ReferenceDate.AddSeconds(seconds)
+                        ? referenceDate.AddSeconds(seconds)
                         : null;
             }
 

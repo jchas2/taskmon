@@ -6,7 +6,7 @@ namespace Task.Monitor.System.Services.Startup;
 // Parses the XML a registered task returns from IRegisteredTask::Xml.
 public sealed class ScheduledTaskDefinition
 {
-    private static readonly XNamespace Ns = "http://schemas.microsoft.com/windows/2004/02/mit/task";
+    private static readonly XNamespace ns = "http://schemas.microsoft.com/windows/2004/02/mit/task";
 
     public string? Arguments          { get; private set; }
 
@@ -37,17 +37,17 @@ public sealed class ScheduledTaskDefinition
             return null;
         }
 
-        XElement? triggers     = root.Element(Ns + "Triggers");
-        XElement? logonTrigger = triggers?.Element(Ns + "LogonTrigger");
-        bool hasBootTrigger    = triggers?.Element(Ns + "BootTrigger") is not null;
+        XElement? triggers     = root.Element(ns + "Triggers");
+        XElement? logonTrigger = triggers?.Element(ns + "LogonTrigger");
+        bool hasBootTrigger    = triggers?.Element(ns + "BootTrigger") is not null;
 
-        XElement? exec    = root.Element(Ns + "Actions")?.Element(Ns + "Exec");
-        string? command   = exec?.Element(Ns + "Command")?.Value?.Trim();
-        string? arguments = exec?.Element(Ns + "Arguments")?.Value?.Trim();
+        XElement? exec    = root.Element(ns + "Actions")?.Element(ns + "Exec");
+        string? command   = exec?.Element(ns + "Command")?.Value?.Trim();
+        string? arguments = exec?.Element(ns + "Arguments")?.Value?.Trim();
 
         ScheduledTaskDefinition schedTask = new();
         // Not inline declared to assist with debugging.
-        schedTask.Author             = root.Element(Ns + "RegistrationInfo")?.Element(Ns + "Author")?.Value;
+        schedTask.Author             = root.Element(ns + "RegistrationInfo")?.Element(ns + "Author")?.Value;
         schedTask.ExecutablePath     = string.IsNullOrEmpty(command)
             ? null
             : Environment.ExpandEnvironmentVariables(command.Trim('"'));
@@ -56,9 +56,9 @@ public sealed class ScheduledTaskDefinition
             : Environment.ExpandEnvironmentVariables(arguments);
         schedTask.HasLogonTrigger    = logonTrigger is not null;
         schedTask.HasBootTrigger     = hasBootTrigger;
-        schedTask.LogonTriggerUserId = string.IsNullOrEmpty(logonTrigger?.Element(Ns + "UserId")?.Value)
+        schedTask.LogonTriggerUserId = string.IsNullOrEmpty(logonTrigger?.Element(ns + "UserId")?.Value)
             ? null
-            : logonTrigger.Element(Ns + "UserId")!.Value;
+            : logonTrigger.Element(ns + "UserId")!.Value;
 
         return schedTask;
     }

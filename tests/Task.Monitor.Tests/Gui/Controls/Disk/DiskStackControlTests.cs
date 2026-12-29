@@ -47,10 +47,8 @@ public sealed class DiskStackControlTests
         Assert.Equal(runContext.AppConfig.Theme.StatusOk,    row.SubItems[5].ForegroundColor);
         Assert.Equal(runContext.AppConfig.Theme.StatusOk,    row.SubItems[7].ForegroundColor);
 
-        Assert.All([row.SubItems[3], row.SubItems[5], row.SubItems[7]], metre => {
-            Assert.Equal(runContext.AppConfig.Theme.MetreBackground, metre.BackgroundColor);
-            Assert.True(metre.KeepColourOnSelection);
-        });
+        Assert.All([row.SubItems[3], row.SubItems[5], row.SubItems[7]], metre =>
+            Assert.Equal(runContext.AppConfig.Theme.MetreBackground, metre.BackgroundColor));
 
         ctrl.Unload();
     }
@@ -257,10 +255,20 @@ public sealed class DiskStackControlTests
 
         Assert.Equal(
             [
-                ["Disk 0", "KINGSTON SKC3000D2048G", "38°C", "⣿         ", "012.0%", "⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿", "100.0 MB/s", "⣿⣿⣿⣿⣿     ", "50.0 MB/s"],
-                ["Disk 1", "ST4000DM004-2CV104",     "N/A",  "⣿⣿⣿⣿⣿⣿⣿⣿⣿ ", "088.5%", "⣿⣿⣿       ", "25.0 MB/s",  "⣿         ", "10.0 MB/s"],
+                ["Disk 0", "KINGSTON SKC3000D2048G", "38°C", "12",   "012.0%", "100", "100.0 MB/s", "50", "50.0 MB/s"],
+                ["Disk 1", "ST4000DM004-2CV104",     "N/A",  "88.5", "088.5%", "25",  "25.0 MB/s",  "10", "10.0 MB/s"],
             ],
             Rows(ctrl));
+
+        ctrl.Unload();
+    }
+
+    [Fact]
+    public void Metre_Columns_Take_The_Metre_Style()
+    {
+        DiskStackControl ctrl = CreateControl();
+
+        ListPaneTestHelper.AssertMetreColumnsFollowTheSetting(ctrl, runContext.AppConfig, [3, 5, 7]);
 
         ctrl.Unload();
     }
@@ -290,8 +298,8 @@ public sealed class DiskStackControlTests
 
         string[] row = Assert.Single(Rows(ctrl));
 
-        Assert.Equal("          ", row[5]);
-        Assert.Equal("⣿         ", row[7]);
+        Assert.Equal("0",  row[5]);
+        Assert.Equal("10", row[7]);
 
         ctrl.Unload();
     }
@@ -313,7 +321,7 @@ public sealed class DiskStackControlTests
             readMb: 10,
             writeMb: 0)]));
 
-        Assert.Equal("⣿         ", Assert.Single(Rows(ctrl))[5]);
+        Assert.Equal("10", Assert.Single(Rows(ctrl))[5]);
 
         ctrl.Unload();
         ctrl.Load();
@@ -324,7 +332,7 @@ public sealed class DiskStackControlTests
             readMb: 10,
             writeMb: 0)]));
 
-        Assert.Equal("⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿", Assert.Single(Rows(ctrl))[5]);
+        Assert.Equal("100", Assert.Single(Rows(ctrl))[5]);
 
         ctrl.Unload();
     }

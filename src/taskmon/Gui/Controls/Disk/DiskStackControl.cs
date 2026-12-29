@@ -57,11 +57,11 @@ public sealed class DiskStackControl : Control
             .Add(new ListViewColumnHeader(Strings.DiskStackColumnId))
             .Add(new ListViewColumnHeader(Strings.DiskStackColumnName))
             .Add(new ListViewColumnHeader(Strings.DiskStackColumnTemperature))
-            .Add(new ListViewColumnHeader(Strings.DiskStackColumnActive))
+            .Add(new ListViewColumnHeader(Strings.DiskStackColumnActive) { ColumnStyle = ListViewColumnStyle.Metre })
             .Add(new ListViewColumnHeader(Strings.DiskStackColumnActivePercent))
-            .Add(new ListViewColumnHeader(Strings.DiskStackColumnRead))
+            .Add(new ListViewColumnHeader(Strings.DiskStackColumnRead) { ColumnStyle = ListViewColumnStyle.Metre })
             .Add(new ListViewColumnHeader(Strings.DiskStackColumnReadRate) { RightAligned = true })
-            .Add(new ListViewColumnHeader(Strings.DiskStackColumnWrite))
+            .Add(new ListViewColumnHeader(Strings.DiskStackColumnWrite) { ColumnStyle = ListViewColumnStyle.Metre })
             .Add(new ListViewColumnHeader(Strings.DiskStackColumnWriteRate) { RightAligned = true });
 
         Controls.Add(diskView);
@@ -96,6 +96,7 @@ public sealed class DiskStackControl : Control
     {
         CommonControl.ThemeDefaults(this, appConfig.Theme);
         CommonControl.Theme(diskView, appConfig.Theme);
+        CommonControl.MetreStyle(diskView, appConfig.MetreStyle);
 
         serviceController.SystemSnapshotUpdated += OnSystemSnapshotUpdated;
         base.OnLoad();
@@ -160,11 +161,11 @@ public sealed class DiskStackControl : Control
                     string.Format(CultureInfo.CurrentCulture, Strings.SnapshotDiskLabelShort, device.Index),
                     snapshot.ToDiskName(device.Index.ToString()),
                     celsius.ToTemperatureText(),
-                    metrics is null ? string.Empty : activeRatio.ToTextMetre(),
+                    metrics is null ? string.Empty : activeRatio.ToMetrePercentage(),
                     metrics?.ToDiskActiveTimePercentage() ?? Strings.CommonNotAvailable,
-                    metrics is null ? string.Empty : ratePeak.Scale(metrics.ReadBytesPerSecond).ToTextMetre(),
+                    metrics is null ? string.Empty : ratePeak.Scale(metrics.ReadBytesPerSecond).ToMetrePercentage(),
                     metrics?.ToDiskReadRate() ?? Strings.CommonNotAvailable,
-                    metrics is null ? string.Empty : ratePeak.Scale(metrics.WriteBytesPerSecond).ToTextMetre(),
+                    metrics is null ? string.Empty : ratePeak.Scale(metrics.WriteBytesPerSecond).ToMetrePercentage(),
                     metrics?.ToDiskWriteRate() ?? Strings.CommonNotAvailable
                 ],
                 background,

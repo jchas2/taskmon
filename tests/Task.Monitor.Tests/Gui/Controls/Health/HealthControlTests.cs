@@ -9,7 +9,7 @@ namespace Task.Monitor.Tests.Gui.Controls.Health;
 
 public sealed class HealthControlTests
 {
-    private static readonly DateTime Now = new(
+    private static readonly DateTime now = new(
         2026,
         1,
         1,
@@ -48,7 +48,7 @@ public sealed class HealthControlTests
             Events    = [new HealthEvent {
                 Resource      = HealthResource.Cpu,
                 Level         = HealthLevel.Critical,
-                StartUtc      = Now,
+                StartUtc      = now,
                 IsInterrupted = true,
                 PeakCause     = new HealthCause(HealthCauseKind.CpuBusy, 100.0)
             }]
@@ -174,7 +174,7 @@ public sealed class HealthControlTests
         string headline = HealthControl.DescribeHeadline(PressuredInfo());
 
         Assert.StartsWith("Under pressure: Memory, ", headline);
-        Assert.Contains($"since {Now.ToLocalTime():HH:mm:ss}", headline);
+        Assert.Contains($"since {now.ToLocalTime():HH:mm:ss}", headline);
     }
 
     [Fact]
@@ -212,7 +212,7 @@ public sealed class HealthControlTests
     private static HealthInfo PressuredInfo() =>
         new() {
             Level     = HealthLevel.Warning,
-            SinceUtc  = Now,
+            SinceUtc  = now,
             Resources = [
                 new HealthReading {
                     Resource = HealthResource.Memory,
@@ -243,7 +243,7 @@ public sealed class HealthControlTests
                 new HealthEvent {
                     Resource  = HealthResource.Memory,
                     Level     = HealthLevel.Warning,
-                    StartUtc  = Now,
+                    StartUtc  = now,
                     PeakCause = new HealthCause(HealthCauseKind.CommitCharge, 96.0),
                     Culprits  = ["chrome"]
                 }
@@ -424,7 +424,7 @@ public sealed class HealthControlTests
             Events    = [.. Enumerable.Range(0, 30).Select(i => new HealthEvent {
                 Resource  = HealthResource.Cpu,
                 Level     = HealthLevel.Warning,
-                StartUtc  = Now.AddMinutes(-i),
+                StartUtc  = now.AddMinutes(-i),
                 PeakCause = new HealthCause(HealthCauseKind.CpuBusy, 90.0)
             })]
         };

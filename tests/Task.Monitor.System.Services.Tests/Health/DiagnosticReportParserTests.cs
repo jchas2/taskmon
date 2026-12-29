@@ -4,7 +4,7 @@ namespace Task.Monitor.System.Services.Tests.Health;
 
 public sealed class DiagnosticReportParserTests
 {
-    private static readonly DateTime Time = new(
+    private static readonly DateTime time = new(
         2026,
         11,
         1,
@@ -16,7 +16,7 @@ public sealed class DiagnosticReportParserTests
     [Fact]
     public void A_Jetsam_Report_Is_Low_Memory_Rather_Than_An_App_Crash()
     {
-        HealthReport report = DiagnosticReportParser.Parse("JetsamEvent-2026-10-25-073804.ips", Time)!;
+        HealthReport report = DiagnosticReportParser.Parse("JetsamEvent-2026-10-25-073804.ips", time)!;
 
         Assert.Equal(HealthReportCause.JetsamReport, report.Cause);
         Assert.Equal(HealthReportKind.LowMemory, report.Kind);
@@ -28,7 +28,7 @@ public sealed class DiagnosticReportParserTests
     [InlineData("cpu usage", HealthReportCause.CpuLimitReport)]
     public void A_Plain_Diag_Report_Is_Read_From_Its_Event(string diagEvent, HealthReportCause cause)
     {
-        HealthReport report = DiagnosticReportParser.Parse("dd_2026-11-01-161053_MacBook.diag", Time, diagEvent)!;
+        HealthReport report = DiagnosticReportParser.Parse("dd_2026-11-01-161053_MacBook.diag", time, diagEvent)!;
 
         Assert.Equal(HealthReportKind.ResourceLimit, report.Kind);
         Assert.Equal(cause, report.Cause);
@@ -38,7 +38,7 @@ public sealed class DiagnosticReportParserTests
     [Fact]
     public void A_Plain_Diag_Report_With_Another_Event_Is_Ignored()
     {
-        Assert.Null(DiagnosticReportParser.Parse("dd_2026-11-01-161053_MacBook.diag", Time, "wakeups"));
+        Assert.Null(DiagnosticReportParser.Parse("dd_2026-11-01-161053_MacBook.diag", time, "wakeups"));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class DiagnosticReportParserTests
     [Fact]
     public void A_Report_With_An_Unusual_Name_Still_Names_Something()
     {
-        Assert.Equal("oddname", DiagnosticReportParser.Parse("oddname.ips", Time)!.App);
+        Assert.Equal("oddname", DiagnosticReportParser.Parse("oddname.ips", time)!.App);
     }
 
     [Theory]
@@ -69,7 +69,7 @@ public sealed class DiagnosticReportParserTests
     [InlineData("shutdown_stall_2026-11-01-120000_MacBook.shutdownStall")]
     public void Other_Files_Are_Ignored(string fileName)
     {
-        Assert.Null(DiagnosticReportParser.Parse(fileName, Time));
+        Assert.Null(DiagnosticReportParser.Parse(fileName, time));
     }
 
     [Theory]
@@ -85,11 +85,11 @@ public sealed class DiagnosticReportParserTests
         HealthReportKind  kind,
         string            app)
     {
-        HealthReport report = DiagnosticReportParser.Parse(fileName, Time)!;
+        HealthReport report = DiagnosticReportParser.Parse(fileName, time)!;
 
         Assert.Equal(cause, report.Cause);
         Assert.Equal(kind, report.Kind);
         Assert.Equal(app, report.App);
-        Assert.Equal(Time, report.TimeUtc);
+        Assert.Equal(time, report.TimeUtc);
     }
 }

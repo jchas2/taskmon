@@ -4,15 +4,15 @@ using Task.Monitor.Interop.Win32;
 
 namespace Task.Monitor.System;
 
-public static partial class SystemClipboard
+public static class SystemClipboard
 {
     private const int OpenAttempts          = 5;
     private const int OpenRetryMilliseconds = 20;
 
-    // The text goes on as UTF-16 in global memory, with Windows line endings so it pastes as lines
-    // everywhere. Once SetClipboardData takes the memory, the clipboard owns it.
-    private static bool SetTextInternal(string text)
+    public static bool SetText(string text)
     {
+        // The text goes on as UTF-16 in global memory, with Windows line endings so it pastes as lines
+        // everywhere. 
         string windowsText = text.ReplaceLineEndings("\r\n");
 
         if (!TryOpen()) {
@@ -62,9 +62,9 @@ public static partial class SystemClipboard
         }
     }
 
-    // Another program may be holding the clipboard for a moment.
     private static bool TryOpen()
     {
+        // Another program may be holding the clipboard for a moment.
         for (int attempt = 0; attempt < OpenAttempts; attempt++) {
             if (ClipboardApi.OpenClipboard(0)) {
                 return true;

@@ -8,6 +8,15 @@ namespace Task.Monitor.System.Services.Tests.Process;
 public partial class ProcessServiceEndTaskTests
 {
     [SkippableFact]
+    [SupportedOSPlatform("linux")]
+    public void Should_End_Linux_Task()
+    {
+        using FileCleanupHelper cleanupHelper = new();
+        string fileName = cleanupHelper.GetTempFile(".sh");
+        Should_End_Task(fileName);
+    }
+
+    [SkippableFact]
     [SupportedOSPlatform("macos")]
     public void Should_End_MacOS_Task()
     {
@@ -28,10 +37,19 @@ public partial class ProcessServiceEndTaskTests
             });
 
         Assert.NotNull(process);
-        Thread.Sleep(millisecondsTimeout: 200);
 
-        bool terminated = new ProcessService().Operations.EndTask(process.Id, timeoutMilliseconds: 500);
-        Assert.True(terminated);
+        try {
+            Thread.Sleep(millisecondsTimeout: 200);
+
+            bool terminated = new ProcessService().Operations.EndTask(process.Id, timeoutMilliseconds: 500);
+            Assert.True(terminated);
+        }
+        finally {
+            // The script loops forever, so stop it here if EndTask didn't.
+            if (!process.HasExited) {
+                process.Kill(entireProcessTree: true);
+            }
+        }
     }
 
     [SkippableFact]

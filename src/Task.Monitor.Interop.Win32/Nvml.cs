@@ -7,8 +7,9 @@ public static unsafe class Nvml
 {
     public const string NvmlDll = "nvml.dll";
 
-    public const int NvmlSuccess           = 0;
-    public const int PciInfoSize           = 64;
+    public const int NvmlSuccess = 0;
+
+    public const int PciInfoSize           = 68;
     public const int PciInfoDeviceIdOffset = 28;
 
     [DllImport(NvmlDll, EntryPoint = "nvmlDeviceGetCount_v2")]

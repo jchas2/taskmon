@@ -5,7 +5,7 @@ namespace Task.Monitor.System.Services.Tests.Health;
 
 public sealed class HealthThresholdsTests
 {
-    private static readonly HealthThresholds Defaults = new();
+    private static readonly HealthThresholds defaults = new();
 
     [Fact]
     public void A_Falling_Pair_The_Wrong_Way_Round_Falls_Back_As_A_Pair()
@@ -15,8 +15,8 @@ public sealed class HealthThresholdsTests
             VolumeFreeCriticalPercent = 20
         }.Validated();
 
-        Assert.Equal(Defaults.VolumeFreeWarningPercent, thresholds.VolumeFreeWarningPercent);
-        Assert.Equal(Defaults.VolumeFreeCriticalPercent, thresholds.VolumeFreeCriticalPercent);
+        Assert.Equal(defaults.VolumeFreeWarningPercent, thresholds.VolumeFreeWarningPercent);
+        Assert.Equal(defaults.VolumeFreeCriticalPercent, thresholds.VolumeFreeCriticalPercent);
     }
 
     [Fact]
@@ -24,8 +24,8 @@ public sealed class HealthThresholdsTests
     {
         HealthThresholds thresholds = new HealthThresholds { WarningSustainSeconds = -1, SustainGraceSeconds = -1 }.Validated();
 
-        Assert.Equal(Defaults.WarningSustainSeconds, thresholds.WarningSustainSeconds);
-        Assert.Equal(Defaults.SustainGraceSeconds, thresholds.SustainGraceSeconds);
+        Assert.Equal(defaults.WarningSustainSeconds, thresholds.WarningSustainSeconds);
+        Assert.Equal(defaults.SustainGraceSeconds, thresholds.SustainGraceSeconds);
     }
 
     [Fact]
@@ -37,9 +37,9 @@ public sealed class HealthThresholdsTests
             RunQueueBusyPercent        = 150
         }.Validated();
 
-        Assert.Equal(Defaults.DiskActiveWarningPercent, thresholds.DiskActiveWarningPercent);
-        Assert.Equal(Defaults.HardFaultsAvailablePercent, thresholds.HardFaultsAvailablePercent);
-        Assert.Equal(Defaults.RunQueueBusyPercent, thresholds.RunQueueBusyPercent);
+        Assert.Equal(defaults.DiskActiveWarningPercent, thresholds.DiskActiveWarningPercent);
+        Assert.Equal(defaults.HardFaultsAvailablePercent, thresholds.HardFaultsAvailablePercent);
+        Assert.Equal(defaults.RunQueueBusyPercent, thresholds.RunQueueBusyPercent);
     }
 
     [Fact]
@@ -47,8 +47,8 @@ public sealed class HealthThresholdsTests
     {
         HealthThresholds thresholds = new HealthThresholds { CpuWarningPercent = 99, CpuCriticalPercent = 50 }.Validated();
 
-        Assert.Equal(Defaults.CpuWarningPercent, thresholds.CpuWarningPercent);
-        Assert.Equal(Defaults.CpuCriticalPercent, thresholds.CpuCriticalPercent);
+        Assert.Equal(defaults.CpuWarningPercent, thresholds.CpuWarningPercent);
+        Assert.Equal(defaults.CpuCriticalPercent, thresholds.CpuCriticalPercent);
     }
 
     [Fact]
@@ -58,8 +58,8 @@ public sealed class HealthThresholdsTests
 
         HealthThresholds reversed = new HealthThresholds { DiskLatencyWarningMs = 300, DiskLatencyCriticalMs = 200 }.Validated();
 
-        Assert.Equal(Defaults.DiskLatencyWarningMs, reversed.DiskLatencyWarningMs);
-        Assert.Equal(Defaults.DiskLatencyCriticalMs, reversed.DiskLatencyCriticalMs);
+        Assert.Equal(defaults.DiskLatencyWarningMs, reversed.DiskLatencyWarningMs);
+        Assert.Equal(defaults.DiskLatencyCriticalMs, reversed.DiskLatencyCriticalMs);
     }
 
     [Fact]
@@ -69,8 +69,8 @@ public sealed class HealthThresholdsTests
 
         HealthThresholds reversed = new HealthThresholds { NotRespondingWarningSeconds = 60, NotRespondingCriticalSeconds = 10 }.Validated();
 
-        Assert.Equal(Defaults.NotRespondingWarningSeconds, reversed.NotRespondingWarningSeconds);
-        Assert.Equal(Defaults.NotRespondingCriticalSeconds, reversed.NotRespondingCriticalSeconds);
+        Assert.Equal(defaults.NotRespondingWarningSeconds, reversed.NotRespondingWarningSeconds);
+        Assert.Equal(defaults.NotRespondingCriticalSeconds, reversed.NotRespondingCriticalSeconds);
     }
 
     [Fact]
@@ -81,8 +81,8 @@ public sealed class HealthThresholdsTests
             ThermalPressureCritical = ThermalPressure.Moderate
         }.Validated();
 
-        Assert.Equal(Defaults.ThermalPressureWarning, thresholds.ThermalPressureWarning);
-        Assert.Equal(Defaults.ThermalPressureCritical, thresholds.ThermalPressureCritical);
+        Assert.Equal(defaults.ThermalPressureWarning, thresholds.ThermalPressureWarning);
+        Assert.Equal(defaults.ThermalPressureCritical, thresholds.ThermalPressureCritical);
     }
 
     [Fact]

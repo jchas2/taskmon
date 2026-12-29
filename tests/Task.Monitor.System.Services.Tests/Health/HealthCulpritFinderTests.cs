@@ -7,7 +7,7 @@ public sealed class HealthCulpritFinderTests
 {
     private const long Megabyte = 1024L * 1024L;
 
-    private static readonly DateTime Start = new(
+    private static readonly DateTime start = new(
         2026,
         1,
         1,
@@ -21,7 +21,7 @@ public sealed class HealthCulpritFinderTests
     [Fact]
     public void A_Process_Far_Behind_The_Top_User_Is_Not_Named()
     {
-        finder.Update(Processes(Entry("yes", 1, cpu: 9.96), Entry("browser", 2, cpu: 0.84)), Start);
+        finder.Update(Processes(Entry("yes", 1, cpu: 9.96), Entry("browser", 2, cpu: 0.84)), start);
 
         Assert.Equal(["yes"], Names(HealthResource.Cpu));
     }
@@ -29,8 +29,8 @@ public sealed class HealthCulpritFinderTests
     [Fact]
     public void A_Process_That_Has_Gone_Is_Not_Named()
     {
-        finder.Update(Processes(Entry("miner", 1, cpu: 0.9)), Start);
-        finder.Update(Processes(Entry("editor", 2, cpu: 0.1)), Start.AddSeconds(5));
+        finder.Update(Processes(Entry("miner", 1, cpu: 0.9)), start);
+        finder.Update(Processes(Entry("editor", 2, cpu: 0.1)), start.AddSeconds(5));
 
         Assert.Equal(["editor"], Names(HealthResource.Cpu));
     }
@@ -42,7 +42,7 @@ public sealed class HealthCulpritFinderTests
             "miner",
             1,
             cpu: 0.9,
-            memory: 500 * Megabyte)), Start);
+            memory: 500 * Megabyte)), start);
 
         HealthCulprit culprit = Assert.Single(finder.Find([HealthResource.Cpu, HealthResource.Memory]));
 
@@ -59,7 +59,7 @@ public sealed class HealthCulpritFinderTests
         ProcessEntry game = Entry("game", 1, cpu: 0.3);
         game.GpuTimePercent = 0.6;
 
-        finder.Update(Processes(game), Start);
+        finder.Update(Processes(game), start);
 
         HealthCulprit culprit = Assert.Single(finder.Find([HealthResource.Thermal]));
 
@@ -85,8 +85,8 @@ public sealed class HealthCulpritFinderTests
     [Fact]
     public void Growing_Memory_Is_Reported_Per_Minute()
     {
-        finder.Update(Processes(Entry("leaky", 1, memory: 100 * Megabyte)), Start);
-        finder.Update(Processes(Entry("leaky", 1, memory: 160 * Megabyte)), Start.AddMinutes(1));
+        finder.Update(Processes(Entry("leaky", 1, memory: 100 * Megabyte)), start);
+        finder.Update(Processes(Entry("leaky", 1, memory: 160 * Megabyte)), start.AddMinutes(1));
 
         HealthCulprit culprit = Assert.Single(finder.Find([HealthResource.Memory]));
 
@@ -96,8 +96,8 @@ public sealed class HealthCulpritFinderTests
     [Fact]
     public void Growth_Under_A_Megabyte_A_Minute_Is_Left_Out()
     {
-        finder.Update(Processes(Entry("steady", 1, memory: 100 * Megabyte)), Start);
-        finder.Update(Processes(Entry("steady", 1, memory: 100 * Megabyte + 1024)), Start.AddMinutes(1));
+        finder.Update(Processes(Entry("steady", 1, memory: 100 * Megabyte)), start);
+        finder.Update(Processes(Entry("steady", 1, memory: 100 * Megabyte + 1024)), start.AddMinutes(1));
 
         HealthCulprit culprit = Assert.Single(finder.Find([HealthResource.Memory]));
 
@@ -107,7 +107,7 @@ public sealed class HealthCulpritFinderTests
     [Fact]
     public void Idle_Processes_Are_Not_Named()
     {
-        finder.Update(Processes(Entry("idle", 1, cpu: 0.001)), Start);
+        finder.Update(Processes(Entry("idle", 1, cpu: 0.001)), start);
 
         Assert.Empty(finder.Find([HealthResource.Cpu]));
     }
@@ -121,7 +121,7 @@ public sealed class HealthCulpritFinderTests
         holder.UsedMemory = 10 * Megabyte;
         editor.UsedMemory = 2L * 1024 * Megabyte;
 
-        finder.Update(Processes(holder, editor), Start);
+        finder.Update(Processes(holder, editor), start);
 
         HealthCulprit top = finder.Find([HealthResource.Memory])[0];
 
@@ -135,7 +135,7 @@ public sealed class HealthCulpritFinderTests
     [Fact]
     public void Network_Pressure_Names_Nobody_As_There_Is_No_Per_Process_Figure()
     {
-        finder.Update(Processes(Entry("browser", 1, cpu: 0.9)), Start);
+        finder.Update(Processes(Entry("browser", 1, cpu: 0.9)), start);
 
         Assert.Empty(finder.Find([HealthResource.Network]));
     }
@@ -165,7 +165,7 @@ public sealed class HealthCulpritFinderTests
                 "chrome",
                 12,
                 cpu: 0.2,
-                memory: 300 * Megabyte)), Start);
+                memory: 300 * Megabyte)), start);
 
         HealthCulprit culprit = Assert.Single(finder.Find([HealthResource.Cpu]));
 
@@ -176,12 +176,12 @@ public sealed class HealthCulpritFinderTests
     [Fact]
     public void Recent_Use_Outranks_Use_From_Earlier_In_The_Run()
     {
-        finder.Update(Processes(Entry("startup-job", 1, cpu: 0.9), Entry("runaway", 2, cpu: 0.0)), Start);
+        finder.Update(Processes(Entry("startup-job", 1, cpu: 0.9), Entry("runaway", 2, cpu: 0.0)), start);
 
         for (int seconds = 5; seconds <= 60; seconds += 5) {
             finder.Update(
                 Processes(Entry("startup-job", 1, cpu: 0.0), Entry("runaway", 2, cpu: 0.8)),
-                Start.AddSeconds(seconds));
+                start.AddSeconds(seconds));
         }
 
         Assert.Equal("runaway", Names(HealthResource.Cpu)[0]);
@@ -190,7 +190,7 @@ public sealed class HealthCulpritFinderTests
     [Fact]
     public void Task_Monitor_Does_Not_Name_Itself()
     {
-        finder.Update(Processes(Entry("taskmon", Environment.ProcessId, cpu: 0.2), Entry("miner", 1, cpu: 0.9)), Start);
+        finder.Update(Processes(Entry("taskmon", Environment.ProcessId, cpu: 0.2), Entry("miner", 1, cpu: 0.9)), start);
 
         Assert.Equal(["miner"], Names(HealthResource.Cpu));
     }
@@ -207,7 +207,7 @@ public sealed class HealthCulpritFinderTests
                 disk: 5.0 * Megabyte))
             .ToArray();
 
-        finder.Update(Processes(entries), Start);
+        finder.Update(Processes(entries), start);
 
         Assert.True(finder.Find([HealthResource.Cpu, HealthResource.Memory, HealthResource.Disk]).Count <= 5);
     }
@@ -222,7 +222,7 @@ public sealed class HealthCulpritFinderTests
                 "browser",
                 3,
                 cpu: 3.0,
-                disk: 30.0 * Megabyte)), Start);
+                disk: 30.0 * Megabyte)), start);
 
         string[] names = finder.Find([HealthResource.Cpu, HealthResource.Disk])
             .Select(culprit => culprit.ProcessName)
@@ -234,7 +234,7 @@ public sealed class HealthCulpritFinderTests
     [Fact]
     public void Volume_Pressure_Names_Nobody_As_There_Is_No_Per_Volume_Figure()
     {
-        finder.Update(Processes(Entry("logger", 1, disk: 80.0 * Megabyte)), Start);
+        finder.Update(Processes(Entry("logger", 1, disk: 80.0 * Megabyte)), start);
 
         Assert.Empty(finder.Find([HealthResource.Volumes]));
     }

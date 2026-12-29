@@ -10,7 +10,7 @@ internal sealed class AcpiThermalZoneProvider : IReadingProvider<ThermalSensor>
     private const string Wql       = "SELECT InstanceName, CurrentTemperature, CriticalTripPoint FROM MSAcpi_ThermalZoneTemperature";
 
     // WMI calls are expensive, so a result is reused for a couple of seconds.
-    private static readonly TimeSpan CacheWindow = TimeSpan.FromMilliseconds(2500);
+    private static readonly TimeSpan cacheWindow = TimeSpan.FromMilliseconds(2500);
 
     private List<ThermalSensor> cached = new();
 
@@ -27,7 +27,7 @@ internal sealed class AcpiThermalZoneProvider : IReadingProvider<ThermalSensor>
             return [];
         }
 
-        if (DateTime.UtcNow - lastQueryUtc < CacheWindow) {
+        if (DateTime.UtcNow - lastQueryUtc < cacheWindow) {
             return cached;
         }
 

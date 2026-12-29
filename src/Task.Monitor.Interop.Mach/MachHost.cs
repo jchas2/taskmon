@@ -4,20 +4,16 @@ namespace Task.Monitor.Interop.Mach;
 
 public sealed class MachHost
 {
-    // Const to set the host_statistics64 flavor arg.
     public const int HOST_CPU_LOAD_INFO = 3;
     
-    // Const for host_processor_info.
     public const int PROCESSOR_CPU_LOAD_INFO = 2;
 
-    // Consts used to index into HostCpuLoadInfo::cpu_ticks.
     public const int CPU_STATE_USER   = 0;
     public const int CPU_STATE_SYSTEM = 1;
     public const int CPU_STATE_IDLE   = 2;
     public const int CPU_STATE_NICE   = 3;
     public const int CPU_STATE_MAX    = 4;
     
-    // Const to set the host_statistics64 flavor arg.
     public const int HOST_VM_INFO64 = 4;
 
     [StructLayout(LayoutKind.Sequential)]

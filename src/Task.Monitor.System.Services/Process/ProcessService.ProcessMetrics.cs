@@ -8,7 +8,7 @@ public partial class ProcessService
 {
     private const int InitialCapacity = 2048;
 
-    private static readonly Dictionary<int, double> NoGpuPercent = new();
+    private static readonly Dictionary<int, double> noGpuPercent = new();
 
     private readonly Dictionary<int, ProcessSampleState> sampleStates = new(InitialCapacity);
     private readonly List<int>                           stalePids    = new(InitialCapacity);

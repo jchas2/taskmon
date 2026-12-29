@@ -69,7 +69,7 @@ public sealed class DiskSpaceHeatMapControl : Control
         }
 
         string label       = $"{node.Name} {node.TotalBytes.ToFormattedByteSize()}";
-        List<string> lines = WrapLabelToLines(label, usableWidth, Math.Max(1, bounds.Height));
+        List<string> lines = label.WrapToTerminalWidth(usableWidth, Math.Max(1, bounds.Height));
 
         for (int row = 0; row < lines.Count; row++) {
             string padded = lines[row] + new string(' ', usableWidth - lines[row].TerminalWidth());
@@ -257,55 +257,4 @@ public sealed class DiskSpaceHeatMapControl : Control
     }
 
     public void Sample(DiskSpaceSpecs newSpecs) => specs = newSpecs;
-
-    private static List<string> WrapLabelToLines(string text, int width, int maxLines)
-    {
-        List<string> lines = new();
-        
-        int pos = 0;
-        int len = text.Length;
-    
-        while (pos < len && lines.Count < maxLines) {
-            ReadOnlySpan<char> remaining = text.AsSpan(pos);
-            
-            bool isLastAllowedLine = lines.Count == maxLines - 1;
-            int  charsToTake       = remaining.TruncateToTerminalWidth(width, out _);
-    
-            if (charsToTake >= remaining.Length) {
-                lines.Add(text[pos..]);
-                pos = len;
-                continue;
-            }
-    
-            if (isLastAllowedLine) {
-                lines.Add(text[pos..(pos + charsToTake)]);
-                pos = len;
-                continue;
-            }
-    
-            int windowStart = pos;
-            int windowEnd   = pos + charsToTake;
-            int lastSpace   = text.LastIndexOf(' ', windowEnd - 1, charsToTake);
-    
-            if (lastSpace > windowStart) {
-                lines.Add(text[windowStart..lastSpace]);
-                pos = lastSpace;
-
-                while (pos < len && text[pos] == ' ') {
-                    pos++;
-                }
-            }
-            else {
-                int take = Math.Max(1, charsToTake);
-                lines.Add(text[windowStart..(windowStart + take)]);
-                pos = windowStart + take;
-    
-                while (pos < len && text[pos] == ' ') {
-                    pos++;
-                }
-            }
-        }
-        
-        return lines;
-    }    
 }

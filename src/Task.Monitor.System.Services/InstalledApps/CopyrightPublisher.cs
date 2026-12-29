@@ -4,7 +4,7 @@ namespace Task.Monitor.System.Services.InstalledApps;
 
 public static partial class CopyrightPublisher
 {
-    private static readonly HashSet<string> Abbreviations = new(StringComparer.OrdinalIgnoreCase) {
+    private static readonly HashSet<string> abbreviations = new(StringComparer.OrdinalIgnoreCase) {
         "Co", "Corp", "Inc", "Ltd", "Pty", "Pvt"
     };
 
@@ -54,7 +54,7 @@ public static partial class CopyrightPublisher
     {
         string lastWord = text[(text.LastIndexOfAny([' ', ',']) + 1)..].TrimEnd('.');
 
-        return Abbreviations.Contains(lastWord);
+        return abbreviations.Contains(lastWord);
     }
 
     [GeneratedRegex(@"^by\s+", RegexOptions.IgnoreCase)]

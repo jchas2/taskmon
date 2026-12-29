@@ -2,7 +2,7 @@ using Task.Monitor.System.Services.Cpu;
 
 namespace Task.Monitor.System.Services.Tests.Cpu;
 
-public sealed class CpuServiceTests
+public sealed partial class CpuServiceTests
 {
     private const int MinimumDelay = 500;
 

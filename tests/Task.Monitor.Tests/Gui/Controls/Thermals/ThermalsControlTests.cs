@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Task.Monitor.Gui.Controls.Thermals;
 using Task.Monitor.System.Controls;
 using Task.Monitor.System.Controls.Chart;
@@ -24,6 +25,43 @@ public sealed class ThermalsControlTests
         runContextHelper  = new RunContextHelper();
         runContext        = runContextHelper.GetRunContext();
     }
+
+#if __LINUX__
+    [Fact]
+    public void Adds_The_Fans_Pane_When_The_Kernel_Reports_A_Fan()
+    {
+        ThermalsControl ctrl = CreateControl();
+
+        RaiseSnapshotUpdated(new SystemSnapshot { Thermal = new ThermalInfo { Metrics = new ThermalMetrics() } });
+
+        Assert.Empty(ctrl.Controls.OfType<FansControl>());
+
+        RaiseSnapshotUpdated(new SystemSnapshot {
+            Thermal = new ThermalInfo {
+                Metrics = new ThermalMetrics {
+                    Fans = [
+                        new FanReading { Name = "Fan 0", Rpm = 1942, MinRpm = 1250, MaxRpm = 6336 },
+                        new FanReading { Name = "Fan 1", Rpm = 2099, MinRpm = 1350, MaxRpm = 6864 },
+                    ]
+                }
+            }
+        });
+
+        FansControl fans   = Assert.Single(ctrl.Controls.OfType<FansControl>());
+        PowerControl power = Assert.Single(ctrl.Controls.OfType<PowerControl>());
+
+        Assert.Equal(FansControl.HeightFor(2), fans.Height);
+        Assert.Equal(ctrl.Height - fans.Height, power.Height);
+
+        string output = CapturedOutput();
+
+        Assert.Contains("FANS", output);
+        Assert.Contains("Fan 0", output);
+        Assert.Contains("1,942", output);
+
+        ctrl.Unload();
+    }
+#endif
 
     private string CapturedOutput() =>
         string.Concat(runContextHelper.terminal.Invocations
@@ -101,13 +139,13 @@ public sealed class ThermalsControlTests
         Assert.NotNull(ctrl);
     }
 
-    private ThermalsControl CreateChartsOnlyControl()
+    private ThermalsControl CreateChartsOnlyControl(int width = 120)
     {
         ThermalsControl ctrl = new(
             runContext.ServiceController,
             new ForwardingTerminal(runContext.Terminal),
             runContext.AppConfig) {
-            Width         = 120,
+            Width         = width,
             Height        = 40,
             ShowPowerPane = false
         };
@@ -188,7 +226,7 @@ public sealed class ThermalsControlTests
     [Fact]
     public void Draws_The_Empty_State_When_There_Are_No_Sensors()
     {
-        ThermalsControl ctrl = CreateControl();
+        ThermalsControl ctrl = CreateChartsOnlyControl();
         ctrl.Draw();
 
         string output = CapturedOutput();
@@ -196,8 +234,11 @@ public sealed class ThermalsControlTests
         Assert.Contains("No thermal sensors detected", output);
 #if __APPLE__
         Assert.Contains("SMC and HID temperature sensors", output);
-#else
+#elif __WIN32__
         Assert.Contains("kernel helper driver", output);
+#elif __LINUX__
+        Assert.Contains("hwmon drivers", output);
+        Assert.Contains("sensors-detect", output);
 #endif
 
         ctrl.Unload();
@@ -466,7 +507,10 @@ public sealed class ThermalsControlTests
 
         Assert.True(Press(ConsoleKey.LeftArrow));
         Assert.True(power.Focused);
-#else
+#elif __WIN32__
+        Assert.False(Press(ConsoleKey.RightArrow));
+        Assert.True(power.Focused);
+#elif __LINUX__
         Assert.False(Press(ConsoleKey.RightArrow));
         Assert.True(power.Focused);
 #endif
@@ -620,4 +664,21 @@ public sealed class ThermalsControlTests
 
     private static SystemSnapshot SnapshotWith(params ThermalSensor[] sensors) =>
         new() { Thermal = new ThermalInfo { Metrics = new ThermalMetrics { Sensors = [.. sensors] } } };
+
+    [Fact]
+    public void Wraps_The_Empty_State_To_The_Charts_Width()
+    {
+        ThermalsControl ctrl = CreateChartsOnlyControl(width: 30);
+        ctrl.Draw();
+
+        List<string> texts = [.. runContextHelper.terminal.Invocations
+            .Where(invocation => invocation.Method.Name == "Write" && invocation.Arguments is [string])
+            .SelectMany(invocation => Regex.Split((string)invocation.Arguments[0]!, @"\x1b\[[0-9;?]*[A-Za-z]"))
+            .Where(text => text.Trim().Length > 0)];
+
+        Assert.Contains(texts, text => text.StartsWith("No thermal sensors"));
+        Assert.All(texts.Where(text => text.Any(char.IsLetter)), text => Assert.True(text.Length <= 28, $"'{text}' is wider than the charts"));
+
+        ctrl.Unload();
+    }
 }

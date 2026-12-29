@@ -1,7 +1,9 @@
 using Task.Monitor.Interop.Win32;
 using Task.Monitor.System.Native;
 using Task.Monitor.System.Services.Common;
+#if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
+#endif
 
 namespace Task.Monitor.System.Services.Drivers;
 

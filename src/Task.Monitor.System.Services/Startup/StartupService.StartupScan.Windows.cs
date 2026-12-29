@@ -18,7 +18,7 @@ public partial class StartupService
     private const string ApprovedRun32Path  = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32";
     private const string ApprovedFolderPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder";
 
-    private static readonly long MaxFileTime = DateTime.MaxValue.ToFileTimeUtc();
+    private static readonly long maxFileTime = DateTime.MaxValue.ToFileTimeUtc();
 
     private readonly Dictionary<string, string?> publisherCache = new(StringComparer.OrdinalIgnoreCase);
 
@@ -69,7 +69,7 @@ public partial class StartupService
 
         long fileTime = BinaryPrimitives.ReadInt64LittleEndian(blob[4..]);
 
-        DateTime? disabledOn = fileTime > 0 && fileTime <= MaxFileTime
+        DateTime? disabledOn = fileTime > 0 && fileTime <= maxFileTime
             ? DateTime.FromFileTimeUtc(fileTime)
             : null;
 

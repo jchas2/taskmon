@@ -7,8 +7,8 @@ namespace Task.Monitor.System.Services.Tests.Soc;
 
 public sealed class PmpFloorActivitySourceTests
 {
-    private static readonly (string Group, string SubGroup, string Name) SocFloor = ("PMP", "SOC Floor", "ANE-AF-BW");
-    private static readonly (string Group, string SubGroup, string Name) DcsFloor = ("PMP", "DCS Floor", "ANE-DCS-BW");
+    private static readonly (string Group, string SubGroup, string Name) socFloor = ("PMP", "SOC Floor", "ANE-AF-BW");
+    private static readonly (string Group, string SubGroup, string Name) dcsFloor = ("PMP", "DCS Floor", "ANE-DCS-BW");
 
     private static IOReportChannelSample Floor(
         (string Group, string SubGroup, string Name) channel,
@@ -48,9 +48,9 @@ public sealed class PmpFloorActivitySourceTests
     {
         PmpFloorActivitySource source = new();
 
-        Assert.True(source.IsPresent([Floor(SocFloor with { Group = "PMP0" }, [("VMIN", 1), ("VNOM", 0)])]));
-        Assert.False(source.IsPresent([Floor(SocFloor with { SubGroup = "Energy Counters" }, [("VMIN", 1), ("VNOM", 0)])]));
-        Assert.False(source.IsPresent([Floor(SocFloor with { Group = "PMPX" }, [("VMIN", 1), ("VNOM", 0)])]));
+        Assert.True(source.IsPresent([Floor(socFloor with { Group = "PMP0" }, [("VMIN", 1), ("VNOM", 0)])]));
+        Assert.False(source.IsPresent([Floor(socFloor with { SubGroup = "Energy Counters" }, [("VMIN", 1), ("VNOM", 0)])]));
+        Assert.False(source.IsPresent([Floor(socFloor with { Group = "PMPX" }, [("VMIN", 1), ("VNOM", 0)])]));
     }
 
     [Fact]
@@ -63,15 +63,15 @@ public sealed class PmpFloorActivitySourceTests
     [Fact]
     public void Ratio_Is_Null_When_The_Channels_Never_Count()
     {
-        Assert.Null(new PmpFloorActivitySource().Ratio([Floor(SocFloor with { Name = "ANE0" }, [("VMIN", 0), ("VNOM", 0)])]));
+        Assert.Null(new PmpFloorActivitySource().Ratio([Floor(socFloor with { Name = "ANE0" }, [("VMIN", 0), ("VNOM", 0)])]));
     }
 
     [Fact]
     public void Ratio_Is_The_Largest_Share_Above_The_Idle_Floor()
     {
         double? ratio = new PmpFloorActivitySource().Ratio([
-            Floor(SocFloor, [("VMIN", 70), ("VNOM", 20), ("VMAX", 10)]),
-            Floor(DcsFloor, [("F1", 50),   ("F2", 10),   ("F3", 40)]),
+            Floor(socFloor, [("VMIN", 70), ("VNOM", 20), ("VMAX", 10)]),
+            Floor(dcsFloor, [("F1", 50),   ("F2", 10),   ("F3", 40)]),
         ]);
 
         Assert.Equal(0.4, ratio);

@@ -14,7 +14,7 @@ public sealed class AnsiScreen
 
     public readonly record struct Cell(char Glyph, string Foreground, string Background);
 
-    private static readonly Regex Token = new(@"\u001b\[([0-9;]*)([A-Za-z])|(.)", RegexOptions.Singleline);
+    private static readonly Regex tokenPattern = new(@"\u001b\[([0-9;]*)([A-Za-z])|(.)", RegexOptions.Singleline);
 
     private readonly Dictionary<(int X, int Y), Cell> cells = new();
 
@@ -26,7 +26,7 @@ public sealed class AnsiScreen
         int    row     = 0;
         int    col     = 0;
 
-        foreach (Match token in Token.Matches(output)) {
+        foreach (Match token in tokenPattern.Matches(output)) {
             if (token.Groups[3].Success) {
                 cells[(col++, row)] = reverse
                     ? new Cell(token.Groups[3].Value[0], bg, fg)

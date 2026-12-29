@@ -4,22 +4,8 @@ using Task.Monitor.Tests.Common;
 
 namespace Task.Monitor.Cli.Utils.Tests;
 
-public sealed class FormattedTextWriterTraceListenerTests : IDisposable
+public sealed partial class FormattedTextWriterTraceListenerTests
 {
-    private const string Prefix = "prune";
-
-    private readonly string directory = Directory.CreateTempSubdirectory().FullName;
-
-    public void Dispose()
-    {
-        foreach (FormattedTextWriterTraceListener listener in Trace.Listeners.OfType<FormattedTextWriterTraceListener>().ToList()) {
-            Trace.Listeners.Remove(listener);
-            listener.Dispose();
-        }
-
-        Directory.Delete(directory, recursive: true);
-    }
-
     [Fact]
     public void Initialise_Skips_An_Old_Log_That_Is_Still_Open()
     {

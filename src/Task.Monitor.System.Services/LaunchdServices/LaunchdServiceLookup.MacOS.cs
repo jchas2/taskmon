@@ -13,8 +13,8 @@ internal static class LaunchdServiceLookup
     private const string UserLaunchAgentsFolder = "Library/LaunchAgents";
     private const string UserLaunchAgentsGroup  = "~/Library/LaunchAgents";
 
-    private static readonly string[] SystemFolders = ["/System/Library/LaunchDaemons", "/Library/LaunchDaemons"];
-    private static readonly string[] UserFolders   = ["/System/Library/LaunchAgents", "/Library/LaunchAgents"];
+    private static readonly string[] systemFolders = ["/System/Library/LaunchDaemons", "/Library/LaunchDaemons"];
+    private static readonly string[] userFolders   = ["/System/Library/LaunchAgents", "/Library/LaunchAgents"];
 
     internal readonly record struct Plist(string Path, string Group, LaunchdJobDefinition? Definition);
 
@@ -65,14 +65,14 @@ internal static class LaunchdServiceLookup
 
         List<LaunchdServiceInfo> services = Merge(
             LaunchdDomain.System,
-            ReadPlists(cache, SystemFolders.Select(folder => (folder, folder))),
+            ReadPlists(cache, systemFolders.Select(folder => (folder, folder))),
             systemJobs,
             LaunchdOverrides.ReadSystem());
 
         services.AddRange(Merge(
             LaunchdDomain.User,
             ReadPlists(cache, [
-                .. UserFolders.Select(folder => (folder, folder)),
+                .. userFolders.Select(folder => (folder, folder)),
                 (Path.Combine(user.HomeDirectory, UserLaunchAgentsFolder), UserLaunchAgentsGroup)
             ]),
             userJobs,

@@ -50,9 +50,9 @@ public sealed class MascotControlTests
     // The resting sprite's left edge: centred in the control.
     private const int RestLeft     = (ControlWidth - 4) / 2;
 
-    private static readonly Color  Navy = Color.FromArgb(0, 0, 112);
-    private static readonly string Red  = AnsiScreen.Key(Color.FromArgb(224, 16, 16));
-    private static readonly string Blue = AnsiScreen.Key(Color.FromArgb(16, 16, 224));
+    private static readonly Color  navyColour = Color.FromArgb(0, 0, 112);
+    private static readonly string red        = AnsiScreen.Key(Color.FromArgb(224, 16, 16));
+    private static readonly string blue       = AnsiScreen.Key(Color.FromArgb(16, 16, 224));
 
     private readonly RecordingTerminal terminal = new();
     private readonly FakeTimeProvider  time     = new();
@@ -77,7 +77,7 @@ public sealed class MascotControlTests
         Assert.False(introPlaying);
         Assert.Equal("Hi", $"{screen[left, 0].Glyph}{screen[left + 1, 0].Glyph}");
         Assert.Equal("v1", $"{screen[left, 1].Glyph}{screen[left + 1, 1].Glyph}");
-        Assert.DoesNotContain(Red, terminal.Output);
+        Assert.DoesNotContain(red, terminal.Output);
     }
 
     private MascotControl CreateControl(int width = ControlWidth, MascotAnimation? animation = null) =>
@@ -103,8 +103,8 @@ public sealed class MascotControlTests
         ctrl.DrawState(new State("rest", 0, 4));
         AnsiScreen screen = new(terminal.Output);
 
-        Assert.Equal((Red, Blue), screen.TopAndBottomAt(RestLeft, 0));
-        Assert.Equal((Red, Blue), screen.TopAndBottomAt(RestLeft + 3, 0));
+        Assert.Equal((red, blue), screen.TopAndBottomAt(RestLeft, 0));
+        Assert.Equal((red, blue), screen.TopAndBottomAt(RestLeft + 3, 0));
         Assert.Equal((AnsiScreen.Transparent, AnsiScreen.Transparent), screen.TopAndBottomAt(RestLeft - 1, 0));
         Assert.Equal((AnsiScreen.Transparent, AnsiScreen.Transparent), screen.TopAndBottomAt(RestLeft + 4, 0));
     }
@@ -143,8 +143,8 @@ public sealed class MascotControlTests
         AnsiScreen screen = new(terminal.Output);
 
         // Columns 0 and 1 show the sprite's last two columns: r over b on the top row.
-        Assert.Equal((Red, Blue), screen.TopAndBottomAt(0, 0));
-        Assert.Equal((Red, Blue), screen.TopAndBottomAt(1, 0));
+        Assert.Equal((red, blue), screen.TopAndBottomAt(0, 0));
+        Assert.Equal((red, blue), screen.TopAndBottomAt(1, 0));
         Assert.Equal((AnsiScreen.Transparent, AnsiScreen.Transparent), screen.TopAndBottomAt(ControlWidth - 1, 1));
         Assert.Throws<KeyNotFoundException>(() => screen[ControlWidth, 0]);
     }
@@ -153,15 +153,15 @@ public sealed class MascotControlTests
     public void DrawState_Shows_Transparent_Pixels_As_The_Control_Background()
     {
         MascotControl ctrl = CreateControl();
-        ctrl.BackgroundColour = Navy;
+        ctrl.BackgroundColour = navyColour;
         ctrl.DrawState(new State("rest", 0, 4));
 
         AnsiScreen screen = new(terminal.Output);
-        string     navy   = AnsiScreen.Key(Navy);
+        string     navy   = AnsiScreen.Key(navyColour);
 
         // Bottom row "r..r" over ".bb.": top only, then bottom only.
-        Assert.Equal((Red, navy), screen.TopAndBottomAt(RestLeft, 1));
-        Assert.Equal((navy, Blue), screen.TopAndBottomAt(RestLeft + 1, 1));
+        Assert.Equal((red, navy), screen.TopAndBottomAt(RestLeft, 1));
+        Assert.Equal((navy, blue), screen.TopAndBottomAt(RestLeft + 1, 1));
         Assert.Equal((navy, navy), screen.TopAndBottomAt(0, 0));
     }
 
@@ -255,7 +255,7 @@ public sealed class MascotControlTests
 
         Assert.False(introPlaying);
         Assert.True(playing);
-        Assert.Equal((Red, Blue), screen.TopAndBottomAt(RestLeft, 0));
+        Assert.Equal((red, blue), screen.TopAndBottomAt(RestLeft, 0));
         Assert.Equal("v1", $"{screen[left, 4].Glyph}{screen[left + 1, 4].Glyph}");
     }
 

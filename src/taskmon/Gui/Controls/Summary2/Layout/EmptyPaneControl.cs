@@ -18,7 +18,7 @@ public sealed class EmptyPaneControl : Control
 
     private const int ListHintRows = 3;
 
-    private static readonly double[] BarFills = [0.45, 0.7, 0.3, 0.85, 0.55];
+    private static readonly double[] barFills = [0.45, 0.7, 0.3, 0.85, 0.55];
 
     public EmptyPaneControl(ISystemTerminal terminal) : base(terminal) { }
 
@@ -82,7 +82,7 @@ public sealed class EmptyPaneControl : Control
                 Terminal.ForegroundColor = ForegroundColour;
                 Terminal.Write(label);
                 Terminal.Write(' ');
-                WriteBar(room, BarFills[0]);
+                WriteBar(room, barFills[0]);
             }
             else if (y == labelY) {
                 WriteCentred(Fit(Label, innerWidth), innerWidth, ForegroundColour);
@@ -99,7 +99,7 @@ public sealed class EmptyPaneControl : Control
             }
             else if (Hint == PaneHint.Metre) {
                 Terminal.Write(' ');
-                WriteBar(innerWidth - 2, BarFills[(y - Y) % BarFills.Length]);
+                WriteBar(innerWidth - 2, barFills[(y - Y) % barFills.Length]);
                 Terminal.Write(' ');
             }
             else if (Hint == PaneHint.List && y > detailY && y <= detailY + ListHintRows) {

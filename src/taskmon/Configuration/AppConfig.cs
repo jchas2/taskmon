@@ -10,6 +10,9 @@ using Task.Monitor.System;
 using Task.Monitor.System.Configuration;
 using Task.Monitor.System.Controls.Chart;
 using Task.Monitor.System.Services;
+#if __LINUX__
+using Task.Monitor.System.Services.Common;
+#endif
 using Task.Monitor.System.Services.Health;
 
 namespace Task.Monitor.Configuration;
@@ -30,7 +33,7 @@ public sealed class AppConfig
     
 #if __WIN32__
     private bool useIrixMode = false;
-#elif __APPLE__
+#elif __UNIX__
     private bool useIrixMode = true;
 #endif
 
@@ -117,6 +120,12 @@ public sealed class AppConfig
                     userPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                         Constants.AppName, Constants.ConfigVersionDirectory);
                 }
+                else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {
+                    userPath = Path.Combine(
+                        XdgBaseDirectory(Environment.GetEnvironmentVariable("XDG_CONFIG_HOME"), ".config"),
+                        Constants.AppName,
+                        Constants.ConfigVersionDirectory);
+                }
 
                 return DefaultPath(fileSystem, userPath);
             }
@@ -144,6 +153,12 @@ public sealed class AppConfig
                 else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
                     eventsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                         Constants.AppName, Constants.EventsFolder);
+                }
+                else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {
+                    eventsPath = Path.Combine(
+                        XdgBaseDirectory(Environment.GetEnvironmentVariable("XDG_STATE_HOME"), Path.Combine(".local", "state")),
+                        Constants.AppName,
+                        "events");
                 }
 
                 if (eventsPath.Length == 0 ||
@@ -189,8 +204,8 @@ public sealed class AppConfig
                 
             string tempPath = Path.GetTempPath();
                 
-            if (fileSystem.DirectoryExists(tempPath) || fileSystem.TryCreateDirectory(tempPath)) {
-                PathPermissions.EnsureUserOwnership(tempPath);
+            // Everyone shares an existing temp folder, so its owner must not change.
+            if (fileSystem.DirectoryExists(tempPath) || TryCreateOwnedDirectory(fileSystem, tempPath)) {
                 return tempPath;
             }
                 
@@ -287,6 +302,12 @@ public sealed class AppConfig
                 logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     Constants.AppName, "Logs");
             }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {
+                logPath = Path.Combine(
+                    XdgBaseDirectory(Environment.GetEnvironmentVariable("XDG_STATE_HOME"), Path.Combine(".local", "state")),
+                    Constants.AppName,
+                    "logs");
+            }
 
             return DefaultPath(fileSystem, logPath);
         }
@@ -359,6 +380,24 @@ public sealed class AppConfig
         get => uxSection?.GetBool(Constants.Keys.HighlightStatsColUpdate, true) ?? true;
         set => uxSection?.Add(Constants.Keys.HighlightStatsColUpdate, value.ToString());
     }
+
+#if __APPLE__
+    private static string HomeDirectory => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+#elif __WIN32__
+    private static string HomeDirectory => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+#elif __LINUX__
+    private static string HomeDirectory
+    {
+        get {
+            // sudo and pkexec set HOME to root's folder, so look up the user who ran them.
+            TargetUser user = TargetUser.Current();
+
+            return !user.IsSessionOwner && Directory.Exists(user.HomeDirectory)
+                ? user.HomeDirectory
+                : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        }
+    }
+#endif
 
     public bool IsBuiltInLayout(string name) =>
         allLayouts.Any(t => t.IsBuiltIn && t.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase));
@@ -1012,4 +1051,11 @@ public sealed class AppConfig
 
         PathPermissions.EnsureUserOwnership(path);
     }
+
+    // The XDG base directory spec: a variable holding an absolute path wins; an unset, empty or
+    // relative one means the default folder under home.
+    internal static string XdgBaseDirectory(string? variableValue, string homeDefault) =>
+        variableValue is { } path && Path.IsPathRooted(path)
+            ? path
+            : Path.Combine(HomeDirectory, homeDefault);
 }

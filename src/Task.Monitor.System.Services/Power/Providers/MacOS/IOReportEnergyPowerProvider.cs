@@ -9,7 +9,7 @@ internal sealed class IOReportEnergyPowerProvider(
     IOReportSampler                sampler,
     Func<IReadOnlyList<GpuDevice>> getGpus) : IReadingProvider<PowerReading>
 {
-    private static readonly (PowerComponent Component, string Rail)[] ReadingOrder = [
+    private static readonly (PowerComponent Component, string Rail)[] readingOrder = [
         (PowerComponent.Cpu,          PowerRails.Cpu),
         (PowerComponent.Cpu,          PowerRails.EfficiencyCores),
         (PowerComponent.Cpu,          PowerRails.PerformanceCores),
@@ -19,8 +19,8 @@ internal sealed class IOReportEnergyPowerProvider(
         (PowerComponent.Display,      PowerRails.Display),
     ];
 
-    private static readonly (PowerComponent, string) CpuTotal = (PowerComponent.Cpu, PowerRails.Cpu);
-    private static readonly (PowerComponent, string) GpuTotal = (PowerComponent.Gpu, PowerRails.Gpu);
+    private static readonly (PowerComponent, string) cpuTotal = (PowerComponent.Cpu, PowerRails.Cpu);
+    private static readonly (PowerComponent, string) gpuTotal = (PowerComponent.Gpu, PowerRails.Gpu);
 
     private readonly EnergyModelHealth    health  = new();
     private readonly EnergyCounterTracker tracker = new();
@@ -55,15 +55,15 @@ internal sealed class IOReportEnergyPowerProvider(
 
         Dictionary<(PowerComponent, string), double> joules = SumJoules(deltas);
 
-        bool    cpuMoved  = joules.GetValueOrDefault(CpuTotal) != 0;
-        double? gpuJoules = joules.Remove(GpuTotal, out double gpu) ? gpu : null;
+        bool    cpuMoved  = joules.GetValueOrDefault(cpuTotal) != 0;
+        double? gpuJoules = joules.Remove(gpuTotal, out double gpu) ? gpu : null;
 
         IReadOnlyDictionary<(PowerComponent, string), double> held = tracker.Add(joules, seconds, cpuMoved);
 
         EnergyModelState state = health.Update(
             Stopwatch.GetElapsedTime(started).TotalSeconds,
             cpuMoved,
-            held.GetValueOrDefault(CpuTotal));
+            held.GetValueOrDefault(cpuTotal));
 
         if (state != loggedState) {
             Trace.WriteLine($"{nameof(PowerService)}: IOReport Energy Model counters {state}");
@@ -75,7 +75,7 @@ internal sealed class IOReportEnergyPowerProvider(
             : new(held);
 
         if (gpuJoules is { } gpuEnergy) {
-            watts[GpuTotal] = gpuEnergy / seconds;
+            watts[gpuTotal] = gpuEnergy / seconds;
         }
 
         string gpuId = getGpus().FirstOrDefault()?.AdapterLuid.ToString() ?? "0";
@@ -95,11 +95,11 @@ internal sealed class IOReportEnergyPowerProvider(
 
         EnergyChannelFamily.AddBlocks(deltas, joules);
 
-        if (!joules.ContainsKey(CpuTotal)) {
+        if (!joules.ContainsKey(cpuTotal)) {
             double clusters = joules.Where(entry => entry.Key.Item1 == PowerComponent.Cpu).Sum(entry => entry.Value);
 
             if (clusters > 0) {
-                joules[CpuTotal] = clusters;
+                joules[cpuTotal] = clusters;
             }
         }
 
@@ -130,7 +130,7 @@ internal sealed class IOReportEnergyPowerProvider(
     {
         List<PowerReading> readings = new();
 
-        foreach ((PowerComponent component, string rail) in ReadingOrder) {
+        foreach ((PowerComponent component, string rail) in readingOrder) {
             if (!watts.TryGetValue((component, rail), out double value)) {
                 continue;
             }

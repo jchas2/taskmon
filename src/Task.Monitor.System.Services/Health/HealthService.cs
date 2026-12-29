@@ -16,8 +16,8 @@ public sealed partial class HealthService : WorkerService
     private const string MacDataVolume = "/System/Volumes/Data";
     private const string MacRootVolume = "/";
 
-    private static readonly TimeSpan ReportReadInterval = TimeSpan.FromMinutes(1);
-    private static readonly TimeSpan VolumeReadInterval = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan reportReadInterval = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan volumeReadInterval = TimeSpan.FromSeconds(30);
 
     private readonly HealthEvaluator    evaluator      = new();
     private readonly HungAppTracker     hungAppTracker = new();
@@ -36,7 +36,7 @@ public sealed partial class HealthService : WorkerService
 
     private static bool IsSystemVolume(string name) =>
         name is MacRootVolume or MacDataVolume ||
-        string.Equals(Path.GetPathRoot(Environment.SystemDirectory), name, StringComparison.OrdinalIgnoreCase);
+        string.Equals(SystemInfo.GetSystemRoot(), name, StringComparison.OrdinalIgnoreCase);
 
     internal static bool IsTracked(bool isSystem, bool isReadOnly) => isSystem || !isReadOnly;
 
@@ -46,7 +46,7 @@ public sealed partial class HealthService : WorkerService
 
         if (utcNow >= nextVolumeReadUtc) {
             volumes           = volumeTrends.Update(ReadVolumes(), utcNow);
-            nextVolumeReadUtc = utcNow + VolumeReadInterval;
+            nextVolumeReadUtc = utcNow + volumeReadInterval;
         }
 
         DiskInfo?    disks     = GetLatest<DiskInfo>();
@@ -55,7 +55,7 @@ public sealed partial class HealthService : WorkerService
         if (utcNow >= nextReportReadUtc) {
             reports           = ReadReports(thresholds.ReportLookbackHours, thresholds.EventHistorySize);
             drives            = ReadDrives(disks);
-            nextReportReadUtc = utcNow + ReportReadInterval;
+            nextReportReadUtc = utcNow + reportReadInterval;
 
             if (IsFirstCycle) {
                 Trace.WriteLine($"{ServiceName}: {reports.Count} crash and hang reports in the last {thresholds.ReportLookbackHours} hours");

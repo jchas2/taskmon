@@ -4,7 +4,7 @@ internal sealed class VolumeTrendTracker
 {
     private const double MinimumMinutes = 2.0;
 
-    private static readonly TimeSpan Window = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan window = TimeSpan.FromMinutes(10);
 
     private readonly Dictionary<string, Queue<(DateTime TimeUtc, long FreeBytes)>> history = new();
 
@@ -16,7 +16,7 @@ internal sealed class VolumeTrendTracker
 
         readings.Enqueue((utcNow, volume.FreeBytes));
 
-        while (utcNow - readings.Peek().TimeUtc > Window) {
+        while (utcNow - readings.Peek().TimeUtc > window) {
             readings.Dequeue();
         }
 

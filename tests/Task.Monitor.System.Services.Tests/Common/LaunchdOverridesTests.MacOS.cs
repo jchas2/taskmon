@@ -5,7 +5,7 @@ namespace Task.Monitor.System.Services.Tests.Common;
 
 public sealed class LaunchdOverridesTests
 {
-    private static readonly LaunchdOverrides Overrides = LaunchdOverrides.Parse(new Dictionary<string, object?> {
+    private static readonly LaunchdOverrides overrides = LaunchdOverrides.Parse(new Dictionary<string, object?> {
         ["com.example.disabled"] = true,
         ["com.example.enabled"]  = false,
         ["com.example.junk"]     = "not a bool"
@@ -14,13 +14,13 @@ public sealed class LaunchdOverridesTests
     [Fact]
     public void An_Override_Of_False_Is_Enabled_Even_When_The_Job_Says_Disabled()
     {
-        Assert.False(Overrides.IsDisabled("com.example.enabled", plistDisabled: true));
+        Assert.False(overrides.IsDisabled("com.example.enabled", plistDisabled: true));
     }
 
     [Fact]
     public void An_Override_Of_True_Is_Disabled()
     {
-        Assert.True(Overrides.IsDisabled("com.example.disabled", null));
+        Assert.True(overrides.IsDisabled("com.example.disabled", null));
     }
 
     [Fact]
@@ -35,25 +35,25 @@ public sealed class LaunchdOverridesTests
     [Fact]
     public void Approved_Still_Needs_Launchd_To_Enable_It()
     {
-        Assert.True(Overrides.IsDisabled("com.example.disabled", null, approved: true));
-        Assert.False(Overrides.IsDisabled("com.example.other", null, approved: true));
+        Assert.True(overrides.IsDisabled("com.example.disabled", null, approved: true));
+        Assert.False(overrides.IsDisabled("com.example.other", null, approved: true));
     }
 
     [Fact]
     public void Contains_Only_Labels_With_A_Boolean_Override()
     {
-        Assert.True(Overrides.Contains("com.example.disabled"));
-        Assert.True(Overrides.Contains("com.example.enabled"));
-        Assert.False(Overrides.Contains("com.example.junk"));
-        Assert.False(Overrides.Contains("com.example.other"));
-        Assert.False(Overrides.Contains(null));
+        Assert.True(overrides.Contains("com.example.disabled"));
+        Assert.True(overrides.Contains("com.example.enabled"));
+        Assert.False(overrides.Contains("com.example.junk"));
+        Assert.False(overrides.Contains("com.example.other"));
+        Assert.False(overrides.Contains(null));
     }
 
     [Fact]
     public void Defaults_To_Enabled()
     {
-        Assert.False(Overrides.IsDisabled("com.example.other", null));
-        Assert.False(Overrides.IsDisabled(null, null));
+        Assert.False(overrides.IsDisabled("com.example.other", null));
+        Assert.False(overrides.IsDisabled(null, null));
     }
 
     [Theory]
@@ -61,20 +61,20 @@ public sealed class LaunchdOverridesTests
     [InlineData(false)]
     public void Falls_Back_To_The_Jobs_Disabled_Key(bool plistDisabled)
     {
-        Assert.Equal(plistDisabled, Overrides.IsDisabled("com.example.other", plistDisabled));
+        Assert.Equal(plistDisabled, overrides.IsDisabled("com.example.other", plistDisabled));
     }
 
     [Fact]
     public void Not_Approved_Is_Disabled_Even_When_Launchd_Would_Run_It()
     {
-        Assert.True(Overrides.IsDisabled("com.example.enabled", false, approved: false));
+        Assert.True(overrides.IsDisabled("com.example.enabled", false, approved: false));
     }
 
     [Fact]
     public void Unknown_Approval_Leaves_It_To_Launchd()
     {
-        Assert.False(Overrides.IsDisabled("com.example.other", null, approved: null));
-        Assert.True(Overrides.IsDisabled("com.example.other", true, approved: null));
+        Assert.False(overrides.IsDisabled("com.example.other", null, approved: null));
+        Assert.True(overrides.IsDisabled("com.example.other", true, approved: null));
     }
 }
 #endif

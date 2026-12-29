@@ -2,6 +2,7 @@
 using System.Text.RegularExpressions;
 using Moq;
 using Task.Monitor.Cli.Utils;
+using Task.Monitor.System.Controls.Chart;
 using Task.Monitor.System.Controls.ListView;
 using Task.Monitor.Tests.Common;
 using ListViewControl = Task.Monitor.System.Controls.ListView.ListView;
@@ -11,15 +12,21 @@ public sealed class ListViewTests
 {
     private readonly RecordingTerminal terminal = new();
 
-    private static readonly Regex AnsiEscape   = new(@"\x1b\[[0-9;]*[A-Za-z]", RegexOptions.Compiled);
-    private static readonly Regex MoveToEscape = new(@"\x1b\[\d+;\d+H", RegexOptions.Compiled);
+    private static readonly Regex ansiEscape   = new(@"\x1b\[[0-9;]*[A-Za-z]", RegexOptions.Compiled);
+    private static readonly Regex moveToEscape = new(@"\x1b\[\d+;\d+H", RegexOptions.Compiled);
 
     private const char Esc = (char)27;
 
-    private static readonly Color RowBackground  = ConsolePalette.Black;
-    private static readonly Color RowForeground  = ConsolePalette.White;
-    private static readonly Color CellBackground = ConsolePalette.Red;
-    private static readonly Color CellForeground = ConsolePalette.Yellow;
+    private const int MetreColumnWidth = 11;
+
+    private static readonly Color rowBackground  = ConsolePalette.Black;
+    private static readonly Color rowForeground  = ConsolePalette.White;
+    private static readonly Color cellBackground = ConsolePalette.Red;
+    private static readonly Color cellForeground = ConsolePalette.Yellow;
+
+    // Not palette colours, which are sent as indexes.
+    private static readonly Color metreBackground = Color.FromArgb(10, 20, 30);
+    private static readonly Color metreForeground = Color.FromArgb(40, 50, 60);
 
     private const string Up   = "▲";
     private const string Down = "▼";
@@ -208,8 +215,8 @@ public sealed class ListViewTests
             Height            = 10,
             X                 = 0,
             Y                 = 0,
-            BackgroundColour  = RowBackground,
-            ForegroundColour  = RowForeground,
+            BackgroundColour  = rowBackground,
+            ForegroundColour  = rowForeground,
             ShowBorder        = false,
             ShowColumnHeaders = false,
             ShowCheckboxes    = checkboxes
@@ -224,6 +231,31 @@ public sealed class ListViewTests
             new ListViewItem(new[] { "plain", "hot" }),
             new ListViewItem(new[] { "other", "cool" })
         });
+
+        return listView;
+    }
+
+    private ListViewControl BuildMetreListView(MetreControlStyle style, params string[] cells)
+    {
+        ListViewControl listView = new(terminal) {
+            Width             = cells.Length * MetreColumnWidth + 2,
+            Height            = 3,
+            BackgroundColour  = rowBackground,
+            ForegroundColour  = rowForeground,
+            EnableRowSelect   = false,
+            ShowBorder        = false,
+            ShowColumnHeaders = false
+        };
+
+        foreach (string _ in cells) {
+            listView.ColumnHeaders.Add(new ListViewColumnHeader(string.Empty) {
+                ColumnStyle = ListViewColumnStyle.Metre,
+                MetreStyle  = style,
+                Width       = MetreColumnWidth
+            });
+        }
+
+        listView.Items.Add(new ListViewItem(cells, metreBackground, metreForeground));
 
         return listView;
     }
@@ -253,19 +285,22 @@ public sealed class ListViewTests
         return listView;
     }
 
+    private static string CellText(AnsiScreen screen, int column) =>
+        string.Concat(Enumerable.Range(column * MetreColumnWidth, MetreColumnWidth - 1).Select(x => screen[x, 0].Glyph));
+
     [Fact]
     public void Checkbox_Gutter_Follows_The_Selection_Highlight()
     {
         ListViewControl listView = BuildColourfulListView(terminal, checkboxes: true);
 
-        listView.Items[0].SubItems[0].BackgroundColor = CellBackground;
-        listView.Items[0].SubItems[1].BackgroundColor = CellBackground;
+        listView.Items[0].SubItems[0].BackgroundColor = cellBackground;
+        listView.Items[0].SubItems[1].BackgroundColor = cellBackground;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 0);
 
         Assert.Contains(Bg(ConsolePalette.Gray), row);
-        Assert.Contains(Bg(CellBackground), row);
+        Assert.Contains(Bg(cellBackground), row);
     }
 
     [Fact]
@@ -358,9 +393,9 @@ public sealed class ListViewTests
         listView.Items[0].SubItems[0].Text = "TODO: <公司名稱>";
         listView.Draw();
 
-        string[] rowSegments = MoveToEscape.Split(terminal.Output);
+        string[] rowSegments = moveToEscape.Split(terminal.Output);
         string row           = Assert.Single(rowSegments, segment => segment.Contains("TODO:"));
-        string visibleRow    = AnsiEscape.Replace(row, string.Empty);
+        string visibleRow    = ansiEscape.Replace(row, string.Empty);
 
         Assert.Equal(listView.Width, visibleRow.TerminalWidth());
     }
@@ -545,6 +580,56 @@ public sealed class ListViewTests
         listView.Items.Remove(item);
         
         Assert.Equal(0, listView.ItemCount);
+    }
+
+    [Fact]
+    public void Metre_Columns_Can_Have_Different_Styles()
+    {
+        ListViewControl listView = BuildMetreListView(MetreControlStyle.Dots, "20", "100");
+        listView.ColumnHeaders[1].MetreStyle = MetreControlStyle.Bars;
+        listView.Draw();
+
+        AnsiScreen screen = new(terminal.Output);
+
+        Assert.Equal("⣿⣿        ", CellText(screen, column: 0));
+        Assert.Equal("||||||||||", CellText(screen, column: 1));
+    }
+
+    [Theory]
+    [InlineData(MetreControlStyle.Dots,   "⣿⣿⣿⣿      ")]
+    [InlineData(MetreControlStyle.Bars,   "||||      ")]
+    [InlineData(MetreControlStyle.Blocks, "          ")]
+    public void Metre_Column_Fills_Its_Share_Of_The_Width_In_Its_Style(MetreControlStyle style, string expected)
+    {
+        ListViewControl listView = BuildMetreListView(style, "40", "40");
+        listView.ColumnHeaders[1].ColumnStyle = ListViewColumnStyle.Text;
+        listView.Draw();
+
+        AnsiScreen screen = new(terminal.Output);
+
+        Assert.Equal(expected,     CellText(screen, column: 0));
+        Assert.Equal("40        ", CellText(screen, column: 1));
+
+        // Blocks are spaces on the bar's colour. The other styles are characters in it.
+        Color filledBackground = style == MetreControlStyle.Blocks ? metreForeground : metreBackground;
+
+        for (int x = 0; x < MetreColumnWidth; x++) {
+            Assert.Equal(AnsiScreen.Key(x < 4 ? filledBackground : metreBackground), screen[x, 0].Background);
+        }
+
+        Assert.Equal(AnsiScreen.Key(metreForeground), screen[0, 0].Foreground);
+    }
+
+    [Fact]
+    public void Metre_Column_Writes_Text_That_Is_Not_A_Number()
+    {
+        ListViewControl listView = BuildMetreListView(MetreControlStyle.Bars, "N/A", string.Empty);
+        listView.Draw();
+
+        AnsiScreen screen = new(terminal.Output);
+
+        Assert.Equal("N/A       ", CellText(screen, column: 0));
+        Assert.Equal("          ", CellText(screen, column: 1));
     }
 
     [Theory]
@@ -1158,31 +1243,13 @@ public sealed class ListViewTests
     {
         ListViewControl listView = BuildColourfulListView(terminal);
         ListViewSubItem cell     = listView.Items[0].SubItems[1];
-        cell.BackgroundColor = RowBackground;
-        cell.ForegroundColor = CellForeground;
+        cell.BackgroundColor = rowBackground;
+        cell.ForegroundColor = cellForeground;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 0);
 
-        Assert.DoesNotContain(Fg(CellForeground), row);
-        Assert.Contains(Bg(ConsolePalette.Gray), row);
-    }
-
-    [Fact]
-    public void Selected_Row_Keeps_A_Sub_Item_Marked_To_Keep_Its_Colour()
-    {
-        ListViewControl listView = BuildColourfulListView(terminal);
-        listView.BackgroundColour = ConsolePalette.Transparent;
-
-        ListViewSubItem cell = listView.Items[0].SubItems[1];
-        cell.BackgroundColor       = ConsolePalette.Transparent;
-        cell.ForegroundColor       = CellForeground;
-        cell.KeepColourOnSelection = true;
-        listView.Draw();
-
-        string row = RowSegment(terminal.Output, screenRow: 0);
-
-        Assert.Contains(Fg(CellForeground), row);
+        Assert.DoesNotContain(Fg(cellForeground), row);
         Assert.Contains(Bg(ConsolePalette.Gray), row);
     }
 
@@ -1190,16 +1257,36 @@ public sealed class ListViewTests
     public void Selected_Row_Keeps_A_Sub_Item_That_Set_Its_Own_Background()
     {
         ListViewControl listView = BuildColourfulListView(terminal);
-        listView.Items[0].SubItems[1].BackgroundColor = CellBackground;
-        listView.Items[0].SubItems[1].ForegroundColor = CellForeground;
+        listView.Items[0].SubItems[1].BackgroundColor = cellBackground;
+        listView.Items[0].SubItems[1].ForegroundColor = cellForeground;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 0);
 
         // The custom cell survives the selection band...
-        Assert.Contains(Bg(CellBackground), row);
-        Assert.Contains(Fg(CellForeground), row);
+        Assert.Contains(Bg(cellBackground), row);
+        Assert.Contains(Fg(cellForeground), row);
         // ...while the untouched cell and the trailing filler take the unfocused highlight.
+        Assert.Contains(Bg(ConsolePalette.Gray), row);
+    }
+
+    [Fact]
+    public void Selected_Row_Keeps_The_Colours_Of_A_Metre_Column()
+    {
+        ListViewControl listView = BuildColourfulListView(terminal);
+        listView.BackgroundColour = ConsolePalette.Transparent;
+
+        listView.ColumnHeaders[1].ColumnStyle = ListViewColumnStyle.Metre;
+
+        ListViewSubItem cell = listView.Items[0].SubItems[1];
+        cell.Text            = "50";
+        cell.BackgroundColor = ConsolePalette.Transparent;
+        cell.ForegroundColor = cellForeground;
+        listView.Draw();
+
+        string row = RowSegment(terminal.Output, screenRow: 0);
+
+        Assert.Contains(Fg(cellForeground), row);
         Assert.Contains(Bg(ConsolePalette.Gray), row);
     }
 
@@ -1210,16 +1297,16 @@ public sealed class ListViewTests
         listView.BackgroundHighlightColour            = ConsolePalette.Blue;
         listView.ForegroundHighlightColour            = ConsolePalette.Green;
         listView.Focused                              = true;
-        listView.Items[0].SubItems[1].BackgroundColor = CellBackground;
-        listView.Items[0].SubItems[1].ForegroundColor = CellForeground;
+        listView.Items[0].SubItems[1].BackgroundColor = cellBackground;
+        listView.Items[0].SubItems[1].ForegroundColor = cellForeground;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 0);
 
         Assert.Contains(Bg(ConsolePalette.Blue), row);   // default cell + filler
         Assert.Contains(Fg(ConsolePalette.Green), row);
-        Assert.Contains(Bg(CellBackground), row);        // custom cell preserved
-        Assert.Contains(Fg(CellForeground), row);
+        Assert.Contains(Bg(cellBackground), row);        // custom cell preserved
+        Assert.Contains(Fg(cellForeground), row);
     }
 
     [Fact]
@@ -1233,7 +1320,7 @@ public sealed class ListViewTests
         Assert.Contains(Bg(ConsolePalette.Gray), row);
         Assert.Contains(Fg(ConsolePalette.Black), row);
         // No cell paints itself in the list background: the whole strip is the highlight.
-        Assert.DoesNotContain(Bg(RowBackground), row);
+        Assert.DoesNotContain(Bg(rowBackground), row);
     }
 
     [Fact]
@@ -1595,28 +1682,54 @@ public sealed class ListViewTests
         Assert.Equal(expectedWidth, width);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("N/A")]
+    [InlineData("NaN")]
+    [InlineData("40%")]
+    [InlineData("23,5")]
+    public void TryGetMetreCells_Is_False_For_Anything_But_A_Number(string text) =>
+        Assert.False(ListViewControl.TryGetMetreCells(text, 10, out _));
+
+    [Theory]
+    [InlineData("0",    0)]
+    [InlineData("0.1",  1)]
+    [InlineData("4",    1)]
+    [InlineData("25",   3)]
+    [InlineData("30",   3)]
+    [InlineData("50",   5)]
+    [InlineData("70",   7)]
+    [InlineData("100",  10)]
+    [InlineData("120",  10)]
+    [InlineData("-50",  0)]
+    public void TryGetMetreCells_Rounds_To_Whole_Cells_And_Shows_Any_Load(string text, int expected)
+    {
+        Assert.True(ListViewControl.TryGetMetreCells(text, 10, out int cells));
+        Assert.Equal(expected, cells);
+    }
+
     [Fact]
     public void Unselected_Row_Is_Never_Highlighted_Even_With_A_Custom_Cell()
     {
         ListViewControl listView = BuildColourfulListView(terminal);
-        listView.Items[1].SubItems[1].BackgroundColor = CellBackground;
+        listView.Items[1].SubItems[1].BackgroundColor = cellBackground;
         listView.Draw();
 
         string row = RowSegment(terminal.Output, screenRow: 1);
 
-        Assert.Contains(Bg(CellBackground), row);
+        Assert.Contains(Bg(cellBackground), row);
         Assert.DoesNotContain(Bg(ConsolePalette.Gray), row);
     }
 
     private string VisibleBottomBorder()
     {
         // The bottom border row as the terminal shows it, colour sequences removed.
-        string row = Assert.Single(MoveToEscape.Split(terminal.Output), segment => segment.Contains('╰'));
-        return AnsiEscape.Replace(row, string.Empty);
+        string row = Assert.Single(moveToEscape.Split(terminal.Output), segment => segment.Contains('╰'));
+        return ansiEscape.Replace(row, string.Empty);
     }
 
     private static IEnumerable<int> WrittenRows(string output) =>
-        MoveToEscape
+        moveToEscape
             .Matches(output)
             .Select(move => int.Parse(move.Value[2..move.Value.IndexOf(';')]) - 1);
 }

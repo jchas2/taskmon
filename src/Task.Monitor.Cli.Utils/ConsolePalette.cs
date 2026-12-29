@@ -31,7 +31,7 @@ public static class ConsolePalette
         0,
         0);
 
-    private static readonly Dictionary<string, Color> NamedColours = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, Color> namedColours = new(StringComparer.OrdinalIgnoreCase)
     {
         ["black"]       = Black,
         ["darkblue"]    = DarkBlue,
@@ -57,7 +57,7 @@ public static class ConsolePalette
 
     // Maps each standard palette colour (by opaque ARGB) to its 4-bit ANSI
     // colour index (0-15). 
-    private static readonly Dictionary<int, int> AnsiIndexLookup = new()
+    private static readonly Dictionary<int, int> ansiIndexLookup = new()
     {
         [Black.ToArgb()]       = 0,
         [DarkRed.ToArgb()]     = 1,
@@ -153,7 +153,7 @@ public static class ConsolePalette
                 (int)(packed & 0xFF));
         }
 
-        return NamedColours.GetValueOrDefault(text, fallback);
+        return namedColours.GetValueOrDefault(text, fallback);
     }
 
     public static bool IsTransparent(this Color colour) => colour.A == 0;
@@ -195,6 +195,6 @@ public static class ConsolePalette
             return false;
         }
 
-        return AnsiIndexLookup.TryGetValue(colour.ToArgb(), out index);
+        return ansiIndexLookup.TryGetValue(colour.ToArgb(), out index);
     }
 }

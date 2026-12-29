@@ -48,3 +48,57 @@ jobs:
     - name: Style
       run: ./eng/build.sh --style
 
+  build-linux:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Make build script executable
+      run: chmod +x ./eng/build.sh
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Restore dependencies
+      run: ./eng/build.sh --restore
+    - name: Build
+      run: ./eng/build.sh --build --config Debug
+    - name: Test
+      run: ./eng/build.sh --test
+    - name: Style
+      run: ./eng/build.sh --style
+
+  # The ARM64 jobs leave out the style check, which reads the same code as the x64 ones.
+  build-windows-arm64:
+    runs-on: windows-11-arm
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Restore dependencies
+      run: ./eng/build.ps1 -restore
+    - name: Build
+      run: ./eng/build.ps1 -build -config Debug
+    - name: Test
+      run: ./eng/build.ps1 -test
+
+  build-linux-arm64:
+    runs-on: ubuntu-26.04-arm
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Make build script executable
+      run: chmod +x ./eng/build.sh
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Restore dependencies
+      run: ./eng/build.sh --restore
+    - name: Build
+      run: ./eng/build.sh --build --config Debug
+    - name: Test
+      run: ./eng/build.sh --test

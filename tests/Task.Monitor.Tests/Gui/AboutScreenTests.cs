@@ -11,7 +11,7 @@ using Task.Monitor.Tests.Common;
 
 namespace Task.Monitor.Tests.Gui;
 
-public sealed class AboutScreenTests
+public sealed partial class AboutScreenTests
 {
     private readonly RunContextHelper runContextHelper;
     private readonly RunContext       runContext;
@@ -76,13 +76,12 @@ public sealed class AboutScreenTests
             control => Assert.IsType<ListView>(control));
     }
 
+#if __APPLE__ || __WIN32__
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void C_Copies_The_Details_And_Says_Whether_It_Worked(bool works)
     {
-        runContext.ServiceController.AddService(new CpuService());
-
         AboutScreen screen = Shown();
         string?     copied = null;
 
@@ -99,12 +98,10 @@ public sealed class AboutScreenTests
         screen.Close();
 
         Assert.NotNull(copied);
-        Assert.StartsWith($"{Strings.AboutProductName}\n  {Strings.AboutLabelVersion}: ", copied);
-        Assert.Contains($"\n\n{Strings.AboutSamplingEngine}\n  {Strings.AboutLabelUptime}: ", copied);
-        Assert.Contains($"\n  {Strings.ServiceNameCpu}: {Strings.ServiceStatus_None}\n", copied);
-        Assert.Contains($"\n\n{Strings.AboutSectionFiles}\n", copied);
+        Assert.StartsWith($"{Strings.AboutProductName}\n", copied);
         Assert.Contains(works ? Strings.AboutCopied : Strings.AboutCopyFailed, output);
     }
+#endif
 
     [Fact]
     public void Default_Properties_After_Construction_Have_Default_Values()
@@ -127,6 +124,23 @@ public sealed class AboutScreenTests
         Assert.Equal(0, screen.X);
         Assert.Equal(0, screen.Y);
     }
+
+#if __APPLE__ || __WIN32__
+    [Fact]
+    public void DetailsText_Lists_The_App_Its_Samplers_And_Its_Files()
+    {
+        runContext.ServiceController.AddService(new CpuService());
+
+        AboutScreen screen = Shown();
+        string text        = screen.DetailsText();
+        screen.Close();
+
+        Assert.StartsWith($"{Strings.AboutProductName}\n  {Strings.AboutLabelVersion}: ", text);
+        Assert.Contains($"\n\n{Strings.AboutSamplingEngine}\n  {Strings.AboutLabelUptime}: ", text);
+        Assert.Contains($"\n  {Strings.ServiceNameCpu}: {Strings.ServiceStatus_None}\n", text);
+        Assert.Contains($"\n\n{Strings.AboutSectionFiles}\n", text);
+    }
+#endif
 
     [Fact]
     public void Draw_Shows_The_Banner_And_The_Exit_Key()

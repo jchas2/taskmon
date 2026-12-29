@@ -14,16 +14,17 @@ a pull request.
 Setup, build, test, publish and debugging instructions are in the README's
 [Development Guide](../README.md#development-guide). In short:
 
-| | macOS | Windows |
+| | macOS and Linux | Windows |
 |---|---|---|
 | Build | `./build.sh` | `.\build.ps1` |
 | Test | `./test.sh` | `.\test.ps1` |
 | Check style | `./style.sh` | `.\style.ps1` |
 
-taskmon runs on **macOS (Apple Silicon)** and **Windows**. A normal build only compiles your own
-platform's `#if` code. On macOS, `./build-win32.ps1` compiles the Windows code paths as a check. CI
-builds and tests both platforms, so make sure the `build-macos` and `build-windows` jobs pass on your
-pull request.
+taskmon runs on **macOS (Apple Silicon)**, **Windows** and **Linux**. A normal build only compiles
+your own platform's `#if` code. On macOS and Linux, `./check-platforms.sh` compiles all three
+platforms' code paths as a check. On Windows, `./build-linux.ps1` compiles the Linux ones. CI builds
+and tests all three platforms, with Windows and Linux on both x64 and ARM64, so make sure every
+`build-` job passes on your pull request.
 
 ## Code style
 
@@ -40,8 +41,10 @@ Follow [docs/CODING_STYLE.md](../docs/CODING_STYLE.md). The short version:
   shouldn't share a column. `dotnet run eng/tools/align-columns.cs -- <path>` fixes the alignment.
   Don't run a whole-file reformat (`dotnet format whitespace`, IDE "Reformat Code"), because it
   removes it.
-- Native calls belong in the `Task.Monitor.Interop.Mach` and `Task.Monitor.Interop.Win32` projects,
-  and platform code goes in `.MacOS.cs` / `.Windows.cs` partial files.
+- Native calls belong in the `Task.Monitor.Interop.Mach`, `Task.Monitor.Interop.Win32` and
+  `Task.Monitor.Interop.Linux` projects, with calls that work the same on macOS and Linux in
+  `Task.Monitor.Interop.Unix`. Platform code goes in `.MacOS.cs` / `.Windows.cs` / `.Linux.cs`
+  partial files, with code that macOS and Linux share in `.Unix.cs`.
 
 ## Dependencies
 
@@ -51,7 +54,7 @@ and Moq.
 
 ## Pull request checklist
 
-- [ ] Builds and tests pass on macOS and Windows (CI).
+- [ ] Builds and tests pass on macOS, Windows and Linux (CI).
 - [ ] New behaviour has tests in the matching project under `tests/`.
 - [ ] Code follows [docs/CODING_STYLE.md](../docs/CODING_STYLE.md), and `./style.sh` (or `.\style.ps1`) passes.
 - [ ] No new third-party runtime dependencies.

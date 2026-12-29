@@ -5,7 +5,7 @@ namespace Task.Monitor.System.Services.Tests.DiskSpace;
 
 public sealed class StableTreemapLayoutTests
 {
-    private static readonly Rectangle Bounds = new(
+    private static readonly Rectangle bounds = new(
         0,
         0,
         40,
@@ -17,7 +17,7 @@ public sealed class StableTreemapLayoutTests
         StableTreemapLayout layout = new();
         TreemapItem[] items        = [new TreemapItem { Id = "A", Weight = 100 }];
 
-        IReadOnlyList<TreemapCell> first  = layout.Layout(items, Bounds);
+        IReadOnlyList<TreemapCell> first  = layout.Layout(items, bounds);
 
         IReadOnlyList<TreemapCell> second = layout.Layout(items, new Rectangle(
             0,
@@ -43,7 +43,7 @@ public sealed class StableTreemapLayoutTests
             new TreemapItem { Id = "B", Weight = 50 }
         ];
 
-        IReadOnlyList<TreemapCell> cells = layout.Layout(items, Bounds);
+        IReadOnlyList<TreemapCell> cells = layout.Layout(items, bounds);
 
         Assert.Equal(2, cells.Count);
     }
@@ -55,11 +55,11 @@ public sealed class StableTreemapLayoutTests
 
         IReadOnlyList<TreemapCell> first = layout.Layout(
             [new TreemapItem { Id = "A", Weight = 100 }],
-            Bounds);
+            bounds);
 
         IReadOnlyList<TreemapCell> second = layout.Layout(
             [new TreemapItem { Id = "A", Weight = 100 }, new TreemapItem { Id = "B", Weight = 50 }],
-            Bounds);
+            bounds);
 
         Assert.NotSame(first, second);
         Assert.Equal(2, second.Count);
@@ -72,11 +72,11 @@ public sealed class StableTreemapLayoutTests
 
         IReadOnlyList<TreemapCell> first = layout.Layout(
             [new TreemapItem { Id = "A", Weight = 100 }, new TreemapItem { Id = "B", Weight = 99 }],
-            Bounds);
+            bounds);
 
         IReadOnlyList<TreemapCell> second = layout.Layout(
             [new TreemapItem { Id = "A", Weight = 99 }, new TreemapItem { Id = "B", Weight = 100 }],
-            Bounds);
+            bounds);
 
         Assert.NotSame(first, second);
     }
@@ -88,12 +88,12 @@ public sealed class StableTreemapLayoutTests
 
         IReadOnlyList<TreemapCell> first = layout.Layout(
             [new TreemapItem { Id = "A", Weight = 100 }, new TreemapItem { Id = "B", Weight = 50 }],
-            Bounds);
+            bounds);
 
         // A 5% increase - below the 10% threshold - should not move anything.
         IReadOnlyList<TreemapCell> second = layout.Layout(
             [new TreemapItem { Id = "A", Weight = 105 }, new TreemapItem { Id = "B", Weight = 50 }],
-            Bounds);
+            bounds);
 
         Assert.Same(first, second);
     }
@@ -105,12 +105,12 @@ public sealed class StableTreemapLayoutTests
 
         IReadOnlyList<TreemapCell> first = layout.Layout(
             [new TreemapItem { Id = "A", Weight = 100 }, new TreemapItem { Id = "B", Weight = 50 }],
-            Bounds);
+            bounds);
 
         // A 50% increase - well past the threshold - should trigger a fresh layout.
         IReadOnlyList<TreemapCell> second = layout.Layout(
             [new TreemapItem { Id = "A", Weight = 150 }, new TreemapItem { Id = "B", Weight = 50 }],
-            Bounds);
+            bounds);
 
         Assert.NotSame(first, second);
 

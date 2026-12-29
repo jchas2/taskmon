@@ -50,6 +50,8 @@ public static partial class SystemInfo
         return Environment.OSVersion.VersionString;
     }
 
+    private static string GetSystemRootInternal() => Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
+
     private static bool IsRunningAsRootInternal()
     {
         using var identity = WindowsIdentity.GetCurrent();

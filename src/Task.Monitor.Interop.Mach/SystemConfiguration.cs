@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace Task.Monitor.Interop.Mach;
 
-// SystemConfiguration/SCDynamicStoreCopySpecific.h and SCNetworkConfiguration.h.
 public static class SystemConfiguration
 {
     public const string GlobalIPv4StateKey  = "State:/Network/Global/IPv4";

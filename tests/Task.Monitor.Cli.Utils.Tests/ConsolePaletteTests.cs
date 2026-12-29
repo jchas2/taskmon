@@ -6,7 +6,7 @@ public sealed class ConsolePaletteTests
 {
     private const char Esc = (char)27;
 
-    private static readonly Color Fallback = Color.FromArgb(
+    private static readonly Color fallback = Color.FromArgb(
         255,
         1,
         2,
@@ -59,13 +59,13 @@ public sealed class ConsolePaletteTests
     [InlineData("#6272a4", "#ffffff")]
     public void ContrastingText_Picks_Black_Or_White_Whichever_Stands_Out_More(string background, string text) =>
         Assert.Equal(
-            ConsolePalette.FromHex(text, Fallback).ToArgb(),
-            ConsolePalette.ContrastingText(ConsolePalette.FromHex(background, Fallback)).ToArgb());
+            ConsolePalette.FromHex(text, fallback).ToArgb(),
+            ConsolePalette.ContrastingText(ConsolePalette.FromHex(background, fallback)).ToArgb());
 
     [Fact]
     public void ContrastRatio_Runs_From_1_For_The_Same_Colour_To_21_For_Black_On_White()
     {
-        Assert.Equal(1.0,  ConsolePalette.ContrastRatio(Fallback, Fallback), precision: 6);
+        Assert.Equal(1.0,  ConsolePalette.ContrastRatio(fallback, fallback), precision: 6);
         Assert.Equal(21.0, ConsolePalette.ContrastRatio(ConsolePalette.Black, ConsolePalette.White), precision: 6);
         Assert.Equal(21.0, ConsolePalette.ContrastRatio(ConsolePalette.White, ConsolePalette.Black), precision: 6);
     }
@@ -121,7 +121,7 @@ public sealed class ConsolePaletteTests
     [InlineData("darkblue")]
     public void FromHex_Falls_Back_To_Legacy_Colour_Names(string value)
     {
-        Color colour = ConsolePalette.FromHex(value, Fallback);
+        Color colour = ConsolePalette.FromHex(value, fallback);
 
         Assert.Equal(ConsolePalette.DarkBlue.ToArgb(), colour.ToArgb());
     }
@@ -138,7 +138,7 @@ public sealed class ConsolePaletteTests
         int    g,
         int    b)
     {
-        Color colour = ConsolePalette.FromHex(value, Fallback);
+        Color colour = ConsolePalette.FromHex(value, fallback);
 
         Assert.Equal(a, colour.A);
         Assert.Equal(r, colour.R);
@@ -152,7 +152,7 @@ public sealed class ConsolePaletteTests
     [InlineData("#00000000")]
     public void FromHex_Parses_Transparent_As_Alpha_Zero(string value)
     {
-        Color colour = ConsolePalette.FromHex(value, Fallback);
+        Color colour = ConsolePalette.FromHex(value, fallback);
 
         Assert.Equal(0, colour.A);
         Assert.True(colour.IsTransparent());
@@ -166,9 +166,9 @@ public sealed class ConsolePaletteTests
     [InlineData("#12")]
     public void FromHex_Returns_Fallback_For_Invalid_Input(string? value)
     {
-        Color colour = ConsolePalette.FromHex(value, Fallback);
+        Color colour = ConsolePalette.FromHex(value, fallback);
 
-        Assert.Equal(Fallback.ToArgb(), colour.ToArgb());
+        Assert.Equal(fallback.ToArgb(), colour.ToArgb());
     }
 
     public static IEnumerable<object[]> StandardColours()
@@ -223,7 +223,7 @@ public sealed class ConsolePaletteTests
     [InlineData("#80FF8800")]
     public void ToHex_FromHex_RoundTrips(string value)
     {
-        Color colour = ConsolePalette.FromHex(value, Fallback);
+        Color colour = ConsolePalette.FromHex(value, fallback);
         
         Assert.Equal(value, ConsolePalette.ToHex(colour));
     }

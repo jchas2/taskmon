@@ -60,6 +60,8 @@ public static class TipCatalogue
 #elif __APPLE__
         Strings.TipDaemons,
         Strings.TipStartupToggle,
+#elif __LINUX__
+        Strings.TipStartupToggle,
 #endif
     ];
 

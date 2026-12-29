@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 
 namespace Task.Monitor.Tests.Gui.Controls.SystemInformation;
 
-public sealed class SystemInfoControlTests
+public sealed partial class SystemInfoControlTests
 {
     // Note: Index into navMenu.MenuItems - keep in sync with SystemInfoControl's nav.
     private const int Cpu    = 0;
@@ -32,12 +32,17 @@ public sealed class SystemInfoControlTests
     private const int Disk    = 4;
     private const int Network = 5;
 
-    private static readonly int[] AllSections = [Cpu, Memory, Gpu, Npu, Disk, Network];
-#else
+    private static readonly int[] allSections = [Cpu, Memory, Gpu, Npu, Disk, Network];
+#elif __WIN32__
     private const int Disk    = 3;
     private const int Network = 4;
 
-    private static readonly int[] AllSections = [Cpu, Memory, Gpu, Disk, Network];
+    private static readonly int[] allSections = [Cpu, Memory, Gpu, Disk, Network];
+#elif __LINUX__
+    private const int Disk    = 3;
+    private const int Network = 4;
+
+    private static readonly int[] allSections = [Cpu, Memory, Gpu, Disk, Network];
 #endif
 
     private readonly ITestOutputHelper outputHelper;
@@ -364,7 +369,20 @@ public sealed class SystemInfoControlTests
 
         ctrl.Unload();
     }
-#else
+#elif __WIN32__
+    [Fact]
+    public void Gpu_Section_Has_No_Cores_Row()
+    {
+        SystemInfoControl ctrl = CreateControl();
+        ctrl.Sample(BuildSnapshot());
+        ctrl.SelectSectionForTests(Gpu);
+        ctrl.Draw();
+
+        Assert.Empty(ValuesOf(ctrl, "Cores:"));
+
+        ctrl.Unload();
+    }
+#elif __LINUX__
     [Fact]
     public void Gpu_Section_Has_No_Cores_Row()
     {
@@ -397,7 +415,7 @@ public sealed class SystemInfoControlTests
         SystemInfoControl ctrl = CreateControl();
         ctrl.Sample(BuildSnapshot());
 
-        foreach (int navIndex in AllSections) {
+        foreach (int navIndex in allSections) {
             ctrl.SelectSectionForTests(navIndex);
             ctrl.Draw();
 
@@ -478,7 +496,9 @@ public sealed class SystemInfoControlTests
 
 #if __APPLE__
         Assert.Contains("NPU", output);
-#else
+#elif __WIN32__
+        Assert.DoesNotContain("NPU", output);
+#elif __LINUX__
         Assert.DoesNotContain("NPU", output);
 #endif
 
@@ -653,7 +673,7 @@ public sealed class SystemInfoControlTests
 
         Assert.Contains(ctrl.SummaryItemsForTests, item => item.SubItems[1].Text == Environment.MachineName.ToUpper());
 
-        foreach (int navIndex in AllSections) {
+        foreach (int navIndex in allSections) {
             runContextHelper.terminal.Invocations.Clear();
 
             ctrl.SelectSectionForTests(navIndex);

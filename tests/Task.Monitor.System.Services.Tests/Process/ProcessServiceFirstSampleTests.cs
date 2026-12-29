@@ -6,7 +6,7 @@ public sealed class ProcessServiceFirstSampleTests
 {
     private const ulong Megabyte = 1024UL * 1024UL;
 
-    private static readonly DateTime PreviousSample = new(
+    private static readonly DateTime previousSample = new(
         2026,
         11,
         1,
@@ -19,23 +19,23 @@ public sealed class ProcessServiceFirstSampleTests
     public void A_Process_Already_Running_Counts_Nothing_On_Its_First_Sample()
     {
         ProcessSample sample = new() {
-            StartTimeUtc   = PreviousSample.AddDays(-1),
+            StartTimeUtc   = previousSample.AddDays(-1),
             DiskWriteBytes = 50_000 * Megabyte
         };
 
-        Assert.Equal(0.0, ProcessService.FirstDiskBytesPerSecond(sample, PreviousSample, 1.5));
+        Assert.Equal(0.0, ProcessService.FirstDiskBytesPerSecond(sample, previousSample, 1.5));
     }
 
     [Fact]
     public void A_Process_Started_Since_The_Last_Sample_Counts_All_Of_Its_Disk_Use()
     {
         ProcessSample sample = new() {
-            StartTimeUtc   = PreviousSample.AddSeconds(1),
+            StartTimeUtc   = previousSample.AddSeconds(1),
             DiskReadBytes  = 1 * Megabyte,
             DiskWriteBytes = 255 * Megabyte
         };
 
-        Assert.Equal(128.0 * Megabyte, ProcessService.FirstDiskBytesPerSecond(sample, PreviousSample, 2.0));
+        Assert.Equal(128.0 * Megabyte, ProcessService.FirstDiskBytesPerSecond(sample, previousSample, 2.0));
     }
 
     [Fact]
@@ -43,14 +43,14 @@ public sealed class ProcessServiceFirstSampleTests
     {
         ProcessSample sample = new() { DiskWriteBytes = 50_000 * Megabyte };
 
-        Assert.Equal(0.0, ProcessService.FirstDiskBytesPerSecond(sample, PreviousSample, 1.5));
+        Assert.Equal(0.0, ProcessService.FirstDiskBytesPerSecond(sample, previousSample, 1.5));
     }
 
     [Fact]
     public void The_Very_First_Sample_Counts_Nothing()
     {
         ProcessSample sample = new() {
-            StartTimeUtc   = PreviousSample,
+            StartTimeUtc   = previousSample,
             DiskWriteBytes = 50_000 * Megabyte
         };
 

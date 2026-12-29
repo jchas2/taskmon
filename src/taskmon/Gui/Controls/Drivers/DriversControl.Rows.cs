@@ -42,6 +42,7 @@ public sealed partial class DriversControl
         filter.Matches(
             driver.Name,
             driver.DisplayName,
+            driver.Description,
             driver.Publisher,
             driver.ImagePath);
 
@@ -62,6 +63,11 @@ public sealed partial class DriversControl
             : theme.StatusWarning;
 
         detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailName,         Cell(driver.DisplayName),      theme));
+
+        // Linux describes each kernel module; Windows and macOS drivers have only a name.
+        if (driver.Description is { Length: > 0 } description) {
+            detailView.Items.Add(CommonControl.PropertyRow(Strings.DetailDescription, description, theme));
+        }
 
         detailView.Items.Add(CommonControl.PropertyRow(
             Strings.DetailStatus,

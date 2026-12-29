@@ -1087,4 +1087,23 @@ node.2=pane,memory
         Assert.DoesNotContain("default-layout=", fresh.ToString());
         Assert.DoesNotContain("use-large-charts", fresh.ToString());
     }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("relative/config")]
+    public void XdgBaseDirectory_Falls_Back_To_Home_Without_An_Absolute_Path(string? variableValue)
+    {
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+        Assert.Equal(Path.Combine(home, ".config"), AppConfig.XdgBaseDirectory(variableValue, ".config"));
+    }
+
+    [Fact]
+    public void XdgBaseDirectory_Uses_An_Absolute_Path_From_The_Variable()
+    {
+        string custom = Path.Combine(Path.GetTempPath(), "xdg-config");
+
+        Assert.Equal(custom, AppConfig.XdgBaseDirectory(custom, ".config"));
+    }
 }

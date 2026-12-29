@@ -36,6 +36,10 @@ public sealed partial class StartupControl
         StartupEntrySource.LaunchAgent  => Strings.StartupTypeLaunchAgent,
         StartupEntrySource.LaunchDaemon => Strings.StartupTypeLaunchDaemon,
 #endif
+#if __LINUX__
+        StartupEntrySource.Autostart   => Strings.StartupTypeAutostart,
+        StartupEntrySource.SystemdUnit => Strings.StartupTypeSystemdUnit,
+#endif
                                       _ => source.ToString()
     };
 

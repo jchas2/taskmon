@@ -5,14 +5,14 @@ namespace Task.Monitor.System.Services.Tests.DiskSpace;
 public sealed class DiskSpaceAccumulatorTests
 {
     // Works cross-platform. 
-    private static readonly string Root = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "Root");
+    private static readonly string root = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "Root");
 
     [Fact]
     public void AddFile_Attributes_Size_To_The_Root_Level_Ancestor_Only()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
-        accumulator.EnterFolder(Root);
+        accumulator.EnterFolder(root);
         accumulator.EnterFolder(UnderRoot("A"));
         accumulator.EnterFolder(UnderRoot("A", "B"));
         accumulator.AddFile(UnderRoot("A", "B"), UnderRoot("A", "B", "file.txt"), 100);
@@ -30,10 +30,10 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void AddFile_Sums_Multiple_Files_In_The_Same_Folder()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
-        accumulator.AddFile(Root, UnderRoot("one.txt"), 10);
-        accumulator.AddFile(Root, UnderRoot("two.txt"), 25);
+        accumulator.AddFile(root, UnderRoot("one.txt"), 10);
+        accumulator.AddFile(root, UnderRoot("two.txt"), 25);
 
         DiskSpaceSpecs specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
 
@@ -45,9 +45,9 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void EnterFolder_Increments_FoldersScanned_And_Tracks_CurrentPath_Only_While_Scanning()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
-        accumulator.EnterFolder(Root);
+        accumulator.EnterFolder(root);
         accumulator.EnterFolder(UnderRoot("A"));
 
         DiskSpaceSpecs scanning = accumulator.Snapshot(DiskSpaceScanState.Scanning, elapsedMilliseconds: 0);
@@ -61,12 +61,12 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void EnterFolder_Marks_The_Previous_Root_Level_Folder_Completed_When_The_Walk_Moves_To_A_Sibling()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
-        accumulator.RegisterDiscoveredFolder(Root, UnderRoot("A"));
-        accumulator.RegisterDiscoveredFolder(Root, UnderRoot("B"));
+        accumulator.RegisterDiscoveredFolder(root, UnderRoot("A"));
+        accumulator.RegisterDiscoveredFolder(root, UnderRoot("B"));
 
-        accumulator.EnterFolder(Root);
+        accumulator.EnterFolder(root);
         accumulator.EnterFolder(UnderRoot("A"));
         accumulator.EnterFolder(UnderRoot("A", "Sub"));
 
@@ -84,9 +84,9 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void EnterFolder_On_The_Root_Itself_Does_Not_Affect_Root_Level_Progress()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
-        accumulator.EnterFolder(Root);
+        accumulator.EnterFolder(root);
         accumulator.MarkScanComplete();
 
         DiskSpaceSpecs specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
@@ -98,9 +98,9 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void EnterFolder_With_No_Files_Still_Appears_In_The_Tree_With_A_Zero_Total()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
-        accumulator.EnterFolder(Root);
+        accumulator.EnterFolder(root);
         accumulator.EnterFolder(UnderRoot("Empty"));
 
         DiskSpaceSpecs specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
@@ -113,12 +113,12 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void MarkScanComplete_Completes_Whichever_Root_Level_Folder_Was_Last_Visited()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
-        accumulator.RegisterDiscoveredFolder(Root, UnderRoot("A"));
-        accumulator.RegisterDiscoveredFolder(Root, UnderRoot("B"));
+        accumulator.RegisterDiscoveredFolder(root, UnderRoot("A"));
+        accumulator.RegisterDiscoveredFolder(root, UnderRoot("B"));
 
-        accumulator.EnterFolder(Root);
+        accumulator.EnterFolder(root);
         accumulator.EnterFolder(UnderRoot("A"));
         accumulator.EnterFolder(UnderRoot("B"));
 
@@ -133,9 +133,9 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void RegisterDiscoveredFolder_Ignores_A_Folder_Discovered_Below_The_Root_Level()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
-        accumulator.RegisterDiscoveredFolder(Root, UnderRoot("A"));
+        accumulator.RegisterDiscoveredFolder(root, UnderRoot("A"));
         accumulator.RegisterDiscoveredFolder(UnderRoot("A"), UnderRoot("A", "Sub"));
 
         DiskSpaceSpecs specs = accumulator.Snapshot(DiskSpaceScanState.Scanning, elapsedMilliseconds: 0);
@@ -146,10 +146,10 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void RegisterDiscoveredFolder_Sets_RootLevelFoldersTotal_Before_Any_Of_Them_Are_Visited()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
-        accumulator.RegisterDiscoveredFolder(Root, UnderRoot("A"));
-        accumulator.RegisterDiscoveredFolder(Root, UnderRoot("B"));
+        accumulator.RegisterDiscoveredFolder(root, UnderRoot("A"));
+        accumulator.RegisterDiscoveredFolder(root, UnderRoot("B"));
 
         DiskSpaceSpecs specs = accumulator.Snapshot(DiskSpaceScanState.Scanning, elapsedMilliseconds: 0);
 
@@ -160,7 +160,7 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void SkipFolder_Increments_FoldersSkipped()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
         accumulator.SkipFolder();
         accumulator.SkipFolder();
@@ -173,7 +173,7 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void Snapshot_Passes_Through_ErrorMessage()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
         DiskSpaceSpecs specs = accumulator.Snapshot(
             DiskSpaceScanState.Faulted, elapsedMilliseconds: 0, errorMessage: "Access denied.");
@@ -185,7 +185,7 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void Snapshot_Sorts_Children_By_TotalBytes_Descending()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
         accumulator.AddFile(UnderRoot("Small"), UnderRoot("Small", "a.txt"), 5);
         accumulator.AddFile(UnderRoot("Large"), UnderRoot("Large", "b.txt"), 500);
@@ -199,11 +199,11 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void TopFiles_Are_Sorted_By_Size_Descending()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
-        accumulator.AddFile(Root, UnderRoot("small.txt"), 1);
-        accumulator.AddFile(Root, UnderRoot("big.txt"), 1000);
-        accumulator.AddFile(Root, UnderRoot("medium.txt"), 100);
+        accumulator.AddFile(root, UnderRoot("small.txt"), 1);
+        accumulator.AddFile(root, UnderRoot("big.txt"), 1000);
+        accumulator.AddFile(root, UnderRoot("medium.txt"), 100);
 
         DiskSpaceSpecs specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
 
@@ -215,10 +215,10 @@ public sealed class DiskSpaceAccumulatorTests
     [Fact]
     public void TopFiles_Is_Capped_At_MaxTrackedFiles()
     {
-        DiskSpaceAccumulator accumulator = new(Root);
+        DiskSpaceAccumulator accumulator = new(root);
 
         for (int i = 0; i < DiskSpaceAccumulator.MaxTrackedFiles + 50; i++) {
-            accumulator.AddFile(Root, UnderRoot($"file{i}.txt"), i);
+            accumulator.AddFile(root, UnderRoot($"file{i}.txt"), i);
         }
 
         DiskSpaceSpecs specs = accumulator.Snapshot(DiskSpaceScanState.Completed, elapsedMilliseconds: 0);
@@ -230,5 +230,5 @@ public sealed class DiskSpaceAccumulatorTests
         Assert.Contains(specs.TopFiles, f => f.FullPath == UnderRoot("file249.txt"));
     }
 
-    private static string UnderRoot(params string[] parts) => Path.Combine([Root, .. parts]);
+    private static string UnderRoot(params string[] parts) => Path.Combine([root, .. parts]);
 }

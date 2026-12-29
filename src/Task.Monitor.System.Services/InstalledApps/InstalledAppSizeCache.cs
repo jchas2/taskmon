@@ -4,9 +4,9 @@ namespace Task.Monitor.System.Services.InstalledApps;
 
 public sealed partial class InstalledAppSizeCache
 {
-#if !__APPLE__
+#if __WIN32__
     // Hidden files count towards a bundle's size, and unreadable folders are skipped, not fatal.
-    private static readonly EnumerationOptions WalkOptions = new() {
+    private static readonly EnumerationOptions walkOptions = new() {
         AttributesToSkip   = 0,
         IgnoreInaccessible = true
     };
@@ -55,7 +55,7 @@ public sealed partial class InstalledAppSizeCache
 
     private static partial long? MeasureBytes(string path, CancellationToken cancellationToken);
 
-#if !__APPLE__
+#if __WIN32__
     private static partial long? MeasureBytes(string path, CancellationToken cancellationToken)
     {
         long          bytes   = 0;
@@ -69,7 +69,7 @@ public sealed partial class InstalledAppSizeCache
             string directory = pending.Pop();
 
             try {
-                foreach (FileSystemInfo entry in new DirectoryInfo(directory).EnumerateFileSystemInfos("*", WalkOptions)) {
+                foreach (FileSystemInfo entry in new DirectoryInfo(directory).EnumerateFileSystemInfos("*", walkOptions)) {
                     if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint)) {
                         continue;
                     }
@@ -133,6 +133,9 @@ public sealed partial class InstalledAppSizeCache
             SizePending      = false,
             UninstallCommand = app.UninstallCommand,
             Scope            = app.Scope,
-            Origin           = app.Origin
+            Origin           = app.Origin,
+#if __LINUX__
+            Package          = app.Package
+#endif
         };
 }

@@ -5,14 +5,14 @@ namespace Task.Monitor.System.Native;
 
 public static class CodeSignature
 {
-    private static readonly Lazy<nint> CertificatesKey = new(() =>
+    private static readonly Lazy<nint> certificatesKey = new(() =>
         NativeExports.ReadPointer(Libraries.Security, CodeSigning.kSecCodeInfoCertificates));
 
     public static string? GetSigningCertificateSummary(string path)
     {
-        nint certificatesKey = CertificatesKey.Value;
+        nint key = certificatesKey.Value;
 
-        if (certificatesKey == nint.Zero) {
+        if (key == nint.Zero) {
             return null;
         }
 
@@ -38,7 +38,7 @@ public static class CodeSignature
             return null;
         }
 
-        nint certificates = CoreFoundation.CFDictionaryGetValue(information, certificatesKey);
+        nint certificates = CoreFoundation.CFDictionaryGetValue(information, key);
 
         if (certificates == nint.Zero || CoreFoundation.CFArrayGetCount(certificates) == 0) {
             return null;

@@ -16,7 +16,7 @@ public sealed class StartupControlTests : IDisposable
     private readonly RunContextHelper  runContextHelper;
     private readonly RunContext        runContext;
 
-    private static readonly ConsoleKeyInfo Space = new(
+    private static readonly ConsoleKeyInfo space = new(
         ' ',
         ConsoleKey.Spacebar,
         false,
@@ -53,14 +53,14 @@ public sealed class StartupControlTests : IDisposable
         ctrl.Draw();
         runContextHelper.terminal.Invocations.Clear();
 
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
 
         Assert.False(Control.RedrawEnabled);
         Assert.Contains("Disable Startup App", CapturedOutput());
         Assert.Contains("Couldn't disable Alpha App", CapturedOutput());
 
         // The dialog takes every key while it is up.
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
         Assert.Single(calls);
 
         Assert.True(ListKeys.Press(ctrl, ConsoleKey.Enter));
@@ -93,7 +93,7 @@ public sealed class StartupControlTests : IDisposable
         }
 
         runContextHelper.terminal.Invocations.Clear();
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
 
         string output = VisibleOutput();
 
@@ -570,7 +570,7 @@ public sealed class StartupControlTests : IDisposable
         ListKeys.Press(ctrl, ConsoleKey.DownArrow);
         runContextHelper.terminal.Invocations.Clear();
 
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
 
         string output = VisibleOutput();
         string detail = output[output.IndexOf("DETAIL", StringComparison.Ordinal)..];
@@ -596,7 +596,7 @@ public sealed class StartupControlTests : IDisposable
         ctrl.Draw();
 
         ListKeys.Press(ctrl, ConsoleKey.S);
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
         ListKeys.Press(ctrl, ConsoleKey.Escape);
 
         runContextHelper.terminal.Invocations.Clear();
@@ -618,7 +618,7 @@ public sealed class StartupControlTests : IDisposable
         ctrl.Draw();
         runContextHelper.terminal.Invocations.Clear();
 
-        Assert.True(ListKeys.Press(ctrl, Space));
+        Assert.True(ListKeys.Press(ctrl, space));
 
         Assert.Equal([("Alpha App", true)], calls);
         Assert.Contains("[x] Alpha App", VisibleOutput());
@@ -636,7 +636,7 @@ public sealed class StartupControlTests : IDisposable
         ctrl.Sample(SnapshotWith(Entry("Alpha App")));
         ctrl.Draw();
 
-        Assert.False(ListKeys.Press(ctrl, Space));
+        Assert.False(ListKeys.Press(ctrl, space));
         Assert.Empty(calls);
 
         ctrl.Unload();
@@ -658,7 +658,7 @@ public sealed class StartupControlTests : IDisposable
         ListKeys.Press(ctrl, ConsoleKey.F);
 
         foreach (char ch in "bravo app") {
-            ListKeys.Press(ctrl, ch == ' ' ? Space : new ConsoleKeyInfo(
+            ListKeys.Press(ctrl, ch == ' ' ? space : new ConsoleKeyInfo(
                 ch,
                 0,
                 false,
@@ -682,11 +682,16 @@ public sealed class StartupControlTests : IDisposable
         { StartupToggleResult.AccessDenied,     false, "It needs root.\nRun taskmon with sudo." },
         { StartupToggleResult.AccessDenied,     true,  "macOS refused the change." },
         { StartupToggleResult.Failed,           false, "macOS couldn't change it." },
-#else
+#elif __WIN32__
         { StartupToggleResult.AccessDenied,     false, "It needs administrator rights.\nRun taskmon as administrator." },
         { StartupToggleResult.AccessDenied,     true,  "Windows refused the change." },
         { StartupToggleResult.NotSupported,     false, $"{StartupTestSources.PrimaryText} items can't be disabled." },
         { StartupToggleResult.Failed,           false, "Windows couldn't change it." },
+#elif __LINUX__
+        { StartupToggleResult.AccessDenied,     false, "It needs root.\nRun taskmon with sudo." },
+        { StartupToggleResult.AccessDenied,     true,  "Linux refused the change." },
+        { StartupToggleResult.NotSupported,     false, $"{StartupTestSources.PrimaryText} items can't be disabled." },
+        { StartupToggleResult.Failed,           false, "Linux couldn't change it." },
 #endif
         { StartupToggleResult.NotFound,         false, "It no longer exists." },
         { StartupToggleResult.RequiresApproval, false, "Allow it in System Settings,\nGeneral > Login Items." }

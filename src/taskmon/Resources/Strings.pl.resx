@@ -314,6 +314,9 @@
   <data name="SetupIrixModeMacOS" xml:space="preserve">
     <value>Użyj trybu Irix dla CPU% procesów (jak Monitor aktywności)</value>
   </data>
+  <data name="SetupIrixModeLinux" xml:space="preserve">
+    <value>Użyj trybu Irix dla CPU% procesów (jak top)</value>
+  </data>
   <data name="MetreControlStyle_Blocks" xml:space="preserve">
     <value>Bloki</value>
   </data>
@@ -649,6 +652,9 @@ Zapisz go pod nową nazwą.</value>
   <data name="ServiceNameLaunchdServices" xml:space="preserve">
     <value>Próbnik usług launchd</value>
   </data>
+  <data name="ServiceNameSystemdServices" xml:space="preserve">
+    <value>Próbnik usług systemd</value>
+  </data>
   <data name="ServiceNameDrivers" xml:space="preserve">
     <value>Próbnik sterowników</value>
   </data>
@@ -917,6 +923,9 @@ Zapisz go pod nową nazwą.</value>
     <value>PRI</value>
   </data>
   <data name="ProcessColumnPriorityMacOS" xml:space="preserve">
+    <value>NI</value>
+  </data>
+  <data name="ProcessColumnPriorityLinux" xml:space="preserve">
     <value>NI</value>
   </data>
   <data name="ProcessColumnCpu" xml:space="preserve">
@@ -1507,6 +1516,9 @@ Zapisz go pod nową nazwą.</value>
   <data name="DetailPlist" xml:space="preserve">
     <value>Plist</value>
   </data>
+  <data name="DetailPackage" xml:space="preserve">
+    <value>Pakiet</value>
+  </data>
   <data name="ScopeMachine" xml:space="preserve">
     <value>Komputer</value>
   </data>
@@ -1696,6 +1708,12 @@ Zapisz go pod nową nazwą.</value>
   <data name="StartupTypeLaunchAgent" xml:space="preserve">
     <value>Launch Agent</value>
   </data>
+  <data name="StartupTypeAutostart" xml:space="preserve">
+    <value>Autostart</value>
+  </data>
+  <data name="StartupTypeSystemdUnit" xml:space="preserve">
+    <value>Usługa systemd</value>
+  </data>
   <data name="StartupTypeLaunchDaemon" xml:space="preserve">
     <value>Launch Daemon</value>
   </data>
@@ -1812,6 +1830,15 @@ Zapisz go pod nową nazwą.</value>
   </data>
   <data name="LaunchdDomain_User" xml:space="preserve">
     <value>Użytkownik</value>
+  </data>
+  <data name="SystemdGathering" xml:space="preserve">
+    <value>Zbieranie usług systemd…</value>
+  </data>
+  <data name="SystemdStatusExited" xml:space="preserve">
+    <value>Zakończona</value>
+  </data>
+  <data name="SystemdStatusFailed" xml:space="preserve">
+    <value>Nieudana</value>
   </data>
   <data name="SystemInfoGathering" xml:space="preserve">
     <value>Zbieranie…</value>
@@ -1933,6 +1960,9 @@ Zapisz go pod nową nazwą.</value>
   <data name="SystemInfoOperatingSystem" xml:space="preserve">
     <value>System operacyjny:</value>
   </data>
+  <data name="SystemInfoKernel" xml:space="preserve">
+    <value>Jądro:</value>
+  </data>
   <data name="SystemInfoCpu" xml:space="preserve">
     <value>CPU:</value>
   </data>
@@ -1974,6 +2004,12 @@ Zapisz go pod nową nazwą.</value>
   </data>
   <data name="ThermalsWindowsNeedsDriver" xml:space="preserve">
     <value>Dokładna temperatura CPU wymaga podpisanego sterownika pomocniczego jądra.</value>
+  </data>
+  <data name="ThermalsLinuxAppearHere" xml:space="preserve">
+    <value>Tutaj pojawiają się temperatury ze sterowników hwmon i stref termicznych jądra.</value>
+  </data>
+  <data name="ThermalsLinuxNeedsModule" xml:space="preserve">
+    <value>Czujniki płyty głównej mogą wymagać modułu jądra; sensors-detect może go znaleźć.</value>
   </data>
   <data name="ThermalPressure_Nominal" xml:space="preserve">
     <value>Nominalne</value>
@@ -2467,8 +2503,20 @@ Zapisz go pod nową nazwą.</value>
   <data name="HealthReportHardwareError" xml:space="preserve">
     <value>Zdarzenie WHEA {0}</value>
   </data>
+  <data name="HealthReportIoError" xml:space="preserve">
+    <value>Błąd we/wy na {0}</value>
+  </data>
   <data name="HealthReportJetsam" xml:space="preserve">
     <value>macOS zakończył procesy, aby zwolnić pamięć</value>
+  </data>
+  <data name="HealthReportKernelHardwareError" xml:space="preserve">
+    <value>{0}: zgłoszono błąd sprzętowy</value>
+  </data>
+  <data name="HealthReportMemoryLimit" xml:space="preserve">
+    <value>{0}: przekroczono limit pamięci</value>
+  </data>
+  <data name="HealthReportOomKill" xml:space="preserve">
+    <value>Linux zakończył {0}, aby zwolnić pamięć</value>
   </data>
   <data name="HealthReportPagingError" xml:space="preserve">
     <value>Błąd podczas operacji stronicowania</value>
@@ -2568,6 +2616,9 @@ Zapisz go pod nową nazwą.</value>
   </data>
   <data name="HealthTitleDiskWriteLimit" xml:space="preserve">
     <value>Limit zapisu</value>
+  </data>
+  <data name="HealthTitleMemoryLimit" xml:space="preserve">
+    <value>Limit pamięci</value>
   </data>
   <data name="HealthTitleUnexpectedRestart" xml:space="preserve">
     <value>Nagły restart</value>

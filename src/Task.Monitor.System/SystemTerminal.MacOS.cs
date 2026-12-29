@@ -7,31 +7,15 @@ namespace Task.Monitor.System;
 public partial class SystemTerminal : ISystemTerminal
 {
 #if __APPLE__
-    private const string AnsiHideCursor = "\x1b[?25l";
-    private const string AnsiShowCursor = "\x1b[?25h";
-
     private const string AppleTerminalProgram    = "Apple_Terminal";
     private const string AppleTerminalExecutable = "/Terminal.app/Contents/MacOS/Terminal";
     private const int    LaunchdPid              = 1;
     private const int    MaxAncestors            = 32;
 
-    private bool cursorVisible;
-
-    private bool CursorVisibleInternal
-    {
-        get => cursorVisible;
-        set {
-            cursorVisible = value;
-            Console.Out.Write(cursorVisible ? AnsiShowCursor : AnsiHideCursor);
-        }
-    }
-
     private static DrawingCapabilities DetectDrawingCapabilitiesInternal() =>
         IsAppleTerminal(Environment.GetEnvironmentVariable("TERM_PROGRAM"), EnumerateAncestorPaths)
             ? DrawingCapabilities.All & ~DrawingCapabilities.SeamlessBlockGlyphs
             : DrawingCapabilities.All;
-
-    private void EnableAnsiTerminalCodesInternal() { }
 
     internal static IEnumerable<string> EnumerateAncestorPaths()
     {
@@ -76,7 +60,5 @@ public partial class SystemTerminal : ISystemTerminal
         string.IsNullOrEmpty(termProgram)
             ? ancestorPaths().Any(path => path.EndsWith(AppleTerminalExecutable, StringComparison.Ordinal))
             : termProgram == AppleTerminalProgram;
-
-    private static bool IsLegacyConsoleHostInternal() => false;
 #endif
 }

@@ -32,9 +32,9 @@ public sealed class AboutScreen : Screen
     private const int    SectionGap   = 1;
     private const int    ValueWidth   = 16;
 
-    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan refreshInterval = TimeSpan.FromSeconds(1);
 
-    private static readonly DateTime StartedUtc = ProcessStartUtc();
+    private static readonly DateTime startedUtc = ProcessStartUtc();
 
     private readonly AnsiScreenBuffer frame = new();
     private readonly bool             isElevated;
@@ -43,13 +43,16 @@ public sealed class AboutScreen : Screen
     private readonly ListView         samplersView;
     private readonly ListView         statsView;
 
-    private string?                      copyMessage;
     private int                          headingY;
     private DateTime?                    lastSampleUtc;
     private SysThreading::Timer?         refreshTimer;
     private IReadOnlyList<ServiceHealth> samplers   = [];
     private long?                        samples;
     private int                          statsPairs = 2;
+
+#if __APPLE__ || __WIN32__
+    private string? copyMessage;
+#endif
 
     public AboutScreen(RunContext runContext) : base(runContext.Terminal)
     {
@@ -80,6 +83,7 @@ public sealed class AboutScreen : Screen
         runContext.AppConfig.Theme.Background, 
         foreground);
 
+#if __APPLE__ || __WIN32__
     private static string ColoursText()
     {
         string mode = ConsolePalette.PreferIndexedColours 
@@ -96,6 +100,26 @@ public sealed class AboutScreen : Screen
     }
 
     private void CopyDetails()
+    {
+        copyMessage = CopyToClipboard(DetailsText()) ? Strings.AboutCopied : Strings.AboutCopyFailed;
+        DrawHints();
+    }
+
+    internal Func<string, bool> CopyToClipboard { get; set; } = SystemClipboard.SetText;
+#endif
+
+    private static ListView CreateTable(ISystemTerminal terminal) =>
+        new(terminal) {
+            EnableRowSelect   = false,
+            EnableScroll      = false,
+            ShowBorder        = false,
+            ShowColumnHeaders = false,
+            TabStop           = false,
+            Visible           = false
+        };
+
+#if __APPLE__ || __WIN32__
+    internal string DetailsText()
     {
         AppConfig     appConfig = runContext.AppConfig;
         StringBuilder text      = new();
@@ -137,46 +161,21 @@ public sealed class AboutScreen : Screen
             (Strings.AboutLabelLogs,          AppConfig.GetDefaultLogPath(runContext.FileSystem) ?? Missing)
         ]);
 
-        copyMessage = CopyToClipboard(text.ToString().TrimEnd('\n') + "\n") ? Strings.AboutCopied : Strings.AboutCopyFailed;
-        DrawHints();
+        return text.ToString().TrimEnd('\n') + "\n";
     }
 
-    internal Func<string, bool> CopyToClipboard { get; set; } = SystemClipboard.SetText;
-
-    private static ListView CreateTable(ISystemTerminal terminal) =>
-        new(terminal) {
-            EnableRowSelect   = false,
-            EnableScroll      = false,
-            ShowBorder        = false,
-            ShowColumnHeaders = false,
-            TabStop           = false,
-            Visible           = false
-        };
-
-    private void DrawHints()
+    private void DrawCopyHint(int x, int y)
     {
         Theme theme = runContext.AppConfig.Theme;
-        int   y     = Y + Height - 1;
-        int   x     = X;
 
         x += CommonControl.DrawKeyBind(
-            "ESC", 
-            Strings.KeyBindExit,  
-            x, 
-            y, 
-            HintWidth, 
-            theme, 
-            enabled: true, 
-            Terminal) + 1;
-        
-        x += CommonControl.DrawKeyBind(
-            "C",   
-            Strings.AboutKeyCopy, 
-            x, 
-            y, 
-            HintWidth, 
-            theme, 
-            enabled: true, 
+            "C",
+            Strings.AboutKeyCopy,
+            x,
+            y,
+            HintWidth,
+            theme,
+            enabled: true,
             Terminal) + 1;
 
         int room = X + Width - x;
@@ -196,11 +195,33 @@ public sealed class AboutScreen : Screen
         frame.ResetColour();
         Terminal.Write(frame.AsSpan());
     }
+#endif
 
+    private void DrawHints()
+    {
+        int y = Y + Height - 1;
+
+        int width = CommonControl.DrawKeyBind(
+            "ESC", 
+            Strings.KeyBindExit,  
+            X, 
+            y, 
+            HintWidth, 
+            runContext.AppConfig.Theme, 
+            enabled: true, 
+            Terminal);
+
+#if __APPLE__ || __WIN32__
+        DrawCopyHint(X + width + 1, y);
+#endif
+    }
+
+#if __APPLE__ || __WIN32__
     private static string DrawingText() =>
         !DrawingCapabilities.HasFlag(DrawingCapabilities.QuadrantGlyphs)      ? Strings.AboutDrawingSquareCorners
       : !DrawingCapabilities.HasFlag(DrawingCapabilities.SeamlessBlockGlyphs) ? Strings.AboutDrawingWholeCells
                                                                               : Strings.AboutDrawingFull;
+#endif
 
     private void DrawLine(
         int    y,
@@ -231,7 +252,7 @@ public sealed class AboutScreen : Screen
                 : value.ToDurationText());
 
         return [
-            (Strings.AboutLabelUptime,     (DateTime.UtcNow - StartedUtc).ToDurationText()),
+            (Strings.AboutLabelUptime,     (DateTime.UtcNow - startedUtc).ToDurationText()),
             (Strings.AboutLabelInterval,   string.Format(CultureInfo.CurrentCulture, Strings.HealthDurationSeconds, runContext.ServiceController.Delay / 1000.0)),
             (Strings.AboutLabelSamples,    samples?.ToString("N0", CultureInfo.CurrentCulture) ?? Missing),
             (Strings.AboutLabelLastSample, ago)
@@ -347,11 +368,13 @@ public sealed class AboutScreen : Screen
             return;
         }
 
+#if __APPLE__ || __WIN32__
         if (keyInfo.Key == ConsoleKey.C) {
             CopyDetails();
             handled = true;
             return;
         }
+#endif
 
         base.OnKeyPressed(keyInfo, ref handled);
     }
@@ -379,8 +402,8 @@ public sealed class AboutScreen : Screen
         refreshTimer = new SysThreading::Timer(
             OnRefreshTick,
             null,
-            RefreshInterval,
-            RefreshInterval);
+            refreshInterval,
+            refreshInterval);
 
         base.OnLoad();
     }
@@ -515,12 +538,14 @@ public sealed class AboutScreen : Screen
       : OperatingSystem.IsWindows() ? Strings.AboutRunningAsAdministrator
                                     : Strings.AboutRunningAsRoot;
 
+#if __APPLE__ || __WIN32__
     private static string RuntimeText() =>
         string.Join(
             ", ",
             RuntimeInformation.FrameworkDescription,
             RuntimeFeature.IsDynamicCodeSupported ? "JIT" : "NativeAOT",
             RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant());
+#endif
 
     private static string SamplerName(string name) =>
         Strings.ResourceManager.GetString($"ServiceName{name}", CultureInfo.CurrentUICulture) ?? name;

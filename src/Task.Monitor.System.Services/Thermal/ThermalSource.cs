@@ -8,5 +8,8 @@ public enum ThermalSource
     AtaSmart,
     AcpiThermalZone,
     Smc,
-    HidSensor
+    HidSensor,
+    Hwmon,
+    ThermalZone,
+    Nvml
 }

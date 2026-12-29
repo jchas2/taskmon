@@ -10,7 +10,7 @@ using Xunit.Abstractions;
 
 namespace Task.Monitor.Tests.Gui.Controls.InstalledApps;
 
-public sealed class InstalledAppsControlTests : IDisposable
+public sealed partial class InstalledAppsControlTests : IDisposable
 {
     private readonly ITestOutputHelper outputHelper;
     private readonly RunContextHelper  runContextHelper;
@@ -344,6 +344,20 @@ public sealed class InstalledAppsControlTests : IDisposable
         ctrl.Draw();
 
         Assert.Contains("...", CapturedOutput());
+
+        ctrl.Unload();
+    }
+
+    [Fact]
+    public void Shows_No_Apps_As_Not_Available_Once_Scanned()
+    {
+        InstalledAppsControl ctrl = CreateControl();
+
+        ctrl.Sample(SnapshotWith());
+        ctrl.Draw();
+
+        Assert.Contains("N/A", CapturedOutput());
+        Assert.DoesNotContain("Gathering installed applications", CapturedOutput());
 
         ctrl.Unload();
     }

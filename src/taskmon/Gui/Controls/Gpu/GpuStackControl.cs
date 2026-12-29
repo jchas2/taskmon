@@ -50,9 +50,9 @@ public sealed class GpuStackControl : Control
             .Add(new ListViewColumnHeader(Strings.GpuStackColumnName))
             .Add(new ListViewColumnHeader(Strings.GpuStackColumnTemperature))
             .Add(new ListViewColumnHeader(Strings.GpuStackColumnPower))
-            .Add(new ListViewColumnHeader(Strings.GpuStackColumnGpu))
+            .Add(new ListViewColumnHeader(Strings.GpuStackColumnGpu) { ColumnStyle = ListViewColumnStyle.Metre })
             .Add(new ListViewColumnHeader(Strings.GpuStackColumnGpuPercent))
-            .Add(new ListViewColumnHeader(Strings.GpuStackColumnMemory))
+            .Add(new ListViewColumnHeader(Strings.GpuStackColumnMemory) { ColumnStyle = ListViewColumnStyle.Metre })
             .Add(new ListViewColumnHeader(Strings.GpuStackColumnMemoryPercent));
 
         Controls.Add(gpuView);
@@ -84,6 +84,7 @@ public sealed class GpuStackControl : Control
     {
         CommonControl.ThemeDefaults(this, appConfig.Theme);
         CommonControl.Theme(gpuView, appConfig.Theme);
+        CommonControl.MetreStyle(gpuView, appConfig.MetreStyle);
 
         serviceController.SystemSnapshotUpdated += OnSystemSnapshotUpdated;
         base.OnLoad();
@@ -145,9 +146,9 @@ public sealed class GpuStackControl : Control
                     snapshot.ToGpuName(device.AdapterLuid.ToString()),
                     celsius.ToTemperatureText(),
                     watts.ToWattText(),
-                    metrics is null ? string.Empty : gpuRatio.ToTextMetre(),
+                    metrics is null ? string.Empty : gpuRatio.ToMetrePercentage(),
                     metrics?.ToGpuPercentage() ?? Strings.CommonNotAvailable,
-                    metrics is null ? string.Empty : memoryRatio.ToTextMetre(),
+                    metrics is null ? string.Empty : memoryRatio.ToMetrePercentage(),
                     metrics?.ToGpuMemoryPercentage() ?? Strings.CommonNotAvailable
                 ],
                 background,

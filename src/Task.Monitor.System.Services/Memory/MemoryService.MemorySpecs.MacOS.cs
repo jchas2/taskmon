@@ -6,8 +6,6 @@ namespace Task.Monitor.System.Services.Memory;
 
 public partial class MemoryService
 {
-    private const int BytesPerMegabyte = 1024 * 1024;
-
     private void OnStartMemorySpecs(MemorySpecs specs)
     {
         // Apple Silicon has no SMBIOS Type 17 / DIMM slots (memory is unified and on-package), so a

@@ -35,7 +35,9 @@ public sealed class SummaryControl2 : Control
 
 #if __APPLE__
     internal static readonly PaneControlType[] UnavailableControlTypes = [];
-#else
+#elif __WIN32__
+    internal static readonly PaneControlType[] UnavailableControlTypes = [PaneControlType.Fans, PaneControlType.NpuMetre, PaneControlType.Npu];
+#elif __LINUX__
     internal static readonly PaneControlType[] UnavailableControlTypes = [PaneControlType.Fans, PaneControlType.NpuMetre, PaneControlType.Npu];
 #endif
 
@@ -144,13 +146,13 @@ public sealed class SummaryControl2 : Control
                 s => s.Memory?.Metrics is { } memory 
                     ? (memory.ToMemoryRatio(), memory.ToMemoryRatioFormattedBytes()) 
                     : null),
-#if __APPLE__
+#if __UNIX__
             PaneControlType.VirtualMemory   => ChartPane(
                 Strings.ChartTitleSwap, 
                 false, 
                 Chart.FormatYScalePercentage, 
                 () => appConfig.ShowMetreSwapNumerically,
-#else
+#elif __WIN32__
             PaneControlType.VirtualMemory   => ChartPane(
                 Strings.ChartTitleVirtualMemory, 
                 false, 
@@ -233,10 +235,10 @@ public sealed class SummaryControl2 : Control
                 s => s.Memory?.Metrics is { } memory 
                     ? ([memory.ToMemoryRatio()], memory.ToMemoryRatioFormattedBytes()) 
                     : null),
-#if __APPLE__
+#if __UNIX__
             PaneControlType.VirtualMemoryMetre  => MetrePane(
                 Strings.MetreTitleSwap,
-#else
+#elif __WIN32__
             PaneControlType.VirtualMemoryMetre  => MetrePane(
                 Strings.MetreTitleVirtual,
 #endif
@@ -362,7 +364,6 @@ public sealed class SummaryControl2 : Control
     {
         MetreControl metre = new(Terminal) {
             Border       = true,
-            MetreStyle   = MetreControlStyle.Dots,
             ShowLegend   = false,
             Rows         = 1,
             TabStop      = false,
@@ -747,6 +748,8 @@ public sealed class SummaryControl2 : Control
 
             case MetreControl metre:
                 CommonControl.Theme(metre, theme);
+
+                metre.MetreStyle = appConfig.MetreStyle;
                 break;
 
             case EmptyPaneControl outline:

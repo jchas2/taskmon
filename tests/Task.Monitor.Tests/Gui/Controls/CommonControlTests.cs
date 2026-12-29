@@ -18,14 +18,14 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class CommonControlTests
 {
-    private static readonly Color DialogBackground       = ColorTranslator.FromHtml("#101010");
-    private static readonly Color DialogBorder           = ColorTranslator.FromHtml("#202020");
-    private static readonly Color DialogButtonBackground = ColorTranslator.FromHtml("#303030");
-    private static readonly Color DialogButtonFocus      = ColorTranslator.FromHtml("#808080");
-    private static readonly Color DialogButtonForeground = ColorTranslator.FromHtml("#404040");
-    private static readonly Color DialogForeground       = ColorTranslator.FromHtml("#505050");
-    private static readonly Color ListBackground         = ColorTranslator.FromHtml("#606060");
-    private static readonly Color ListForeground         = ColorTranslator.FromHtml("#707070");
+    private static readonly Color dialogBackground       = ColorTranslator.FromHtml("#101010");
+    private static readonly Color dialogBorder           = ColorTranslator.FromHtml("#202020");
+    private static readonly Color dialogButtonBackground = ColorTranslator.FromHtml("#303030");
+    private static readonly Color dialogButtonFocus      = ColorTranslator.FromHtml("#808080");
+    private static readonly Color dialogButtonForeground = ColorTranslator.FromHtml("#404040");
+    private static readonly Color dialogForeground       = ColorTranslator.FromHtml("#505050");
+    private static readonly Color listBackground         = ColorTranslator.FromHtml("#606060");
+    private static readonly Color listForeground         = ColorTranslator.FromHtml("#707070");
 
     [Fact]
     public void Charts_Take_Their_Title_And_Grid_Colours_From_The_Theme()
@@ -80,45 +80,45 @@ public sealed class CommonControlTests
         MessageBoxControl messageBox = new(terminal);
         CommonControl.Theme(messageBox, theme);
 
-        Assert.Equal(DialogBackground, messageBox.DialogBackgroundColour);
-        Assert.Equal(DialogBorder, messageBox.DialogBorderColour);
-        Assert.Equal(DialogForeground, messageBox.DialogForegroundColour);
-        Assert.Equal(DialogButtonBackground, messageBox.DialogButtonBackgroundColour);
-        Assert.Equal(DialogButtonForeground, messageBox.DialogButtonForegroundColour);
-        Assert.Equal(DialogButtonFocus, messageBox.DialogButtonFocusColour);
+        Assert.Equal(dialogBackground, messageBox.DialogBackgroundColour);
+        Assert.Equal(dialogBorder, messageBox.DialogBorderColour);
+        Assert.Equal(dialogForeground, messageBox.DialogForegroundColour);
+        Assert.Equal(dialogButtonBackground, messageBox.DialogButtonBackgroundColour);
+        Assert.Equal(dialogButtonForeground, messageBox.DialogButtonForegroundColour);
+        Assert.Equal(dialogButtonFocus, messageBox.DialogButtonFocusColour);
 
         DriveInputBox driveInputBox = new(terminal);
         CommonControl.Theme(driveInputBox, theme);
 
-        Assert.Equal(DialogBackground, driveInputBox.DialogBackgroundColour);
-        Assert.Equal(DialogBorder, driveInputBox.DialogBorderColour);
-        Assert.Equal(DialogForeground, driveInputBox.DialogForegroundColour);
-        Assert.Equal(DialogButtonBackground, driveInputBox.DialogButtonBackgroundColour);
-        Assert.Equal(DialogButtonForeground, driveInputBox.DialogButtonForegroundColour);
-        Assert.Equal(DialogButtonFocus, driveInputBox.DialogButtonFocusColour);
-        Assert.Equal(ListBackground, driveInputBox.ListBackgroundColour);
-        Assert.Equal(ListForeground, driveInputBox.ListForegroundColour);
+        Assert.Equal(dialogBackground, driveInputBox.DialogBackgroundColour);
+        Assert.Equal(dialogBorder, driveInputBox.DialogBorderColour);
+        Assert.Equal(dialogForeground, driveInputBox.DialogForegroundColour);
+        Assert.Equal(dialogButtonBackground, driveInputBox.DialogButtonBackgroundColour);
+        Assert.Equal(dialogButtonForeground, driveInputBox.DialogButtonForegroundColour);
+        Assert.Equal(dialogButtonFocus, driveInputBox.DialogButtonFocusColour);
+        Assert.Equal(listBackground, driveInputBox.ListBackgroundColour);
+        Assert.Equal(listForeground, driveInputBox.ListForegroundColour);
 
         PickerBoxControl pickerBox = new(terminal);
         CommonControl.Theme(pickerBox, theme);
 
-        Assert.Equal(DialogBackground, pickerBox.DialogBackgroundColour);
-        Assert.Equal(DialogBorder, pickerBox.DialogBorderColour);
-        Assert.Equal(DialogForeground, pickerBox.DialogForegroundColour);
-        Assert.Equal(ListBackground, pickerBox.ListBackgroundColour);
-        Assert.Equal(ListForeground, pickerBox.ListForegroundColour);
+        Assert.Equal(dialogBackground, pickerBox.DialogBackgroundColour);
+        Assert.Equal(dialogBorder, pickerBox.DialogBorderColour);
+        Assert.Equal(dialogForeground, pickerBox.DialogForegroundColour);
+        Assert.Equal(listBackground, pickerBox.ListBackgroundColour);
+        Assert.Equal(listForeground, pickerBox.ListForegroundColour);
 
         TextInputDialog textInputDialog = new(terminal);
         CommonControl.Theme(textInputDialog, theme);
 
-        Assert.Equal(DialogBackground, textInputDialog.DialogBackgroundColour);
-        Assert.Equal(DialogForeground, textInputDialog.DialogForegroundColour);
-        Assert.Equal(DialogButtonBackground, textInputDialog.DialogButtonBackgroundColour);
-        Assert.Equal(DialogButtonForeground, textInputDialog.DialogButtonForegroundColour);
-        Assert.Equal(DialogButtonFocus, textInputDialog.DialogButtonFocusColour);
-        Assert.Equal(DialogBorder, textInputDialog.DialogBorderColour);
-        Assert.Equal(ListBackground, textInputDialog.FieldBackgroundColour);
-        Assert.Equal(ListForeground, textInputDialog.FieldForegroundColour);
+        Assert.Equal(dialogBackground, textInputDialog.DialogBackgroundColour);
+        Assert.Equal(dialogForeground, textInputDialog.DialogForegroundColour);
+        Assert.Equal(dialogButtonBackground, textInputDialog.DialogButtonBackgroundColour);
+        Assert.Equal(dialogButtonForeground, textInputDialog.DialogButtonForegroundColour);
+        Assert.Equal(dialogButtonFocus, textInputDialog.DialogButtonFocusColour);
+        Assert.Equal(dialogBorder, textInputDialog.DialogBorderColour);
+        Assert.Equal(listBackground, textInputDialog.FieldBackgroundColour);
+        Assert.Equal(listForeground, textInputDialog.FieldForegroundColour);
     }
 
     [Fact]

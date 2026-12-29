@@ -6,7 +6,7 @@ namespace Task.Monitor.System.Services.DiskSpace;
 
 public sealed class DiskSpaceService : WorkerService
 {
-    private static readonly TimeSpan PublishThrottle = TimeSpan.FromMilliseconds(200);
+    private static readonly TimeSpan publishThrottle = TimeSpan.FromMilliseconds(200);
 
     private readonly object startLock = new();
 
@@ -34,7 +34,7 @@ public sealed class DiskSpaceService : WorkerService
                 cancellationToken, 
                 onFolderVisited: () => {
                     
-                if (throttle.Elapsed < PublishThrottle) {
+                if (throttle.Elapsed < publishThrottle) {
                     return;
                 }
 

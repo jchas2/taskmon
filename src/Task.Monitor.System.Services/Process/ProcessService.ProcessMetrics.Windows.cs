@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Task.Monitor.System.Services.Gpu;
-using Task.Monitor.System.Services.WindowsServices;
 
 namespace Task.Monitor.System.Services.Process;
 
@@ -34,7 +33,7 @@ public partial class ProcessService
         }
 
         Dictionary<int, double> gpuPercentByPid =
-            GetLatest<GpuInfo>()?.Metrics.ProcessPercentTime ?? NoGpuPercent;
+            GetLatest<GpuInfo>()?.Metrics.ProcessPercentTime ?? noGpuPercent;
 
         BuildMetrics(
             metrics,

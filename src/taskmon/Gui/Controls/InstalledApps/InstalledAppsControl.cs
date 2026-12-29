@@ -18,7 +18,13 @@ public sealed partial class InstalledAppsControl : Control
     private const int SizeColumnWidth        = 10;
 
     private const int DetailFieldColumnWidth = 14;
+#if __WIN32__
     private const int DetailViewHeight       = 10; // border (2) + column headers (1) + 7 field rows
+#elif __APPLE__
+    private const int DetailViewHeight       = 10; // border (2) + column headers (1) + 7 field rows
+#elif __LINUX__
+    private const int DetailViewHeight       = 11; // border (2) + column headers (1) + 8 field rows, Package included
+#endif
 
     private readonly ServiceController        serviceController;
     private readonly AppConfig                appConfig;

@@ -8,8 +8,8 @@ namespace Task.Monitor.Tests.Gui.Controls;
 
 public sealed class HeaderControl2Tests
 {
-    private static readonly Regex CursorMove = new(@"\x1b\[(\d+);(\d+)H", RegexOptions.Compiled);
-    private static readonly Regex Sgr        = new(@"\x1b\[[0-9;]*m", RegexOptions.Compiled);
+    private static readonly Regex cursorMove = new(@"\x1b\[(\d+);(\d+)H", RegexOptions.Compiled);
+    private static readonly Regex sgr        = new(@"\x1b\[[0-9;]*m", RegexOptions.Compiled);
 
     private readonly ITestOutputHelper outputHelper;
     private readonly RunContextHelper  runContextHelper;
@@ -80,14 +80,14 @@ public sealed class HeaderControl2Tests
         // Replays the cursor moves in the bordered frame to rebuild each screen row (0-based) as plain
         // text, with the colour codes stripped.
         Dictionary<int, string> rows = new();
-        MatchCollection moves        = CursorMove.Matches(output);
+        MatchCollection moves        = cursorMove.Matches(output);
 
         for (int i = 0; i < moves.Count; i++) {
             int row   = int.Parse(moves[i].Groups[1].Value) - 1;
             int start = moves[i].Index + moves[i].Length;
             int end   = i + 1 < moves.Count ? moves[i + 1].Index : output.Length;
 
-            rows[row] = Sgr.Replace(output[start..end], string.Empty);
+            rows[row] = sgr.Replace(output[start..end], string.Empty);
         }
 
         return rows;

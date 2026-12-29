@@ -9,42 +9,52 @@ public sealed class ProcessControlPowerColumnTests
 {
     private const ulong TotalPhysicalMemory = 8UL * 1024 * 1024 * 1024;
 
-    private static readonly Task.Monitor.Configuration.AppConfig AppConfig =
+    private static readonly Task.Monitor.Configuration.AppConfig appConfig =
         new RunContextHelper().GetRunContext().AppConfig;
 
     private static ProcessEntry Entry(ProcessPowerBucket bucket) =>
         new() { Pid = 1, FileDescription = "test.exe", CmdLine = "test", PowerBucket = bucket };
 
-    [Fact]
-    public void Keeps_Its_Load_Colour_On_A_Selected_Row()
-    {
-        ProcessControl.ProcessListViewItem item = new(Entry(ProcessPowerBucket.VeryHigh), TotalPhysicalMemory, AppConfig);
-        ListViewSubItem power                   = item.SubItems[(int)ProcessControl.Columns.Power];
-
-        Assert.Equal(AppConfig.Theme.StatusError, power.ForegroundColor);
-        Assert.True(power.KeepColourOnSelection);
-    }
-
     [Theory]
-    [InlineData(ProcessPowerBucket.VeryLow,  "⣿         ")]
-    [InlineData(ProcessPowerBucket.Low,      "⣿⣿        ")]
-    [InlineData(ProcessPowerBucket.Moderate, "⣿⣿⣿⣿      ")]
-    [InlineData(ProcessPowerBucket.High,     "⣿⣿⣿⣿⣿⣿⣿   ")]
-    [InlineData(ProcessPowerBucket.VeryHigh, "⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿")]
-    public void Renders_The_Power_Bucket_As_A_Bar(ProcessPowerBucket bucket, string expected)
+    [InlineData(ProcessPowerBucket.VeryLow,  "10")]
+    [InlineData(ProcessPowerBucket.Low,      "20")]
+    [InlineData(ProcessPowerBucket.Moderate, "40")]
+    [InlineData(ProcessPowerBucket.High,     "70")]
+    [InlineData(ProcessPowerBucket.VeryHigh, "100")]
+    public void Gives_Each_Power_Bucket_Its_Share_Of_The_Bar(ProcessPowerBucket bucket, string expected)
     {
-        ProcessControl.ProcessListViewItem item = new(Entry(bucket), TotalPhysicalMemory, AppConfig);
+        ProcessControl.ProcessListViewItem item = new(Entry(bucket), TotalPhysicalMemory, appConfig);
 
         Assert.Equal(expected, item.SubItems[(int)ProcessControl.Columns.Power].Text);
     }
 
     [Fact]
+    public void Is_Coloured_By_Its_Load()
+    {
+        ProcessControl.ProcessListViewItem item = new(Entry(ProcessPowerBucket.VeryHigh), TotalPhysicalMemory, appConfig);
+        ListViewSubItem power                   = item.SubItems[(int)ProcessControl.Columns.Power];
+
+        Assert.Equal(appConfig.Theme.StatusError, power.ForegroundColor);
+    }
+
+    [Fact]
+    public void Takes_The_Metre_Style()
+    {
+        RunContext     runContext = new RunContextHelper().GetRunContext();
+        ProcessControl ctrl       = new(runContext.ServiceController, runContext.Terminal, runContext.AppConfig);
+
+        ListPaneTestHelper.AssertMetreColumnsFollowTheSetting(ctrl, runContext.AppConfig, [(int)ProcessControl.Columns.Power]);
+
+        ctrl.Unload();
+    }
+
+    [Fact]
     public void UpdateSubItems_Refreshes_The_Power_Bucket()
     {
-        ProcessControl.ProcessListViewItem item = new(Entry(ProcessPowerBucket.Low), TotalPhysicalMemory, AppConfig);
+        ProcessControl.ProcessListViewItem item = new(Entry(ProcessPowerBucket.Low), TotalPhysicalMemory, appConfig);
 
         item.UpdateSubItems(Entry(ProcessPowerBucket.VeryHigh), TotalPhysicalMemory);
 
-        Assert.Equal("⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿", item.SubItems[(int)ProcessControl.Columns.Power].Text);
+        Assert.Equal("100", item.SubItems[(int)ProcessControl.Columns.Power].Text);
     }
 }

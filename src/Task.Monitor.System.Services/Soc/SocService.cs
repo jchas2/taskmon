@@ -16,7 +16,7 @@ public sealed class SocService : WorkerService
     private const string NeuralEngineGroup   = "ANE";
     private const string PowerManagerService = "pmgr";
 
-    private static readonly string[] GpuFrequencyKeys = ["voltage-states9-sram", "voltage-states9"];
+    private static readonly string[] gpuFrequencyKeys = ["voltage-states9-sram", "voltage-states9"];
 
     private readonly IOReportSampler sampler = new(
         nameof(SocService),
@@ -114,7 +114,7 @@ public sealed class SocService : WorkerService
             return [];
         }
 
-        foreach (string key in GpuFrequencyKeys) {
+        foreach (string key in gpuFrequencyKeys) {
             if (IOKitProperties.SearchProperty(pmgr, key) is byte[] data) {
                 return SocMetricsCalculator.ParseFrequencyTable(data);
             }

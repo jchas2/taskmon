@@ -5,7 +5,8 @@ namespace Task.Monitor.System.Services.Gpu;
 
 public static class GpuDeviceParser
 {
-    public const string DiscreteAdapterType = "Discrete";
+    public const string DiscreteAdapterType   = "Discrete";
+    public const string IntegratedAdapterType = "Integrated";
 
     private const uint DxgiAdapterFlagSoftware = 2;
 
@@ -25,7 +26,7 @@ public static class GpuDeviceParser
 
         return dedicatedVideoMemory >= IntegratedVramThreshold 
             ? DiscreteAdapterType
-            : "Integrated";
+            : IntegratedAdapterType;
     }
 
     public static string DecodeVendor(uint vendorId) => vendorId switch

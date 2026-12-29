@@ -2,8 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace Task.Monitor.Interop.Mach;
 
-// getattrlist(2): file attributes stat doesn't expose, such as the time an item was added to its
-// folder - what Finder shows as "Date Added".
 public static unsafe class Attr
 {
     public const ushort ATTR_BIT_MAP_COUNT      = 5;
@@ -24,8 +22,6 @@ public static unsafe class Attr
         public uint   forkattr;
     }
 
-    // The buffer getattrlist fills for ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_ADDEDTIME: the length,
-    // the attribute_set_t of attributes actually returned, then the added time as a timespec.
     [StructLayout(LayoutKind.Sequential)]
     public struct AddedTimeBuffer
     {

@@ -1,5 +1,4 @@
 #if __APPLE__
-using System.Runtime.InteropServices;
 using Task.Monitor.Interop.Mach;
 using Task.Monitor.System.Native;
 
@@ -7,8 +6,6 @@ namespace Task.Monitor.System.Services.Common;
 
 public sealed class TargetUser
 {
-    private const int PasswdBufferSize = 1024;
-
     public static TargetUser Current()
     {
         uint euid = UniStd.geteuid();
@@ -24,7 +21,7 @@ public sealed class TargetUser
             Uid            = targetUid,
             IsRoot         = euid == 0,
             IsSessionOwner = targetUid == uid,
-            HomeDirectory  = GetHomeDirectory(targetUid) ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            HomeDirectory  = UserAccounts.GetHomeDirectory(targetUid) ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             Uuid           = UserAccounts.GetUserUuid(targetUid)
         };
     }
@@ -33,26 +30,6 @@ public sealed class TargetUser
         $"target user uid {Uid}, {(IsRoot ? "running as root" : "not running as root")}, " +
         $"{(IsSessionOwner ? "in the user's session" : "outside the user's session")}" +
         $"{(Uuid is null ? ", user UUID NOT FOUND" : string.Empty)}";
-
-    private static unsafe string? GetHomeDirectory(uint uid)
-    {
-        byte* buffer = stackalloc byte[PasswdBufferSize];
-
-        if (Pwd.GetPwUidR(
-            uid, 
-            out Pwd.Passwd passwd, 
-            buffer, 
-            PasswdBufferSize) != 0 || passwd.HomeDirectory == null) {
-            
-            return null;
-        }
-
-        string? home = Marshal.PtrToStringUTF8((IntPtr)passwd.HomeDirectory);
-        
-        return string.IsNullOrEmpty(home) 
-            ? null 
-            : home;
-    }
 
     public string  HomeDirectory  { get; private init; } = string.Empty;
 

@@ -1,3 +1,4 @@
+#if __APPLE__ || __WIN32__
 using Task.Monitor.System.Services;
 using Task.Monitor.Tests.Common;
 
@@ -53,3 +54,4 @@ public sealed partial class DeviceChangeNotifierTests
         notifier.Dispose();
     }
 }
+#endif

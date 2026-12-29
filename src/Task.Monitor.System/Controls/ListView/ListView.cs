@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using Task.Monitor.Cli.Utils;
+using Task.Monitor.System.Controls.Chart;
 
 namespace Task.Monitor.System.Controls.ListView;
 
@@ -23,7 +25,9 @@ public class ListView : Control
     private const int DefaultColumnWidth = 30;
     private const int DefaultHeaderWidth = 80;
 
-    private const char AnsiEscape = '\u001b';
+    private const char AnsiEscape   = '\u001b';
+    private const char MetreBarChar = '|';
+    private const char MetreDotChar = '\u28FF';
 
     private const string CheckedText   = "[x] ";
     private const string UnCheckedText = "[ ] ";
@@ -48,7 +52,24 @@ public class ListView : Control
         ShowBorder        = true;
         ShowColumnHeaders = true;
     }
-    
+
+    private void AppendMetreCells(
+        MetreControlStyle style,
+        int               count,
+        Color             colour,
+        Color             background)
+    {
+        if (style == MetreControlStyle.Blocks) {
+            frame.SetColour(colour, colour);
+            frame.Append(' ', count);
+            frame.SetColour(colour, background);
+            return;
+        }
+
+        frame.SetColour(colour, background);
+        frame.Append(style == MetreControlStyle.Bars ? MetreBarChar : MetreDotChar, count);
+    }
+
     public Color BackgroundHighlightColour { get; set; } = ConsolePalette.White;
 
     public Color BackgroundHighlightInactiveColour { get; set; } = ConsolePalette.Gray;
@@ -340,21 +361,16 @@ public class ListView : Control
 
             ListViewSubItem subItem = item.SubItems[i];
 
-            bool rightAligned = false;
-            int columnWidth   = DefaultColumnWidth;
+            ListViewColumnHeader? columnHeader = i < ColumnHeaderCount ? columnHeaders[i] : null;
 
-            if (i < ColumnHeaderCount) {
-                rightAligned = columnHeaders[i].RightAligned;
-                columnWidth  = columnHeaders[i].Width;
-            }
+            bool isMetre     = columnHeader is { ColumnStyle: ListViewColumnStyle.Metre };
+            int  columnWidth = columnHeader?.Width ?? DefaultColumnWidth;
 
             if (c + columnWidth > viewPort.Bounds.Width) {
                 break;
             }
 
-            string columnStr = FormatColumnCell(subItem.Text, columnWidth, rightAligned);
-
-            bool keepsOwnColours = subItem.KeepColourOnSelection || !SameColour(subItem.BackgroundColor, BackgroundColour);
+            bool keepsOwnColours = isMetre || !SameColour(subItem.BackgroundColor, BackgroundColour);
 
             Color foregroundColour;
             Color backgroundColour;
@@ -368,9 +384,20 @@ public class ListView : Control
                 backgroundColour = subItem.BackgroundColor;
             }
 
-            frame.SetColour(foregroundColour, backgroundColour);
-            frame.Append(columnStr);
-            
+            if (isMetre && TryGetMetreCells(subItem.Text, columnWidth - 1, out int filledCells)) {
+                AppendMetreCells(
+                    columnHeader!.MetreStyle,
+                    filledCells,
+                    foregroundColour,
+                    backgroundColour);
+
+                frame.Append(' ', columnWidth - filledCells);
+            }
+            else {
+                frame.SetColour(foregroundColour, backgroundColour);
+                frame.Append(FormatColumnCell(subItem.Text, columnWidth, columnHeader?.RightAligned ?? false));
+            }
+
             c += columnWidth;
         }
 
@@ -902,5 +929,30 @@ public class ListView : Control
         }
 
         return index;
+    }
+
+    internal static bool TryGetMetreCells(string text, int width, out int cells)
+    {
+        cells = 0;
+
+        bool isNumber = double.TryParse(
+            text,
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out double percentage);
+
+        if (!isNumber || !double.IsFinite(percentage)) {
+            return false;
+        }
+
+        double filled = Math.Clamp(percentage, 0.0, 100.0) / 100.0 * width;
+        cells         = (int)Math.Round(filled, MidpointRounding.AwayFromZero);
+
+        // Any load shows a cell.
+        if (filled > 0.0 && cells == 0) {
+            cells = 1;
+        }
+
+        return true;
     }
 }

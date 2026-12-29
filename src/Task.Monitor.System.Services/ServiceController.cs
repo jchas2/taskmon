@@ -8,7 +8,9 @@ using Task.Monitor.System.Services.Drivers;
 using Task.Monitor.System.Services.Gpu;
 using Task.Monitor.System.Services.Health;
 using Task.Monitor.System.Services.InstalledApps;
+#if __APPLE__
 using Task.Monitor.System.Services.LaunchdServices;
+#endif
 using Task.Monitor.System.Services.Memory;
 using Task.Monitor.System.Services.Network;
 using Task.Monitor.System.Services.Npu;
@@ -16,8 +18,13 @@ using Task.Monitor.System.Services.Power;
 using Task.Monitor.System.Services.Process;
 using Task.Monitor.System.Services.Soc;
 using Task.Monitor.System.Services.Startup;
+#if __LINUX__
+using Task.Monitor.System.Services.SystemdServices;
+#endif
 using Task.Monitor.System.Services.Thermal;
+#if __WIN32__
 using Task.Monitor.System.Services.WindowsServices;
+#endif
 
 namespace Task.Monitor.System.Services;
 
@@ -25,8 +32,11 @@ public sealed class ServiceController
 {
     private readonly List<ISystemService>               allServices          = new();
     private readonly ConcurrentDictionary<Type, object> systemMetrics        = new();
-    private readonly DeviceChangeNotifier               deviceChangeNotifier = new();
     private readonly SnapshotLoop                       snapshotLoop;
+
+#if __APPLE__ || __WIN32__
+    private readonly DeviceChangeNotifier deviceChangeNotifier = new();
+#endif
 
     private long sequence;
 
@@ -79,8 +89,15 @@ public sealed class ServiceController
             Processes       = GetLatestInfo<ProcessInfo>(),
             Startup         = GetLatestInfo<StartupInfo>(),
             InstalledApps   = GetLatestInfo<InstalledAppsInfo>(),
+#if __WIN32__
             WindowsServices = GetLatestInfo<WindowsServicesInfo>(),
+#endif
+#if __APPLE__
             LaunchdServices = GetLatestInfo<LaunchdServicesInfo>(),
+#endif
+#if __LINUX__
+            SystemdServices = GetLatestInfo<SystemdServicesInfo>(),
+#endif
             Drivers         = GetLatestInfo<DriversInfo>(),
             Thermal         = GetLatestInfo<ThermalInfo>(),
             Power           = GetLatestInfo<PowerInfo>(),
@@ -105,6 +122,7 @@ public sealed class ServiceController
 
     public IReadOnlyList<ServiceHealth> GetServiceHealth() => BuildServiceHealth();
 
+#if __APPLE__ || __WIN32__
     private void OnDeviceChanged(DeviceCategory category)
     {
         switch (category) {
@@ -121,6 +139,7 @@ public sealed class ServiceController
                 break;
         }
     }
+#endif
 
     private void PublishSnapshot()
     {
@@ -164,8 +183,10 @@ public sealed class ServiceController
 
     public void Start()
     {
+#if __APPLE__ || __WIN32__
         deviceChangeNotifier.DeviceChanged += OnDeviceChanged;
         deviceChangeNotifier.Start();
+#endif
 
         foreach (ISystemService systemService in allServices) {
             systemService.Start();
@@ -176,8 +197,10 @@ public sealed class ServiceController
 
     public void Stop()
     {
+#if __APPLE__ || __WIN32__
         deviceChangeNotifier.DeviceChanged -= OnDeviceChanged;
         deviceChangeNotifier.Dispose();
+#endif
 
         snapshotLoop.Stop();
 

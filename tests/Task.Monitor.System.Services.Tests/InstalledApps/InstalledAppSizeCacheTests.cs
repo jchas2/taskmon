@@ -48,6 +48,7 @@ public sealed class InstalledAppSizeCacheTests : IDisposable
 
     [SkippableFact]
     [SupportedOSPlatform("macos")]
+    [SupportedOSPlatform("linux")]
     public void ComputeSizeKb_Does_Not_Follow_Symbolic_Links()
     {
         string target = Directory.CreateTempSubdirectory("taskmon-target-").FullName;

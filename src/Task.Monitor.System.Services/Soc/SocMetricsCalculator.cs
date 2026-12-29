@@ -11,8 +11,8 @@ internal static class SocMetricsCalculator
     private const string GpuThermalLimitStates   = "CLTM-induced GPU Performance States";
     private const string GpuPowerControllerState = "GPU Power Controller States";
 
-    private static readonly HashSet<string> GpuIdleControllerStates  = ["IDLE_OFF", "STANDBY"];
-    private static readonly HashSet<string> GpuPowerControllerLimits = ["POWER", "PWR_ZONE", "PPMLIMIT"];
+    private static readonly HashSet<string> gpuIdleControllerStates  = ["IDLE_OFF", "STANDBY"];
+    private static readonly HashSet<string> gpuPowerControllerLimits = ["POWER", "PWR_ZONE", "PPMLIMIT"];
 
     public static SocMetrics Calculate(IReadOnlyList<IOReportChannelSample> channels, IReadOnlyList<double> gpuFrequencies)
     {
@@ -35,8 +35,8 @@ internal static class SocMetricsCalculator
                 case GpuPowerControllerState:
                     metrics.GpuPowerLimitRatio = Share(
                         channel.States,
-                        GpuPowerControllerLimits.Contains,
-                        GpuIdleControllerStates.Contains);
+                        gpuPowerControllerLimits.Contains,
+                        gpuIdleControllerStates.Contains);
                     break;
             }
         }

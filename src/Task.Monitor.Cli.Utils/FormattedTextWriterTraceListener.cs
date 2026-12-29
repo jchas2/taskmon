@@ -13,18 +13,23 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
     private readonly Lock   rollLock = new();
     private long            bytesWritten;
 
+    private readonly Action<string>? onFileCreated;
+
     public FormattedTextWriterTraceListener(
-        string fileName,
-        long   maxBytes,
-        int    maxFiles,
-        string prefix,
-        string extension)
+        string          fileName,
+        long            maxBytes,
+        int             maxFiles,
+        string          prefix,
+        string          extension,
+        Action<string>? onFileCreated = null)
         : base(fileName)
     {
         this.maxBytes  = maxBytes;
         this.maxFiles  = maxFiles;
         this.prefix    = prefix;
         this.extension = extension;
+
+        this.onFileCreated = onFileCreated;
 
         directory = Path.GetDirectoryName(Path.GetFullPath(fileName)) ?? ".";
     }
@@ -33,11 +38,12 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
         $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [{Thread.CurrentThread.ManagedThreadId}] : {message}";
 
     public static void Initialise(
-        string directory, 
-        long   maxBytes, 
-        int    maxFiles, 
-        string prefix    = "debug", 
-        string extension = "log")
+        string          directory, 
+        long            maxBytes, 
+        int             maxFiles, 
+        string          prefix        = "debug", 
+        string          extension     = "log",
+        Action<string>? onFileCreated = null)
     {
         if (!Directory.Exists(directory)) {
             throw new InvalidOperationException();
@@ -50,10 +56,17 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
             maxBytes, 
             maxFiles, 
             prefix, 
-            extension);
+            extension,
+            onFileCreated);
 
         Trace.Listeners.Add(traceListener);
         Trace.AutoFlush = true;
+
+        if (onFileCreated != null) {
+            // The base class creates the file on first use, and reading Writer counts as one.
+            _ = traceListener.Writer;
+            onFileCreated(fileName);
+        }
         
         PruneOldLogs(
             directory,
@@ -111,6 +124,7 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
         };
         
         bytesWritten = 0;
+        onFileCreated?.Invoke(next);
         
         PruneOldLogs(
             directory,

@@ -7,7 +7,7 @@ public sealed class HealthServiceEventsTests : IDisposable
 {
     private const int MinimumDelay = 500;
 
-    private static readonly DateTime Start = new(
+    private static readonly DateTime start = new(
         2026,
         11,
         1,
@@ -29,8 +29,8 @@ public sealed class HealthServiceEventsTests : IDisposable
         store.Save(new HealthEvent {
             Resource = HealthResource.Disk,
             Level    = HealthLevel.Warning,
-            StartUtc = Start,
-            EndUtc   = Start.AddMinutes(1)
+            StartUtc = start,
+            EndUtc   = start.AddMinutes(1)
         });
 
         ServiceController controller = new() { Delay = MinimumDelay };
@@ -42,6 +42,6 @@ public sealed class HealthServiceEventsTests : IDisposable
         SystemSnapshot? latest = snapshots.WaitForUpdates(snapshot => snapshot.Health, count: 1);
         controller.Stop();
 
-        Assert.Contains(latest?.Health?.Events ?? [], healthEvent => healthEvent.StartUtc == Start);
+        Assert.Contains(latest?.Health?.Events ?? [], healthEvent => healthEvent.StartUtc == start);
     }
 }

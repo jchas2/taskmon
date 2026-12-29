@@ -10,7 +10,7 @@ When in doubt, make new code look like it.
 
 ## Tooling
 
-- **`./style.sh`** (macOS) or **`.\style.ps1`** (Windows) at the repo root checks the whole
+- **`./style.sh`** (macOS and Linux) or **`.\style.ps1`** (Windows) at the repo root checks the whole
   solution: `dotnet format style` plus the member-ordering, wrapping and column-alignment checks
   below. Run it before opening a pull request; CI runs it too.
 - **`.editorconfig`** at the repo root covers line endings (LF), encoding (UTF-8), indentation
@@ -117,8 +117,8 @@ Details:
 - Comments, attributes and `#if` lines directly above a member move with it.
 - Local functions stay inside the member that uses them.
 - In partial types, each file is ordered on its own. Members never move between files.
-- Two platform variants of the same member (`#if __APPLE__` / `#if __WIN32__`) stay together as one
-  unit at that member's position.
+- Platform variants of the same member (`#if __APPLE__` / `#if __WIN32__` / `#if __LINUX__` /
+  `#if __UNIX__`) stay together as one unit at that member's position.
 - In a test class, a [canary test](#canary-tests) (`<Type>_Canary_Test`) comes first in region 4,
   ahead of the A–Z list.
 
@@ -273,8 +273,7 @@ public T GetService<T>() where T : ISystemService =>
 | Types, methods, properties, events | PascalCase | `ProcessControl`, `OnDraw`, `HeaderText` |
 | Interfaces | `I` + PascalCase | `ISystemService` |
 | Constants | PascalCase | `SortControlWidth` |
-| Private `static readonly` fields | PascalCase | `PulseInterval` |
-| Other private fields | camelCase, **no underscore** | `appConfig`, `numberOfProcesses` |
+| Private fields, `static readonly` included | camelCase, **no underscore** | `appConfig`, `numberOfProcesses`, `pulseInterval` |
 | Parameters, locals | camelCase | `serviceController` |
 | Test methods | `Member_Expected_Behaviour` with underscores | `ShouldRefresh_Restarts_The_Interval_After_Firing` |
 
@@ -295,42 +294,85 @@ native SDK names (`PDH_CSTATUS_NEW_DATA`), so they can be checked against the pl
 
 ## Platform-specific code
 
-taskmon builds on macOS (Apple Silicon) and Windows. The symbols `__APPLE__` and `__WIN32__` are
-defined per OS in [`eng/Preprocessor.props`](../eng/Preprocessor.props).
+taskmon builds on macOS (Apple Silicon), Windows and Linux. The symbols `__APPLE__`, `__WIN32__` and
+`__LINUX__` are defined per OS in [`eng/Preprocessor.props`](../eng/Preprocessor.props), and macOS
+and Linux also define `__UNIX__` for the code they share. A build with no platform symbol, or with
+`__UNIX__` missing on macOS or Linux or present on Windows, stops at an `#error` in
+[`PlatformGuard.cs`](../src/Task.Monitor.Cli.Utils/PlatformGuard.cs).
 
-- Native calls are declared only in `Task.Monitor.Interop.Mach` (macOS) and
-  `Task.Monitor.Interop.Win32` (Windows): `[DllImport]` signatures, structs and enums that match
-  native layouts, and the constants passed to them. A COM or NVAPI method reached through a function
-  pointer is declared there as a one-line stub that makes the call. Nothing else goes in Interop: no
-  parsing, conversion, caching, retries, range checks, logging or diagnostic text.
+Linux implements every service, mostly by reading `/proc` and `/sys`, with systemd, udev and the
+package managers for the rest. A `// TODO: Linux - ...` comment marks code that hasn't been tried on
+the hardware it's for, and says which.
+
+- Native calls are declared only in the Interop projects: `Task.Monitor.Interop.Mach` (macOS),
+  `Task.Monitor.Interop.Win32` (Windows), `Task.Monitor.Interop.Linux` (Linux) and
+  `Task.Monitor.Interop.Unix` (macOS and Linux). They hold `[DllImport]` signatures, structs and
+  enums that match native layouts, and the constants passed to them. A COM or NVAPI method reached
+  through a function pointer is declared there as a one-line stub that makes the call. Nothing else
+  goes in Interop: no parsing, conversion, caching, retries, range checks, logging or diagnostic
+  text.
+- A call goes in `Interop.Unix` when it works the same on macOS and Linux. In practice that means
+  the runtime's `libSystem.Native` exports (`SystemNative_*`), which take the shim's own structs and
+  `PAL_` constants rather than libc's. Its files are wrapped in `#if __UNIX__`, so only macOS and
+  Linux code can use it. A call only Linux makes goes in `Interop.Linux`. A call only macOS makes
+  stays in `Interop.Mach`: macOS libraries, libc calls whose structs have macOS layouts, and shim
+  exports that only work there, such as `SystemNative_Sysctl`, which fails with `ENOTSUP` on Linux.
 - Managed wrappers over those calls, such as `CFConvert`, `PropertyList` or `WmiClient`, live in
   `Task.Monitor.System/Native`, namespace `Task.Monitor.System.Native`, with the platform suffixes.
   The ownership scopes (`CFScope`, `KernelHandleScope` and the rest) and the error helpers
   (`ErrorCodes`, `PInvokeErrorHelpers`) live there too. A wrapper with a single caller that encodes
   that caller's own rules goes with the caller instead. `Task.Monitor.Cli.Utils` has no native code.
-- Platform implementations go in partial files suffixed `.MacOS.cs` or `.Windows.cs`, with the whole
-  body wrapped in `#if __APPLE__` / `#if __WIN32__`.
+- Platform implementations go in partial files suffixed `.MacOS.cs`, `.Windows.cs` or `.Linux.cs`,
+  with the whole body wrapped in `#if __APPLE__`, `#if __WIN32__` or `#if __LINUX__`. Code that
+  macOS and Linux share goes in a `.Unix.cs` partial wrapped in `#if __UNIX__`.
+- Name every platform explicitly. Don't pick a platform with `#else` or a negated condition
+  (`#if !__WIN32__`), and don't combine platform symbols (`#if __WIN32__ || __LINUX__`,
+  `#if __APPLE__ || __LINUX__`), apart from the one case below. A platform with no code then fails
+  to compile instead of quietly running another platform's.
+- `#if __APPLE__ || __WIN32__` is allowed for a feature Linux deliberately doesn't have, such as
+  copying from the About screen, when the code is the same on macOS and Windows. Don't write that
+  code twice. Put it in the shared file, or wrap a whole shared file in the condition when Linux
+  uses none of it. Code that differs still goes in `.MacOS.cs` and `.Windows.cs`. When Linux has the
+  feature too, give each platform its own arm.
+- macOS and Linux share code only through `__UNIX__`: a `.Unix.cs` file, or an `#elif __UNIX__`
+  arm in a shared file (`#if __WIN32__ ... #elif __UNIX__ ... #endif`). Share only code that is
+  POSIX and the same on both. When they differ, each gets its own `.MacOS.cs` and `.Linux.cs` file
+  or arm. Windows never shares a condition with Linux: when both need the same code, write it in each
+  branch.
+- In any one build a member is defined in one file: the shared file, the `.Unix.cs` file or the
+  platform's own file. To give macOS and Linux different code later, move the member out of
+  `.Unix.cs` into both `.MacOS.cs` and `.Linux.cs`.
 - Logic that two or more services share goes in `Task.Monitor.System.Services/Common`, namespace
   `Task.Monitor.System.Services.Common`, with the same platform suffixes. Examples are `PdhQuery`
-  on Windows, `AppBundle` on macOS, and the platform-neutral `CounterRate`. Code that belongs to one
-  feature stays in that feature's folder even when another service uses it: the Service Control
-  Manager calls live in `WindowsServices`, and Drivers uses them from there. Logic one service shares between its own platforms goes in that service's shared
-  file instead (e.g. `DiskService.cs`).
+  on Windows, `AppBundle` on macOS, `ProcFs` on Linux, and the platform-neutral `CounterRate`. Code
+  that belongs to one feature stays in that feature's folder even when another service uses it: the
+  Service Control Manager calls live in `WindowsServices`, and Drivers uses them from there. Logic one
+  service shares between its own platforms goes in that service's shared file instead (e.g.
+  `DiskService.cs`).
 - Keep `#if` blocks around whole members. Inside a method body, keep them short.
-- When only one platform implements a feature, declare a `partial` method in the shared file and put
-  the fallback stub at the end of the class:
+- When only one platform implements a feature that shared code calls, declare a `partial` method in
+  the shared file and put each other platform's fallback stub in its own platform file.
+- A feature only one platform has, such as Windows services or launchd services, is compiled only
+  on that platform. Its types, service, controls and tests go in files with that platform's suffix,
+  each wrapped in its symbol, with no stubs on the other platforms. Shared code that names any of
+  them does so inside the same `#if`, `using` lines included, because the namespace doesn't exist
+  on the other platforms. Don't keep it compiling elsewhere with stubs or a `SupportsX` flag. Its
+  strings stay in the shared resource files, which have no `#if`.
+- Give every platform an implementation of a `partial void` hook, even an empty one with a TODO.
+  C# silently drops calls to a `partial void` method that has no implementation, so a missing
+  platform compiles and does nothing.
+- When `.Unix.cs` code needs a step that differs between macOS and Linux, declare it as a
+  `private partial` method in the `.Unix.cs` file and implement it in `.MacOS.cs` and `.Linux.cs`.
+  With the access modifier written out, C# requires an implementation, so a missing one fails to
+  compile.
 
-```csharp
-private partial DriversSpecs ScanDrivers();
-
-#if !__WIN32__
-private partial DriversSpecs ScanDrivers() => new();
-#endif
-```
-
-A normal build only compiles the host platform's code. On macOS, `./build-win32.ps1` compiles the
-`__WIN32__` code paths as a check (the output isn't runnable). CI builds and tests both platforms, so
-check the `build-windows` and `build-macos` jobs before merging.
+A normal build only compiles the host platform's code. On macOS and Linux, `./check-platforms.sh`
+compiles all three platforms' code paths, each into its own folder under `artifacts/platform-check`,
+leaving the normal build alone. From PowerShell, `./build-win32.ps1` and `./build-linux.ps1` compile
+one platform's code paths into the normal output folders. Either way it's a compile check: the output
+isn't runnable on the host. CI builds and tests all three platforms, with Windows and Linux on both
+x64 and ARM64, so check the `build-windows`, `build-windows-arm64`, `build-macos`, `build-linux` and
+`build-linux-arm64` jobs before merging.
 
 ## Logging
 
@@ -379,6 +421,12 @@ Native AOT binary low is a core design goal; see the README's
   under test, so A–Z keeps each member's tests together. Don't group tests with section-header
   comments (`// ---- Scrolling ----`); if a group needs its own setup, give it its own test class.
 - Comments in tests explain the behaviour being guarded, not the mechanics of the assertion.
+- A test of one platform's code goes in a `.Windows.cs`, `.MacOS.cs` or `.Linux.cs` partial, or is a
+  `[SkippableFact]` with `[SupportedOSPlatform("...")]`, which skips it on the other platforms. A
+  test of code that macOS and Linux share goes in a `.Unix.cs` partial. A test of code that only macOS
+  and Windows have goes in the shared test file, inside `#if __APPLE__ || __WIN32__`.
+- A test that needs hardware or software a machine may not have starts with `Skip.If` or
+  `Skip.IfNot`, naming what's missing.
 
 ### Canary tests
 
@@ -394,8 +442,9 @@ public void HealthEvent_Canary_Test() =>
 - **Add one beside any test that covers every property of a type**: a defaults or set/get test, a
   round trip through a file, a parser that fills every field, or settings read from and written to
   the config file. Put it in the same test class, named `<Type>_Canary_Test`, and keep it in a
-  `.Windows.cs` or `.MacOS.cs` file when the test it guards is there. It is the first test in the
-  class: the reorder tool puts it ahead of the A–Z list, after the fields and constructors.
+  `.Windows.cs`, `.MacOS.cs`, `.Linux.cs` or `.Unix.cs` file when the test it guards is there. It is
+  the first test in the class: the reorder tool puts it ahead of the A–Z list, after the fields and
+  constructors.
 - **Don't add one** where a test checks only the fields one source fills, such as a parser for a
   type whose other properties are set elsewhere; it would fail for properties the test was never
   meant to cover.

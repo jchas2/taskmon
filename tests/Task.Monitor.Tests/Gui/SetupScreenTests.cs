@@ -21,7 +21,7 @@ public sealed class SetupScreenTests
 {
     private const string RestartHint = "Restart taskmon to use the new language";
 
-    private static readonly string[] TabNames =
+    private static readonly string[] tabNames =
         ["generalView", "columnsView", "themeView", "layoutView", "metreView", "delayView", "languageView"];
 
     private readonly RunContextHelper  runContextHelper;
@@ -41,7 +41,7 @@ public sealed class SetupScreenTests
 
     private static ListView ActivateLayoutsTab(SetupScreen setupScreen)
     {
-        foreach (ListView tab in setupScreen.Controls.OfType<ListView>().Where(c => TabNames.Contains(c.Name))) {
+        foreach (ListView tab in setupScreen.Controls.OfType<ListView>().Where(c => tabNames.Contains(c.Name))) {
             tab.Visible = tab.Name == "layoutView";
         }
 
@@ -125,8 +125,7 @@ public sealed class SetupScreenTests
             { "Confirm Task delete",                               "generalView" },
 #if __WIN32__
             { "Highlight Windows Services",                        "generalView" },
-#endif
-#if __APPLE__
+#elif __UNIX__
             { "Highlight daemons",                                 "generalView" },
 #endif
             { "Highlight changed values",                          "generalView" },
@@ -140,8 +139,7 @@ public sealed class SetupScreenTests
             { "Show GPU Memory chart label numerically",           "generalView" },
 #if __WIN32__
             { "Show Virtual memory chart label numerically",       "generalView" },
-#endif
-#if __APPLE__
+#elif __UNIX__
             { "Show Swap memory chart label numerically",          "generalView" },
 #endif
             { "Show Disk chart label numerically",                 "generalView" },
@@ -155,6 +153,9 @@ public sealed class SetupScreenTests
 #endif
 #if __APPLE__
             { "Use Irix mode for per-process CPU% (Activity Monitor)",               "generalView" },
+#endif
+#if __LINUX__
+            { "Use Irix mode for per-process CPU% (as in top)",                      "generalView" },
 #endif
             { Constants.Sections.ThemeTaskmonDefault,              "themeView" },
             { Constants.Sections.ThemeMsDos,                       "themeView" },
@@ -964,7 +965,7 @@ public sealed class SetupScreenTests
         SetupScreen setupScreen = new(runContext, localScreenApp);
         setupScreen.Load();
 
-        foreach (ListView tab in setupScreen.Controls.OfType<ListView>().Where(c => TabNames.Contains(c.Name))) {
+        foreach (ListView tab in setupScreen.Controls.OfType<ListView>().Where(c => tabNames.Contains(c.Name))) {
             tab.Visible = tab.Name == "layoutView";
         }
 

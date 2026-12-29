@@ -6,7 +6,7 @@ public sealed class VolumeTrendTrackerTests
 {
     private const long Megabyte = 1024L * 1024L;
 
-    private static readonly DateTime Start = new(
+    private static readonly DateTime start = new(
         2026,
         11,
         2,
@@ -22,7 +22,7 @@ public sealed class VolumeTrendTrackerTests
     {
         Read("E:\\", freeMb: 1000, minutes: 0);
         Read("E:\\", freeMb: 900, minutes: 3);
-        tracker.Update([], Start.AddMinutes(4));
+        tracker.Update([], start.AddMinutes(4));
 
         Assert.Null(Read("E:\\", freeMb: 500, minutes: 5).FillBytesPerMinute);
     }
@@ -70,7 +70,7 @@ public sealed class VolumeTrendTrackerTests
             name,
             freeMb * Megabyte,
             10_000 * Megabyte,
-            false)], Start.AddMinutes(minutes))[0];
+            false)], start.AddMinutes(minutes))[0];
 
     [Fact]
     public void There_Is_No_Rate_Until_There_Is_Enough_History()
@@ -90,8 +90,8 @@ public sealed class VolumeTrendTrackerTests
     [Fact]
     public void Volumes_Are_Tracked_Separately()
     {
-        DateTime later = Start.AddMinutes(4);
-        tracker.Update([Volume("C:\\", 1000), Volume("E:\\", 1000)], Start);
+        DateTime later = start.AddMinutes(4);
+        tracker.Update([Volume("C:\\", 1000), Volume("E:\\", 1000)], start);
         IReadOnlyList<HealthVolume> volumes = tracker.Update([Volume("C:\\", 1000), Volume("E:\\", 600)], later);
 
         Assert.Equal(0.0, volumes[0].FillBytesPerMinute);

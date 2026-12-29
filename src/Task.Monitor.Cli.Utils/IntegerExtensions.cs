@@ -4,7 +4,7 @@ namespace Task.Monitor.Cli.Utils;
 
 public static class IntegerExtensions
 {
-    private static readonly CompositeFormat MbpsFormat = CompositeFormat.Parse("{0,5:####0.0} MB/s");
+    private static readonly CompositeFormat mbpsFormat = CompositeFormat.Parse("{0,5:####0.0} MB/s");
 
     public static long PackFloat(this float value)
     {
@@ -41,13 +41,13 @@ public static class IntegerExtensions
     public static string ToFormattedMbpsFromBytes(this long num)
     {
         double mbps = ToMbpsFromBytes(num);
-        return string.Format(null, MbpsFormat, mbps);
+        return string.Format(null, mbpsFormat, mbps);
     }
     
     public static string ToFormattedMbpsFromBytes(this double num)
     {
         double mbps = ToMbpsFromBytes(num);
-        return string.Format(null, MbpsFormat, mbps);
+        return string.Format(null, mbpsFormat, mbps);
     }
 
     public static string ToHexadecimal(this long num) =>

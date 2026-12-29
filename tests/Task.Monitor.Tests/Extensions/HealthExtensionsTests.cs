@@ -10,7 +10,7 @@ public sealed class HealthExtensionsTests
     private const long Gigabyte = 1024L * 1024L * 1024L;
     private const long Megabyte = 1024L * 1024L;
 
-    private static readonly (HealthReport Report, string Title, string Detail)[] Reports = [
+    private static readonly (HealthReport Report, string Title, string Detail)[] reports = [
         (Report(HealthReportCause.AppError, app: "chrome.exe", module: "ntdll.dll"), "App crash", "chrome.exe, in ntdll.dll"),
         (Report(HealthReportCause.AppError, app: "powershell.exe"), "App crash", "powershell.exe"),
         (Report(HealthReportCause.AppHang, app: "notepad.exe"), "App hang", "notepad.exe"),
@@ -26,7 +26,11 @@ public sealed class HealthExtensionsTests
         (Report(HealthReportCause.DiskWriteLimitReport, app: "mds"), "Disk write limit", "mds: Wrote too much to disk"),
         (Report(HealthReportCause.CrashReport, app: "Safari"), "App crash", "Safari: Crashed"),
         (Report(HealthReportCause.HangReport, app: "Google Chrome"), "App hang", "Google Chrome: Stopped responding"),
-        (Report(HealthReportCause.SpinReport, app: "Xcode"), "App hang", "Xcode: Spun without responding")
+        (Report(HealthReportCause.SpinReport, app: "Xcode"), "App hang", "Xcode: Spun without responding"),
+        (Report(HealthReportCause.IoError, driver: "sda"), "Disk error", "I/O error on sda"),
+        (Report(HealthReportCause.KernelHardwareError, driver: "brcmfmac 0000:e5:00.0"), "Hardware error", "brcmfmac 0000:e5:00.0 reported a hardware error"),
+        (Report(HealthReportCause.MemoryLimitKill, app: "python3"), "Memory limit", "python3: Went over its memory limit"),
+        (Report(HealthReportCause.OomKill, app: "firefox"), "Low memory", "Linux stopped firefox to free memory")
     ];
 
     public static TheoryData<HealthCause, string> Causes() =>
@@ -120,7 +124,7 @@ public sealed class HealthExtensionsTests
     {
         TheoryData<HealthReport, string> data = new();
 
-        foreach ((HealthReport report, _, string detail) in Reports) {
+        foreach ((HealthReport report, _, string detail) in reports) {
             data.Add(report, detail);
         }
 
@@ -131,7 +135,7 @@ public sealed class HealthExtensionsTests
     {
         TheoryData<HealthReport, string> data = new();
 
-        foreach ((HealthReport report, string title, _) in Reports) {
+        foreach ((HealthReport report, string title, _) in reports) {
             data.Add(report, title);
         }
 
@@ -233,10 +237,10 @@ public sealed class HealthExtensionsTests
         Assert.Empty(((HealthCause?)null).ToReasonText());
     }
 
-    // The swap out rate was written in MB/s, so a small but steady rate read "0.0 MB/s".
     [Fact]
     public void ToReasonText_Shows_A_Small_Swap_Out_Rate_In_KB_Per_Second()
     {
+        // The swap out rate was written in MB/s, so a small but steady rate read "0.0 MB/s".
         Assert.Equal("swapping out 400.0 KB/s", new HealthCause(HealthCauseKind.SwapOut, 400.0 * 1024).ToReasonText());
     }
 

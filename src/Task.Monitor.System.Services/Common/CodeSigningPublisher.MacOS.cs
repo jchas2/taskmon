@@ -10,10 +10,10 @@ public static partial class CodeSigningPublisher
     private const string AppStorePublisher = "Mac App Store";
     private const string UserLocalPrefix   = "/usr/local/";
 
-    private static readonly string[] SealedSystemPrefixes = ["/System/", "/usr/", "/bin/", "/sbin/"];
+    private static readonly string[] sealedSystemPrefixes = ["/System/", "/usr/", "/bin/", "/sbin/"];
 
     private static bool IsOnSealedSystemVolume(string path) =>
-        SealedSystemPrefixes.Any(prefix => path.StartsWith(prefix, StringComparison.Ordinal)) &&
+        sealedSystemPrefixes.Any(prefix => path.StartsWith(prefix, StringComparison.Ordinal)) &&
         !path.StartsWith(UserLocalPrefix, StringComparison.Ordinal);
 
     public static string? Parse(string? subjectSummary)

@@ -54,7 +54,7 @@ public class SetupScreen : Screen
     private bool previewFits;
     
     // Each label is the column's Statistics_<member> entry in Strings.resx.
-    private static readonly Statistics[] ToggleableColumns =
+    private static readonly Statistics[] toggleableColumns =
     [
         Statistics.User,
         Statistics.Pri,
@@ -246,7 +246,7 @@ public class SetupScreen : Screen
     {
         Statistics visibleColumns = runContext.AppConfig.VisibleColumns;
 
-        foreach (Statistics statistic in ToggleableColumns) {
+        foreach (Statistics statistic in toggleableColumns) {
             columnsView.Items.Add(new ListViewItem([statistic.ToDisplayText(), statistic.ToString()]));
             columnsView.Items[^1].Checked = (visibleColumns & statistic) != 0;
         }
@@ -292,8 +292,7 @@ public class SetupScreen : Screen
             Strings.SetupHighlightWindowsServices,
             Constants.Keys.HighlightDaemons,
             runContext.AppConfig.HighlightDaemons);
-#endif
-#if __APPLE__
+#elif __UNIX__
         AddGeneralItem(
             Strings.SetupHighlightDaemons,
             Constants.Keys.HighlightDaemons,
@@ -340,8 +339,7 @@ public class SetupScreen : Screen
             Strings.SetupShowVirtualMemoryNumerically,
             Constants.Keys.ShowMetreSwapNumerically,
             runContext.AppConfig.ShowMetreSwapNumerically);
-#endif
-#if __APPLE__
+#elif __UNIX__
         AddGeneralItem(
             Strings.SetupShowSwapNumerically,
             Constants.Keys.ShowMetreSwapNumerically,
@@ -383,6 +381,9 @@ public class SetupScreen : Screen
 #endif
 #if __APPLE__
             Strings.SetupIrixModeMacOS,
+#endif
+#if __LINUX__
+            Strings.SetupIrixModeLinux,
 #endif
             Constants.Keys.UseIrixCpuReporting,
             runContext.AppConfig.UseIrixReporting);

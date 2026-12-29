@@ -1,7 +1,5 @@
 using System.Runtime.InteropServices;
 
-// Following declarations are found in the Mach Kernel header file sys/resource.h
-
 namespace Task.Monitor.Interop.Mach;
 
 public sealed class SysResource

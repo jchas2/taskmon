@@ -93,7 +93,7 @@ public sealed partial class ScanRootProviderTests
     [Fact]
     public void GetCandidates_Sorts_The_System_Root_First_Then_Alphabetically()
     {
-        string systemRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
+        string systemRoot = SystemInfo.GetSystemRoot();
 
         Assert.False(string.IsNullOrEmpty(systemRoot));
 

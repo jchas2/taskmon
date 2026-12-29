@@ -103,4 +103,57 @@ public static class StringExtensions
         actualWidth = width;
         return charLength;
     }
+
+    public static List<string> WrapToTerminalWidth(this string text, int width, int maxLines)
+    {
+        List<string> lines = new();
+
+        int pos = 0;
+        int len = text.Length;
+
+        while (pos < len && lines.Count < maxLines) {
+            ReadOnlySpan<char> remaining = text.AsSpan(pos);
+
+            bool isLastAllowedLine = lines.Count == maxLines - 1;
+            int  charsToTake       = remaining.TruncateToTerminalWidth(width, out _);
+
+            if (charsToTake >= remaining.Length) {
+                lines.Add(text[pos..]);
+                pos = len;
+                continue;
+            }
+
+            if (isLastAllowedLine) {
+                lines.Add(text[pos..(pos + charsToTake)]);
+                pos = len;
+                continue;
+            }
+
+            int windowStart = pos;
+            int windowEnd   = pos + charsToTake;
+
+            // A word that ends right at the width fits, with the break at the space after it.
+            int lastSpace = text[windowEnd] == ' ' ? windowEnd : text.LastIndexOf(' ', windowEnd - 1, charsToTake);
+
+            if (lastSpace > windowStart) {
+                lines.Add(text[windowStart..lastSpace]);
+                pos = lastSpace;
+
+                while (pos < len && text[pos] == ' ') {
+                    pos++;
+                }
+            }
+            else {
+                int take = Math.Max(1, charsToTake);
+                lines.Add(text[windowStart..(windowStart + take)]);
+                pos = windowStart + take;
+
+                while (pos < len && text[pos] == ' ') {
+                    pos++;
+                }
+            }
+        }
+
+        return lines;
+    }
 }

@@ -7,12 +7,19 @@ using Task.Monitor.Gui.Controls.DiskSpace;
 using Task.Monitor.Gui.Controls.Drivers;
 using Task.Monitor.Gui.Controls.Health;
 using Task.Monitor.Gui.Controls.InstalledApps;
+#if __APPLE__
 using Task.Monitor.Gui.Controls.LaunchdServices;
+#endif
 using Task.Monitor.Gui.Controls.Performance;
 using Task.Monitor.Gui.Controls.Processes;
+#if __WIN32__
 using Task.Monitor.Gui.Controls.Services;
+#endif
 using Task.Monitor.Gui.Controls.Startup;
 using Task.Monitor.Gui.Controls.Summary2;
+#if __LINUX__
+using Task.Monitor.Gui.Controls.SystemdServices;
+#endif
 using Task.Monitor.Gui.Controls.SystemInformation;
 using Task.Monitor.Gui.Controls.Thermals;
 using Task.Monitor.Resources;
@@ -141,15 +148,29 @@ public sealed class MainScreen2 : Screen
 
 #if __APPLE__
         servicesControl = new LaunchdServicesControl(
-#else
-        servicesControl = new ServicesControl(
-#endif
             runContext.ServiceController,
             runContext.Terminal,
             runContext.AppConfig) {
             TabStop  = true,
             TabIndex = 2
         };
+#elif __WIN32__
+        servicesControl = new ServicesControl(
+            runContext.ServiceController,
+            runContext.Terminal,
+            runContext.AppConfig) {
+            TabStop  = true,
+            TabIndex = 2
+        };
+#elif __LINUX__
+        servicesControl = new SystemdServicesControl(
+            runContext.ServiceController,
+            runContext.Terminal,
+            runContext.AppConfig) {
+            TabStop  = true,
+            TabIndex = 2
+        };
+#endif
 
         driversControl = new DriversControl(
             runContext.ServiceController,

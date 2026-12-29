@@ -18,4 +18,8 @@ public sealed class StartupEntry
 #if __APPLE__
     internal LaunchdTarget?   Launchd        { get; set; }
 #endif
+#if __LINUX__
+    internal AutostartTarget?   Autostart    { get; set; }
+    internal SystemdUnitTarget? Unit         { get; set; }
+#endif
 }

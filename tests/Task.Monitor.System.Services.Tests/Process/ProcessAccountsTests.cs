@@ -5,6 +5,17 @@ namespace Task.Monitor.System.Services.Tests.Process;
 public sealed class ProcessAccountsTests
 {
     [Theory]
+    [InlineData(0u,     ProcessAccount.Root)]
+    [InlineData(1u,     ProcessAccount.System)]     // daemon
+    [InlineData(33u,    ProcessAccount.System)]     // www-data
+    [InlineData(999u,   ProcessAccount.System)]
+    [InlineData(65534u, ProcessAccount.System)]     // nobody
+    [InlineData(1000u,  ProcessAccount.User)]
+    [InlineData(1001u,  ProcessAccount.User)]
+    public void FromLinuxUid_Names_The_Account_Kind(uint uid, ProcessAccount expected) =>
+        Assert.Equal(expected, ProcessAccounts.FromLinuxUid(uid));
+
+    [Theory]
     [InlineData("S-1-5-18",                                                       ProcessAccount.Root)]
     [InlineData("S-1-5-19",                                                       ProcessAccount.System)]
     [InlineData("S-1-5-20",                                                       ProcessAccount.System)]

@@ -90,17 +90,41 @@ public sealed class SummaryPaneTests
     [InlineData(PaneControlType.DiskMetre)]
     [InlineData(PaneControlType.NetworkSendMetre)]
     [InlineData(PaneControlType.NetworkReceiveMetre)]
-    public void A_Metre_Pane_Is_A_Bordered_Single_Row_Dots_Metre_Out_Of_The_Tab_Order(PaneControlType type)
+    public void A_Metre_Pane_Is_A_Bordered_Single_Row_Metre_Out_Of_The_Tab_Order(PaneControlType type)
     {
         (SummaryControl2 summary, MetreControl metre) = ShownMetre(type);
 
         Assert.True(metre.Border);
-        Assert.Equal(MetreControlStyle.Dots, metre.MetreStyle);
         Assert.False(metre.ShowLegend);
         Assert.Equal(1, metre.Rows);
         Assert.Equal(3, metre.RequiredHeight);
         Assert.Equal(MetreTextPosition.TopLeft, metre.TextPosition);
         Assert.False(metre.TabStop);
+
+        summary.Unload();
+    }
+
+    [Theory]
+    [InlineData(PaneControlType.CpuMetre)]
+    [InlineData(PaneControlType.GpuMetre)]
+    [InlineData(PaneControlType.GpuMemoryMetre)]
+    [InlineData(PaneControlType.MemoryMetre)]
+    [InlineData(PaneControlType.VirtualMemoryMetre)]
+    [InlineData(PaneControlType.DiskMetre)]
+    [InlineData(PaneControlType.NetworkSendMetre)]
+    [InlineData(PaneControlType.NetworkReceiveMetre)]
+    public void A_Metre_Pane_Takes_The_Metre_Style(PaneControlType type)
+    {
+        (SummaryControl2 summary, MetreControl metre) = ShownMetre(type);
+
+        foreach (MetreControlStyle style in Enum.GetValues<MetreControlStyle>()) {
+            // A style changed in Setup reaches the summary when it loads again.
+            summary.Unload();
+            runContext.AppConfig.MetreStyle = style;
+            summary.Load();
+
+            Assert.Equal(style, metre.MetreStyle);
+        }
 
         summary.Unload();
     }
@@ -390,7 +414,9 @@ public sealed class SummaryPaneTests
         runContext.AppConfig.ShowMetreNpuNumerically = false;
         Publish(NpuSnapshot(0.5, watts: 1.3));
         Assert.Equal(string.Empty, chart.LabelSeries);
-#else
+#elif __WIN32__
+        Assert.IsType<EmptyPaneControl>(pane);
+#elif __LINUX__
         Assert.IsType<EmptyPaneControl>(pane);
 #endif
 
@@ -413,7 +439,11 @@ public sealed class SummaryPaneTests
         Assert.False(chart.AutoScale);
         Assert.IsType<MetreControl>(Pane(PaneControlType.NpuMetre));
         Assert.IsType<FansControl>(Pane(PaneControlType.Fans));
-#else
+#elif __WIN32__
+        Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.Npu));
+        Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.NpuMetre));
+        Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.Fans));
+#elif __LINUX__
         Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.Npu));
         Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.NpuMetre));
         Assert.IsType<EmptyPaneControl>(Pane(PaneControlType.Fans));
@@ -432,7 +462,10 @@ public sealed class SummaryPaneTests
 
         Publish(NpuSnapshot(0, watts: null));
         Assert.Equal("NPU% 0.0%", metre.Text);
-#else
+#elif __WIN32__
+        (SummaryControl2 summary, Control pane) = Shown(PaneControlType.NpuMetre);
+        Assert.IsType<EmptyPaneControl>(pane);
+#elif __LINUX__
         (SummaryControl2 summary, Control pane) = Shown(PaneControlType.NpuMetre);
         Assert.IsType<EmptyPaneControl>(pane);
 #endif
@@ -505,9 +538,9 @@ public sealed class SummaryPaneTests
 
         Publish(new SystemSnapshot { Memory = new MemoryInfo { Metrics = metrics } });
 
-#if __APPLE__
+#if __UNIX__
         Assert.Equal($"Swap {metrics.ToPageFileMemoryRatioFormattedBytes()}", metre.Text);
-#else
+#elif __WIN32__
         Assert.Equal($"Virtual {metrics.ToPageFileMemoryRatioFormattedBytes()}", metre.Text);
 #endif
         Assert.Equal(0.25, metre.Series[0].Value, precision: 9);

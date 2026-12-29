@@ -3,7 +3,7 @@ using Task.Monitor.Interop.Mach;
 
 namespace Task.Monitor.System.Native;
 
-public static class UserAccounts
+public static partial class UserAccounts
 {
     public static uint? GetConsoleUserId()
     {

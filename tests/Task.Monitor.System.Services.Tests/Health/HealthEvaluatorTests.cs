@@ -6,7 +6,7 @@ namespace Task.Monitor.System.Services.Tests.Health;
 
 public sealed class HealthEvaluatorTests
 {
-    private static readonly DateTime Start = new(
+    private static readonly DateTime start = new(
         2026,
         1,
         1,
@@ -25,8 +25,8 @@ public sealed class HealthEvaluatorTests
 
         HealthInfo info = Run(Busy(0.95), from: 15, to: 45);
 
-        Assert.Equal(Start.AddSeconds(15), Assert.Single(info.Events).StartUtc);
-        Assert.Equal(Start.AddSeconds(15), info.SinceUtc);
+        Assert.Equal(start.AddSeconds(15), Assert.Single(info.Events).StartUtc);
+        Assert.Equal(start.AddSeconds(15), info.SinceUtc);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class HealthEvaluatorTests
 
         Run(Busy(0.95, processes), from: 0, to: 40);
 
-        HealthInfo info = evaluator.Evaluate(Busy(0.20, processes), thresholds, Start.AddSeconds(42));
+        HealthInfo info = evaluator.Evaluate(Busy(0.20, processes), thresholds, start.AddSeconds(42));
 
         Assert.Equal("miner", Assert.Single(info.Culprits).ProcessName);
     }
@@ -64,10 +64,10 @@ public sealed class HealthEvaluatorTests
             step: 1)));
 
         for (int seconds = 0; seconds <= 30; seconds += 10) {
-            slower.Evaluate(Busy(0.95), thresholds, Start.AddSeconds(seconds));
+            slower.Evaluate(Busy(0.95), thresholds, start.AddSeconds(seconds));
         }
 
-        Assert.Equal(HealthLevel.Warning, CpuLevel(slower.Evaluate(Busy(0.95), thresholds, Start.AddSeconds(30))));
+        Assert.Equal(HealthLevel.Warning, CpuLevel(slower.Evaluate(Busy(0.95), thresholds, start.AddSeconds(30))));
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class HealthEvaluatorTests
     {
         HealthSample sample = new() { CanDetectHungApps = true, HungApps = [new HungApp(42, "notepad", 12.0)] };
 
-        HealthInfo info = evaluator.Evaluate(sample, thresholds, Start);
+        HealthInfo info = evaluator.Evaluate(sample, thresholds, start);
 
         HealthCulprit culprit = Assert.Single(info.Culprits);
 
@@ -142,7 +142,7 @@ public sealed class HealthEvaluatorTests
             100,
             false)] };
 
-        HealthInfo info = evaluator.Evaluate(sample, thresholds, Start);
+        HealthInfo info = evaluator.Evaluate(sample, thresholds, start);
 
         Assert.Equal(HealthLevel.Warning, Level(info, HealthResource.Volumes));
         Assert.Empty(info.Culprits);
@@ -163,7 +163,7 @@ public sealed class HealthEvaluatorTests
     public void A_One_Sample_Dip_Does_Not_Restart_The_Critical_Timer()
     {
         Run(Busy(0.99), from: 0, to: 40);
-        evaluator.Evaluate(Busy(0.97), thresholds, Start.AddSeconds(42));
+        evaluator.Evaluate(Busy(0.97), thresholds, start.AddSeconds(42));
 
         Assert.Equal(HealthLevel.Critical, CpuLevel(Run(Busy(0.99), from: 45, to: 60)));
     }
@@ -172,7 +172,7 @@ public sealed class HealthEvaluatorTests
     public void A_One_Sample_Dip_Does_Not_Restart_The_Warning_Timer()
     {
         Run(Busy(0.95), from: 0, to: 20);
-        evaluator.Evaluate(Busy(0.89), thresholds, Start.AddSeconds(22));
+        evaluator.Evaluate(Busy(0.89), thresholds, start.AddSeconds(22));
 
         Assert.Equal(HealthLevel.Warning, CpuLevel(Run(Busy(0.95), from: 25, to: 30)));
     }
@@ -201,7 +201,7 @@ public sealed class HealthEvaluatorTests
     {
         HealthSample sample = new() { CanDetectHungApps = true, HungApps = [new HungApp(42, "notepad", 2.0)] };
 
-        Assert.Empty(evaluator.Evaluate(sample, thresholds, Start).Culprits);
+        Assert.Empty(evaluator.Evaluate(sample, thresholds, start).Culprits);
     }
 
     [Fact]
@@ -220,7 +220,7 @@ public sealed class HealthEvaluatorTests
     {
         Run(Busy(0.95), from: 0, to: 40);
         Run(Busy(0.20), from: 45, to: 60);
-        evaluator.Evaluate(Busy(0.95), thresholds, Start.AddSeconds(62));
+        evaluator.Evaluate(Busy(0.95), thresholds, start.AddSeconds(62));
 
         Assert.Equal(HealthLevel.Ok, CpuLevel(Run(Busy(0.20), from: 65, to: 75)));
     }
@@ -230,8 +230,8 @@ public sealed class HealthEvaluatorTests
     {
         Run(Busy(0.95), from: 0, to: 28);
 
-        Assert.Equal(HealthLevel.Ok, CpuLevel(evaluator.Evaluate(Busy(0.10), thresholds, Start.AddSeconds(31))));
-        Assert.Equal(HealthLevel.Ok, CpuLevel(evaluator.Evaluate(Busy(0.10), thresholds, Start.AddSeconds(33))));
+        Assert.Equal(HealthLevel.Ok, CpuLevel(evaluator.Evaluate(Busy(0.10), thresholds, start.AddSeconds(31))));
+        Assert.Equal(HealthLevel.Ok, CpuLevel(evaluator.Evaluate(Busy(0.10), thresholds, start.AddSeconds(33))));
     }
 
     [Fact]
@@ -255,13 +255,13 @@ public sealed class HealthEvaluatorTests
         HealthVolume full   = plenty with { FreeBytes = 8 };
 
         for (int seconds = 0; seconds <= 60; seconds += 5) {
-            evaluator.Evaluate(new HealthSample { Volumes = [plenty] }, thresholds, Start.AddSeconds(seconds));
+            evaluator.Evaluate(new HealthSample { Volumes = [plenty] }, thresholds, start.AddSeconds(seconds));
         }
 
-        evaluator.Evaluate(new HealthSample { Volumes = [full] }, thresholds, Start.AddSeconds(65));
+        evaluator.Evaluate(new HealthSample { Volumes = [full] }, thresholds, start.AddSeconds(65));
 
-        HealthInfo soon  = evaluator.Evaluate(new HealthSample { Volumes = [plenty] }, thresholds, Start.AddSeconds(67));
-        HealthInfo later = evaluator.Evaluate(new HealthSample { Volumes = [plenty] }, thresholds, Start.AddSeconds(100));
+        HealthInfo soon  = evaluator.Evaluate(new HealthSample { Volumes = [plenty] }, thresholds, start.AddSeconds(67));
+        HealthInfo later = evaluator.Evaluate(new HealthSample { Volumes = [plenty] }, thresholds, start.AddSeconds(100));
 
         Assert.Equal(HealthLevel.Warning, Level(soon, HealthResource.Volumes));
         Assert.Equal(HealthLevel.Ok, Level(later, HealthResource.Volumes));
@@ -380,19 +380,19 @@ public sealed class HealthEvaluatorTests
             int offset = episode * 200;
 
             for (int seconds = 0; seconds <= 40; seconds += 5) {
-                evaluator.Evaluate(Busy(0.95), small, Start.AddSeconds(offset + seconds));
+                evaluator.Evaluate(Busy(0.95), small, start.AddSeconds(offset + seconds));
             }
 
             for (int seconds = 45; seconds <= 90; seconds += 5) {
-                evaluator.Evaluate(Busy(0.10), small, Start.AddSeconds(offset + seconds));
+                evaluator.Evaluate(Busy(0.10), small, start.AddSeconds(offset + seconds));
             }
         }
 
-        HealthInfo info = evaluator.Evaluate(Busy(0.10), small, Start.AddSeconds(700));
+        HealthInfo info = evaluator.Evaluate(Busy(0.10), small, start.AddSeconds(700));
 
         Assert.Equal(2, info.Events.Count);
-        Assert.Equal(Start.AddSeconds(400), info.Events[0].StartUtc);
-        Assert.Equal(Start.AddSeconds(200), info.Events[1].StartUtc);
+        Assert.Equal(start.AddSeconds(400), info.Events[0].StartUtc);
+        Assert.Equal(start.AddSeconds(200), info.Events[1].StartUtc);
     }
 
     [Fact]
@@ -400,9 +400,9 @@ public sealed class HealthEvaluatorTests
     {
         Run(Busy(0.95), from: 0, to: 35);
 
-        HealthEvent finished = Assert.Single(evaluator.Finish(Start.AddSeconds(40)));
+        HealthEvent finished = Assert.Single(evaluator.Finish(start.AddSeconds(40)));
 
-        Assert.Equal(Start.AddSeconds(40), finished.EndUtc);
+        Assert.Equal(start.AddSeconds(40), finished.EndUtc);
     }
 
     [Fact]
@@ -433,7 +433,7 @@ public sealed class HealthEvaluatorTests
     [Fact]
     public void Nothing_Reported_Is_Unknown()
     {
-        HealthInfo info = evaluator.Evaluate(new HealthSample(), thresholds, Start);
+        HealthInfo info = evaluator.Evaluate(new HealthSample(), thresholds, start);
 
         Assert.Equal(HealthLevel.Unknown, info.Level);
         Assert.Equal(Enum.GetValues<HealthResource>().Length, info.Resources.Count);
@@ -448,7 +448,7 @@ public sealed class HealthEvaluatorTests
             100,
             false)] };
 
-        HealthInfo info     = evaluator.Evaluate(sample, thresholds, Start);
+        HealthInfo info     = evaluator.Evaluate(sample, thresholds, start);
 
         Assert.Equal(HealthLevel.Critical, info.Level);
         Assert.Equal(HealthLevel.Ok, CpuLevel(info));
@@ -466,16 +466,16 @@ public sealed class HealthEvaluatorTests
     {
         for (int seconds = 0; seconds <= 120; seconds += 2) {
             HealthSample sample = seconds % 6 == 0 ? Busy(0.95) : Busy(0.20);
-            Assert.Equal(HealthLevel.Ok, CpuLevel(evaluator.Evaluate(sample, thresholds, Start.AddSeconds(seconds))));
+            Assert.Equal(HealthLevel.Ok, CpuLevel(evaluator.Evaluate(sample, thresholds, start.AddSeconds(seconds))));
         }
     }
 
     [Fact]
     public void Reports_Are_Passed_Through_Without_Changing_The_Overall_Level()
     {
-        HealthReport report = new() { TimeUtc = Start, Cause = HealthReportCause.BadBlock, Driver = "disk" };
+        HealthReport report = new() { TimeUtc = start, Cause = HealthReportCause.BadBlock, Driver = "disk" };
 
-        HealthInfo info = evaluator.Evaluate(Busy(0.10) with { Reports = [report] }, thresholds, Start);
+        HealthInfo info = evaluator.Evaluate(Busy(0.10) with { Reports = [report] }, thresholds, start);
 
         Assert.Equal(HealthLevel.Ok, info.Level);
         Assert.Equal([report], info.Reports);
@@ -487,15 +487,15 @@ public sealed class HealthEvaluatorTests
         HealthEvent Saved(int minutesAgo) => new() {
             Resource = HealthResource.Disk,
             Level    = HealthLevel.Warning,
-            StartUtc = Start.AddMinutes(-minutesAgo),
-            EndUtc   = Start.AddMinutes(-minutesAgo + 1)
+            StartUtc = start.AddMinutes(-minutesAgo),
+            EndUtc   = start.AddMinutes(-minutesAgo + 1)
         };
 
         HealthThresholds small = new() { EventHistorySize = 2 };
         evaluator.Restore([Saved(30), Saved(20), Saved(10)]);
-        HealthInfo info = evaluator.Evaluate(Busy(0.20), small, Start);
+        HealthInfo info = evaluator.Evaluate(Busy(0.20), small, start);
 
-        Assert.Equal([Start.AddMinutes(-10), Start.AddMinutes(-20)], info.Events.Select(healthEvent => healthEvent.StartUtc));
+        Assert.Equal([start.AddMinutes(-10), start.AddMinutes(-20)], info.Events.Select(healthEvent => healthEvent.StartUtc));
     }
 
     private HealthInfo Run(
@@ -507,7 +507,7 @@ public sealed class HealthEvaluatorTests
         HealthInfo? info = null;
 
         for (int seconds = from; seconds <= to; seconds += step) {
-            info = evaluator.Evaluate(sample, thresholds, Start.AddSeconds(seconds));
+            info = evaluator.Evaluate(sample, thresholds, start.AddSeconds(seconds));
         }
 
         return info!;
@@ -517,8 +517,8 @@ public sealed class HealthEvaluatorTests
     public void Settings_Change_The_Timing()
     {
         HealthThresholds quick = new() { WarningSustainSeconds = 5 };
-        evaluator.Evaluate(Busy(0.95), quick, Start);
-        HealthInfo info = evaluator.Evaluate(Busy(0.95), quick, Start.AddSeconds(5));
+        evaluator.Evaluate(Busy(0.95), quick, start);
+        HealthInfo info = evaluator.Evaluate(Busy(0.95), quick, start.AddSeconds(5));
 
         Assert.Equal(HealthLevel.Warning, CpuLevel(info));
     }
@@ -529,13 +529,13 @@ public sealed class HealthEvaluatorTests
         HealthThresholds patient = new() { SustainGraceSeconds = 20 };
 
         for (int seconds = 0; seconds <= 10; seconds += 5) {
-            evaluator.Evaluate(Busy(0.95), patient, Start.AddSeconds(seconds));
+            evaluator.Evaluate(Busy(0.95), patient, start.AddSeconds(seconds));
         }
 
-        evaluator.Evaluate(Busy(0.50), patient, Start.AddSeconds(12));
-        evaluator.Evaluate(Busy(0.50), patient, Start.AddSeconds(25));
+        evaluator.Evaluate(Busy(0.50), patient, start.AddSeconds(12));
+        evaluator.Evaluate(Busy(0.50), patient, start.AddSeconds(25));
 
-        HealthInfo info = evaluator.Evaluate(Busy(0.95), patient, Start.AddSeconds(30));
+        HealthInfo info = evaluator.Evaluate(Busy(0.95), patient, start.AddSeconds(30));
 
         Assert.Equal(HealthLevel.Warning, CpuLevel(info));
     }
@@ -549,7 +549,7 @@ public sealed class HealthEvaluatorTests
             100,
             false)] };
 
-        HealthInfo info     = evaluator.Evaluate(sample, thresholds, Start);
+        HealthInfo info     = evaluator.Evaluate(sample, thresholds, start);
 
         Assert.Equal(HealthLevel.Warning, Level(info, HealthResource.Volumes));
     }

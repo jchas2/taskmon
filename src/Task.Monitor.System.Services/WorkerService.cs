@@ -105,6 +105,18 @@ public class WorkerService : ISystemService
         return true;
     }
 
+    private void RunWorker(CancellationToken cancellationToken)
+    {
+        try {
+            DoWork(cancellationToken);
+        }
+        catch (Exception ex) {
+            status = ServiceStatus.Errored;
+            Trace.WriteLine($"{ServiceName}: FAILED with {ex.GetType().Name}, the service has stopped");
+            ExceptionHelper.LogException(ex, ServiceName);
+        }
+    }
+
     protected string ServiceName => GetType().Name;
 
     public void Start()
@@ -115,16 +127,13 @@ public class WorkerService : ISystemService
 
         status = ServiceStatus.Running;
 
-        workerTask = WorkerTask.Run(() => {
-            try {
-                DoWork(cancellationTokenSource.Token);
-            }
-            catch (Exception ex) {
-                status = ServiceStatus.Errored;
-                Trace.WriteLine($"{ServiceName}: FAILED with {ex.GetType().Name}, the service has stopped");
-                ExceptionHelper.LogException(ex, ServiceName);
-            }
-        });
+        // Use Factory.StartNew() and hint to the thread scheduler to use a dedicated thread.
+        // Improves app startup times on machines with a low number of cores, and marginally increases cpu overhead.
+        workerTask = WorkerTask.Factory.StartNew(
+            () => RunWorker(cancellationTokenSource.Token),
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
     }
 
     public ServiceStatus Status

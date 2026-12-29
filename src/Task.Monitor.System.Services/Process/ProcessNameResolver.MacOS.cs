@@ -8,7 +8,7 @@ internal sealed class ProcessNameResolver
     private const int DefaultArgMax  = 1024 * 1024;
     private const int MaxCachedNames = 4096;
 
-    private static readonly IReadOnlyList<string> BundleInfoKeys = ["CFBundleExecutable"];
+    private static readonly IReadOnlyList<string> bundleInfoKeys = ["CFBundleExecutable"];
 
     private readonly Dictionary<string, string?>                                                  bundleNames = new(StringComparer.Ordinal);
     private readonly Dictionary<(int Pid, long StartTicks), (string ExecutablePath, string Name)> names       = new();
@@ -67,7 +67,7 @@ internal sealed class ProcessNameResolver
         }
 
         string? mainExecutable = PropertyList
-            .ReadStrings(Path.Combine(bundlePath, "Contents", "Info.plist"), BundleInfoKeys)?
+            .ReadStrings(Path.Combine(bundlePath, "Contents", "Info.plist"), bundleInfoKeys)?
             .GetValueOrDefault("CFBundleExecutable") as string;
 
         name = mainExecutable == Path.GetFileName(executablePath)

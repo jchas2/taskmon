@@ -12,4 +12,8 @@ public sealed class InstalledApp
     public string?           UninstallCommand    { get; set; }
     public InstalledAppScope Scope               { get; set; }
     public string            Origin              { get; set; } = string.Empty;
+
+#if __LINUX__
+    public string?           Package             { get; set; }
+#endif
 }

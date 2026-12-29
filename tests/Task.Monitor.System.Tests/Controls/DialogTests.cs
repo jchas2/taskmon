@@ -6,12 +6,12 @@ namespace Task.Monitor.System.Tests.Controls;
 
 public sealed class DialogTests
 {
-    private static readonly Color Background       = Color.FromArgb(1, 1, 1);
-    private static readonly Color Border           = Color.FromArgb(2, 2, 2);
-    private static readonly Color ButtonBackground = Color.FromArgb(3, 3, 3);
-    private static readonly Color ButtonForeground = Color.FromArgb(4, 4, 4);
-    private static readonly Color Focus            = Color.FromArgb(5, 5, 5);
-    private static readonly Color Foreground       = Color.FromArgb(6, 6, 6);
+    private static readonly Color background       = Color.FromArgb(1, 1, 1);
+    private static readonly Color border           = Color.FromArgb(2, 2, 2);
+    private static readonly Color buttonBackground = Color.FromArgb(3, 3, 3);
+    private static readonly Color buttonForeground = Color.FromArgb(4, 4, 4);
+    private static readonly Color focus            = Color.FromArgb(5, 5, 5);
+    private static readonly Color foreground       = Color.FromArgb(6, 6, 6);
 
     private readonly CellTerminal terminal = new();
 
@@ -92,9 +92,9 @@ public sealed class DialogTests
                 10,
                 text,
                 focused,
-                ButtonBackground,
-                ButtonForeground,
-                Focus);
+                buttonBackground,
+                buttonForeground,
+                focus);
 
         public void Row(int y, string text) => DrawRow(y, text);
 
@@ -108,7 +108,7 @@ public sealed class DialogTests
     {
         CreateDialog(width: 10).Button("Cancel", focused: false);
 
-        Assert.All(Enumerable.Range(0, 10), x => Assert.Equal((ButtonForeground, ButtonBackground), terminal.Colours(x, 0)));
+        Assert.All(Enumerable.Range(0, 10), x => Assert.Equal((buttonForeground, buttonBackground), terminal.Colours(x, 0)));
     }
 
     // Colours are read as each part is drawn, so a theme change shows on the next draw.
@@ -118,10 +118,10 @@ public sealed class DialogTests
         TestDialog dialog = CreateDialog(width: 10);
         dialog.Row(0, string.Empty);
 
-        dialog.DialogBorderColour = Focus;
+        dialog.DialogBorderColour = focus;
         dialog.Row(0, string.Empty);
 
-        Assert.Equal((Focus, Background), terminal.Colours(0, 0));
+        Assert.Equal((focus, background), terminal.Colours(0, 0));
     }
 
     [Fact]
@@ -141,9 +141,9 @@ public sealed class DialogTests
         CreateDialog(width: 10).Row(0, "Help");
 
         Assert.Equal("│  Help  │", terminal.Text(0, 0, 10));
-        Assert.Equal((Border, Background), terminal.Colours(0, 0));
-        Assert.Equal((Foreground, Background), terminal.Colours(3, 0));
-        Assert.Equal((Border, Background), terminal.Colours(9, 0));
+        Assert.Equal((border, background), terminal.Colours(0, 0));
+        Assert.Equal((foreground, background), terminal.Colours(3, 0));
+        Assert.Equal((border, background), terminal.Colours(9, 0));
     }
 
     [Fact]
@@ -152,14 +152,14 @@ public sealed class DialogTests
         CreateDialog(width: 10).Side(4, 2);
 
         Assert.Equal("│", terminal.Text(4, 2, 1));
-        Assert.Equal((Border, Background), terminal.Colours(4, 2));
+        Assert.Equal((border, background), terminal.Colours(4, 2));
     }
 
     private TestDialog CreateDialog(int width, string title = "") =>
         new(terminal) {
-            DialogBackgroundColour = Background,
-            DialogBorderColour     = Border,
-            DialogForegroundColour = Foreground,
+            DialogBackgroundColour = background,
+            DialogBorderColour     = border,
+            DialogForegroundColour = foreground,
             Title                  = title,
             Width                  = width
         };
@@ -170,7 +170,7 @@ public sealed class DialogTests
         CreateDialog(width: 10).Bottom(0);
 
         Assert.Equal("╰────────╯", terminal.Text(0, 0, 10));
-        Assert.All(Enumerable.Range(0, 10), x => Assert.Equal((Border, Background), terminal.Colours(x, 0)));
+        Assert.All(Enumerable.Range(0, 10), x => Assert.Equal((border, background), terminal.Colours(x, 0)));
     }
 
     [Fact]
@@ -179,8 +179,8 @@ public sealed class DialogTests
         CreateDialog(width: 10).Button("OK", focused: true);
 
         Assert.Equal("    OK    ", terminal.Text(0, 0, 10));
-        Assert.Equal((Focus, ButtonBackground), terminal.Colours(4, 0));
-        Assert.Equal((ButtonForeground, ButtonBackground), terminal.Colours(5, 0));
+        Assert.Equal((focus, buttonBackground), terminal.Colours(4, 0));
+        Assert.Equal((buttonForeground, buttonBackground), terminal.Colours(5, 0));
     }
 
     [Fact]
@@ -189,10 +189,10 @@ public sealed class DialogTests
         CreateDialog(width: 12, title: "Pick").Top();
 
         Assert.Equal("╭── Pick ──╮", terminal.Text(0, 0, 12));
-        Assert.Equal((Border, Background), terminal.Colours(0, 0));
-        Assert.Equal((Border, Background), terminal.Colours(2, 0));
-        Assert.Equal((Foreground, Background), terminal.Colours(4, 0));
-        Assert.Equal((Border, Background), terminal.Colours(11, 0));
+        Assert.Equal((border, background), terminal.Colours(0, 0));
+        Assert.Equal((border, background), terminal.Colours(2, 0));
+        Assert.Equal((foreground, background), terminal.Colours(4, 0));
+        Assert.Equal((border, background), terminal.Colours(11, 0));
     }
 
     [Fact]

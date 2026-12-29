@@ -9,7 +9,7 @@ public sealed class LaunchdServiceLookupTests
     private const string Folder = "/Library/LaunchDaemons";
     private const string Label  = "com.example.daemon";
 
-    private static readonly LaunchdOverrides NoOverrides = LaunchdOverrides.Empty;
+    private static readonly LaunchdOverrides noOverrides = LaunchdOverrides.Empty;
 
     private static LaunchdServiceLookup.Plist Daemon(
         string label     = Label,
@@ -71,7 +71,7 @@ public sealed class LaunchdServiceLookupTests
             LaunchdDomain.System,
             [plist],
             jobs,
-            overrides ?? NoOverrides));
+            overrides ?? noOverrides));
 
     [Fact]
     public void Merge_Leaves_Out_Running_Apps()
@@ -80,7 +80,7 @@ public sealed class LaunchdServiceLookupTests
             LaunchdDomain.User,
             [],
             [Job("application.com.example.App.1234", pid: 42)],
-            NoOverrides);
+            noOverrides);
 
         Assert.Empty(services);
     }
@@ -95,7 +95,7 @@ public sealed class LaunchdServiceLookupTests
             LaunchdDomain.User,
             [],
             [job],
-            NoOverrides));
+            noOverrides));
 
         Assert.Equal(LaunchdServiceLookup.UserDomainGroup, service.Group);
         Assert.Equal(LaunchdServiceStatus.Running, service.Status);

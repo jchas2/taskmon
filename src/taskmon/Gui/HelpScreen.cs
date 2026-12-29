@@ -397,7 +397,7 @@ public class HelpScreen : Screen
     private static string SpaceHelpText => Strings.HelpKeySpaceWindows;
 #elif __APPLE__
     private static string SpaceHelpText => Strings.HelpKeySpaceMacOS;
-#else
+#elif __LINUX__
     private static string SpaceHelpText => Strings.HelpKeySpace;
 #endif
 

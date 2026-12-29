@@ -4,7 +4,7 @@ namespace Task.Monitor.System.Services.Tests;
 
 internal sealed class SnapshotRecorder : IDisposable
 {
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan timeout = TimeSpan.FromSeconds(15);
 
     private readonly ServiceController    controller;
     private readonly List<SystemSnapshot> snapshots = [];
@@ -44,7 +44,7 @@ internal sealed class SnapshotRecorder : IDisposable
 
     private SystemSnapshot? WaitUntil(Func<List<SystemSnapshot>, SystemSnapshot?> find)
     {
-        DateTime deadline = DateTime.UtcNow + Timeout;
+        DateTime deadline = DateTime.UtcNow + timeout;
 
         lock (gate) {
             while (true) {

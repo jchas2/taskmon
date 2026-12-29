@@ -5,7 +5,7 @@ public static class TerminalCapabilities
     // Set to one of the values of ColourMode (Auto | Indexed | Truecolour).
     public const string ColourModeEnvVar = "TASKMON_COLOUR_MODE";
 
-    private static readonly string[] ModernTermPrograms =
+    private static readonly string[] modernTermPrograms =
     [
         "ghostty",
         "iTerm.app",
@@ -15,7 +15,7 @@ public static class TerminalCapabilities
         "Apple_Terminal",
     ];
 
-    private static readonly string[] ModernTerminalMarkers =
+    private static readonly string[] modernTerminalMarkers =
     [
         "GHOSTTY_RESOURCES_DIR",
         "GHOSTTY_BIN_DIR",
@@ -28,7 +28,7 @@ public static class TerminalCapabilities
         "WARP_TERMINAL_SESSION_UUID",
     ];
 
-    private static readonly string[] ModernTermNames =
+    private static readonly string[] modernTermNames =
     [
         "xterm-ghostty",
         "xterm-kitty",
@@ -36,7 +36,7 @@ public static class TerminalCapabilities
         "wezterm",
     ];
 
-    private static readonly string[] ModernTermPrefixes =
+    private static readonly string[] modernTermPrefixes =
     [
         "xterm-256color",
         "screen-256color",
@@ -51,23 +51,23 @@ public static class TerminalCapabilities
         string? termProgram = getEnvironmentVariable("TERM_PROGRAM");
 
         if (!string.IsNullOrEmpty(termProgram)) {
-            if (ModernTermPrograms.Any(p => string.Equals(termProgram, p, StringComparison.OrdinalIgnoreCase))) {
+            if (modernTermPrograms.Any(p => string.Equals(termProgram, p, StringComparison.OrdinalIgnoreCase))) {
                 return true;
             }
         }
 
-        if (ModernTerminalMarkers.Any(m => !string.IsNullOrEmpty(getEnvironmentVariable(m)))) {
+        if (modernTerminalMarkers.Any(m => !string.IsNullOrEmpty(getEnvironmentVariable(m)))) {
             return true;
         }
         
         string? term = getEnvironmentVariable("TERM");
 
         if (!string.IsNullOrEmpty(term)) {
-            if (ModernTermNames.Any(n => string.Equals(term, n, StringComparison.OrdinalIgnoreCase))) {
+            if (modernTermNames.Any(n => string.Equals(term, n, StringComparison.OrdinalIgnoreCase))) {
                 return true;
             }
 
-            if (ModernTermPrefixes.Any(p => term.StartsWith(p, StringComparison.OrdinalIgnoreCase))) {
+            if (modernTermPrefixes.Any(p => term.StartsWith(p, StringComparison.OrdinalIgnoreCase))) {
                 return true;
             }
         }
