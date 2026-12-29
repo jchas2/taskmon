@@ -137,10 +137,20 @@ public sealed partial class InstalledAppsServiceTests
         return new Launcher(DesktopEntry.Parse(id, path, "[Desktop Entry]\nType=Application\n" + keys)!, folder, [path]);
     }
 
+    private static HashSet<string> ListDpkgLaunchers() =>
+        Directory.EnumerateFiles(DpkgDatabase.InfoFolder, "*.list")
+            .SelectMany(File.ReadLines)
+            .Where(file => file.StartsWith(systemFolder.Path + "/", StringComparison.Ordinal))
+            .ToHashSet(StringComparer.Ordinal);
+
     [SkippableFact]
     public void Should_Find_This_Machines_Launchers()
     {
-        Skip.IfNot(Directory.Exists("/usr/share/applications"), "no applications folder");
+        List<Launcher> launchers = DesktopApplications.Find([systemFolder], Environment.GetEnvironmentVariable("PATH"));
+        bool           usesDpkg  = File.Exists(DpkgDatabase.StatusPath);
+
+        Skip.If(launchers.Count == 0, $"no desktop apps in {systemFolder.Path}");
+        Skip.If(usesDpkg && !ListDpkgLaunchers().Overlaps(launchers.SelectMany(launcher => launcher.Paths)), "no desktop app from a dpkg package");
 
         List<InstalledApp>? apps = RunUntil(apps => apps.Count > 0, TimeSpan.FromSeconds(30));
 
@@ -148,7 +158,7 @@ public sealed partial class InstalledAppsServiceTests
         Assert.NotEmpty(apps);
         Assert.All(apps, app => Assert.EndsWith(".desktop", app.Origin));
 
-        if (File.Exists(DpkgDatabase.StatusPath)) {
+        if (usesDpkg) {
             Assert.Contains(apps, app => app is { Package: not null, Version: not null, EstimatedSizeKb: > 0, InstallDate: not null } && app.Package.EndsWith(" (dpkg)", StringComparison.Ordinal));
         }
     }
