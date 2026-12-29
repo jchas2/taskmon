@@ -12,7 +12,10 @@ public partial class CpuService
     private const string SysCpu                = "/sys/devices/system/cpu";
     private const string SysDevices            = "/sys/devices";
 
-    private static string GetCpuNameInternal() => ReadCpuName(CpuInfoPath);
+    private static readonly string[] lscpuPaths = ["/usr/bin/lscpu", "/bin/lscpu"];
+
+    private static string GetCpuNameInternal() =>
+        ReadCpuName(CpuInfoPath) is { Length: > 0 } name ? name : ReadLscpuName();
 
     private static double MaxFrequencyMhz(IEnumerable<string> processors) =>
         processors
@@ -79,6 +82,33 @@ public partial class CpuService
         return cpus;
     }
 
+    internal static string ParseLscpuName(string output)
+    {
+        string       vendor = string.Empty;
+        List<string> models = [];
+
+        foreach (string line in output.Split('\n')) {
+            int colon = line.IndexOf(':');
+
+            if (colon < 0) {
+                continue;
+            }
+
+            string value = line[(colon + 1)..].Trim();
+
+            switch (line[..colon].Trim()) {
+                case "Vendor ID":
+                    vendor = value;
+                    break;
+                case "Model name" when value != "-":
+                    models.Add(value);
+                    break;
+            }
+        }
+
+        return $"{vendor} {string.Join(" + ", models.Distinct())}".Trim();
+    }
+
     private static IEnumerable<string> ProcessorDirectories(string sysCpu)
     {
         if (!Directory.Exists(sysCpu)) {
@@ -125,7 +155,6 @@ public partial class CpuService
 
     internal static string ReadCpuName(string cpuInfoPath)
     {
-        // x86 has a "model name" line. ARM has none, only part numbers.
         const string ModelName = "model name";
 
         try {
@@ -172,6 +201,12 @@ public partial class CpuService
             ? khz
             : null;
 
+    // lscpu translates its labels, so it's run in the C locale.
+    private static string ReadLscpuName() =>
+        ExternalCommand.Find(lscpuPaths) is { } lscpu && ExternalCommand.Run("/usr/bin/env", ["LC_ALL=C", lscpu]) is { } output
+            ? ParseLscpuName(output)
+            : string.Empty;
+
     internal static void ReadSysfsSpecs(ref CpuSpecs specs, string sysCpu, string sysDevices)
     {
         List<string> processors = ProcessorDirectories(sysCpu).ToList();
@@ -186,8 +221,6 @@ public partial class CpuService
             specs.CpuSockets = (uint)sockets;
         }
 
-        // intel_pstate gives the base frequency, which Windows and the "Base speed" label mean.
-        // Other drivers give only the range, and the top of it is the nearest.
         string? cpu0 = processors.FirstOrDefault(static path => Path.GetFileName(path) == "cpu0");
 
         double baseMhz = cpu0 != null && ReadKilohertz(Path.Combine(cpu0, "cpufreq", "base_frequency")) is { } baseKhz

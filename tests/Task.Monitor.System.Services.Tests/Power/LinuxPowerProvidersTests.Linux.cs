@@ -1,5 +1,6 @@
 #if __LINUX__
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Task.Monitor.System.Services.Common;
 using Task.Monitor.System.Services.Gpu;
@@ -499,9 +500,11 @@ public sealed class LinuxPowerProvidersTests(ITestOutputHelper output) : IDispos
         Assert.Equal("NOT AVAILABLE, the energy counters can only be read as root since kernel 5.10", provider.Diagnostic);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Smc_Power_Gives_The_Discrete_Gpu_Keys_To_The_Discrete_Gpu()
     {
+        Skip.If(RuntimeInformation.OSArchitecture == Architecture.Arm64, "the keys below are an Intel Mac's");
+
         WriteChip(
             "hwmon4",
             SmcHwmonThermalProvider.ChipName,
@@ -531,9 +534,11 @@ public sealed class LinuxPowerProvidersTests(ITestOutputHelper output) : IDispos
         Assert.Equal([("16", 0.25)], provider.Read().Select(reading => (reading.ComponentId, reading.Watts)));
     }
 
-    [Fact]
+    [SkippableFact]
     public void Smc_Power_Reads_Its_Rails_From_The_Labels()
     {
+        Skip.If(RuntimeInformation.OSArchitecture == Architecture.Arm64, "the keys below are an Intel Mac's");
+
         WriteChip(
             "hwmon4",
             SmcHwmonThermalProvider.ChipName,

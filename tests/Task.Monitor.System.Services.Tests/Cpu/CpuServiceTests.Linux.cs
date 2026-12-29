@@ -84,6 +84,14 @@ public sealed partial class CpuServiceTests
     public void ParseCpuList_Counts_Ranges_And_Single_Cpus(string list, int expected) =>
         Assert.Equal(expected, CpuService.ParseCpuList(list).Count);
 
+    [Theory]
+    [InlineData("Vendor ID:  ARM\n  BIOS Vendor ID:  QEMU\n  Model name:  Neoverse-N2\n    BIOS Model name:  virt\n    Model:  0\n", "ARM Neoverse-N2")]
+    [InlineData("Vendor ID:  ARM\nModel name:  Cortex-A55\nModel:  0\nModel name:  Cortex-A76\nModel:  0\n", "ARM Cortex-A55 + Cortex-A76")]
+    [InlineData("Vendor ID:  Apple\nModel name:  -\nModel:  0\nModel name:  -\n", "Apple")]
+    [InlineData("", "")]
+    public void ParseLscpuName_Joins_The_Vendor_And_Each_Kind_Of_Core(string output, string expected) =>
+        Assert.Equal(expected, CpuService.ParseLscpuName(output));
+
     [Fact]
     public void ReadCpuName_Is_Empty_Without_A_Model_Name()
     {
