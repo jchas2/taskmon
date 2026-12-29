@@ -300,8 +300,9 @@ and Linux also define `__UNIX__` for the code they share. A build with no platfo
 `__UNIX__` missing on macOS or Linux or present on Windows, stops at an `#error` in
 [`PlatformGuard.cs`](../src/Task.Monitor.Cli.Utils/PlatformGuard.cs).
 
-Linux support is in progress. Its implementations are stubs that return empty or not-supported
-results, each marked `// TODO: Linux - ...` with the `/proc` or `/sys` source to read.
+Linux implements every service, mostly by reading `/proc` and `/sys`, with systemd, udev and the
+package managers for the rest. A `// TODO: Linux - ...` comment marks code that hasn't been tried on
+the hardware it's for, and says which.
 
 - Native calls are declared only in the Interop projects: `Task.Monitor.Interop.Mach` (macOS),
   `Task.Monitor.Interop.Win32` (Windows), `Task.Monitor.Interop.Linux` (Linux) and
@@ -343,10 +344,11 @@ results, each marked `// TODO: Linux - ...` with the `/proc` or `/sys` source to
   `.Unix.cs` into both `.MacOS.cs` and `.Linux.cs`.
 - Logic that two or more services share goes in `Task.Monitor.System.Services/Common`, namespace
   `Task.Monitor.System.Services.Common`, with the same platform suffixes. Examples are `PdhQuery`
-  on Windows, `AppBundle` on macOS, and the platform-neutral `CounterRate`. Code that belongs to one
-  feature stays in that feature's folder even when another service uses it: the Service Control
-  Manager calls live in `WindowsServices`, and Drivers uses them from there. Logic one service shares between its own platforms goes in that service's shared
-  file instead (e.g. `DiskService.cs`).
+  on Windows, `AppBundle` on macOS, `ProcFs` on Linux, and the platform-neutral `CounterRate`. Code
+  that belongs to one feature stays in that feature's folder even when another service uses it: the
+  Service Control Manager calls live in `WindowsServices`, and Drivers uses them from there. Logic one
+  service shares between its own platforms goes in that service's shared file instead (e.g.
+  `DiskService.cs`).
 - Keep `#if` blocks around whole members. Inside a method body, keep them short.
 - When only one platform implements a feature that shared code calls, declare a `partial` method in
   the shared file and put each other platform's fallback stub in its own platform file.
@@ -368,8 +370,9 @@ A normal build only compiles the host platform's code. On macOS and Linux, `./ch
 compiles all three platforms' code paths, each into its own folder under `artifacts/platform-check`,
 leaving the normal build alone. From PowerShell, `./build-win32.ps1` and `./build-linux.ps1` compile
 one platform's code paths into the normal output folders. Either way it's a compile check: the output
-isn't runnable on the host. CI builds and tests all three platforms, so check the `build-windows`,
-`build-macos` and `build-linux` jobs before merging.
+isn't runnable on the host. CI builds and tests all three platforms, with Windows and Linux on both
+x64 and ARM64, so check the `build-windows`, `build-windows-arm64`, `build-macos`, `build-linux` and
+`build-linux-arm64` jobs before merging.
 
 ## Logging
 
@@ -422,9 +425,8 @@ Native AOT binary low is a core design goal; see the README's
   `[SkippableFact]` with `[SupportedOSPlatform("...")]`, which skips it on the other platforms. A
   test of code that macOS and Linux share goes in a `.Unix.cs` partial. A test of code that only macOS
   and Windows have goes in the shared test file, inside `#if __APPLE__ || __WIN32__`.
-- A shared test that needs data a Linux stub doesn't provide yet starts with
-  `Skip.If(OperatingSystem.IsLinux(), "TODO: Linux - ...")`, naming what's missing. Remove the skip
-  when the stub is replaced.
+- A test that needs hardware or software a machine may not have starts with `Skip.If` or
+  `Skip.IfNot`, naming what's missing.
 
 ### Canary tests
 
