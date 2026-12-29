@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.IO.Enumeration;
 using System.Text;
+using System.Text.RegularExpressions;
 using Task.Monitor.Interop.Unix;
 using Task.Monitor.System.Native;
 using Task.Monitor.System.Services.Common;
@@ -9,15 +10,17 @@ using Task.Monitor.System.Services.Common;
 namespace Task.Monitor.System.Services.Process;
 
 // Builds process samples from /proc/<pid>. What doesn't change while a process runs (its paths,
-// command line, executable and name) is kept between cycles, so a cycle reads only stat, status
-// and io. Not thread safe: the worker keeps one, and a one-off read from the UI news-up its own.
-internal sealed class ProcessSampleReader
+// command line, executable and name) is kept between cycles.
+// Not thread safe: the worker keeps one, and a one-off read from the UI news-up its own.
+internal sealed partial class ProcessSampleReader
 {
     private const int  BufferSize          = 4096;
     private const int  InitialCapacity     = 2048;
     private const long KilobyteBytes       = 1024;
     private const int  KernelNameMaxBytes  = 15;
     private const long PF_KTHREAD          = 0x00200000;
+
+    private const string VersionsFolder = "versions";
 
     // proc_pid_stat(5) field numbers.
     private const int StatFlags     = 9;
@@ -73,9 +76,9 @@ internal sealed class ProcessSampleReader
 
     internal bool Knows(int pid) => known.ContainsKey(pid);
 
-    // Lists the numeric directories of /proc, one per process.
     internal static List<int> ListPids()
     {
+        // Lists the numeric directories of /proc, one per process.
         FileSystemEnumerable<int> pids = new(
             "/proc",
             static (ref FileSystemEntry entry) => int.Parse(entry.FileName, CultureInfo.InvariantCulture),
@@ -87,8 +90,6 @@ internal sealed class ProcessSampleReader
         return [.. pids];
     }
 
-    // Reads one process. Null with the errno in error when it can't be read, usually because it
-    // exited after it was listed.
     internal ProcessSample? Read(int pid, out int error)
     {
         if (!known.TryGetValue(pid, out KnownProcess? process)) {
@@ -116,14 +117,10 @@ internal sealed class ProcessSampleReader
             return null;
         }
 
-        // A new process on a recycled pid has another start time, and one that called exec has
-        // another name: read their command line and executable again. name points into the
-        // buffer, which the reads below reuse, so a new one is copied.
         byte[]? changedName = process.StartTime != startTime || !name.SequenceEqual(process.Name) 
             ? name.ToArray() 
             : null;
 
-        // The buffer is reused from here on, so nothing above may be read after this point.
         length = ProcFs.Read(process.StatusPath, ref buffer, out error);
 
         if (length < 0) {
@@ -132,7 +129,6 @@ internal sealed class ProcessSampleReader
 
         ReadOnlySpan<byte> status = buffer.AsSpan(0, length);
 
-        // The effective uid, the second of the four, as ps shows it.
         if (!ProcFs.TryGetValue(
             status,
             "Uid:"u8,
@@ -159,10 +155,10 @@ internal sealed class ProcessSampleReader
             0,
             out long swappedKb);
 
-        // Only the owner, or root, can read io: other users' processes count no disk use.
         long readBytes  = 0;
         long writeBytes = 0;
 
+        // Only the owner or root can read io.
         length = ProcFs.Read(process.IoPath, ref buffer, out _);
 
         if (length > 0) {
@@ -181,7 +177,6 @@ internal sealed class ProcessSampleReader
 
         bool isKernelThread = (flags & PF_KTHREAD) != 0;
 
-        // Only once the process has been read, so a read that fails before this tries again next cycle.
         if (changedName != null) {
             process.Name      = changedName;
             process.StartTime = startTime;
@@ -282,20 +277,38 @@ internal sealed class ProcessSampleReader
             : Path.IsPathRooted(argv0) ? argv0 : string.Empty;
 
         process.CmdLine     = cmdLine.Replace('\0', ' ');
-        process.ProcessName = ResolveName(name, argv0);
+        process.ProcessName = ResolveName(name, argv0, process.FileName);
     }
 
-    // The kernel keeps only the first 15 bytes of a process's name. When it was cut short, the
-    // command line's first word, if it starts the same way, has the full name.
-    internal static string ResolveName(string kernelName, string argv0)
+    internal static string ResolveName(string kernelName, string argv0, string executablePath)
     {
-        if (Encoding.UTF8.GetByteCount(kernelName) < KernelNameMaxBytes || argv0.Length == 0) {
-            return kernelName;
+        string launchName = Path.GetFileName(argv0);
+
+        // The kernel keeps only the first 15 bytes of a process's name.
+        string name = Encoding.UTF8.GetByteCount(kernelName) >= KernelNameMaxBytes &&
+            launchName.StartsWith(kernelName, StringComparison.Ordinal)
+                ? launchName
+                : kernelName;
+
+        if (!VersionName().IsMatch(name)) {
+            return name;
         }
 
-        string fullName = Path.GetFileName(argv0);
+        // Some programs keep each release in a file named after its version.
+        if (launchName.Length > 0 && !VersionName().IsMatch(launchName)) {
+            return launchName;
+        }
 
-        return fullName.StartsWith(kernelName, StringComparison.Ordinal) ? fullName : kernelName;
+        string? folder = Path.GetDirectoryName(executablePath);
+
+        return Path.GetFileName(folder) == VersionsFolder &&
+            Path.GetFileName(Path.GetDirectoryName(folder)) is { Length: > 0 } program
+                ? program
+                : name;
     }
+
+    // Matches for a version: 2.1.358, v20.1.0 or 1.2.3-beta.4, but not python3.14.
+    [GeneratedRegex(@"^v?[0-9]+(\.[0-9]+)+([-+][0-9A-Za-z.+-]+)?$")]
+    private static partial Regex VersionName();
 }
 #endif

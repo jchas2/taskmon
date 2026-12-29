@@ -83,11 +83,67 @@ public sealed class ProcessSampleReaderTests
     }
 
     [Fact]
+    public void Read_Names_A_Process_Started_From_A_Versions_Folder()
+    {
+        string root    = Directory.CreateTempSubdirectory("taskmon-names-").FullName;
+
+        string program = Path.Combine(
+            root,
+            "launch-name",
+            "versions",
+            "2.1.358");
+
+        Directory.CreateDirectory(Path.GetDirectoryName(program)!);
+        File.Copy("/bin/bash", program);
+
+        try {
+            // Waits on its input until it is killed.
+            using SysDiag::Process child = SysDiag::Process.Start(
+                new SysDiag::ProcessStartInfo(program, ["-c", "read"]) { RedirectStandardInput = true })!;
+
+            try {
+                Assert.Equal("launch-name", new ProcessSampleReader().Read(child.Id, out _)?.ProcessName);
+            }
+            finally {
+                child.Kill();
+                child.WaitForExit();
+            }
+        }
+        finally {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Read_Returns_Null_And_The_Errno_For_A_Missing_Process()
     {
         Assert.Null(new ProcessSampleReader().Read(int.MaxValue, out int error));
         Assert.Equal(ENOENT, error);
     }
+
+    [Theory]
+    [InlineData("2.1.358",     "/opt/2.1.358",     "/opt/2.1.358")]
+    [InlineData("2.1.358",     "",                 "")]
+    [InlineData("bash",        "-bash",            "/usr/bin/bash")]
+    [InlineData("dbus-daemon", "@dbus-daemon",     "/usr/bin/dbus-daemon")]
+    [InlineData("python3.14",  "python3",          "/usr/bin/python3.14")]
+    [InlineData("my-script",   "/usr/bin/python3", "/usr/bin/python3.14")]
+    public void ResolveName_Keeps_The_Kernel_Name_Otherwise(string kernelName, string argv0, string executablePath) =>
+        Assert.Equal(kernelName, ProcessSampleReader.ResolveName(kernelName, argv0, executablePath));
+
+    [Theory]
+    [InlineData("2.1.358",         "rider",                                  "/opt/rider/versions/2.1.358",           "rider")]
+    [InlineData("2.1.358",         "ugrep",                                  "/opt/rider/versions/2.1.358",           "ugrep")]
+    [InlineData("2.1.358",         "/opt/rider/versions/2.1.358",            "/opt/rider/versions/2.1.358",           "rider")]
+    [InlineData("2.1.358",         "/opt/rider/versions/2.1.358",            "/opt/rider/versions/2.1.358 (deleted)", "rider")]
+    [InlineData("v20.1.0",         "/opt/tool/versions/v20.1.0",             "/opt/tool/versions/v20.1.0",             "tool")]
+    [InlineData("1.2.3-beta.2026", "/opt/tool/versions/1.2.3-beta.20261229", "/opt/tool/versions/1.2.3-beta.20261229", "tool")]
+    public void ResolveName_Replaces_A_Version(
+        string kernelName,
+        string argv0,
+        string executablePath,
+        string expected) =>
+        Assert.Equal(expected, ProcessSampleReader.ResolveName(kernelName, argv0, executablePath));
 
     [Theory]
     [InlineData("bash",            "/usr/bin/bash",                            "bash")]
@@ -96,6 +152,6 @@ public sealed class ProcessSampleReaderTests
     [InlineData("systemd-journal", "/usr/lib/systemd/systemd-journald",        "systemd-journald")]
     [InlineData("python3.12-long", "/usr/bin/python3",                         "python3.12-long")]
     public void ResolveName_Takes_The_Full_Name_When_The_Kernel_Cut_It_Short(string kernelName, string argv0, string expected) =>
-        Assert.Equal(expected, ProcessSampleReader.ResolveName(kernelName, argv0));
+        Assert.Equal(expected, ProcessSampleReader.ResolveName(kernelName, argv0, argv0));
 }
 #endif
