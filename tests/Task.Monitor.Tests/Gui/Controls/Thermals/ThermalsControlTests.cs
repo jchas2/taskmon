@@ -226,7 +226,7 @@ public sealed class ThermalsControlTests
     [Fact]
     public void Draws_The_Empty_State_When_There_Are_No_Sensors()
     {
-        ThermalsControl ctrl = CreateControl();
+        ThermalsControl ctrl = CreateChartsOnlyControl();
         ctrl.Draw();
 
         string output = CapturedOutput();
