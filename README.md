@@ -2,7 +2,7 @@
   <img src="./docs/images/app_icon.png" alt="Task Monitor icon" height="40" align="left" />
   Task Monitor
 </h1>
-<p><b>System and process monitoring for the terminal.</b> A modern TUI task monitor for macOS and Windows, with 24-bit color charts, GPU metrics and deep process analysis: a terminal replacement for Task Manager and Activity Monitor. Free and open source, with no Pro tier and no account.</p>
+<p><b>System and process monitoring for the terminal.</b> A modern TUI task monitor for macOS, Windows and Linux, with 24-bit color charts, GPU metrics and deep process analysis: a terminal replacement for Task Manager and Activity Monitor. Free and open source, with no Pro tier and no account.</p>
 <p><b>New in 2.0:</b> HEALTH, THERMALS, DISK SPACE, STARTUP, APPS, SERVICES, DRIVERS and SYSTEM INFO views, a Layout Designer for the SUMMARY screen, and 10 languages.</p>
 
 [![Homebrew](https://img.shields.io/badge/homebrew-orange?style=flat-square&logo=homebrew&logoColor=white)](#macos-on-apple-silicon)
@@ -10,7 +10,7 @@
 
 [![macOS](https://img.shields.io/badge/mac%20os-000000?style=for-the-badge&logo=macos&logoColor=F0F0F0)](#macos-on-apple-silicon)
 [![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#windows-on-x64-and-arm64)
-[![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#linux-distros)
+[![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#linux-build-from-source)
 
 ![Task Monitor terminal application showing charts and processes](./docs/images/taskmon_main.jpg)
 <p align="center"><i>The customizable main UI showing CPU, GPU, Memory, Processes and Health views, with theme Tokyo Night.</i></p>
@@ -84,22 +84,26 @@ Task Monitor goes beyond CPU, memory and a list of processes. It shows what ever
 - History of recent health events.
 - Detect application windows that stop responding (Windows).
 - List crashes, hangs and hardware errors recorded by the system in the last 24 hours.
+- Linux: reports come from the system journal, and include processes killed for running out of memory. Your account needs to be in the `adm` or `systemd-journal` group to see them all.
 - Footer status showing the highest `HEALTH` level (OK, Warning or Critical) in its status color.
 - Customize all health thresholds in `taskmon.ini`.
 
 ### Thermals
 
-- Live temperature charts for NVMe / SATA drives (SMART), NVIDIA (NVAPI) and AMD (ADL) GPUs and ACPI thermal zones (`THERMALS` menu).
+- Live temperature charts (`THERMALS` menu).
 - No kernel driver required.
-- Current temperature shown on the CPU, GPU and Disk performance panels.
-- CPU die temperature is not read (requires a signed kernel helper driver).
+- Windows: NVMe / SATA drives (SMART), NVIDIA (NVAPI) and AMD (ADL) GPUs and ACPI thermal zones. CPU die temperature is not read (requires a signed kernel helper driver).
+- macOS: CPU, GPU and drive temperatures, fan speeds and thermal pressure.
+- Linux: CPU, GPU, drive, memory module and motherboard temperatures and fan speeds from the kernel's `hwmon` drivers, NVIDIA GPUs (NVML) and thermal zones.
+- Current temperature shown on the CPU, GPU and Disk performance panels, where it can be read.
 
 ### Power
 
-- GPU power draw (NVIDIA via NVML, AMD via ADL) and NVMe drive rated peak power on the performance panels.
-- Whole-system power while on battery.
-- Process power usage rating (`Very Low` to `Very High`, similar to Task Manager) as a process list column.
-- Per-process watts and CPU package power are not read (requires a kernel driver).
+- GPU power draw on the performance panels, and whole-system power while on battery.
+- Windows: NVIDIA (NVML) and AMD (ADL) GPUs, and NVMe drive rated peak power. CPU package power is not read (requires a kernel driver).
+- macOS: CPU, GPU, Neural Engine and whole-system power on Apple Silicon.
+- Linux: NVIDIA (NVML) and other GPUs whose driver reports it. CPU package and memory power require sudo on most machines.
+- Process power usage rating (`Very Low` to `Very High`, similar to Task Manager) as a process list column. Per-process watts are not read.
 
 ### Disk Space
 
@@ -113,32 +117,38 @@ Task Monitor goes beyond CPU, memory and a list of processes. It shows what ever
 - List applications configured to run at logon, with publisher, type, enabled/disabled state and command (`STARTUP` menu).
 - Windows: `Run` / `RunOnce` registry keys, per-user and all-users Startup folders, and scheduled tasks that run at logon or boot.
 - macOS: Open at Login items, app login helpers, and launch agents and daemons.
+- Linux: desktop autostart entries (`~/.config/autostart` and `/etc/xdg/autostart`) and systemd user units.
 - Enable or disable the selected entry immediately (`spacebar`), similar to Task Manager.
 - Windows machine-wide entries and most scheduled tasks require administrator privilege. `RunOnce` entries can't be disabled.
 - macOS changes are made as launchd overrides (`launchctl enable` / `disable`) and take effect at the next login or boot.
 - macOS launch daemons require sudo. Open at Login items are changed in System Settings, and items with *Allow in the Background* switched off must be allowed there first.
 - System Settings doesn't show launchd overrides, so its switch stays on for items disabled by taskmon.
+- Linux changes to autostart entries are made in your own `~/.config/autostart`. Disabling a systemd unit that is enabled for every user requires sudo.
 
 ### Apps
 
 - List installed applications, with version, publisher, install date, size, scope and location (`APPS` menu).
 - Windows: programs registered under the Uninstall registry keys, for all users (Machine) and the current user (User).
 - macOS: application bundles in `/Applications`, `/System/Applications` and `~/Applications`.
+- Linux: desktop applications, with details from the package that installed them (deb, RPM, pacman, snap or Flatpak).
 - Filter (`f`), sort (`s`) and refresh (`r` or `F5`) the list.
 - Read-only. Nothing is installed, updated or removed.
 
-### Windows Services
+### Services
 
-- Show service names and startup parameters, not just generic `svchost.exe` entries.
-- Start or stop the selected service immediately (`spacebar` in the `SERVICES` menu).
-- Checked services are running or starting, unchecked services are stopped or stopping.
-- Most services require administrator privilege. Services with running dependents, or that refuse a stop request, are left running with the reason shown.
+- List services, with status and start type (`SERVICES` menu).
+- Windows: show service names and startup parameters, not just generic `svchost.exe` entries.
+- Windows: start or stop the selected service immediately (`spacebar`). Checked services are running or starting, unchecked services are stopped or stopping.
+- Windows: most services require administrator privilege to start or stop. Services with running dependents, or that refuse a stop request, are left running with the reason shown.
+- macOS: launchd agents and daemons. View only.
+- Linux: systemd services, for the system and the current user. View only.
 
 ### Drivers
 
 - List drivers, with version, status, start type and path (`DRIVERS` menu).
 - Windows: kernel and file system drivers, with running status and start type (Boot Start, System Start, Automatic, Manual or Disabled).
 - macOS: kernel extensions (`.kext`) in `/System/Library/Extensions` and `/Library/Extensions`, with loaded status.
+- Linux: kernel modules, both loaded and built into the kernel.
 - Filter (`f`), sort (`s`) and refresh (`r` or `F5`) the list.
 - Read-only. Nothing is loaded, unloaded or changed.
 
@@ -160,7 +170,7 @@ Task Monitor goes beyond CPU, memory and a list of processes. It shows what ever
 
 ### Cross-Platform Native Performance
 
-- Platform-specific optimizations using C APIs (Win32, Mach kernel).
+- Platform-specific optimizations using C APIs (Win32, Mach kernel) and the Linux kernel's `/proc` and `/sys`.
 - .net native build with small memory footprint.
 - Zero third-party dependencies on libraries such as ncurses.
 
@@ -214,9 +224,27 @@ After downloading:
 
 Task Monitor does not require elevated permission on Windows for system monitoring, however some system process detail won't be available unless run as Administrator.
 
-### Linux Distros
+### Linux (Build from Source)
 
-Task Monitor is not yet available on Linux (coming soon).
+Task Monitor supports Linux through a manual, local build. A formal package and install script are coming soon.
+
+It is developed and tested on Ubuntu 26.04. Install the build tools, then build and install the native executable:
+
+```bash
+sudo apt install git dotnet-sdk-10.0 clang zlib1g-dev
+git clone https://github.com/jchas2/taskmon.git
+cd taskmon
+./publish.sh
+sudo install -m 755 src/taskmon/bin/Release/net10.0/linux-x64/publish/taskmon /usr/local/bin/
+```
+
+On ARM64, use `linux-arm64` in place of `linux-x64`. On other distributions, install the [.NET 10.0 SDK](https://learn.microsoft.com/dotnet/core/install/linux), `clang` and the zlib headers with your package manager.
+
+To update to the latest version, run `git pull` in the `taskmon` folder, then the last two commands again.
+
+Settings are kept in `~/.config/taskmon`, and logs in `~/.local/state/taskmon`.
+
+Task Monitor does not require sudo on Linux for system monitoring, however CPU package and memory power, and the disk use of other users' processes, won't be available unless run with sudo.
 
 ## Usage
 
@@ -263,8 +291,8 @@ This section covers everything you need to know to build, test, debug, and contr
 *   [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or newer.
 *   A compatible OS and Architecture:
     *   **macOS**: Apple Silicon (`osx-arm64`). *Intel Macs (`osx-x64`) are not supported.*
-    *   **Windows**: x64 (`win-x64`).
-    *   **Linux**: x64 (`linux-x64`) or ARM64 (`linux-arm64`). taskmon builds and runs, but most metrics aren't implemented yet. Publishing a native executable also needs `clang` and the zlib headers (`sudo apt install clang zlib1g-dev` on Debian and Ubuntu).
+    *   **Windows**: x64 (`win-x64`) or ARM64 (`win-arm64`).
+    *   **Linux**: x64 (`linux-x64`) or ARM64 (`linux-arm64`). Publishing a native executable also needs `clang` and the zlib headers (`sudo apt install clang zlib1g-dev` on Debian and Ubuntu).
 
 ### Building the Project
 
@@ -319,11 +347,14 @@ To check the whole solution against [docs/CODING_STYLE.md](docs/CODING_STYLE.md)
 ```
 *(This is equivalent to running `./eng/build.sh --style`)*
 
-It runs two checks and reports every problem before failing:
+It runs five checks and reports every problem before failing:
 *   `dotnet format style`: naming, `using` order and other `.editorconfig` rules.
 *   `eng/tools/reorder-members.cs --check`: member ordering in `src/`, `tests/` and `eng/tools/`.
+*   `eng/tools/wrap-parameters.cs --check`: declarations with four or more parameters, one to a line.
+*   `eng/tools/wrap-calls.cs --check`: calls with four or more arguments, one to a line.
+*   `eng/tools/align-columns.cs --check`: column alignment of related lines.
 
-To fix member ordering, run `dotnet run eng/tools/reorder-members.cs -- <file-or-directory>`.
+To fix what one of the tools reports, run it without `--check`, such as `dotnet run eng/tools/reorder-members.cs -- <file-or-directory>`.
 
 ### Checking Other Platforms
 
@@ -370,13 +401,21 @@ The scripts in `eng/tools` put the machine under real load, for trying the `HEAL
 | `./eng/tools/stress-gpu.sh --memory-free-percent 8` | GPU reaches Warning for GPU memory free. The GPU shares system memory, so memory pressure rises too. |
 | `./eng/tools/stress-crash.sh` | A real crash report appears under Recent events within a minute, and stays for the lookback period. |
 
-In `HEALTH`, the likely cause shows as `powershell` on Windows, or `pwsh` in PowerShell 7. On macOS it shows as `yes` for the CPU script, `dd` for the disk script, `memory_pressure` for the memory script and `taskmon-stress-gpu` for the GPU script. A tool started with `sudo` only shows if Task Monitor is too.
+**Linux:**
+| Command | What it tries |
+| :--- | :--- |
+| `./eng/tools/stress-cpu.sh` | CPU reaches Critical, and the load average rises. A laptop can reach its heat limit too. |
+| `./eng/tools/stress-disk.sh --path ~ --threads 64 --file-mb 32` | Disk latency reaches Warning on a fast SSD. `--path` matters, as the default temp folder is often kept in memory. |
+
+The memory, GPU and crash scripts are for macOS and Windows only.
+
+In `HEALTH`, the likely cause shows as `powershell` on Windows, or `pwsh` in PowerShell 7. On macOS it shows as `yes` for the CPU script, `dd` for the disk script, `memory_pressure` for the memory script and `taskmon-stress-gpu` for the GPU script. On Linux it shows as `yes` for the CPU script and `stress-disk.sh` for the disk script. A tool started with `sudo` only shows if Task Monitor is too.
 
 ### Publishing
 
 To build self-contained, Native AOT-compiled binaries for release:
 
-**macOS:**
+**macOS and Linux:**
 ```bash
 ./publish.sh
 ```
@@ -386,6 +425,8 @@ To build self-contained, Native AOT-compiled binaries for release:
 .\publish.ps1
 ```
 *(This cleans, builds, and publishes using the `Release` configuration).*
+
+`publish.ps1` builds for x64. For Windows ARM64, run `.\eng\build.ps1 -restore -publish -config Release -runtime win-arm64`.
 
 The output will be located in `src/taskmon/bin/Release/net10.0/<runtime>/publish/`.
 
