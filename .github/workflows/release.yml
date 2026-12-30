@@ -53,7 +53,7 @@ jobs:
 
             ### Installation
 
-            **macOS (Homebrew):**
+            **macOS and Linux (Homebrew):**
             ```bash
             brew tap jchas2/taskmon
             brew trust jchas2/taskmon
@@ -66,7 +66,9 @@ jobs:
             ```
 
             **Direct Download:**
-            Download the appropriate binary for your platform below (Windows x64 and ARM64 available).
+            Download the appropriate binary for your platform below (Windows and Linux are available for x64 and ARM64).
+
+            The Linux binaries need glibc 2.28 or newer. They use the ICU library, if your distribution has it installed, to show numbers and dates in your language's format: `libicu` on Fedora and RHEL, `icu` on Arch, or a versioned name such as `libicu76` on Debian and Ubuntu. Without it, taskmon runs in the same languages, with numbers, day names and month names in English.
 
             ### Checksums
             SHA256 checksums are provided for each artifact.
@@ -187,9 +189,96 @@ jobs:
           name: windows-${{ matrix.arch }}-binary
           path: src/taskmon/bin/Release/net10.0/${{ matrix.rid }}/publish/taskmon-${{ needs.create-release.outputs.version }}-windows-${{ matrix.arch }}.zip
 
+  # Built in an AlmaLinux 8 container, as the glibc on the build machine is the oldest one the binary
+  # is sure to run on. AlmaLinux 8 has 2.28, so RHEL 8 and anything newer can run it.
+  build-linux:
+    name: Build Linux (${{ matrix.arch }})
+    needs: create-release
+    runs-on: ${{ matrix.runner }}
+    container: almalinux:8
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            rid: linux-x64
+            runner: ubuntu-latest
+          - arch: arm64
+            rid: linux-arm64
+            runner: ubuntu-26.04-arm
+    env:
+      RELEASE_VERSION: ${{ needs.create-release.outputs.version }}
+    steps:
+      # Before the checkout, which only makes a git repository if git is installed. The build reads
+      # the commit from it for --version.
+      - name: Install build tools
+        run: dnf install -y clang git libicu zlib-devel
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build and Publish
+        run: |
+          chmod +x ./eng/build.sh
+          ./eng/build.sh --restore --publish --config Release --runtime ${{ matrix.rid }}
+
+      - name: Check binary
+        run: |
+          binary=src/taskmon/bin/Release/net10.0/${{ matrix.rid }}/publish/taskmon
+          bash ./eng/tools/check-glibc.sh "$binary" 2.28
+          version="$("$binary" --version)"
+          echo "$version"
+          [[ "$version" == "taskmon version $RELEASE_VERSION"* ]]
+
+      # After the build, as the .NET SDK needs ICU too.
+      - name: Check without ICU
+        run: |
+          dnf remove -y libicu
+          bash ./eng/tools/check-icu-fallback.sh src/taskmon/bin/Release/net10.0/${{ matrix.rid }}/publish/taskmon
+
+      - name: Create archive
+        run: |
+          cd src/taskmon/bin/Release/net10.0/${{ matrix.rid }}/publish
+          tar -czf taskmon-${{ needs.create-release.outputs.version }}-linux-${{ matrix.arch }}.tar.gz taskmon
+          sha256sum taskmon-${{ needs.create-release.outputs.version }}-linux-${{ matrix.arch }}.tar.gz > taskmon-${{ needs.create-release.outputs.version }}-linux-${{ matrix.arch }}.tar.gz.sha256
+
+      - name: Upload Release Asset
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.create-release.outputs.upload_url }}
+          asset_path: src/taskmon/bin/Release/net10.0/${{ matrix.rid }}/publish/taskmon-${{ needs.create-release.outputs.version }}-linux-${{ matrix.arch }}.tar.gz
+          asset_name: taskmon-${{ needs.create-release.outputs.version }}-linux-${{ matrix.arch }}.tar.gz
+          asset_content_type: application/gzip
+
+      - name: Upload Checksum
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.create-release.outputs.upload_url }}
+          asset_path: src/taskmon/bin/Release/net10.0/${{ matrix.rid }}/publish/taskmon-${{ needs.create-release.outputs.version }}-linux-${{ matrix.arch }}.tar.gz.sha256
+          asset_name: taskmon-${{ needs.create-release.outputs.version }}-linux-${{ matrix.arch }}.tar.gz.sha256
+          asset_content_type: text/plain
+
+      - name: Save artifact for Homebrew
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}-binary
+          path: src/taskmon/bin/Release/net10.0/${{ matrix.rid }}/publish/taskmon-${{ needs.create-release.outputs.version }}-linux-${{ matrix.arch }}.tar.gz
+
   update-homebrew:
     name: Update Homebrew Formula
-    needs: [create-release, build-macos]
+    needs: [create-release, build-macos, build-linux]
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     steps:
@@ -198,12 +287,24 @@ jobs:
         with:
           name: macos-arm64-binary
 
+      - name: Download Linux x64 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-x64-binary
+
+      - name: Download Linux ARM64 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-arm64-binary
+
       - name: Calculate SHA256
         id: sha
         run: |
-          SHA256=$(shasum -a 256 taskmon-${{ needs.create-release.outputs.version }}-macos-arm64.tar.gz | cut -d ' ' -f 1)
-          echo "sha256=$SHA256" >> $GITHUB_OUTPUT
-          echo "SHA256: $SHA256"
+          for platform in macos-arm64 linux-x64 linux-arm64; do
+            SHA256=$(shasum -a 256 taskmon-${{ needs.create-release.outputs.version }}-$platform.tar.gz | cut -d ' ' -f 1)
+            echo "$platform=$SHA256" >> $GITHUB_OUTPUT
+            echo "SHA256 $platform: $SHA256"
+          done
 
       - name: Checkout Homebrew tap
         uses: actions/checkout@v4
@@ -221,8 +322,22 @@ jobs:
             homepage "https://github.com/jchas2/taskmon"
             version "${{ needs.create-release.outputs.version }}"
 
-            url "https://github.com/jchas2/taskmon/releases/download/v#{version}/taskmon-#{version}-macos-arm64.tar.gz"
-            sha256 "${{ steps.sha.outputs.sha256 }}"
+            on_macos do
+              url "https://github.com/jchas2/taskmon/releases/download/v#{version}/taskmon-#{version}-macos-arm64.tar.gz"
+              sha256 "${{ steps.sha.outputs.macos-arm64 }}"
+              depends_on arch: :arm64
+            end
+
+            on_linux do
+              on_arm do
+                url "https://github.com/jchas2/taskmon/releases/download/v#{version}/taskmon-#{version}-linux-arm64.tar.gz"
+                sha256 "${{ steps.sha.outputs.linux-arm64 }}"
+              end
+              on_intel do
+                url "https://github.com/jchas2/taskmon/releases/download/v#{version}/taskmon-#{version}-linux-x64.tar.gz"
+                sha256 "${{ steps.sha.outputs.linux-x64 }}"
+              end
+            end
 
             def install
               bin.install "taskmon"
@@ -243,11 +358,14 @@ jobs:
           git commit -m "Update taskmon to ${{ needs.create-release.outputs.version }}"
           git push
 
+  # Disabled for now: each version goes through Chocolatey's approval process, so the next one waits
+  # for more fixes. To re-enable, replace "if: false" with the condition commented out above it.
   publish-chocolatey:
     name: Publish Chocolatey Package
     needs: [create-release, build-windows]
     runs-on: windows-latest
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    # if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: false
     env:
       VERSION: ${{ needs.create-release.outputs.version }}
     steps:

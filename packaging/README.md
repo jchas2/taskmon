@@ -7,7 +7,7 @@ Distribution packaging for `taskmon`. Each package manager lives in its own subf
 | `choco`  | Chocolatey (Windows)   | Implemented |
 | `winget` | winget (Windows)       | Disabled    |
 
-The macOS Homebrew formula is published to a separate tap repository
+The Homebrew formula, for macOS and Linux, is published to a separate tap repository
 (`jchas2/homebrew-taskmon`) and is updated directly by the release workflow.
 
 ## Chocolatey (`choco/`)

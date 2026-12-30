@@ -18,6 +18,9 @@ class Program
 
     private static int Main(string[] args)
     {
+#if __LINUX__
+        IcuFallback.Apply();
+#endif
         UiLanguage.Apply();
 
         AppDomain.CurrentDomain.ProcessExit += (sender, eventArgs) => {

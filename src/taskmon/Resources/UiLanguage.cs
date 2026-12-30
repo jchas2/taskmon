@@ -9,7 +9,7 @@ internal static class UiLanguage
 
     private const string English = "en";
 
-    private static readonly CultureInfo systemUiCulture = CultureInfo.CurrentUICulture;
+    private static readonly CultureInfo systemUiCulture = GetSystemUiCulture();
 
     private static readonly UiLanguageChoice british = new("en-GB", "English (United Kingdom)");
 
@@ -48,15 +48,26 @@ internal static class UiLanguage
             return null;
         }
 
-        for (; !string.IsNullOrEmpty(culture.Name); culture = culture.Parent) {
-            string name = culture.Name;
-
+        // Shortens the name rather than using culture.Parent, which IcuFallback leaves empty.
+        for (string name = culture.Name; name.Length > 0; name = ParentName(name)) {
             if (Choices.FirstOrDefault(choice => string.Equals(choice.Code, name, StringComparison.OrdinalIgnoreCase)) is { } found) {
                 return found;
             }
         }
 
         return null;
+    }
+
+    private static CultureInfo GetSystemUiCulture()
+    {
+#if __LINUX__
+        if (IcuFallback.IsActive) {
+            return TryGetCulture(IcuFallback.SystemLanguage(Environment.GetEnvironmentVariable), out CultureInfo? culture)
+                ? culture
+                : CultureInfo.InvariantCulture;
+        }
+#endif
+        return CultureInfo.CurrentUICulture;
     }
 
     private static bool IsEnglish(CultureInfo culture) =>
@@ -70,6 +81,8 @@ internal static class UiLanguage
 
         return TryGetCulture(getEnvironmentVariable(UiLanguageEnvVar), out _) ? UiLanguageEnvVar : null;
     }
+
+    private static string ParentName(string name) => name[..Math.Max(0, name.LastIndexOf('-'))];
 
     internal static CultureInfo? Resolve(
         Func<string, string?> getEnvironmentVariable,
@@ -96,6 +109,12 @@ internal static class UiLanguage
 
     private static void SetUiCulture(CultureInfo culture)
     {
+#if __LINUX__
+        // Without parent cultures, de-DE doesn't fall back to the de translation by itself.
+        if (IcuFallback.IsActive && Find(culture.Name) is { } choice) {
+            culture = CultureInfo.GetCultureInfo(choice.Code);
+        }
+#endif
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentUICulture              = culture;
     }

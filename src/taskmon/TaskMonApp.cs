@@ -38,6 +38,9 @@ public sealed class TaskMonApp(RunContext runContext)
         Trace.WriteLine($"Running as root = {SystemInfo.IsRunningAsRoot()}");
         Trace.WriteLine($"CPU = {CpuService.GetCpuName()}");
         Trace.WriteLine($"OS Version = {SystemInfo.GetOsVersion()}");
+#if __LINUX__
+        Trace.WriteLine($"ICU library found = {!IcuFallback.IsActive}");
+#endif
         Trace.WriteLine($"Log Path = {logPath ?? string.Empty}");
         Trace.WriteLine(new string('-', 10));
     }
