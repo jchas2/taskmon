@@ -5,9 +5,9 @@ This document describes how to create and publish a new release of Task Monitor.
 ## Overview
 
 Releases are fully automated via GitHub Actions. When you push a git tag, the workflow:
-1. Builds binaries for all platforms (macOS ARM64, Windows x64, Windows ARM64)
+1. Builds binaries for all platforms (macOS ARM64, Windows x64 and ARM64, Linux x64 and ARM64)
 2. Creates a GitHub Release with all artifacts and SHA256 checksums
-3. Automatically updates the Homebrew formula with the new version
+3. Automatically updates the Homebrew formula (macOS and Linux) with the new version
 4. Pushes the new version to the Chocolatey Community Repository
 5. Users can install/upgrade via Homebrew, Chocolatey, or direct download
 
@@ -30,13 +30,26 @@ the version into `AssemblyVersion`, which only accepts numbers, so the build fai
 
 ### 2. Test the Release Build Locally
 
-The CI build (`build-dotnet.yml`) never runs the AOT publish, so the release workflow is the
-first place it runs. Publish locally with the release version before tagging:
+The CI build (`build-dotnet.yml`) runs the AOT publish for Linux only, in its `build-linux-release`
+job. For macOS and Windows, the release workflow is the first place it runs. Publish locally with
+the release version before tagging:
 
 macOS:
 ```bash
 RELEASE_VERSION=1.3.0 ./eng/build.sh --restore --publish --config Release --runtime osx-arm64
 ```
+
+Linux:
+```bash
+RELEASE_VERSION=1.3.0 ./eng/build.sh --restore --publish --config Release --runtime linux-x64
+```
+
+A local Linux build can need a newer glibc than the released one, which is built in an AlmaLinux 8
+container. To see what it needs, run `./eng/tools/check-glibc.sh <binary> 2.28`.
+
+Both workflows also run the Linux binary with the ICU library removed, using
+`eng/tools/check-icu-fallback.sh`. The script stops if ICU is installed, so run it in a container or
+virtual machine without it.
 
 Windows:
 ```powershell
@@ -70,6 +83,7 @@ git push origin v1.3.0
    - `create-release` - Creates the GitHub Release
    - `build-macos` - Builds macOS ARM64 binary
    - `build-windows` - Builds Windows x64 and ARM64 binaries (one job per architecture)
+   - `build-linux` - Builds Linux x64 and ARM64 binaries (one job per architecture), and checks the glibc they need and that they run without ICU
    - `update-homebrew` - Updates Homebrew formula
    - `publish-chocolatey` - Builds and pushes the Chocolatey package
    - `publish-winget` - Skipped (disabled)
@@ -87,11 +101,15 @@ After the workflow completes successfully:
      - `taskmon-{version}-windows-x64.zip.sha256`
      - `taskmon-{version}-windows-arm64.zip`
      - `taskmon-{version}-windows-arm64.zip.sha256`
+     - `taskmon-{version}-linux-x64.tar.gz`
+     - `taskmon-{version}-linux-x64.tar.gz.sha256`
+     - `taskmon-{version}-linux-arm64.tar.gz`
+     - `taskmon-{version}-linux-arm64.tar.gz.sha256`
 
 2. **Check Homebrew Formula**:
    - Go to [homebrew-taskmon](https://github.com/jchas2/homebrew-taskmon)
    - Verify the formula was updated with the new version
-   - Check that the SHA256 checksum was updated
+   - Check that all three SHA256 checksums were updated (macOS ARM64, Linux x64 and Linux ARM64)
 
 3. **Check Chocolatey Package**:
    - Go to [taskmon on Chocolatey](https://community.chocolatey.org/packages/taskmon)
@@ -101,7 +119,7 @@ After the workflow completes successfully:
 
 4. **Test Installation**:
 
-   macOS (Homebrew):
+   macOS and Linux (Homebrew):
    ```bash
    brew update
    brew upgrade taskmon
@@ -140,6 +158,26 @@ workflow does not start a new run. To publish to the package managers, push a ta
 - Check the logs in GitHub Actions for specific error messages
 - Verify the release build publishes locally (see step 2)
 - If the error is CS7034, the version has a pre-release suffix (see step 1)
+
+### Linux Build Fails the glibc Check
+
+**Symptom**: `build-linux` stops at "Check binary", saying the binary needs a newer glibc
+
+**Solutions**:
+- Check that the job still runs in the `almalinux:8` container. A newer container, or none, links
+  the binary to a newer glibc, and it then won't start on older distributions.
+
+### Linux Build Fails the ICU Check
+
+**Symptom**: `build-linux` stops at "Check without ICU", or the link step in "Build and Publish"
+reports an undefined reference to `GlobalizationNative_LoadICU`
+
+**Solutions**:
+- If taskmon crashes with "Couldn't find a valid ICU package", something uses a culture before
+  `IcuFallback.Apply()`, which has to come first in `Program.Main`.
+- If a language is wrong, look at how `UiLanguage` picks the translation when `IcuFallback.IsActive`.
+- If the link step fails, a .NET update has renamed or removed the runtime's ICU loader, which
+  `Task.Monitor.Interop.Linux/Icu.cs` declares.
 
 ### Homebrew Update Fails
 

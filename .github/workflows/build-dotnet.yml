@@ -102,3 +102,47 @@ jobs:
       run: ./eng/build.sh --build --config Debug
     - name: Test
       run: ./eng/build.sh --test
+
+  # A rehearsal of the build-linux job in release.yml, which otherwise first runs on a release. Keep
+  # the container and the steps the same as that job's.
+  build-linux-release:
+    runs-on: ${{ matrix.runner }}
+    container: almalinux:8
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            runner: ubuntu-latest
+          - rid: linux-arm64
+            runner: ubuntu-26.04-arm
+    env:
+      RELEASE_VERSION: 0.0.0
+
+    steps:
+    - name: Install build tools
+      run: dnf install -y clang git libicu zlib-devel
+    - uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Build and Publish
+      run: |
+        chmod +x ./eng/build.sh
+        ./eng/build.sh --restore --publish --config Release --runtime ${{ matrix.rid }}
+    - name: Check binary
+      run: |
+        binary=src/taskmon/bin/Release/net10.0/${{ matrix.rid }}/publish/taskmon
+        bash ./eng/tools/check-glibc.sh "$binary" 2.28
+        version="$("$binary" --version)"
+        echo "$version"
+        [[ "$version" == "taskmon version $RELEASE_VERSION"* ]]
+    # After the build, as the .NET SDK needs ICU too.
+    - name: Check without ICU
+      run: |
+        dnf remove -y libicu
+        bash ./eng/tools/check-icu-fallback.sh src/taskmon/bin/Release/net10.0/${{ matrix.rid }}/publish/taskmon

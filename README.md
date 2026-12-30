@@ -244,6 +244,8 @@ To update to the latest version, run `git pull` in the `taskmon` folder, then th
 
 Settings are kept in `~/.config/taskmon`, and logs in `~/.local/state/taskmon`.
 
+Task Monitor uses the ICU library, if it's installed, to show numbers and dates in your language's format. It is `libicu` on Fedora and RHEL, `icu` on Arch, and a versioned name such as `libicu76` on Debian and Ubuntu. Without it, Task Monitor runs in the same [languages](#languages), but numbers, day names and month names are in English, and accented letters sort after Z.
+
 Task Monitor does not require sudo on Linux for system monitoring, however CPU package and memory power, and the disk use of other users' processes, won't be available unless run with sudo.
 
 ## Usage
