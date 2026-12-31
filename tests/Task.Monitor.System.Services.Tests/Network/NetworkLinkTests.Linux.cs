@@ -66,7 +66,7 @@ public sealed class NetworkLinkTests
             devType)));
 
     [Theory]
-    [InlineData("64:4b:f0:39:6a:04", "64-4B-F0-39-6A-04")]
+    [InlineData("02:1a:2b:3c:4d:5e", "02-1A-2B-3C-4D-5E")]
     [InlineData("00:00:00:00:00:00", "")]
     [InlineData("", "")]
     [InlineData(null, "")]

@@ -223,7 +223,7 @@ public partial class NetworkService
 
     internal static string ParseMacAddress(string? address)
     {
-        // "64:4b:f0:39:6a:04" -> "64-4B-F0-39-6A-04".
+        // "02:1a:2b:3c:4d:5e" -> "02-1A-2B-3C-4D-5E".
         // Loopback's is all zeroes and a tunnel has none.
         
         if (string.IsNullOrEmpty(address)) {

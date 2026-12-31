@@ -62,19 +62,19 @@ public sealed class NetworkDeviceParserTests
     {
         byte[] addressBytes = [
             0xFE, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-            0x79, 0x5F, 0xC5, 0x78, 0xA1, 0xA5, 0x1C, 0x0F];
+            0x01, 0xA2, 0x2B, 0x3C, 0x4D, 0x5E, 0x6F, 0x70];
 
         Assert.Equal(
-            "fe80::795f:c578:a1a5:1c0f%5",
+            "fe80::1a2:2b3c:4d5e:6f70%5",
             NetworkDeviceParser.FormatIPv6Address(addressBytes, scopeId: 5));
     }
 
     [Fact]
     public void Should_Format_A_Mac_Address()
     {
-        byte[] physicalAddress = [0x10, 0x7C, 0x61, 0x46, 0x8D, 0x3E];
+        byte[] physicalAddress = [0x02, 0x1A, 0x2B, 0x3C, 0x4D, 0x5E];
 
-        Assert.Equal("10-7C-61-46-8D-3E", NetworkDeviceParser.FormatMacAddress(physicalAddress));
+        Assert.Equal("02-1A-2B-3C-4D-5E", NetworkDeviceParser.FormatMacAddress(physicalAddress));
     }
 
     [Fact]
