@@ -227,16 +227,7 @@ Task Monitor does not require elevated permission on Windows for system monitori
 ### Linux on x64 and ARM64
 
 [![Homebrew](https://img.shields.io/badge/homebrew-orange?style=flat-square&logo=homebrew&logoColor=white)](#linux-on-x64-and-arm64)
-The easiest way to install on Linux is using [Homebrew](https://brew.sh), on these distributions and others based on them:
-
-| Distribution | Versions | Build tools Homebrew needs |
-|--------------|----------|----------------------------|
-| Debian and Ubuntu | Debian 13 or later, Ubuntu 24.04 or later | `sudo apt install build-essential procps curl file git` |
-| Fedora | 40 or later | `sudo dnf group install development-tools`<br>`sudo dnf install procps-ng curl file` |
-| RHEL, AlmaLinux, Rocky Linux and CentOS Stream | 10 or later | `sudo dnf group install 'Development Tools'`<br>`sudo dnf install procps-ng curl file` |
-| Arch Linux | Current | `sudo pacman -S base-devel procps-ng curl file git` |
-
-Install the build tools, then [Homebrew](https://brew.sh) if you don't have it, then Task Monitor:
+The easiest way to install on Linux is with [Homebrew](https://docs.brew.sh/Homebrew-on-Linux). Once you have it, run:
 
 ```bash
 brew tap jchas2/taskmon
@@ -251,7 +242,7 @@ brew update
 brew upgrade taskmon
 ```
 
-Older versions with glibc 2.28 or later, such as Ubuntu 22.04, Debian 12 and RHEL 9, work too, but Homebrew also downloads its own `gcc` and `glibc` there, which take several hundred MB. Distributions that don't use glibc, such as Alpine, aren't supported.
+Task Monitor needs glibc 2.28 or later, so distributions without glibc, such as Alpine, aren't supported.
 
 `sudo` doesn't usually look in Homebrew's folder, so to run Task Monitor with sudo, use `sudo "$(command -v taskmon)"`. The notes on settings, the ICU library and sudo at the end of the next section apply here too.
 
