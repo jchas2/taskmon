@@ -44,7 +44,7 @@ public static class TerminalCapabilities
     ];
 
     public static bool IsColorModeOverriddenByEnvironment(Func<string, string?> getEnvironmentVariable) =>
-        TryParseColourMode(getEnvironmentVariable(ColourModeEnvVar), out _);
+        TryGetColourModeOverride(getEnvironmentVariable, out _);
 
     public static bool IsModernTerminal(Func<string, string?> getEnvironmentVariable)
     {
@@ -77,10 +77,8 @@ public static class TerminalCapabilities
 
     public static ColourMode ResolveEffective(ColourMode configuredMode, Func<string, string?> getEnvironmentVariable)
     {
-        if (TryParseColourMode(getEnvironmentVariable(ColourModeEnvVar), out ColourMode envMode)) {
-            if (envMode != ColourMode.Auto) {
-                configuredMode = envMode;
-            }
+        if (TryGetColourModeOverride(getEnvironmentVariable, out ColourMode envMode)) {
+            configuredMode = envMode;
         }
 
         if (configuredMode == ColourMode.Auto) {
@@ -95,6 +93,9 @@ public static class TerminalCapabilities
     public static bool ResolvePreferIndexed(ColourMode configuredMode, Func<string, string?> getEnvironmentVariable) =>
         ResolveEffective(configuredMode, getEnvironmentVariable) == ColourMode.Indexed;
 
+    private static bool TryGetColourModeOverride(Func<string, string?> getEnvironmentVariable, out ColourMode mode) =>
+        TryParseColourMode(getEnvironmentVariable(ColourModeEnvVar), out mode) && mode != ColourMode.Auto;
+
     public static bool TryParseColourMode(string? value, out ColourMode mode)
     {
         mode = ColourMode.Auto;
@@ -103,6 +104,6 @@ public static class TerminalCapabilities
             return false;
         }
 
-        return Enum.TryParse(value.Trim(), ignoreCase: true, out mode);
+        return Enum.TryParse(value.Trim(), ignoreCase: true, out mode) && Enum.IsDefined(mode);
     }
 }
