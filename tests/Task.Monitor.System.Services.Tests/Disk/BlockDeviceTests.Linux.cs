@@ -148,8 +148,9 @@ public sealed class BlockDeviceTests(ITestOutputHelper output)
             return;
         }
 
+        // A volume spread over several disks (LVM, RAID) is listed under each of them.
         DiskVolume rootVolume = Assert.Single(
-            specs.Devices.SelectMany(device => device.Volumes).Concat(specs.UnattachedVolumes),
+            specs.Devices.SelectMany(device => device.Volumes).Concat(specs.UnattachedVolumes).Distinct(),
             volume => volume.MountPoints.Contains("/"));
 
         Assert.True(rootVolume.IsReady);
