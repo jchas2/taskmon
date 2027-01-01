@@ -7,6 +7,9 @@ public static class ExceptionHelper
 {
     public static void HandleUnhandledException(UnhandledExceptionEventArgs ev)
     {
+        // Restore the original buffer to the error persists on exit.
+        ConsoleEx.RestoreScreenBuffer();
+
         if (ev.IsTerminating) {
             string error = "Runtime has encountered a fatal unhandled Exception.";
             OutputWriter.Error.WriteLine(Environment.NewLine + error.ToRed());
