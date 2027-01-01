@@ -47,7 +47,7 @@ public sealed class TaskMonApp(RunContext runContext)
 
     private void InitialiseProcess()
     {
-        Trace.WriteLine($"{TerminalCapabilities.ColourModeEnvVar} = {Environment.GetEnvironmentVariable(TerminalCapabilities.ColourModeEnvVar)}");
+        Trace.WriteLine($"{TerminalCapabilities.ColourModeEnvVar} = {Environment.GetEnvironmentVariable(TerminalCapabilities.ColourModeEnvVar) ?? string.Empty}");
         Trace.WriteLine($"{UiLanguage.UiLanguageEnvVar} = {Environment.GetEnvironmentVariable(UiLanguage.UiLanguageEnvVar) ?? string.Empty}");
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
@@ -61,6 +61,7 @@ public sealed class TaskMonApp(RunContext runContext)
         }
 
         Trace.WriteLine($"Host is modern terminal = {TerminalCapabilities.IsModernTerminal(Environment.GetEnvironmentVariable)}");
+        Trace.WriteLine($"Colour mode overridden = {TerminalCapabilities.IsColorModeOverriddenByEnvironment(Environment.GetEnvironmentVariable)}");
         Trace.WriteLine($"Drawing capabilities = {SystemTerminal.DetectDrawingCapabilities()}");
         Trace.WriteLine(new string('-', 10));
             
@@ -214,13 +215,8 @@ public sealed class TaskMonApp(RunContext runContext)
     
     public int Run(string[] args)
     {
-        int exitCode               = Program.ExitSuccess;
-        string? terminalColourMode = Environment.GetEnvironmentVariable(TerminalCapabilities.ColourModeEnvVar);
+        int exitCode = Program.ExitSuccess;
 
-        if (string.IsNullOrEmpty(terminalColourMode)) {
-            Environment.SetEnvironmentVariable(TerminalCapabilities.ColourModeEnvVar, $"{ColourMode.Auto}");
-        }
-        
         InitialiseProcess();
         
         if (!ProcessArgs(args, out List<IAction> actions)) {

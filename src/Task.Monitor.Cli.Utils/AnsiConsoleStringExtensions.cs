@@ -43,7 +43,7 @@ public static class AnsiConsoleStringExtensions
     public static string ToBlack(this string str) => str.ToColor(BlackForeground);
     public static string ToBlue(this string str) => str.ToColor(BlueForeground);
 
-    public static string ToBold(this string str) => $"\u001b[1m{str}\u001b[1m";
+    public static string ToBold(this string str) => $"\u001b[1m{str}\u001b[22m";
     
     private static string ToColor(this string str, string colourCode)
     {
