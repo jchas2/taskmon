@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 
 namespace Task.Monitor.Cli.Utils;
@@ -80,6 +81,7 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
         
         PruneOldLogs(
             directory,
+            fileName,
             maxFiles,
             prefix,
             extension);
@@ -90,25 +92,27 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
 
     private static void PruneOldLogs(
         string directory,
+        string currentLog,
         int    maxFiles,
         string prefix,
         string extension)
     {
         try {
-            string[] segments = Directory.GetFiles(directory, $"{prefix}_*.{extension}");
+            string currentName = Path.GetFileName(currentLog);
 
-            if (segments.Length <= maxFiles) {
-                return;
-            }
+            string[] expired = Directory.GetFiles(directory, $"{prefix}_*.{extension}")
+                .Where(log => Path.GetFileName(log) != currentName)
+                .OrderByDescending(File.GetLastWriteTimeUtc)
+                .ThenByDescending(log => log, StringComparer.Ordinal)
+                .Skip(maxFiles - 1)
+                .ToArray();
 
-            Array.Sort(segments, StringComparer.Ordinal);
-
-            for (int i = 0; i < segments.Length - maxFiles; i++) {
+            foreach (string log in expired) {
                 try {
-                    File.Delete(segments[i]);
+                    File.Delete(log);
                 }
                 catch (Exception ex) {
-                    ExceptionHelper.LogException(ex, $"Failed to delete {segments[i]}");
+                    ExceptionHelper.LogException(ex, $"Failed to delete {log}");
 
                     if (ex is not IOException) {
                         Debug.Fail($"Failed PruneOldLogs: {ex}");
@@ -154,13 +158,14 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
 
         PruneOldLogs(
             directory,
+            next,
             maxFiles,
             prefix,
             extension);
     }
 
     private static string UseNextFileName(string prefix = "debug", string extension = "log") =>
-        $"{prefix}_{DateTime.Now:yyyyMMdd_HHmmss_fff}.{extension}";
+        string.Create(CultureInfo.InvariantCulture, $"{prefix}_{DateTime.Now:yyyyMMdd_HHmmss_fff}.{extension}");
 
     public override void Write(string? message) => 
         WriteInternal(FormatMessage(message), newLine: false);
