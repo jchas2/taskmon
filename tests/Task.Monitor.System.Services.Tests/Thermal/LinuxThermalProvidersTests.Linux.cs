@@ -192,6 +192,37 @@ public sealed class LinuxThermalProvidersTests(ITestOutputHelper output) : IDisp
         Assert.Equal(89.85, sensors[0].CriticalCelsius);
     }
 
+    [Theory]
+    [InlineData("-273150")]
+    [InlineData("65261850")]
+    public void Drives_Without_A_Real_Temperature_Are_Left_Out(string millidegrees)
+    {
+        string device = Folder("devices", "nvme0");
+
+        WriteChip(
+            "hwmon0",
+            "nvme",
+            device,
+            ("temp1_input", millidegrees),
+            ("temp1_label", "Composite"));
+
+        Directory.CreateDirectory(Path.Combine(root, "block", "nvme0n1"));
+
+        Directory.CreateSymbolicLink(Path.Combine(
+            root,
+            "block",
+            "nvme0n1",
+            "device"), device);
+
+        HwmonThermalProvider provider = new(
+            Hwmon.ListChips(Path.Combine(root, "hwmon")),
+            () => [new DiskDevice { Index = 0, KernelName = "nvme0n1" }],
+            Path.Combine(root, "block"));
+
+        Assert.True(provider.TryInitialise());
+        Assert.Empty(provider.Read());
+    }
+
     [Fact]
     public void Fans_Without_A_Name_Or_Range_Appear_Once_They_Spin()
     {

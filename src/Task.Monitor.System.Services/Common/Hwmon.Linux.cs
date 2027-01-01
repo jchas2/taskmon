@@ -42,8 +42,10 @@ internal static class Hwmon
     public const string SysClassHwmon  = "/sys/class/hwmon";
     public const string VirtualThermal = "/sys/devices/virtual/thermal/";
 
+    private const double MaximumCelsius      = 150;
     private const double MaximumLimitCelsius = 150;
     private const double MillisPerUnit       = 1000.0;
+    private const double MinimumCelsius      = -40;
 
     private static readonly HashSet<string> gpuDrivers = new(StringComparer.Ordinal) {
         "amdgpu", 
@@ -137,7 +139,9 @@ internal static class Hwmon
     }
 
     public static double? ReadCelsius(string path, ref byte[] buffer) =>
-        ProcFs.ReadNumber(path, ref buffer) is { } millidegrees ? millidegrees / MillisPerUnit : null;
+        ProcFs.ReadNumber(path, ref buffer) / MillisPerUnit is { } celsius and > MinimumCelsius and < MaximumCelsius
+            ? celsius
+            : null;
 
     internal static double? ToLimitCelsius(long? millidegrees) =>
         millidegrees is { } value && value > 0 && value / MillisPerUnit <= MaximumLimitCelsius ? value / MillisPerUnit : null;
