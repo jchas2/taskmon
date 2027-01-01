@@ -2,11 +2,47 @@
 
 public sealed class StringExtensionsTests
 {
+    [Theory]
+    [InlineData("OK",       6, "  OK  ")]
+    [InlineData("OK",       5, " OK  ")]
+    [InlineData("Cancel",   3, "Can")]
+    [InlineData("公司",     8, "  公司  ")]
+    [InlineData("公司名稱", 5, "公司 ")]
+    public void CentreWithLength_Fills_The_Width_In_Columns(string text, int width, string expected) =>
+        Assert.Equal(expected, text.CentreWithLength(width));
+
+    [Theory]
+    [InlineData("Wi-Fi",        8,  "Wi-Fi   ")]
+    [InlineData("Ethernet",     5,  "Ether")]
+    [InlineData("Ethernet",     0,  "")]
+    [InlineData("イーサネット", 14, "イーサネット  ")]
+    [InlineData("イーサネット", 10, "イーサネッ")]
+    [InlineData("イーサネット", 5,  "イー ")]
+    [InlineData("📁📁📁",       5,  "📁📁 ")]
+    public void PadOrTruncate_Fills_The_Width_In_Columns(string text, int width, string expected) =>
+        Assert.Equal(expected, text.PadOrTruncate(' ', width));
+
+    [Theory]
+    [InlineData("📁")]
+    [InlineData("🚀")]
+    [InlineData("🤖")]
+    [InlineData("✅")]
+    [InlineData("⭐")]
+    public void TerminalWidth_Counts_An_Emoji_As_Two_Columns(string emoji) =>
+        Assert.Equal(2, emoji.TerminalWidth());
+
     [Fact]
     public void TerminalWidth_Counts_CJK_Characters_As_Two_Columns()
     {
          Assert.Equal(8, "公司名稱".TerminalWidth());
     }
+
+    [Theory]
+    [InlineData("Cafe\u0301",         4)]
+    [InlineData("\u304B\u3099",       2)]
+    [InlineData("\u1112\u1161\u11AB", 2)]
+    public void TerminalWidth_Counts_Combining_Characters_As_No_Columns(string text, int expected) =>
+        Assert.Equal(expected, text.TerminalWidth());
 
     [Fact]
     public void TerminalWidth_Handles_Mixed_Ascii_And_Wide_Text()
