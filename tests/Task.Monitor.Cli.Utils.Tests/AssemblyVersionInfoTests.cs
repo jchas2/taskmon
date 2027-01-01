@@ -3,11 +3,14 @@ namespace Task.Monitor.Cli.Utils.Tests;
 public sealed class AssemblyVersionInfoTests
 {
     [Fact]
-    public void Should_Get_VersionInfo()
+    public void Should_Get_The_Version_Set_For_Taskmon()
     {
-        string version = AssemblyVersionInfo.GetVersion();
-        Assert.NotNull(version);
-        Assert.NotEqual("0.0.0.0", version);
+        Version expected = typeof(AssemblyVersionInfo).Assembly.GetName().Version!;
+
+        Assert.Equal(expected.ToString(), AssemblyVersionInfo.GetVersion());
+
+        // What .NET uses when the build sets no version.
+        Assert.NotEqual("1.0.0.0", AssemblyVersionInfo.GetVersion());
     }
 
     [Fact]

@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics;
-using System.Reflection;
 
 namespace Task.Monitor.Cli.Utils;
 
@@ -17,8 +16,7 @@ public static class AssemblyVersionInfo
 
     private static Version? ReadVersion()
     {
-        Assembly assembly = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
-        Version? version  = assembly.GetName().Version;
+        Version? version = typeof(AssemblyVersionInfo).Assembly.GetName().Version;
 
         if (version == null) {
             Trace.WriteLine("Failed assembly.GetName().Version");

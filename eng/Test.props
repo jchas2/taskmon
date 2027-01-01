@@ -1,5 +1,9 @@
 <Project>
     <ItemGroup>
+        <Compile Include="$(MSBuildThisFileDirectory)../tests/RegionCulture.cs" Link="RegionCulture.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="coverlet.collector" Version="6.0.0"/>
         <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.0-rc.2.25502.107" />
         <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
