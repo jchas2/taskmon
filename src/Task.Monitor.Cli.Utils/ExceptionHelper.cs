@@ -27,9 +27,19 @@ public static class ExceptionHelper
             }
             
             foreach (Exception e in exceptions) {
-                OutputWriter.Error.WriteLine(e.GetType().ToString().ToRed());
-                OutputWriter.Error.WriteLine(e.Message.ToRed());
-                OutputWriter.Error.WriteLine(e.StackTrace?? e.ToString().ToYellow());
+                Exception? current = e;
+
+                while (current != null) {
+                    OutputWriter.Error.WriteLine(current.GetType().ToString().ToRed());
+                    OutputWriter.Error.WriteLine(current.Message.ToRed());
+
+                    if (current.StackTrace != null) {
+                        OutputWriter.Error.WriteLine(current.StackTrace);
+                    }
+
+                    current = current.InnerException;
+                }
+
                 LogException(e);
             }
 
@@ -67,7 +77,7 @@ public static class ExceptionHelper
         int count         = 0;
         
         while (innerEx != null && ++count < maxExceptions) {
-            Trace.WriteLine($"--- INNER EXCEPTION [{ex.GetType()}]");
+            Trace.WriteLine($"--- INNER EXCEPTION [{innerEx.GetType()}]");
             TraceException(innerEx);
             innerEx = innerEx.InnerException;
         }

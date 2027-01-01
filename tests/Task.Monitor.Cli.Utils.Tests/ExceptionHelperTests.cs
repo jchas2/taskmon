@@ -1,9 +1,15 @@
+using Task.Monitor.Tests.Common;
+
 namespace Task.Monitor.Cli.Utils.Tests;
 
 public sealed class ExceptionHelperTests : IDisposable
 {
     private const string LeaveAltScreen = "\u001b[?1049l";
     private const string ShowCursor     = "\u001b[?25h";
+
+    private readonly Exception nested = new InvalidOperationException(
+        "outer",
+        new IOException("middle", new TimeoutException("root cause")));
 
     private readonly TextWriter   originalOut = Console.Out;
     private readonly StringWriter screen      = new();
@@ -16,9 +22,20 @@ public sealed class ExceptionHelperTests : IDisposable
         ConsoleEx.SetAlternateScreenBuffer();
     }
 
-    private static void Crash() =>
-        ExceptionHelper.HandleUnhandledException(
-            new UnhandledExceptionEventArgs(new InvalidOperationException("boom"), isTerminating: true));
+    private void AssertWrittenInRed(params string[] expected)
+    {
+        string[] red = screen.ToString()
+            .Split(Environment.NewLine)
+            .Where(line => expected.Any(text => line == text.ToRed()))
+            .ToArray();
+
+        Assert.Equal(expected.Select(text => text.ToRed()), red);
+    }
+
+    private static void Crash() => Crash(new InvalidOperationException("boom"));
+
+    private static void Crash(Exception ex) =>
+        ExceptionHelper.HandleUnhandledException(new UnhandledExceptionEventArgs(ex, isTerminating: true));
 
     public void Dispose()
     {
@@ -55,5 +72,54 @@ public sealed class ExceptionHelperTests : IDisposable
         Console.Out.Write("late drawing");
 
         Assert.DoesNotContain("late drawing", screen.ToString());
+    }
+
+    [Fact]
+    public void HandleUnhandledException_Writes_Every_Failure_In_An_Aggregate()
+    {
+        Crash(new AggregateException(
+            Thrown(new InvalidOperationException("first", new IOException("first cause"))),
+            new AggregateException(Thrown(new TimeoutException("second")))));
+
+        AssertWrittenInRed("first", "first cause", "second");
+    }
+
+    [Fact]
+    public void HandleUnhandledException_Writes_The_Inner_Exceptions()
+    {
+        Crash(Thrown(nested));
+
+        AssertWrittenInRed(
+            "System.InvalidOperationException",
+            "outer",
+            "System.IO.IOException",
+            "middle",
+            "System.TimeoutException",
+            "root cause");
+
+        // The full text of an exception would repeat the lines above.
+        Assert.DoesNotContain("System.TimeoutException: root cause", screen.ToString());
+    }
+
+    [Fact]
+    public void LogException_Names_Each_Inner_Exception()
+    {
+        using TraceCapture capture = new();
+
+        ExceptionHelper.LogException(nested);
+
+        Assert.Single(capture.LinesContaining("--- EXCEPTION [System.InvalidOperationException]"));
+        Assert.Single(capture.LinesContaining("--- INNER EXCEPTION [System.IO.IOException]"));
+        Assert.Single(capture.LinesContaining("--- INNER EXCEPTION [System.TimeoutException]"));
+    }
+
+    private static Exception Thrown(Exception ex)
+    {
+        try {
+            throw ex;
+        }
+        catch (Exception thrown) {
+            return thrown;
+        }
     }
 }
