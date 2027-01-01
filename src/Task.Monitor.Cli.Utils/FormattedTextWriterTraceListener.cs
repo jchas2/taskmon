@@ -34,6 +34,16 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
         directory = Path.GetDirectoryName(Path.GetFullPath(fileName)) ?? ".";
     }
 
+    public override void Flush()
+    {
+        lock (rollLock) {
+            try {
+                base.Flush();
+            }
+            catch (Exception ex) when (IsFileFailure(ex)) { }
+        }
+    }
+
     private string FormatMessage(string? message) =>
         $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [{Thread.CurrentThread.ManagedThreadId}] : {message}";
 
@@ -75,6 +85,9 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
             extension);
     }
 
+    private static bool IsFileFailure(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or ObjectDisposedException;
+
     private static void PruneOldLogs(
         string directory,
         int    maxFiles,
@@ -114,18 +127,31 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
 
     private void RollFile()
     {
-        Writer?.Flush();
-        Writer?.Dispose();
+        string       next = Path.Combine(directory, UseNextFileName(prefix, extension));
+        StreamWriter nextWriter;
 
-        string next = Path.Combine(directory, UseNextFileName(prefix, extension));
-        
-        Writer = new StreamWriter(next) {
-            AutoFlush = true
-        };
-        
         bytesWritten = 0;
+
+        try {
+            nextWriter = new StreamWriter(next) {
+                AutoFlush = true
+            };
+        }
+        catch (Exception ex) when (IsFileFailure(ex)) {
+            // Leave the current log open when the next one can't be created.
+            return;
+        }
+
+        TextWriter? previous = Writer;
+        Writer = nextWriter;
+
+        try {
+            previous?.Dispose();
+        }
+        catch (Exception ex) when (IsFileFailure(ex)) { }
+
         onFileCreated?.Invoke(next);
-        
+
         PruneOldLogs(
             directory,
             maxFiles,
@@ -148,13 +174,16 @@ public class FormattedTextWriterTraceListener : TextWriterTraceListener
                 RollFile();
             }
 
-            if (newLine) {
-                base.WriteLine(formatted);
+            try {
+                if (newLine) {
+                    base.WriteLine(formatted);
+                }
+                else {
+                    base.Write(formatted);
+                }
             }
-            else {
-                base.Write(formatted);
-            }
-            
+            catch (Exception ex) when (IsFileFailure(ex)) { }
+
             bytesWritten += length;
         }
     }
