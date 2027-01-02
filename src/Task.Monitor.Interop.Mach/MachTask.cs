@@ -7,7 +7,7 @@ public static class MachTask
     public const int KERN_SUCCESS   = 0;
     public const int TASK_DYLD_INFO = 17;
 
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
     public struct task_dyld_info
     {
         public ulong all_image_info_addr;
