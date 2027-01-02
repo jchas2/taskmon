@@ -158,24 +158,24 @@ public static class WinService
     [DllImport(Libraries.Advapi32, EntryPoint = "EnumServicesStatusExW", SetLastError = true, CharSet = CharSet.Unicode)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern unsafe bool EnumServicesStatusEx(
-        nint   hSCManager,
-        uint   InfoLevel,
-        uint   dwServiceType,
-        uint   dwServiceState,
-        nint   lpServices,
-        uint   cbBufSize,
-        uint*  pcbBytesNeeded,
-        uint*  lpServicesReturned,
-        uint*  lpResumeHandle,
-        string pszGroupName);
+        nint    hSCManager,
+        uint    InfoLevel,
+        uint    dwServiceType,
+        uint    dwServiceState,
+        nint    lpServices,
+        uint    cbBufSize,
+        uint*   pcbBytesNeeded,
+        uint*   lpServicesReturned,
+        uint*   lpResumeHandle,
+        string? pszGroupName);
     
-    [DllImport(Libraries.Advapi32, SetLastError = true)]
+    [DllImport(Libraries.Advapi32, EntryPoint = "OpenSCManagerW", SetLastError = true, CharSet = CharSet.Unicode)]
     public static extern nint OpenSCManager(
-        string lpMachineName,
-        string lpDatabaseName,
-        int    dwDesiredAccess);
+        string? lpMachineName,
+        string? lpDatabaseName,
+        int     dwDesiredAccess);
 
-    [DllImport(Libraries.Advapi32, SetLastError = true)]
+    [DllImport(Libraries.Advapi32, EntryPoint = "OpenServiceW", SetLastError = true, CharSet = CharSet.Unicode)]
     public static extern nint OpenService(
         nint   hSCManager,
         string lpServiceName,
