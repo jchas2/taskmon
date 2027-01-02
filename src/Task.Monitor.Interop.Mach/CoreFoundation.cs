@@ -59,7 +59,7 @@ public static class CoreFoundation
     public static extern long CFDictionaryGetCount(IntPtr dict);
 
     [DllImport(Libraries.CoreFoundation)]
-    public static unsafe extern void CFDictionaryGetKeysAndValues(nint* dict, nint* keys, nint* values);
+    public static unsafe extern void CFDictionaryGetKeysAndValues(nint dict, nint* keys, nint* values);
 
     [DllImport(Libraries.CoreFoundation)]
     public static extern long CFDictionaryGetTypeID();
@@ -81,11 +81,11 @@ public static class CoreFoundation
 
     [DllImport(Libraries.CoreFoundation)]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static extern bool CFNumberGetValue(IntPtr number, int theType, out long valuePtr);
+    public static extern bool CFNumberGetValue(IntPtr number, long theType, out long valuePtr);
 
     [DllImport(Libraries.CoreFoundation)]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static extern bool CFNumberGetValue(IntPtr number, int theType, out double valuePtr);
+    public static extern bool CFNumberGetValue(IntPtr number, long theType, out double valuePtr);
 
     [DllImport(Libraries.CoreFoundation)]
     [return: MarshalAs(UnmanagedType.U1)]

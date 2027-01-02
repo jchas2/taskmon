@@ -4,9 +4,9 @@ namespace Task.Monitor.Interop.Win32;
 
 public static class WinService
 {
-    public const int  SC_MANAGER_CONNECT           = 0x0001;
+    public const uint SC_MANAGER_CONNECT           = 0x0001;
     public const uint SC_MANAGER_ALL_ACCESS        = 0xF003F;
-    public const int  SC_MANAGER_ENUMERATE_SERVICE = 0x0004;
+    public const uint SC_MANAGER_ENUMERATE_SERVICE = 0x0004;
 
     public const uint SERVICE_TYPE_ALL  = 0x000003FF;
     public const uint SERVICE_STATE_ALL = 0x00000003;
@@ -21,11 +21,11 @@ public static class WinService
 
     public const uint SERVICE_ERROR_NORMAL      = 0x00000001;
     public const uint SERVICE_AUTO_START        = 0x00000002;
-    public const int  SERVICE_QUERY_STATUS      = 0x0004;
-    public const int  SERVICE_QUERY_CONFIG      = 0x0001;
+    public const uint SERVICE_QUERY_STATUS      = 0x0004;
+    public const uint SERVICE_QUERY_CONFIG      = 0x0001;
 
-    public const int  SERVICE_ENUMERATE_DEPENDENTS = 0x0008;
-    public const int  SERVICE_START                = 0x0010;
+    public const uint SERVICE_ENUMERATE_DEPENDENTS = 0x0008;
+    public const uint SERVICE_START                = 0x0010;
     public const uint SERVICE_ACTIVE               = 0x00000001;
     public const uint SERVICE_CONTROL_STOP         = 0x00000001;
     public const uint SERVICE_WIN32_OWN_PROCESS    = 0x00000010;
@@ -174,13 +174,13 @@ public static class WinService
     public static extern nint OpenSCManager(
         string? lpMachineName,
         string? lpDatabaseName,
-        int     dwDesiredAccess);
+        uint    dwDesiredAccess);
 
     [DllImport(Libraries.Advapi32, EntryPoint = "OpenServiceW", SetLastError = true, CharSet = CharSet.Unicode)]
     public static extern nint OpenService(
         nint   hSCManager,
         string lpServiceName,
-        int    dwDesiredAccess);
+        uint   dwDesiredAccess);
 
     [DllImport(Libraries.Advapi32, EntryPoint = "QueryServiceConfigW", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

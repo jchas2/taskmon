@@ -22,7 +22,7 @@ public static class IOKit
         nuint* outputSize);
 
     [DllImport(Libraries.IOKit)]
-    public static extern uint IOIteratorNext(IntPtr iterator);
+    public static extern uint IOIteratorNext(uint iterator);
 
     [DllImport(Libraries.IOKit)]
     public static extern nint IONotificationPortCreate(uint mainPort);
@@ -40,9 +40,6 @@ public static class IOKit
     public static extern int IOObjectRelease(uint obj);
 
     [DllImport(Libraries.IOKit)]
-    public static extern int IOObjectRelease(IntPtr obj);
-
-    [DllImport(Libraries.IOKit)]
     public static extern int IOObjectRetain(uint obj);
 
     [DllImport(Libraries.IOKit)]
@@ -56,7 +53,7 @@ public static class IOKit
     public static extern int IORegistryEntryGetChildIterator(
         uint     entry,
         string   plane,
-        ref nint iterator);
+        out uint iterator);
 
     [DllImport(Libraries.IOKit)]
     public static extern int IORegistryEntryGetName(uint entry, byte[] name);
@@ -91,7 +88,7 @@ public static class IOKit
     public static extern int IOServiceGetMatchingServices(
         uint     masterPort,
         nint     matching,
-        out nint iterator);
+        out uint iterator);
 
     [DllImport(Libraries.IOKit)]
     public static extern IntPtr IOServiceMatching(string name);

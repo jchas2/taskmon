@@ -54,7 +54,7 @@ internal sealed class PowerStateActivitySource : INeuralEngineActivitySource, ID
     private static uint[] FindServices()
     {
         nint matching = IOKit.IOServiceMatching(SocService.NeuralEngineDriver);
-        int  result   = IOKit.IOServiceGetMatchingServices(0, matching, out nint iteratorRef);
+        int  result   = IOKit.IOServiceGetMatchingServices(0, matching, out uint iteratorRef);
 
         using IOObjectScope iterator = new(iteratorRef);
 

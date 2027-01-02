@@ -36,7 +36,7 @@ public partial class DiskService
 
     private static void EnumerateDiskDevices(DiskSpecs specs)
     {
-        int result = IOKit.IOServiceGetMatchingServices(0, IOKit.IOServiceMatching(BlockStorageDriverClass), out nint iteratorRef);
+        int result = IOKit.IOServiceGetMatchingServices(0, IOKit.IOServiceMatching(BlockStorageDriverClass), out uint iteratorRef);
         using IOObjectScope iterator = new(iteratorRef);
 
         if (result != 0 || iterator.IsNull) {

@@ -34,12 +34,10 @@ public partial class GpuService
             return gpuInfo;
         }
 
-        nint iteratorRef = nint.Zero;
-
         int result = IOKit.IORegistryEntryGetChildIterator(
             accelerator,
             "IOService",
-            ref iteratorRef);
+            out uint iteratorRef);
 
         using IOObjectScope iterator = new(iteratorRef);
 

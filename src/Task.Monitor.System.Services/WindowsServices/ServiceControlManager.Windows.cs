@@ -275,7 +275,7 @@ internal static class ServiceControlManager
     public static int StopService(string serviceName) =>
         UseService(
             serviceName,
-            (int)WinService.SERVICE_STOP,
+            WinService.SERVICE_STOP,
             hService => WinService.ControlService(hService, WinService.SERVICE_CONTROL_STOP, out _)
                 ? ERROR_SUCCESS
                 : Marshal.GetLastPInvokeError(),
@@ -283,7 +283,7 @@ internal static class ServiceControlManager
 
     private static T UseService<T>(
         string        serviceName,
-        int           access,
+        uint          access,
         Func<nint, T> use,
         Func<int, T>  failed)
     {

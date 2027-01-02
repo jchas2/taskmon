@@ -113,7 +113,7 @@ public static class CFConvert
 
         fixed (nint* keysPtr   = keys)
         fixed (nint* valuesPtr = values) {
-            CoreFoundation.CFDictionaryGetKeysAndValues((nint*)cfDict, keysPtr, valuesPtr);
+            CoreFoundation.CFDictionaryGetKeysAndValues(cfDict, keysPtr, valuesPtr);
         }
 
         for (int i = 0; i < count; i++) {
