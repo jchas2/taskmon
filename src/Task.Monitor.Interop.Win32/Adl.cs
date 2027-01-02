@@ -20,6 +20,13 @@ public static class Adl
 
     public const int Od6CurrentPowerTotal = 0;
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct ADLTemperature
+    {
+        public int iSize;           // The caller sets this to the size of the structure.
+        public int iTemperature;    // Millidegrees Celsius.
+    }
+
     [DllImport(AtiAdlxx, CallingConvention = CallingConvention.Cdecl)]
     public static extern int ADL2_Adapter_AdapterInfo_Get(nint context, nint info, int inputSize);
 
@@ -34,10 +41,10 @@ public static class Adl
 
     [DllImport(AtiAdlxx, CallingConvention = CallingConvention.Cdecl)]
     public static extern int ADL2_Overdrive5_Temperature_Get(
-        nint    context,
-        int     adapterIndex,
-        int     thermalControllerIndex,
-        out int temperatureMilliC);
+        nint               context,
+        int                adapterIndex,
+        int                thermalControllerIndex,
+        ref ADLTemperature temperature);
 
     [DllImport(AtiAdlxx, CallingConvention = CallingConvention.Cdecl)]
     public static extern int ADL2_Overdrive6_CurrentPower_Get(
