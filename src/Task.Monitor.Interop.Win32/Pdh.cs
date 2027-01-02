@@ -8,7 +8,7 @@ public static class Pdh
     
     public const uint PDH_CSTATUS_VALID_DATA = 0x00000000;
     public const uint PDH_CSTATUS_NEW_DATA   = 0x00000001;
-    public const int  PDH_MORE_DATA          = unchecked((int)0x800007D2);
+    public const uint PDH_MORE_DATA          = 0x800007D2;
     public const uint PDH_FMT_DOUBLE         = 0x00000200;
 
     public const string TotalInstanceName = "_Total";
@@ -51,7 +51,7 @@ public static class Pdh
     public static extern uint PdhCollectQueryData(nint hQuery);
     
     [DllImport(Libraries.Pdh, CharSet = CharSet.Unicode)]
-    public static extern unsafe int PdhGetFormattedCounterArrayW(
+    public static extern unsafe uint PdhGetFormattedCounterArrayW(
         nint  hCounter,
         uint  dwFormat,
         uint* pdwBufferSize,

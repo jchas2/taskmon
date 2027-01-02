@@ -7,26 +7,22 @@ namespace Task.Monitor.System.Tests.Native;
 public sealed class IOObjectScopeTests
 {
     [Fact]
-    public void Converts_To_Both_Handle_Types()
+    public void Converts_To_The_Handle_Type()
     {
         using IOObjectScope scope = new(GetPlatformExpert());
 
-        uint asUint = scope;
-        nint asNint = scope;
+        uint handle = scope;
 
         Assert.False(scope.IsNull);
-        Assert.Equal(scope.Value, asUint);
-        Assert.Equal((nint)scope.Value, asNint);
+        Assert.Equal(scope.Value, handle);
     }
 
     [Fact]
     public void Disposing_A_Null_Scope_Does_Nothing()
     {
-        using IOObjectScope fromUint = new(0u);
-        using IOObjectScope fromNint = new(nint.Zero);
+        using IOObjectScope scope = new(0);
 
-        Assert.True(fromUint.IsNull);
-        Assert.True(fromNint.IsNull);
+        Assert.True(scope.IsNull);
     }
 
     // Present on every Mac: the root of the device tree.

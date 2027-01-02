@@ -12,7 +12,7 @@ public partial class CpuService
     private static uint FindPmgrEntry()
     {
         nint matching = IOKit.IOServiceMatching("AppleARMIODevice");
-        int  result   = IOKit.IOServiceGetMatchingServices(0, matching, out nint iteratorRef);
+        int  result   = IOKit.IOServiceGetMatchingServices(0, matching, out uint iteratorRef);
         
         using IOObjectScope iterator = new(iteratorRef);
 

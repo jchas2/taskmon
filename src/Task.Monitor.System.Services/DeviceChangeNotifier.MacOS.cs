@@ -69,7 +69,7 @@ public sealed unsafe class DeviceChangeNotifier : IDisposable
     {
         uint service;
 
-        while ((service = IOKit.IOIteratorNext((nint)iterator)) != 0) {
+        while ((service = IOKit.IOIteratorNext(iterator)) != 0) {
             IOKit.IOObjectRelease(service);
         }
     }

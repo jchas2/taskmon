@@ -140,7 +140,7 @@ internal sealed unsafe class PdhQuery : IDisposable
                 return true;
             }
 
-            if (result != unchecked((uint)Pdh.PDH_MORE_DATA)) {
+            if (result != Pdh.PDH_MORE_DATA) {
                 PInvokeErrorHelpers.TraceOnceOnPInvokeError($"{api} {owner}", $"Failed {owner}", result);
                 return false;
             }
@@ -183,13 +183,12 @@ internal sealed unsafe class PdhQuery : IDisposable
         TryRead(
             counter,
             nameof(Pdh.PdhGetFormattedCounterArrayW),
-            static (counter, size, count, items) =>
-                unchecked((uint)Pdh.PdhGetFormattedCounterArrayW(
-                    counter, 
-                    Pdh.PDH_FMT_DOUBLE, 
-                    size, 
-                    count, 
-                    items)),
+            static (counter, size, count, items) => Pdh.PdhGetFormattedCounterArrayW(
+                counter,
+                Pdh.PDH_FMT_DOUBLE,
+                size,
+                count,
+                items),
             out itemCount);
 
     public bool TryReadRaw(nint counter, out uint itemCount) =>
