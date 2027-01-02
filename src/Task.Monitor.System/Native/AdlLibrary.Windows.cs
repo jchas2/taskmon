@@ -94,12 +94,15 @@ public static unsafe class AdlLibrary
             return celsius is > -40 and < 150;
         }
 
+        Adl.ADLTemperature od5 = new() { iSize = sizeof(Adl.ADLTemperature) };
+
         if (Adl.ADL2_Overdrive5_Temperature_Get(
             context,
             adapterIndex,
             0,
-            out int od5MilliC) == Adl.AdlOk && od5MilliC > 0) {
-            celsius = od5MilliC / 1000.0;
+            ref od5) == Adl.AdlOk && od5.iTemperature > 0) {
+
+            celsius = od5.iTemperature / 1000.0;
             return celsius is > -40 and < 150;
         }
 
