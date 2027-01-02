@@ -154,6 +154,23 @@ public sealed class AnsiScreenBufferTests
     }
 
     [Fact]
+    public void SetColour_Emits_TrueColour_For_Palette_Colours_When_Indexed_Not_Preferred()
+    {
+        bool previous = ConsolePalette.PreferIndexedColours;
+        ConsolePalette.PreferIndexedColours = false;
+
+        try {
+            AnsiScreenBuffer buffer = new();
+            buffer.SetColour(ConsolePalette.Blue, ConsolePalette.Black);
+
+            Assert.Equal(Esc + "[48;2;0;0;0m" + Esc + "[38;2;0;0;255m", buffer.AsSpan().ToString());
+        }
+        finally {
+            ConsolePalette.PreferIndexedColours = previous;
+        }
+    }
+
+    [Fact]
     public void SetColour_Is_Skipped_When_Colour_Is_Unchanged()
     {
         AnsiScreenBuffer buffer = new();

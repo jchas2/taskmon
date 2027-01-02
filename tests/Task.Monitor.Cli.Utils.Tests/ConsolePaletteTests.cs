@@ -29,6 +29,14 @@ public sealed class ConsolePaletteTests
     }
 
     [Fact]
+    public void BackgroundSgr_Emits_TrueColour_For_Palette_Colour_When_Indexed_Not_Preferred()
+    {
+        WithIndexedColours(
+            () => Assert.Equal(Esc + "[48;2;0;0;255m", ConsolePalette.BackgroundSgr(ConsolePalette.Blue)),
+            preferred: false);
+    }
+
+    [Fact]
     public void BackgroundSgr_Emits_TrueColour_When_Opaque()
     {
         Assert.Equal(Esc + "[48;2;255;136;0m", ConsolePalette.BackgroundSgr(Color.FromArgb(
@@ -84,6 +92,14 @@ public sealed class ConsolePaletteTests
         
         WithIndexedColours(() =>
             Assert.Equal(Esc + "[" + expected + "m", ConsolePalette.ForegroundSgr(colour)));
+    }
+
+    [Fact]
+    public void ForegroundSgr_Emits_TrueColour_For_Palette_Colour_When_Indexed_Not_Preferred()
+    {
+        WithIndexedColours(
+            () => Assert.Equal(Esc + "[38;2;0;0;255m", ConsolePalette.ForegroundSgr(ConsolePalette.Blue)),
+            preferred: false);
     }
 
     [Fact]
@@ -252,10 +268,10 @@ public sealed class ConsolePaletteTests
         Assert.Equal(expectedIndex, index);
     }
 
-    private static void WithIndexedColours(Action action)
+    private static void WithIndexedColours(Action action, bool preferred = true)
     {
         bool previous = ConsolePalette.PreferIndexedColours;
-        ConsolePalette.PreferIndexedColours = true;
+        ConsolePalette.PreferIndexedColours = preferred;
 
         try {
             action();
