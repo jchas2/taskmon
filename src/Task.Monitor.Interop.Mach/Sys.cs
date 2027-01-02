@@ -18,7 +18,7 @@ public static unsafe class Sys
     {
         HW_MODEL    = 0x02,         /* Cpu model */
         HW_PAGESIZE = 0x07,         /* Mem Page Size */
-        HW_CPU_FREQ = 0x08,         /* Cpu frequency in Hz, does not work on Apple Silicon Mn chips */
+        HW_CPU_FREQ = 0x0F,         /* Cpu frequency in Hz, does not work on Apple Silicon Mn chips */
         HW_MEMSIZE  = 0x18,         /* Memory size in bytes */
     }
 
@@ -75,9 +75,8 @@ public static unsafe class Sys
         public ulong ifi_noproto;
         public uint  ifi_recvtiming;
         public uint  ifi_xmittiming;
-        public ulong ifi_lastchange_tv_sec;
-        public uint  ifi_lastchange_tv_usec;
-        public uint  ifi_unused2;
+        public int   ifi_lastchange_tv_sec;
+        public int   ifi_lastchange_tv_usec;
     }
 
     [StructLayout(LayoutKind.Sequential)]

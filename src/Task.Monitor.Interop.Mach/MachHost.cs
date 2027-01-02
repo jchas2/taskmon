@@ -20,7 +20,7 @@ public sealed class MachHost
     public struct HostCpuLoadInfo
     {
         [MarshalAs(UnmanagedType.ByValArray, SizeConst = 4)]
-        public ulong[] cpu_ticks;
+        public uint[] cpu_ticks;
     }
     
     [StructLayout(LayoutKind.Sequential, Pack = 8)]

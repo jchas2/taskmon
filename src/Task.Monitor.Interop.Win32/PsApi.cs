@@ -32,8 +32,8 @@ public static class PsApi
         public nuint WorkingSetSize;
         public nuint QuotaPeakPagedPoolUsage;
         public nuint QuotaPagedPoolUsage;
-        public nuint QuotaNonPagedPoolUsage;
         public nuint QuotaPeakNonPagedPoolUsage;
+        public nuint QuotaNonPagedPoolUsage;
         public nuint PagefileUsage;
         public nuint PeakPagefileUsage;
     }

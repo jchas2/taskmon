@@ -8,12 +8,13 @@ public static class WinService
     public const uint SC_MANAGER_ALL_ACCESS        = 0xF003F;
     public const int  SC_MANAGER_ENUMERATE_SERVICE = 0x0004;
 
-    public const uint SERVICE_TYPE_ALL  = 0x00000030;
+    public const uint SERVICE_TYPE_ALL  = 0x000003FF;
     public const uint SERVICE_STATE_ALL = 0x00000003;
 
     public const uint SERVICE_KERNEL_DRIVER      = 0x00000001;
     public const uint SERVICE_FILE_SYSTEM_DRIVER = 0x00000002;
-    public const uint SERVICE_DRIVER             = SERVICE_KERNEL_DRIVER | SERVICE_FILE_SYSTEM_DRIVER;
+    public const uint SERVICE_RECOGNIZER_DRIVER  = 0x00000008;
+    public const uint SERVICE_DRIVER             = SERVICE_KERNEL_DRIVER | SERVICE_FILE_SYSTEM_DRIVER | SERVICE_RECOGNIZER_DRIVER;
 
     public const int  SC_ENUM_PROCESS_INFO = 0;
     public const uint INFO_LEVEL_STANDARD  = 0;

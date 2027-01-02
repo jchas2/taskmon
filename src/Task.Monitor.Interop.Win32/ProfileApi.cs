@@ -6,5 +6,5 @@ public static class ProfileApi
 {
     [DllImport(Libraries.Kernel32, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern unsafe bool QueryPerformanceFrequency(uint* frequency);
+    public static extern bool QueryPerformanceFrequency(out long lpFrequency);
 }
