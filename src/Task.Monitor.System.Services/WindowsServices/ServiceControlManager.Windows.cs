@@ -23,8 +23,8 @@ internal static class ServiceControlManager
     public static unsafe T[] EnumerateServices<T>(uint serviceType, string caller, Func<nint, ServiceEntry, T> map)
     {
         using ServiceHandleScope scm = new(WinService.OpenSCManager(
-            lpMachineName:  null!,
-            lpDatabaseName: null!,
+            lpMachineName:  null,
+            lpDatabaseName: null,
             WinService.SC_MANAGER_ENUMERATE_SERVICE | WinService.SC_MANAGER_CONNECT));
 
         if (scm.IsNull) {
@@ -49,7 +49,7 @@ internal static class ServiceControlManager
             &bytesNeeded,
             &servicesReturned,
             &resumeHandle,
-            null!);
+            null);
 
         if (bytesNeeded == 0) {
             PInvokeErrorHelpers.TraceOnceOnLastError(
@@ -73,7 +73,7 @@ internal static class ServiceControlManager
             &bytesNeeded,
             &servicesReturned,
             &resumeHandle,
-            null!)) {
+            null)) {
 
             PInvokeErrorHelpers.TraceOnceOnLastError(
                 nameof(WinService.EnumServicesStatusEx),
@@ -288,8 +288,8 @@ internal static class ServiceControlManager
         Func<int, T>  failed)
     {
         using ServiceHandleScope scm = new(WinService.OpenSCManager(
-            lpMachineName:   null!,
-            lpDatabaseName:  null!,
+            lpMachineName:   null,
+            lpDatabaseName:  null,
             dwDesiredAccess: WinService.SC_MANAGER_CONNECT));
 
         if (scm.IsNull) {
